@@ -153,6 +153,22 @@ def forget(user) -> None:
         account.save(update_fields=["drive_refresh_token", "drive_authorized_at", "updated_at"])
 
 
+def revoke_grant(user, tokens: dict) -> None:
+    """
+    Case des fichiers Drive décochée chez Google : retire tout l'accès donné à Overfolio, avec les jetons que Google
+    vient de rendre. Sans cela, Google retient le refus et, au clic suivant sur « Autoriser l'accès à ma feuille », ne
+    repropose plus la case. La session Overfolio n'est pas touchée ; un ancien accès Drive gardé en base est oublié
+    (Google le retire avec le reste).
+    """
+    token = tokens.get("refresh_token") or tokens.get("access_token")
+    if token:
+        try:
+            requests.post(REVOKE_URI, data={"token": token}, timeout=10)
+        except Exception:  # au mieux : l'erreur reste affichée, la personne peut retirer l'accès depuis son compte Google
+            logger.warning("Révocation chez Google impossible après un refus de l'accès Drive")
+    forget(user)
+
+
 def revoke(user) -> None:
     """Retire l'accès : chez Google (au mieux) et en base (toujours)."""
     account = _account(user)

@@ -172,7 +172,10 @@ def _drive_callback(request, pending, code):
     if claims["sub"] != account.sub:
         return fail("google_account_mismatch")  # autre compte Google choisi chez Google
     if drive.DRIVE_SCOPE not in google.granted_scopes(tokens):
-        return fail("google_drive_denied")  # case « fichiers choisis » décochée chez Google
+        # Case « fichiers choisis » décochée chez Google : l'accès est retiré chez Google, pour que le prochain essai
+        # repropose la case
+        drive.revoke_grant(user, tokens)
+        return fail("google_drive_denied")
     refresh_token = tokens.get("refresh_token")
     if not refresh_token:
         return fail("google_token_failed")
