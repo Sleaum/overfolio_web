@@ -36,6 +36,12 @@ class SheetConfigError(SheetError):
     status = 500
 
 
+class NoAccessConfigured(SheetConfigError):
+    """Aucune feuille choisie (compte neuf, ou feuille oubliée avec l'accès Google retiré) : à faire, pas une panne."""
+
+    status = 409
+
+
 class SheetNotFound(SheetError):
     status = 404
 
@@ -358,7 +364,7 @@ def open_spreadsheet(settings):
         return open_google_account_spreadsheet(settings.owner, settings.sheet_id)
     if mode == "public_link":
         return open_public_spreadsheet(settings.sheet_id)
-    raise SheetConfigError(
+    raise NoAccessConfigured(
         "Aucun accès configuré : colle le lien d'une feuille partagée par lien, choisis ta feuille avec ton compte "
         "Google, ou importe un fichier Excel.",
         "no_access_configured",

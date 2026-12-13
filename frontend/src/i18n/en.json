@@ -863,8 +863,8 @@
       "chosen": "Chosen sheet: “{name}”.",
       "authorizedAs": "Access granted by {email}.",
       "revoke": "Remove access",
-      "confirmRevoke": "Remove Overfolio’s access to your Google sheets? Syncing will stop working until you allow it again.",
-      "revoked": "Access removed.",
+      "confirmRevoke": "Remove Overfolio’s access to your Google sheets? Syncing will stop working: you will need to allow access again, then choose your sheet again.",
+      "revoked": "Access removed. To start again, allow access again, then choose your sheet.",
       "connected": "Access granted. Now choose your sheet.",
       "saved": "Sheet “{name}” saved. Choose your tabs, then click Refresh all.",
       "pickerFailed": "Google’s file picker could not open. Check your connection, then try again."
