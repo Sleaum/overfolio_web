@@ -28,16 +28,24 @@
 
     <!-- Une carte par étape, dans l'ordre du suivi : 1. mode, 2. feuille ou fichier (SheetSettings.vue), 3. onglets, 4. actualisation -->
     <div class="mt-8 space-y-6">
-    <SheetSettings :steps="stepsModel.steps" @loaded="applyConfig" @saved="onConfigSaved" @synced="afterSync" @method="method = $event" />
+    <SheetSettings
+      ref="settings"
+      :steps="stepsModel.steps"
+      @loaded="applyConfig"
+      @saved="onDocumentSaved"
+      @synced="afterSync"
+      @method="method = $event"
+    />
 
     <!-- Étape 3 : onglets à synchroniser (champ + onglets du document à cocher) -->
     <StepCard :step="stepsModel.steps[2]" :number="3">
       <SyncTabs
-        :key="docKey"
+        :key="`${docKey}#${docVersion}`"
         :tabs="knownTabs"
         :autoload="docChanged"
         :has-document="!config || config.mode !== 'none'"
         @saved="onConfigSaved"
+        @lost="onSheetLost"
       />
     </StepCard>
 
@@ -374,6 +382,22 @@ function onConfigSaved(config) {
   loadList({ quiet: true })
 }
 
+// Feuille ou fichier enregistré à l'étape 2 (même document rechoisi compris) : l'étape 3 repart de zéro (pas d'ancienne
+// erreur) et relit les onglets du document, ce qui vérifie aussitôt qu'il est lisible
+const docVersion = ref(0)
+function onDocumentSaved(config) {
+  docVersion.value += 1
+  docChanged.value = true
+  onConfigSaved(config)
+}
+
+// Feuille plus lisible (le serveur l'a oubliée) : l'étape 2 relit la configuration et demande de la rechoisir
+const settings = ref(null)
+const LOST_CODES = ['google_sheet_not_found', 'google_access_revoked']
+function onSheetLost(message) {
+  settings.value?.sheetNoLongerReadable(message)
+}
+
 /* ---------- Choix de l'onglet, adresse de la page ---------- */
 
 watch(selected, (name) => {
@@ -417,6 +441,7 @@ async function refresh() {
     await afterSync(await syncAll())
   } catch (err) {
     syncError.value = err.message
+    if (LOST_CODES.includes(err.code)) onSheetLost(err.message)
   } finally {
     syncing.value = false
   }

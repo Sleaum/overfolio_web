@@ -284,6 +284,23 @@ class GoogleModeConfigTests(AccountBase):
         self.assertEqual((response.status_code, response.json()["code"]), (409, "no_access_configured"))
         self.assertEqual(alice.get("/api/sheet-config/").json()["mode"], "none")
 
+    def test_sheet_no_longer_covered_is_forgotten(self):
+        """Accès accordé de nouveau après un retrait fait dans le compte Google : l'ancienne feuille n'est plus lisible."""
+        import gspread
+
+        alice = self.sign_in()
+        self.authorize(alice)
+        self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine", "sync_tabs": "portfolio"})
+        client = mock.Mock()
+        client.open_by_key.side_effect = gspread.exceptions.SpreadsheetNotFound
+        with refreshed(), mock.patch("googlesheet.services.gspread.authorize", return_value=client):
+            response = alice.get("/api/sheet-config/tabs/")
+        self.assertEqual((response.status_code, response.json()["code"]), (404, "google_sheet_not_found"))
+        view = alice.get("/api/sheet-config/").json()
+        self.assertEqual((view["mode"], view["method"], view["values"]["doc_name"]), ("none", "google", ""))
+        self.assertEqual(view["values"]["sync_tabs"], "portfolio")  # onglets gardés
+        self.assertTrue(view["google"]["authorized"])  # l'accès reste : il suffit de rechoisir la feuille
+
 
 class ExpiredSessionTests(AccountBase):
     """Session expirée (ou fermée dans un autre onglet) : rien n'est écrit, pour personne."""
