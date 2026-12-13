@@ -32,7 +32,7 @@ from rest_framework.permissions import AllowAny
 
 from billing import config as billing_config
 from billing.models import Subscription
-from core.access import NONE, SignedIn, claim_pending_access, is_owner, level_of, sign_in_refusal
+from core.access import NONE, SignedIn, claim_pending_access, contact_email, is_owner, level_of, sign_in_refusal
 from core.errors import error_response
 from googlesheet import config as sheet_config
 
@@ -251,6 +251,7 @@ def me(request):
         body["first_login"] = bool(request.session.pop("first_login", False))
     body["billing"] = billing_config.is_configured()  # paiement proposé sur la page /abonnement
     body["sheet_template"] = sheet_config.template_copy_url()  # « Copier le modèle » de la page Tutorial, ou None
+    body["contact_email"] = contact_email()  # liens « Signaler un bug » et « Nous contacter » du pied de page, ou ''
     return JsonResponse(body)
 
 

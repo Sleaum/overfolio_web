@@ -53,6 +53,24 @@ def owner_emails() -> set[str]:
     return {email.strip().lower() for email in os.getenv("OWNER_EMAILS", "").split(",") if email.strip() and email.strip() != "*"}
 
 
+def contact_email() -> str:
+    """
+    Adresse du pied de page (« Signaler un bug », « Nous contacter ») : CONTACT_EMAIL du .env, sinon la première
+    adresse de OWNER_EMAILS ; '' sans adresse valable (les liens sont alors cachés). Montrée à tous, connexion ou non.
+    """
+    from django.core.exceptions import ValidationError
+    from django.core.validators import validate_email
+
+    for value in [os.getenv("CONTACT_EMAIL", "")] + os.getenv("OWNER_EMAILS", "").split(","):
+        value = value.strip()
+        try:
+            validate_email(value)
+        except ValidationError:
+            continue
+        return value
+    return ""
+
+
 def user_email(user) -> str:
     account = getattr(user, "google_account", None)
     return ((account.email if account else "") or getattr(user, "email", "") or "").strip().lower()

@@ -222,13 +222,13 @@ class GoogleLoginTests(TestCase):
     def test_me_sets_csrf_cookie(self):
         response = self.client.get("/api/auth/me/")
         self.assertIn("csrftoken", response.cookies)
-        self.assertEqual(response.json(), {"configured": True, "authenticated": False, "billing": False, "sheet_template": None})
+        self.assertEqual(response.json(), {"configured": True, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": ""})
 
 
 @mock.patch.dict("os.environ", NO_GOOGLE, clear=False)
 class GoogleNotConfiguredTests(TestCase):
     def test_site_works_without_google_settings(self):
-        self.assertEqual(self.client.get("/api/auth/me/").json(), {"configured": False, "authenticated": False, "billing": False, "sheet_template": None})
+        self.assertEqual(self.client.get("/api/auth/me/").json(), {"configured": False, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": ""})
         response = self.client.get("/api/auth/google/start/")
         self.assertEqual(response["Location"], "/newpage?error=google_not_configured")
         response = self.client.get("/api/auth/google/callback/", {"state": "x", "code": "c"})
@@ -284,3 +284,25 @@ class ProfilePerAccountTests(TestCase):
         response = self.put(alice, "/api/profile/", {"theme": "violet"}, token)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["code"], "invalid_theme")
+
+
+class ContactEmailTests(TestCase):
+    """Adresse des liens « Signaler un bug » et « Nous contacter » du pied de page (/api/auth/me/, sans connexion)."""
+
+    def contact(self):
+        return self.client.get("/api/auth/me/").json()["contact_email"]
+
+    def test_none_by_default(self):
+        self.assertEqual(self.contact(), "")
+
+    @mock.patch.dict("os.environ", {"OWNER_EMAILS": "*, Admin@Example.com, autre@example.com"})
+    def test_first_owner_address(self):
+        self.assertEqual(self.contact(), "Admin@Example.com")
+
+    @mock.patch.dict("os.environ", {"OWNER_EMAILS": "admin@example.com", "CONTACT_EMAIL": "contact@example.com"})
+    def test_contact_email_wins(self):
+        self.assertEqual(self.contact(), "contact@example.com")
+
+    @mock.patch.dict("os.environ", {"CONTACT_EMAIL": "pas une adresse", "OWNER_EMAILS": ""})
+    def test_invalid_address_is_ignored(self):
+        self.assertEqual(self.contact(), "")
