@@ -33,16 +33,6 @@
                 :unit="spec.windows.unit"
                 :testid="spec.windows.testid"
               />
-              <!-- Choix propre au graphique, gardé hors de la page (spec.toggle : valeur en ref, set pour la changer) -->
-              <div v-if="spec.toggle" class="flex items-center gap-2" :data-testid="spec.toggle.testid">
-                <span class="text-sm text-ink-2">{{ spec.toggle.label }}</span>
-                <SegmentedControl
-                  :model-value="spec.toggle.value.value"
-                  :options="spec.toggle.options"
-                  :label="spec.toggle.label"
-                  @update:model-value="spec.toggle.set"
-                />
-              </div>
               <template v-for="control in controls" :key="control.key">
                 <span class="text-sm text-ink-2">{{ control.label }}</span>
                 <SegmentedControl
@@ -59,6 +49,17 @@
               :options="VIEWS"
               :label="t('chartUi.display')"
             />
+            <!-- Choix propre au graphique, gardé hors de la page (spec.toggle : valeur en ref, set pour la changer), sur
+                 sa propre ligne : Graphique / Tableau reste en haut à droite, comme sur les autres pages de graphique -->
+            <div v-if="spec.toggle" class="flex w-full items-center gap-2" :data-testid="spec.toggle.testid">
+              <span class="text-sm text-ink-2">{{ spec.toggle.label }}</span>
+              <SegmentedControl
+                :model-value="spec.toggle.value.value"
+                :options="spec.toggle.options"
+                :label="spec.toggle.label"
+                @update:model-value="spec.toggle.set"
+              />
+            </div>
           </div>
 
           <div class="p-4 sm:p-6">
