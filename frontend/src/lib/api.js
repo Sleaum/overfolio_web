@@ -166,6 +166,11 @@ export const getCurrencies = () => request('/api/fx/currencies/')
 export const getBenchmarks = ({ ids, currency, from }) =>
   request(`/api/benchmarks/?${new URLSearchParams({ ids: ids.join(','), currency, from })}`)
 
+/** Indices connus (MSCI World, S&P 500…) et leur composition par pays et par secteur (page Strategy, lib/funds.js). */
+export const getFunds = () => request('/api/funds/')
+/** Relit chez iShares la composition des indices : même réponse que getFunds, avec `error` et `errors` par indice. */
+export const refreshFunds = () => request('/api/funds/refresh/', { method: 'POST' })
+
 export const syncAll = () => request('/api/data/sync/', { method: 'POST' })
 
 /** Relevé du mois (GoogleSheet > Monthly copy) : aperçu de la copie de portfolio à la suite de history, rien d'écrit. */

@@ -82,6 +82,8 @@
     "owner": "Site administration"
   },
   "apiErrors": {
+    "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
+    "funds_invalid": "The iShares composition file cannot be read: the composition already saved is still used.",
     "unreachable": "Can’t reach the server. Check that the application is running.",
     "http": "HTTP error {status}",
     "notJson": "Unexpected server response (not JSON).",
@@ -494,7 +496,27 @@
     "a11yDouble": "Two-level ring: {title}. {parts} totalling {total}. The largest: {biggest}, {share}.",
     "a11ySingle": "Single ring: {title}. {parts} totalling {total}. The largest: {biggest}, {share}.",
     "positionsAt": "Positions as of {date}.",
-    "subtitleDefault": "The shares in your portfolio, grouped in several ways."
+    "subtitleDefault": "The shares in your portfolio, grouped in several ways.",
+    "funds": {
+      "category": "Index ETF",
+      "used": "ETFs split according to their index composition: {list}.",
+      "item": "{names} → {index} (as of {date})",
+      "notLoaded": "Composition not loaded yet for {list}: click “Update ETFs” at the top of the page.",
+      "unknown": "ETFs with no known index (country and sector “Not specified”): {list}. Put the tracked index in an Index column (MSCI World, S&P 500…) to split it."
+    },
+    "gics": {
+      "it": "Information technology",
+      "financials": "Financials",
+      "healthCare": "Health care",
+      "industrials": "Industrials",
+      "consumerDiscretionary": "Consumer discretionary",
+      "communication": "Communication services",
+      "consumerStaples": "Consumer staples",
+      "energy": "Energy",
+      "materials": "Materials",
+      "utilities": "Utilities",
+      "realEstate": "Real estate"
+    }
   },
   "snapshot": {
     "dims": {
@@ -775,7 +797,14 @@
     "footer": "Each ring adds up the “Assets Master Currency” amount of rows above 0. To update the data, use the Refresh all button on the {sheet} page.",
     "footerScope": "Each ring adds up the “Assets Master Currency” amount of rows above 0 (envelope: {scope}). To update the data, use the Refresh all button on the {sheet} page.",
     "columnsRead": "Columns read from the sheet",
-    "defaultSubtitle": "Your shares grouped in several ways, on two levels."
+    "defaultSubtitle": "Your shares grouped in several ways, on two levels.",
+    "funds": {
+      "refresh": "Update ETFs",
+      "refreshing": "Updating…",
+      "asOf": "ETF composition as of {date} (iShares).",
+      "none": "ETF composition not loaded yet.",
+      "help": "An ETF that tracks a known index (MSCI World, S&P 500, ACWI, MSCI Emerging Markets, MSCI Europe, CAC 40) is split by country and sector according to that index’s composition."
+    }
   },
   "sheetPage": {
     "lead": "Your sheet’s tabs, as Overfolio read them.",

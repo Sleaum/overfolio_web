@@ -9,6 +9,8 @@
     { "method": "PUT", "path": "/api/profile/", "body": { "theme": "dark" } },
     { "method": "GET", "path": "/api/fx/currencies/" },
     { "method": "GET", "path": "/api/benchmarks/" },
+    { "method": "GET", "path": "/api/funds/" },
+    { "method": "POST", "path": "/api/funds/refresh/" },
     { "method": "GET", "path": "/api/data/history-copy/" },
     { "method": "POST", "path": "/api/data/history-copy/" },
     { "method": "GET", "path": "/api/sheet-config/" },

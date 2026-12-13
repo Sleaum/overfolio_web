@@ -4,11 +4,16 @@
 // est cherché d'abord dans `portfolio`, puis dans `stock` (rattachée ligne à ligne par Ticker, Instrument ou Nom).
 // Fonctions pures : testables sans navigateur. Seule « Assets Master Currency » est obligatoire ;
 // un attribut introuvable n'empêche pas les autres anneaux de s'afficher, il est simplement signalé.
+// ETF qui suivent un indice connu (lib/funds.js, composition de GET /api/funds/) : leur montant est ventilé selon la
+// composition de l'indice sur les anneaux Secteur et Localisation et sur la carte ; sur Moat, Note S&P et Business, ils
+// forment la catégorie « ETF indiciel ». Les pays sont regroupés sous leur nom dans la langue active (« usa » et
+// « United States » : États-Unis).
 
 import { DataError, columnNames, findColumn, latestDate, requireColumns, rowsOf, sheetName, toLabel, toNumber } from './aggregate.js'
 import { capitalize, countryName, formatAmount, formatDateLong, percent } from './format.js'
 import { CONTEXT, blues } from './palette.js'
 import { countryCode } from './countries.js'
+import { areaLabel, exposuresOf, fundMatcher, sectorLabel, words } from './funds.js'
 import { t } from '../i18n/index.js'
 
 /**
@@ -34,6 +39,9 @@ const INSTRUMENT_NAMES = ['Instrument']
 const ENVELOPE_NAMES = ['Envelope']
 const ASSET_NAMES = ['Asset']
 const TICKER_NAMES = ['Ticker']
+const NAME_NAMES = ['Name']
+const INDEX_NAMES = ['Index'] // indice suivi par un ETF (googlesheet/schema.py : Index, Indice, Benchmark)
+const SUB_ASSET_NAMES = ['Sub Asset']
 // Colonnes qui servent à rattacher une ligne de portfolio à sa ligne de stock (la première qui se retrouve des deux côtés)
 const JOIN_NAMES = [TICKER_NAMES, INSTRUMENT_NAMES, ['Name']]
 
@@ -148,24 +156,33 @@ function resolveAttributes(portfolio, stock, join) {
   return { getters, used, skipped }
 }
 
-/** Montants par catégorie, avec le détail de l'anneau extérieur. `outerOf` peut valoir null (un seul anneau). */
+/** Valeur d'une catégorie : un nom, ou des parts [[nom, part]] (ETF ventilé selon la composition de son indice). */
+const partsOf = (value) => (Array.isArray(value) ? value : [[value, 1]])
+
+/**
+ * Montants par catégorie, avec le détail de l'anneau extérieur. `outerOf` peut valoir null (un seul anneau).
+ * `innerOf` renvoie un nom, ou des parts [[nom, part]] : le montant de la ligne est alors réparti entre ces catégories.
+ */
 function aggregate(rows, valueColumn, innerOf, outerOf) {
   const groups = new Map()
   for (const row of rows) {
-    const value = toNumber(row[valueColumn])
-    if (!(value > 0)) continue
-    const name = innerOf(row) || UNKNOWN()
-    const key = lower(name)
-    const group = groups.get(key) ?? { name, value: 0, children: new Map() }
-    group.value += value
-    if (outerOf) {
-      const childName = outerOf(row) || UNKNOWN()
-      const childKey = lower(childName)
-      const child = group.children.get(childKey) ?? { name: childName, value: 0 }
-      child.value += value
-      group.children.set(childKey, child)
+    const rowValue = toNumber(row[valueColumn])
+    if (!(rowValue > 0)) continue
+    for (const [part, share] of partsOf(innerOf(row))) {
+      const value = rowValue * share
+      const name = part || UNKNOWN()
+      const key = lower(name)
+      const group = groups.get(key) ?? { name, value: 0, children: new Map() }
+      group.value += value
+      if (outerOf) {
+        const childName = outerOf(row) || UNKNOWN()
+        const childKey = lower(childName)
+        const child = group.children.get(childKey) ?? { name: childName, value: 0 }
+        child.value += value
+        group.children.set(childKey, child)
+      }
+      groups.set(key, group)
     }
-    groups.set(key, group)
   }
   const byValue = (a, b) => b.value - a.value || a.name.localeCompare(b.name, 'fr')
   return [...groups.values()].map((group) => ({ ...group, children: [...group.children.values()].sort(byValue) })).sort(byValue)
@@ -303,7 +320,7 @@ function inScope(scope, envelope) {
  * de chaque pays. Une valeur qui n'est pas un pays (« world », « europe »…) va dans `unplaced`.
  * Renvoie { total, countries: [{ code, name, value, share, items: [{ name, value }] }], unplaced: [{ name, value, share }] }.
  */
-function buildWorldMap(rows, valueColumn, areaOf, instrumentOf) {
+function buildWorldMap(rows, valueColumn, areaPartsOf, instrumentOf) {
   const countries = new Map()
   const unplaced = new Map()
   let total = 0
@@ -314,19 +331,21 @@ function buildWorldMap(rows, valueColumn, areaOf, instrumentOf) {
     items.set(key, item)
   }
   for (const row of rows) {
-    const value = toNumber(row[valueColumn])
-    if (!(value > 0)) continue
-    total += value
-    const area = areaOf(row)
-    const code = countryCode(area)
-    if (!code) {
-      add(unplaced, capitalize(area || UNKNOWN()), value)
-      continue
+    const rowValue = toNumber(row[valueColumn])
+    if (!(rowValue > 0)) continue
+    total += rowValue
+    for (const [area, share] of partsOf(areaPartsOf(row))) {
+      const value = rowValue * share
+      const code = countryCode(area)
+      if (!code) {
+        add(unplaced, capitalize(area || UNKNOWN()), value)
+        continue
+      }
+      const country = countries.get(code) ?? { code, name: countryName(code), value: 0, items: new Map() }
+      country.value += value
+      add(country.items, (instrumentOf && instrumentOf(row)) || UNKNOWN(), value)
+      countries.set(code, country)
     }
-    const country = countries.get(code) ?? { code, name: countryName(code), value: 0, items: new Map() }
-    country.value += value
-    add(country.items, (instrumentOf && instrumentOf(row)) || UNKNOWN(), value)
-    countries.set(code, country)
   }
   const byValue = (a, b) => b.value - a.value
   return {
@@ -338,7 +357,10 @@ function buildWorldMap(rows, valueColumn, areaOf, instrumentOf) {
   }
 }
 
-export function buildStrategy(portfolio, stock = null, scope = undefined) {
+/**
+ * @param funds     indices connus et leur composition (GET /api/funds/) : ventile les ETF qui les suivent
+ */
+export function buildStrategy(portfolio, stock = null, scope = undefined, funds = []) {
   const cols = requireColumns(portfolio, { value: VALUE_NAMES })
   const allRows = rowsOf(portfolio)
   const notes = []
@@ -368,6 +390,42 @@ export function buildStrategy(portfolio, stock = null, scope = undefined) {
   const join = findJoin(portfolio, stock)
   const { getters, used, skipped } = resolveAttributes(portfolio, stock, join)
   const instrumentColumn = findColumn(portfolio.columns, INSTRUMENT_NAMES)
+
+  // ETF qui suivent un indice connu : reconnus par la colonne Index, l'Instrument, le Name ou le Ticker (lib/funds.js)
+  const match = fundMatcher(funds)
+  const stockRowOf = (row) => (join ? join.lookup.get(lower(row[join.column])) : undefined)
+  const own = (names) => findColumn(portfolio.columns, names)
+  const fromStock = (names) => (join ? findColumn(stock.columns, names) : null)
+  const [indexColumn, tickerColumn, nameColumn, subAssetColumn] = [INDEX_NAMES, TICKER_NAMES, NAME_NAMES, SUB_ASSET_NAMES].map(own)
+  const [stockIndex, stockTicker, stockName] = [INDEX_NAMES, TICKER_NAMES, NAME_NAMES].map(fromStock)
+  const fundCache = new Map()
+  const fundOf = (row) => {
+    if (!fundCache.has(row)) {
+      const other = stockRowOf(row)
+      fundCache.set(
+        row,
+        match({
+          index: cell(row, indexColumn) || cell(other, stockIndex),
+          texts: [cell(row, instrumentColumn), cell(row, nameColumn), cell(other, stockName)].filter(Boolean),
+          tickers: [cell(row, tickerColumn), cell(other, stockTicker)].filter(Boolean),
+        }),
+      )
+    }
+    return fundCache.get(row)
+  }
+  const isEtf = (row) => Boolean(fundOf(row)) || words(cell(row, subAssetColumn)).includes('etf')
+  // Parts d'un ETF selon la composition de son indice, ou null (pas un ETF connu, composition pas encore chargée)
+  const exposureParts = (row, dimension, label) => {
+    const list = exposuresOf(fundOf(row), dimension)
+    return list ? list.map(([name, weight]) => [label(name), weight]) : null
+  }
+  // Secteur et Localisation sans colonne : les ETF ventilés suffisent à faire l'anneau
+  for (const key of ['sector', 'area']) {
+    if (getters[key] || !scoped.some((row) => exposuresOf(fundOf(row), key))) continue
+    getters[key] = () => ''
+    const attr = ATTRIBUTES.find((item) => item.key === key)
+    skipped.splice(skipped.findIndex((item) => item.title === attr.title), 1)
+  }
   if (instrumentColumn) used.push(t('strategy.used.column', { title: t('strategy.instrument'), column: sheetName(portfolio, instrumentColumn) }))
   else skipped.push({ title: t('strategy.rings.instruments'), tried: INSTRUMENT_NAMES[0] })
   if (envelopeColumn) used.push(t('strategy.used.column', { title: t('strategy.envelope'), column: sheetName(portfolio, envelopeColumn) }))
@@ -377,12 +435,21 @@ export function buildStrategy(portfolio, stock = null, scope = undefined) {
   // « cto » -> « CTO » : les noms d'enveloppe courts sont des sigles
   const envelopeName = (text) => (String(text).trim().length <= 4 ? String(text).trim().toUpperCase() : capitalize(text))
 
+  // Valeur de chaque anneau : un nom, ou des parts [[nom, part]] pour un ETF ventilé
+  const innerOf = {
+    sector: (row) => exposureParts(row, 'sector', sectorLabel) ?? sectorLabel(getters.sector(row)),
+    area: (row) => exposureParts(row, 'area', areaLabel) ?? areaLabel(getters.area(row)),
+    exchange: (row) => getters.exchange(row), // un ETF a sa propre place de cotation
+  }
+  // Moat, Note S&P, Business : un indice n'en a pas, l'ETF forme la catégorie « ETF indiciel » (sauf valeur dans la feuille)
+  const ownOrEtf = (key) => (row) => getters[key](row) || (isEtf(row) ? t('strategy.funds.category') : '')
+
   /**
    * @typedef {object} RingDef un anneau : la catégorie au centre (inner), son détail autour (outer)
    * @property {string} key
    * @property {string} title
    * @property {string} [innerTitle] nom de l'anneau intérieur, s'il diffère du titre
-   * @property {(row: object) => string} inner
+   * @property {(row: object) => (string | Array<[string, number]>)} inner
    * @property {((row: object) => string) | null} outer
    * @property {string} detailTitle
    * @property {(text: string) => string} labelOf
@@ -393,7 +460,7 @@ export function buildStrategy(portfolio, stock = null, scope = undefined) {
   const defs = ATTRIBUTES.filter((attr) => getters[attr.key]).map((attr) => ({
     key: attr.key,
     title: attr.title,
-    inner: getters[attr.key],
+    inner: innerOf[attr.key] ?? ownOrEtf(attr.key),
     outer: instrumentOf,
     detailTitle: instrumentOf ? t('strategy.instrument') : '',
     labelOf: attr.key === 'rating' ? ratingLabel : capitalize,
@@ -467,6 +534,32 @@ export function buildStrategy(portfolio, stock = null, scope = undefined) {
     }
   })
 
+  // Ventilation des ETF : indices utilisés, compositions pas encore chargées, ETF qu'aucun indice connu ne décrit
+  const fundsUsed = new Map()
+  const waiting = new Map()
+  const unknownEtfs = new Set()
+  for (const row of scoped) {
+    const fund = fundOf(row)
+    const name = cell(row, instrumentColumn) || cell(row, nameColumn) || cell(row, tickerColumn)
+    if (fund) {
+      const target = exposuresOf(fund, 'area') || exposuresOf(fund, 'sector') ? fundsUsed : waiting
+      const entry = target.get(fund.key) ?? { fund, names: new Set() }
+      entry.names.add(name)
+      target.set(fund.key, entry)
+    } else if (isEtf(row)) {
+      unknownEtfs.add(name)
+    }
+  }
+  const namesOf = (entries) => [...entries.values()].map((entry) => [...entry.names].join(', '))
+  if (fundsUsed.size) {
+    const list = [...fundsUsed.values()].map(({ fund, names }) =>
+      t('strategy.funds.item', { names: [...names].join(', '), index: fund.index, date: fund.as_of ? formatDateLong(fund.as_of) : '–' }),
+    )
+    notes.push(t('strategy.funds.used', { list: list.join(' ; ') }))
+  }
+  if (waiting.size) notes.push(t('strategy.funds.notLoaded', { list: namesOf(waiting).join(', ') }))
+  if (unknownEtfs.size) notes.push(t('strategy.funds.unknown', { list: [...unknownEtfs].join(', ') }))
+
   if (join) {
     const matched = rows.filter((row) => join.lookup.has(lower(row[join.column]))).length
     notes.push(t('strategy.notes.joined', { column: sheetName(portfolio, join.column), matched, total: rows.length }))
@@ -484,10 +577,14 @@ export function buildStrategy(portfolio, stock = null, scope = undefined) {
     scope: current,
     scopeLabel: scopes.find((s) => s.value === current)?.label ?? '',
     charts,
-    // Carte du monde (colonne Area) : null sans cette colonne
-    map: getters.area ? buildWorldMap(scoped, cols.value, getters.area, instrumentOf) : null,
+    // Carte du monde (colonne Area, ETF ventilés) : null sans cette colonne ni ETF ventilé
+    map: getters.area
+      ? buildWorldMap(scoped, cols.value, (row) => exposuresOf(fundOf(row), 'area') ?? getters.area(row), instrumentOf)
+      : null,
     skipped,
     usedColumns: used,
     notes,
+    // Des ETF attendent la composition de leur indice : la page met en avant « Mettre à jour les ETF »
+    fundsWaiting: waiting.size > 0,
   }
 }

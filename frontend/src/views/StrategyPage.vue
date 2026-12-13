@@ -4,6 +4,8 @@
   (secteur, moat, localisation, note S&P, business, place de cotation, instruments).
   Tables lues : portfolio (obligatoire) et stock (facultative : elle fournit les attributs absents de portfolio).
   Calculs dans lib/strategy.js ; le choix d'enveloppe (PEA et CTO, CTO seul…) filtre toutes les cartes à la fois.
+  ETF : composition des indices connus (GET /api/funds/, lib/funds.js), ventilée par pays et par secteur ; le bouton
+  « Mettre à jour les ETF », à côté du choix d'enveloppe, la relit chez iShares (POST /api/funds/refresh/).
 -->
 <template>
   <div>
@@ -24,12 +26,29 @@
       kind="page"
       :loading-text="t('strategyPage.loading')"
     >
-      <!-- Choix de l'enveloppe : filtre tous les anneaux -->
-      <div v-if="model.scopes.length" class="mt-10 max-w-sm">
-        <label for="enveloppe" class="block text-sm font-medium text-ink">{{ t('strategyPage.envelope') }}</label>
-        <AppSelect id="enveloppe" v-model="scope" size="lg" display="block" class="mt-1.5">
-          <option v-for="option in model.scopes" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </AppSelect>
+      <!-- Choix de l'enveloppe (filtre tous les anneaux) et mise à jour de la composition des ETF -->
+      <div class="mt-10 flex flex-wrap items-end gap-x-6 gap-y-4">
+        <div v-if="model.scopes.length" class="w-full max-w-sm">
+          <label for="enveloppe" class="block text-sm font-medium text-ink">{{ t('strategyPage.envelope') }}</label>
+          <AppSelect id="enveloppe" v-model="scope" size="lg" display="block" class="mt-1.5">
+            <option v-for="option in model.scopes" :key="option.value" :value="option.value">{{ option.label }}</option>
+          </AppSelect>
+        </div>
+        <div data-testid="strategy-funds">
+          <AppButton
+            :variant="model.fundsWaiting ? 'primary' : 'secondary'"
+            :disabled="refreshing"
+            :aria-busy="refreshing"
+            @click="refreshEtf"
+          >
+            {{ refreshing ? t('strategyPage.funds.refreshing') : t('strategyPage.funds.refresh') }}
+          </AppButton>
+        </div>
+        <p class="w-full max-w-3xl text-sm text-ink-3" aria-live="polite">
+          {{ fundsAsOf ? t('strategyPage.funds.asOf', { date: formatDateLong(fundsAsOf) }) : t('strategyPage.funds.none') }}
+          {{ t('strategyPage.funds.help') }}
+          <span v-if="fundsError" class="block text-danger" role="alert">{{ fundsError }}</span>
+        </p>
       </div>
 
       <!-- Carte du monde en premier : pays de la colonne Area, même choix d'enveloppe que les anneaux -->
@@ -73,7 +92,10 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import AppSelect from '../components/ui/AppSelect.vue'
-import { computed, ref } from 'vue'
+import AppButton from '../components/ui/AppButton.vue'
+import { computed, onMounted, ref } from 'vue'
+import { apiMessage, getFunds, refreshFunds } from '../lib/api.js'
+import { formatDateLong } from '../lib/format.js'
 import PageState from '../components/PageState.vue'
 import StrategyCard from '../components/charts/StrategyCard.vue'
 import WorldMapCard from '../components/charts/WorldMapCard.vue'
@@ -84,6 +106,7 @@ import { buildStrategy } from '../lib/strategy.js'
 const { t } = useI18n()
 
 const scopeChoice = ref(undefined) // undefined = choix par défaut (PEA et CTO s'ils existent)
+const funds = ref([]) // GET /api/funds/ : indices connus et leur composition
 
 // stock est facultative (une table absente n'empêche pas la page de s'afficher), mais la page attend sa réponse
 // pour ne pas afficher un instant des anneaux sans secteur
@@ -91,8 +114,39 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
   required: ['portfolio'],
   optional: ['stock'],
   waitOptional: true,
-  build: ({ portfolio, stock }) => buildStrategy(portfolio, stock, scopeChoice.value),
+  build: ({ portfolio, stock }) => buildStrategy(portfolio, stock, scopeChoice.value, funds.value),
 })
+
+// Composition des indices suivis par les ETF : lue à l'ouverture, relue chez iShares par le bouton. Sans elle (erreur,
+// rien encore en base), les ETF restent en « Non renseigné » pour le pays et le secteur, la page s'affiche quand même.
+async function loadFunds() {
+  try {
+    funds.value = (await getFunds()).funds ?? []
+  } catch {
+    funds.value = []
+  }
+}
+onMounted(loadFunds)
+
+const refreshing = ref(false)
+const fundsError = ref('')
+async function refreshEtf() {
+  refreshing.value = true
+  fundsError.value = ''
+  try {
+    const body = await refreshFunds()
+    funds.value = body.funds ?? funds.value
+    if (body.error) fundsError.value = apiMessage(body.error, {}, body.error)
+  } catch (err) {
+    fundsError.value = err.message
+  } finally {
+    refreshing.value = false
+  }
+}
+// Date de la composition la plus récente en base
+const fundsAsOf = computed(() =>
+  funds.value.map((fund) => fund.as_of).filter(Boolean).sort().at(-1) ?? '',
+)
 const { portfolio } = tables
 
 const subtitle = computed(

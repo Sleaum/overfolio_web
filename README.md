@@ -89,6 +89,14 @@ overfolio/
 │   │   ├── views.py, urls.py       # GET /api/fx/currencies/ (devises proposées dans l'en-tête, dernier taux)
 │   │   ├── admin.py, tests.py
 │   │   └── migrations/
+│   ├── funds/                      # app : composition des ETF indiciels, par pays et par secteur (voir « Strategy »)
+│   │   ├── catalog.py              # indices connus (MSCI World, S&P 500, ACWI, Emerging Markets, Europe, CAC 40) : ETF iShares lu, noms et tickers
+│   │   ├── ishares.py              # lecture du fichier des positions iShares (latest-holdings.csv), parts par pays et par secteur
+│   │   ├── models.py               # Fund (indice, date de la composition), FundExposure (pays ou secteur, part)
+│   │   ├── views.py, urls.py       # GET /api/funds/, POST /api/funds/refresh/ (bouton « Mettre à jour les ETF »)
+│   │   ├── management/commands/update_funds.py   # relit toutes les compositions (cron facultatif)
+│   │   ├── tests.py
+│   │   └── migrations/
 │   ├── benchmarks/                 # app : cours des ETF de comparaison de la page Performance (voir « Performance »)
 │   │   ├── yahoo.py                # ETF proposés (BENCHMARKS), téléchargement chez Yahoo Finance : tout l'historique ou 3 derniers mois
 │   │   ├── models.py               # BenchmarkPrice (symbole, jour, cours ajusté, devise)
@@ -185,6 +193,7 @@ overfolio/
 │           ├── aggregate.js, dates.js, format.js   # calculs ; nombres, dates et noms de pays dans la langue active
 │           ├── types.js            # types partagés en JSDoc (Table, Row, TooltipRow), vérifiés au build, sans code
 │           ├── theme.js            # SOURCE UNIQUE des couleurs (clair et sombre)
+│           ├── funds.js            # ETF de Strategy : reconnaître l'indice suivi, noms des secteurs (GICS) et des pays dans la langue du site
 │           ├── countries.js        # pays de la carte du monde (Strategy) : écritures de la colonne Area, centres
 │           ├── preferences.js      # préférences gardées par le navigateur : thème, langue, devise, périodes de Volatility et de Snapshot, réglages de la simulation et de ses méthodes, frontière avec un actif diversifiant (Volatility), brut / net, taux sans risque, ETF de comparaison et actifs pris en compte de Performance, Privacy
 │           ├── amounts.js          # bouton Brut / Net de Charts : montants bruts, nets ou dettes seules
@@ -1026,6 +1035,7 @@ sequenceDiagram
 | `googlesheet` | Accès à la feuille (lien public, compte Google ou fichier Excel importé), configuration par propriétaire, copie brute des onglets en base, colonnes connues (`schema.py`). Liste et synchronisation des onglets (`/api/data/`, `/api/data/sync/`, `/api/data/<onglet>/sync/`), `/api/sheet-config/` |
 | `wealth` | Ce que le site calcule à partir de cette copie : devises (taux BCE), devise d'affichage, mois prochain de `history`, total du jour de `portfolio`. Lecture d'un onglet (`GET /api/data/<onglet>/`) |
 | `fx` | Taux de l'euro publiés par la BCE, sans rien savoir de la feuille |
+| `funds` | Composition des indices suivis par les ETF (pays, secteurs), lue chez iShares (`/api/funds/`). Données publiques, communes à tous. Ne sait rien de la feuille |
 | `benchmarks` | Cours des ETF de comparaison de la page Performance (Yahoo Finance), convertis avec les taux de `fx` (`/api/benchmarks/`). Ne sait rien de la feuille |
 | `billing` | Abonnement Stripe : session de paiement, portail client, webhook (`/api/billing/`). Lu par `core/access.py` pour le niveau d'un compte ; n'importe ni `googlesheet` ni `wealth` |
 | `ownerpanel` | Page Admin du propriétaire, lecture seule (`/api/owner/`) : lit `accounts`, `billing` et les sessions ; n'écrit rien |
@@ -1073,6 +1083,8 @@ La base n'est **jamais mise à jour automatiquement**. Pour une mise à jour ré
 | GET | `/api/demo/` | Feuilles de démo (membres compris) : `{ profiles: [{ id, group, highlight, months, tabs, date, assets, liabilities, net, lines, allocation: [{ asset, amount }] }] }`, montants en euros du dernier relevé, types d'actifs du plus gros au plus petit. `highlight` : page de Charts conseillée (`/charts/<highlight>`) |
 | GET | `/api/demo/<profil>/data/<onglet>/?currency=THB&projection=1` | Comme `/api/data/<onglet>/` (mêmes paramètres, même réponse), sur la feuille de démo du profil (membres compris). Les tables du profil sont écrites à la première demande du mois. 404 `demo_not_found` (profil inconnu), 404 `table_not_found` (onglet absent, comme `stock`) |
 | GET | `/api/benchmarks/?ids=sp500,cac40&currency=EUR&from=2025-12-31` | Cours ajustés (dividendes réinvestis) des ETF de comparaison de la page Performance, convertis dans `currency` avec les taux BCE, depuis `from` (10 jours avant, pour le cours du premier relevé) : `{ currency, available: [{ id, symbol, name }], series: [{ id, symbol, name, points: [[jour, cours]] }], error }`. Cours relus chez Yahoo au passage, au plus une fois par heure par ETF ; `error` (`benchmarks_unreachable`, `benchmarks_invalid`) : les cours en base servent. 400 `invalid_benchmark`, `invalid_benchmark_currency`, `invalid_benchmark_date`. Ouverte aux membres (Charts en démo). Communs à tous |
+| GET | `/api/funds/` | Indices connus (`key`, `index`, `names`, `tickers`, `exclude`) et leur composition en base : `exposures.area` et `exposures.sector` (`[[nom, part]]`, parts de 0 à 1), `as_of` (date de la composition chez iShares), `source`. Compte connecté, membres compris (Strategy en démo) |
+| POST | `/api/funds/refresh/` | Relit chaque composition chez iShares (au plus une fois toutes les 10 minutes par indice), puis même réponse que `GET`, avec `error` (`funds_unreachable`, `funds_invalid` ou vide) et `errors` par indice. La composition déjà en base reste en cas d'erreur |
 | GET | `/api/fx/currencies/` | Devises proposées dans le menu du compte : `{ date, currencies: [{ code, rate }] }`, l'euro puis celles cotées par la BCE le dernier jour publié, avec ce taux (unités pour 1 EUR). Communes à tous |
 | GET, POST | `/api/data/history-copy/` | Relevé du mois (GoogleSheet > Monthly copy) : `portfolio` recopié à la fin de `history` dans la feuille Google, sans la colonne A, en valeurs seulement. GET : aperçu, rien d'écrit (`rows`, `columns`, `source_range`, `target_row`, `dates`, `duplicates`, `mismatches`). POST `{rows, confirm_duplicate}` : copie, puis `history` actualisée sur le site si elle est dans la liste des onglets (`synced`). 400 `history_copy_google_only` (lien public ou fichier Excel : pas d'écriture possible), `history_copy_no_rows`, `history_copy_no_columns` ; 409 `history_copy_duplicate` (relevé déjà là à la même date, sans confirmation), `history_copy_changed` (portfolio a changé depuis l'aperçu) ; 429 `history_copy_running`. Ouverte aux membres |
 | POST | `/api/data/sync/` | Relit tous les onglets de la liste et met la base à jour. Un onglet en erreur garde ses anciennes données s'il vient du même document. Les tables d'un **autre document** (feuille changée sur la page GoogleSheet), ou d'origine inconnue et non relues, sont retirées et listées dans `removed`. 502 si aucun onglet n'a pu être enregistré. Rien n'est retiré si le document ne s'ouvre pas. `fx` : taux BCE mis à jour et devises recalculées (`rates_latest`, `error` : `fx_unreachable` ou `fx_invalid`, `tables`) |
@@ -1236,6 +1248,21 @@ erDiagram
     numeric rate "unités pour 1 EUR"
     varchar source "ECB"
   }
+  funds_fund {
+    bigint id PK
+    varchar key "indice du catalogue, unique"
+    varchar source "ETF iShares lu"
+    date as_of "date de la composition"
+    int holdings "actions lues"
+    timestamptz updated_at
+  }
+  funds_fundexposure {
+    bigint id PK
+    bigint fund_id FK
+    varchar dimension "area ou sector"
+    varchar name "pays ou secteur (anglais, iShares)"
+    float weight "part de 0 à 1"
+  }
   benchmarks_benchmarkprice {
     bigint id PK
     varchar symbol "symbole Yahoo, unique avec date"
@@ -1267,6 +1294,8 @@ Le schéma ne montre que les tables du projet ; Django ajoute les siennes (sessi
 | `accounts_accesslog` | `AccessLog` | Historique des droits : action, origine (commande, migration, connexion), note, date. L'adresse est effacée quand le compte est supprimé |
 | `billing_subscription` | `Subscription` | Abonnement Stripe d'un compte : identifiants du client et de l'abonnement, statut, période, essai. Créée à la première session de paiement, puis **écrite seulement par le webhook**, d'après l'abonnement relu chez Stripe. Aucune donnée de carte |
 | `billing_stripeevent` | `StripeEvent` | Événements Stripe déjà traités : un événement renvoyé n'est appliqué qu'une fois |
+| `funds_fund` | `Fund` | Indice suivi par des ETF (MSCI World, S&P 500…) : ETF iShares lu, date de sa composition, nombre d'actions. Données publiques, communes à tout le site |
+| `funds_fundexposure` | `FundExposure` | Part d'un pays (`area`) ou d'un secteur (`sector`) dans un indice, actions seules, ramenées à 100 % (unique par indice, dimension et nom) |
 | `benchmarks_benchmarkprice` | `BenchmarkPrice` | Cours de clôture ajusté (dividendes réinvestis) des ETF de comparaison de Performance : une ligne par jour de bourse et par symbole (unique), dans la devise de cotation. Communs à tous |
 | `fx_exchangerate` | `ExchangeRate` | Taux de référence de l'euro publiés par la BCE : une ligne par jour de cotation et par devise (unique), taux = unités de la devise pour 1 EUR. Communs à tous |
 | `auth_user` | `User` (Django) | Comptes Django : l'administrateur (`createsuperuser`) et un utilisateur par compte Google connecté (`google-<sub>`, sans mot de passe) |
@@ -1703,6 +1732,19 @@ La page `/charts/strategy` reprend la page « Strategy » de Looker Studio : une
 - **Noms sur les anneaux.** Comme sur la page Envelopes, chaque catégorie a son nom au centre, et chaque détail assez large pour être lisible a le sien sur l'anneau extérieur (`withLabels` de `lib/charts/sunburst.js`). Les autres se lisent au survol, dans la légende et dans la vue Tableau.
 - Pour accepter un autre nom de colonne, l'ajouter dans la liste `ATTRIBUTES` de `strategy.js`.
 
+#### ETF : répartis selon la composition de leur indice
+
+Un ETF n'a ni secteur, ni pays, ni moat à lui : sans rien de plus, il tombait en « Non renseigné » sur tous les anneaux. Les ETF et les actions restent ensemble, mais un ETF qui suit un **indice connu** est réparti selon la composition de cet indice :
+
+- **Secteur, Localisation, carte du monde** : le montant de l'ETF est réparti entre les pays et les secteurs de l'indice. Un MSCI World de 10 000 € ajoute ainsi environ 7 000 € aux États-Unis et 2 500 € aux technologies de l'information ; sur l'anneau extérieur et au survol de la carte, cette part porte le nom de l'ETF. Les secteurs GICS et les pays sont écrits dans la langue du site et se regroupent avec ceux de ta feuille (`Technologie` et `Information Technology`, `usa` et `United States` : `sectorLabel` et `areaLabel` de `lib/funds.js`).
+- **Moat, Note S&P, Business** : un indice n'en a pas ; les ETF forment la catégorie « ETF indiciel » (sauf si ta feuille leur donne une valeur). **Place de cotation** : celle de l'ETF (son ticker), pas celle des sociétés.
+- **Indices connus** (`backend/funds/catalog.py`) : MSCI World, S&P 500, MSCI ACWI (aussi pour le FTSE All-World), MSCI Emerging Markets, MSCI Europe (aussi pour le Stoxx Europe 600) et CAC 40 (approché par MSCI France, presque les mêmes sociétés). Le Nasdaq 100 n'y est pas encore : iShares n'a pas d'ETF américain qui le suive.
+- **Reconnaître l'indice d'une ligne** (`lib/funds.js`) : la colonne facultative **`Index`** (ou `Indice`, `Benchmark`) dans `portfolio` ou `stock`, qui l'emporte ; sinon l'`Instrument` ou le `Name` qui contient un nom de l'indice (`msci world`, `s&p 500`, `cac 40`…, sans accents ni ponctuation), mais pas une variante (`small`, `value`, `momentum`… : MSCI World Small Cap n'est pas le MSCI World) ; sinon un ticker connu (`CW8`, `EWLD`, `PE500`, `PAEEM`, `C40`… : l'`Instrument` entier, ou un mot du `Ticker`, `EPA:CW8`).
+- **Où la composition est prise** : dans le fichier des positions d'un ETF iShares américain qui réplique l'indice (`https://www.ishares.com/us/products/<numéro>/x/latest-holdings.csv`, public, sans clé, mis à jour chaque jour de bourse par BlackRock). Seules les actions sont gardées (liquidités, futures et change écartés), ramenées à 100 % par pays (`Location`) et par secteur (`Sector`) ; rien des positions elles-mêmes n'est gardé. Gardée en base (`funds_fund`, `funds_fundexposure`), commune à tout le site.
+- **Mise à jour** : le bouton **« Mettre à jour les ETF »**, en haut de la page à côté du menu « Enveloppe » (en bleu tant qu'un ETF de ta feuille attend sa composition), relit tous les indices (au plus une fois toutes les 10 minutes par indice). Sous le bouton, la date de la composition la plus récente. Une composition bouge peu : une fois par mois suffit, par exemple en cron : `0 7 1 * * cd ~/overfolio_web && docker compose exec -T backend python manage.py update_funds` (`--force` : même si elle vient d'être lue). iShares injoignable : la composition déjà en base reste, la page le dit. `FUNDS_FETCH=False` (.env) coupe tout téléchargement.
+- **Notes en bas de la page** : les ETF répartis et la date de la composition de leur indice, ceux dont la composition n'est pas encore chargée, et les ETF (sous-type `etf`) qu'aucun indice connu ne décrit, avec la colonne `Index` à remplir.
+- **Ajouter un indice** : trouver un ETF iShares américain qui le suit, recopier son numéro (adresse `ishares.com/us/products/<numéro>/…`) dans `FUNDS` de `catalog.py`, avec ses noms et les tickers sous lesquels on le trouve en Europe, puis « Mettre à jour les ETF ».
+
 ### Le PDF
 
 « **Tout le site en PDF** », dans le menu du compte, fabrique un PDF de **tout le site** : une page web = une page PDF, à sa taille réelle, sans découpage en A4. Tout est dans `frontend/src/lib/pdfExport.js` :
@@ -2050,6 +2092,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `aggregate.test.js` | `lib/aggregate.js` | Montant vide ou illisible compté pour 0, colonnes cherchées sous leur nom canonique, message des colonnes manquantes, groupes négatifs écartés |
 | `dates.test.js` | `lib/dates.js` | Dates ISO, numéros de série Google Sheets (page GoogleSheet), dates impossibles |
 | `benchmarks.test.js` | `lib/benchmarks.js` | ETF de comparaison : choix enregistré (inconnus et doublons écartés, MSCI World par défaut), dernier cours connu à chaque relevé, ETF plus récent que la période, aucun cours |
+| `funds.test.js` | `lib/funds.js`, `lib/strategy.js` | ETF de Strategy : indice reconnu par le nom (pas une variante), le ticker ou la colonne Index ; secteurs et pays dans la langue du site, regroupés avec ceux de la feuille ; MSCI World réparti par pays, secteur et sur la carte ; « ETF indiciel » sur Moat ; composition pas encore chargée signalée |
 | `returns.test.js` | `lib/returns.js` | Page Performance : patrimoine net de `history` (objectifs écartés, dernier relevé du mois, positions actuelles à leur date, paires type - sous-type et paire écartée), versements de `inout`, mensualité de prêt (intérêts = coût), début de période, XIRR, TWR indépendant des versements, Dietz modifiée, perte maximale et retour au sommet, volatilité et Sharpe à partir de 6 rendements, années incomplètes |
 | `memberPages.test.js` | `App.vue`, routeur, rubrique GoogleSheet | **Contrat des droits** : le site entier est monté (happy-dom, `@vue/test-utils`) avec un compte membre et un faux serveur ; GoogleSheet (Connection, Tutorial, Demo) et `/abonnement` s'ouvrent sans renvoi, et chaque requête est une route « member » de `backend/core/member_routes.json`. Sauté dans l'image Docker du frontend (fichier hors contexte) |
 | `language.test.js` | `lib/language.js` | Langue du profil d'un compte connecté appliquée, vide = langue du navigateur, profil du site ignoré pour un visiteur, langue inconnue refusée |
