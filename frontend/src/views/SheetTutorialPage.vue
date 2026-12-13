@@ -3,7 +3,7 @@
   brancher. Cinq étapes : copier la feuille modèle (bouton « Copier le modèle », lien SHEET_TEMPLATE_URL du serveur
   reçu par /api/auth/me/, ouvert sur le compte Google connecté à Overfolio ; sans modèle, créer une feuille vierge), remplir les onglets (un bloc par onglet : à quoi il sert, colonnes
   indispensables et facultatives, exemple de lignes, explication des colonnes), règles d'écriture, brancher la feuille
-  (lien vers Connection), chaque mois. Onglets, colonnes et exemples : lib/sheetTutorial.js. Aucun appel à l'API.
+  (lien vers Connection, avec la capture de l'écran de Google où cocher l'accès aux fichiers Drive), chaque mois. Onglets, colonnes et exemples : lib/sheetTutorial.js. Aucun appel à l'API.
 -->
 <template>
   <div>
@@ -140,6 +140,20 @@
       <ol class="mt-4 list-decimal space-y-2 pl-5 text-ink-2">
         <li v-for="(line, index) in tList('sheetTutorial.steps.connect.items')" :key="index">{{ line }}</li>
       </ol>
+      <!-- Écran de Google (mode 2) : la case des fichiers Drive est à cocher, sinon l'accès est refusé (google_drive_denied).
+           Capture sans adresse réelle : public/tutorial/google-drive-access.png -->
+      <figure class="mt-6" data-testid="tutorial-drive-checkbox">
+        <p class="text-ink-2">{{ t('sheetTutorial.steps.connect.driveCheckbox') }}</p>
+        <img
+          src="/tutorial/google-drive-access.png"
+          :alt="t('sheetTutorial.steps.connect.driveCheckboxAlt')"
+          width="1027"
+          height="667"
+          loading="lazy"
+          class="mt-3 h-auto w-full rounded-lg border border-line"
+        />
+        <figcaption class="mt-2 text-sm text-ink-3">{{ t('sheetTutorial.steps.connect.driveCheckboxCaption') }}</figcaption>
+      </figure>
       <AppButton class="mt-6" :to="SHEET_PATH" data-testid="tutorial-open-connection">
         {{ t('sheetTutorial.openConnection', { menu: MENU_NAMES.connection }) }}
       </AppButton>
