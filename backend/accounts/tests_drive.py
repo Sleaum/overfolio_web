@@ -119,10 +119,20 @@ class DriveAuthorizationTests(AccountBase):
         self.assertFalse(GoogleAccount.objects.get().drive_refresh_token)
 
     def test_unticked_drive_permission(self):
+        """Case décochée : erreur, et l'accès donné à Overfolio est retiré chez Google pour que la case revienne."""
         alice = self.sign_in()
-        _, response = self.authorize(alice, scope="openid https://www.googleapis.com/auth/userinfo.email")
+        with mock.patch("accounts.drive.requests.post") as post:
+            _, response = self.authorize(alice, scope="openid https://www.googleapis.com/auth/userinfo.email")
         self.assertEqual(response["Location"], "/sheet?google_error=google_drive_denied")
         self.assertFalse(GoogleAccount.objects.get().drive_refresh_token)
+        post.assert_called_once_with(drive.REVOKE_URI, data={"token": REFRESH}, timeout=10)
+        self.assertEqual(alice.get("/api/auth/me/").json()["authenticated"], True)  # toujours connecté sur Overfolio
+
+    def test_unticked_drive_permission_when_google_does_not_answer(self):
+        alice = self.sign_in()
+        with mock.patch("accounts.drive.requests.post", side_effect=OSError("injoignable")):
+            _, response = self.authorize(alice, scope="openid https://www.googleapis.com/auth/userinfo.email")
+        self.assertEqual(response["Location"], "/sheet?google_error=google_drive_denied")
 
     def test_missing_refresh_token(self):
         alice = self.sign_in()
