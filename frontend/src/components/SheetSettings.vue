@@ -170,9 +170,28 @@
         <p v-if="excelNotice" class="mt-3 text-sm font-medium text-success" role="status">{{ excelNotice }}</p>
       </section>
 
-      <div v-if="saveError" role="alert" class="mt-6 rounded-lg border border-danger-line bg-danger-wash p-4">
-        <p class="font-semibold text-danger">{{ t('sheetSettings.saveFailed') }}</p>
-        <p class="mt-1 text-ink">{{ saveError }}</p>
+      <div v-if="saveError" role="alert" class="mt-6 flex flex-col gap-4 rounded-lg border border-danger-line bg-danger-wash p-4 sm:flex-row sm:items-start">
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold text-danger">{{ t('sheetSettings.saveFailed') }}</p>
+          <p class="mt-1 text-ink">{{ saveError }}</p>
+        </div>
+        <!-- Case des fichiers Drive décochée chez Google : la capture du Tutorial montre où cocher (agrandie au clic) -->
+        <a
+          v-if="driveDenied"
+          href="/tutorial/google-drive-access.png"
+          target="_blank"
+          rel="noopener"
+          class="block shrink-0 sm:w-72"
+          data-testid="drive-denied-image"
+        >
+          <img
+            src="/tutorial/google-drive-access.png"
+            :alt="t('sheetTutorial.steps.connect.driveCheckboxAlt')"
+            width="1027"
+            height="667"
+            class="h-auto w-full rounded-md border border-line"
+          />
+        </a>
       </div>
 
       <div v-if="method === 'public_link'" class="mt-6 flex flex-wrap items-center gap-3">
@@ -349,6 +368,8 @@ async function clearConfig() {
 
 // ---------- Mode compte Google ----------
 const picking = ref(false)
+// Retour de Google sans l'accès aux fichiers Drive (google_drive_denied) : l'encadré d'erreur montre la case à cocher
+const driveDenied = computed(() => Boolean(saveError.value) && saveError.value === apiMessage('google_drive_denied'))
 const googleNotice = ref('')
 
 // Retour de Google (?google=connected ou ?google_error=<code>) ou lien vers le mode compte Google (?mode=google)
