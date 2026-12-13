@@ -8,11 +8,14 @@ un jeton d'accès de courte durée (picker_token).
 
 Réglages du .env, en plus de ceux de la connexion (accounts/google.py) :
   GOOGLE_PICKER_API_KEY        clé API (Google Cloud, limitée à l'API Google Picker et à ton domaine)
-  GOOGLE_CLOUD_PROJECT_NUMBER  numéro du projet Google Cloud (appId du Picker)
+  GOOGLE_CLOUD_PROJECT_NUMBER  numéro du projet Google Cloud (appId du Picker), seulement si GOOGLE_OAUTH_CLIENT_ID
+                               ne le donne pas : un identifiant de client OAuth commence par ce numéro
+                               (« 123456789012-abc….apps.googleusercontent.com »), qui est alors toujours pris
   FIELD_ENCRYPTION_KEY         clé Fernet (python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
 """
 import logging
 import os
+import re
 
 import requests
 from django.utils import timezone
@@ -39,10 +42,22 @@ class DriveError(Exception):
         self.status = status
 
 
+def client_project_number() -> str:
+    """Numéro du projet du client OAuth : le début de GOOGLE_OAUTH_CLIENT_ID (« 123456789012-… »), ou ""."""
+    match = re.match(r"^(\d+)-", google.settings_values()["client_id"])
+    return match.group(1) if match else ""
+
+
 def settings_values():
+    """
+    `app_id` du sélecteur : le numéro du projet du client OAuth. Choisir un fichier dans le sélecteur n'accorde l'accès
+    à ce fichier (drive.file) qu'au projet nommé par l'appId : un autre numéro (projet de la clé API, ID du projet…)
+    donne une feuille enregistrée mais illisible (google_sheet_not_granted). Pris dans l'identifiant du client OAuth
+    quand il le contient, sinon dans GOOGLE_CLOUD_PROJECT_NUMBER (écart signalé au démarrage : overfolio.W005).
+    """
     return {
         "api_key": os.getenv("GOOGLE_PICKER_API_KEY", "").strip(),
-        "app_id": os.getenv("GOOGLE_CLOUD_PROJECT_NUMBER", "").strip(),
+        "app_id": client_project_number() or os.getenv("GOOGLE_CLOUD_PROJECT_NUMBER", "").strip(),
     }
 
 

@@ -2,6 +2,7 @@ import datetime
 import io
 import logging
 import re
+import time
 import zipfile
 from contextlib import contextmanager
 from typing import Any, List, Optional, Tuple
@@ -376,6 +377,10 @@ def open_google_account_spreadsheet(owner, sheet_id: str, forget_unreadable: boo
             )
 
 
+# Second essai de verify_google_sheet : l'accès donné par le sélecteur peut mettre un instant à être vu par l'API
+VERIFY_RETRY_SECONDS = 2
+
+
 class GoogleSheetNotGranted(SheetError):
     status = 409
 
@@ -383,25 +388,36 @@ class GoogleSheetNotGranted(SheetError):
 def verify_google_sheet(owner, sheet_id: str) -> None:
     """
     Juste après le sélecteur de Google : la feuille choisie s'ouvre-t-elle avec l'accès accordé ? Choisir un fichier
-    dans le sélecteur donne à Overfolio l'accès à ce fichier, si GOOGLE_CLOUD_PROJECT_NUMBER est bien le numéro du
-    projet du client OAuth. Sinon la feuille serait enregistrée mais illisible : refusée tout de suite
+    dans le sélecteur donne à Overfolio l'accès à ce fichier, si son appId est le numéro du projet du client OAuth
+    (accounts/drive.py, settings_values). Un second essai après VERIFY_RETRY_SECONDS. Sinon la feuille serait
+    enregistrée mais illisible : refusée tout de suite
     (google_sheet_not_granted), la feuille déjà enregistrée est gardée. Google injoignable : pas de verdict, la feuille
     est enregistrée.
     """
-    try:
-        open_google_account_spreadsheet(owner, sheet_id, forget_unreadable=False)
-    except SheetNotFound:
+    from accounts import drive  # import différé
+
+    for attempt in range(2):
+        try:
+            open_google_account_spreadsheet(owner, sheet_id, forget_unreadable=False)
+            return
+        except SheetNotFound:
+            if attempt == 0:
+                time.sleep(VERIFY_RETRY_SECONDS)  # accès au fichier pas encore visible chez Google : un second essai
+                continue
+        except SheetAPIError:
+            return  # Google injoignable ou en erreur passagère : la lecture suivante le dira
         logger.warning(
-            "Feuille illisible juste après le sélecteur de Google : vérifie GOOGLE_CLOUD_PROJECT_NUMBER (numéro du "
-            "projet du client OAuth) et la Google Sheets API"
+            "Feuille illisible juste après le sélecteur de Google (appId du sélecteur : %s, projet du client OAuth : %s) : "
+            "le sélecteur doit utiliser le numéro du projet du client OAuth ; Google Sheets API et Google Drive API "
+            "activées dans ce projet",
+            drive.settings_values()["app_id"] or "?",
+            drive.client_project_number() or "?",
         )
         raise GoogleSheetNotGranted(
             "Google n'a pas donné à Overfolio l'accès à la feuille choisie. Choisis-la de nouveau ; si ça recommence, "
             "préviens l'administrateur du site.",
             "google_sheet_not_granted",
         )
-    except SheetAPIError:
-        pass  # Google injoignable ou en erreur passagère : la lecture suivante le dira
 
 
 def open_spreadsheet(settings):
