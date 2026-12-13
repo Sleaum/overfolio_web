@@ -6,6 +6,8 @@
   - Tout passe par PUT /api/sheet-config/tabs/, qui n'enregistre que la liste : le formulaire de connexion n'est pas touché.
   - Onglets du document lus : la liste ne garde que ceux qui existent dans le document (ceux d'un ancien document
     sont effacés) ; s'il n'en reste aucun, elle prend tous les onglets du document. Enregistrée aussitôt.
+  - Prop `hasDocument` : faux tant qu'aucune feuille n'est choisie (mode « none ») : « Proposer les onglets » est grisé,
+    avec « Choisis d'abord ta feuille (étape 2) » au lieu d'une erreur du serveur.
   - Prop `tabs` : liste enregistrée. Prop `autoload` : lit les onglets du document dès l'affichage (document changé).
   - Événement `saved` avec la configuration renvoyée par le serveur.
 -->
@@ -37,10 +39,11 @@
 
     <!-- Onglets du document, collés au champ : cochés = synchronisés -->
     <div class="mt-4">
-      <AppButton variant="outline" size="sm" :disabled="docLoading" @click="loadDocTabs">
+      <AppButton variant="outline" size="sm" :disabled="docLoading || !hasDocument" @click="loadDocTabs">
         {{ docLoading ? t('syncTabs.loading') : t('syncTabs.suggest') }}
       </AppButton>
-      <p v-if="docError" class="mt-2 text-sm text-danger" role="alert">{{ docError }}</p>
+      <p v-if="!hasDocument" class="mt-2 text-sm text-ink-3" data-testid="sync-tabs-no-document">{{ t('syncTabs.chooseSheetFirst') }}</p>
+      <p v-else-if="docError" class="mt-2 text-sm text-danger" role="alert">{{ docError }}</p>
       <fieldset v-if="docTabs.length" class="mt-3" :disabled="saving">
         <legend class="text-sm font-medium text-ink">{{ t('syncTabs.legend') }}</legend>
         <div class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
@@ -66,6 +69,7 @@ import { getSheetTabs, saveSyncTabs } from '../lib/api.js'
 const props = defineProps({
   tabs: { type: Array, required: true }, // liste enregistrée
   autoload: { type: Boolean, default: false },
+  hasDocument: { type: Boolean, default: true }, // une feuille est choisie (sinon rien à proposer)
 })
 const emit = defineEmits(['saved'])
 
@@ -151,7 +155,7 @@ async function followDocument() {
 }
 
 onMounted(() => {
-  if (props.autoload) loadDocTabs()
+  if (props.autoload && props.hasDocument) loadDocTabs()
 })
 
 // Cocher ou décocher : la liste enregistrée change aussitôt (le dernier onglet ne peut pas être retiré : erreur du serveur)

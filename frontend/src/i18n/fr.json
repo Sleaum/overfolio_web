@@ -1585,6 +1585,7 @@
     "saving": "Enregistrement…",
     "saved": "Liste des onglets enregistrée.",
     "suggest": "Proposer les onglets du document",
+    "chooseSheetFirst": "Choisis d’abord ta feuille, à l’étape 2 « Feuille choisie ».",
     "loading": "Lecture des onglets…",
     "legend": "Onglets du document",
     "instant": "Cocher ou décocher un onglet enregistre la liste aussitôt.",
