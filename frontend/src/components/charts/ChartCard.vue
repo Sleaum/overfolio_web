@@ -10,17 +10,18 @@
         <h2 :id="titleId" class="text-h3 text-ink">{{ spec.title }}</h2>
         <p class="mt-1 text-ink-2">{{ subtitle }}</p>
       </div>
-      <SegmentedControl v-if="status === 'ready'" v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-      <!-- Choix propre au graphique (spec.toggle : Patrimoine par devise, axe depuis 0 ou depuis le minimum), sur sa
-           propre ligne : Graphique / Tableau reste à droite du titre, comme dans les autres cartes -->
-      <div v-if="spec.toggle && status === 'ready'" class="flex w-full items-center gap-2" :data-testid="spec.toggle.testid">
-        <span class="text-sm text-ink-2">{{ spec.toggle.label }}</span>
+      <!-- Choix propre au graphique (spec.toggle : Patrimoine par devise, axe depuis 0 ou depuis le minimum), juste à
+           gauche de Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
+      <div v-if="status === 'ready'" class="flex flex-wrap items-center gap-2">
         <SegmentedControl
+          v-if="spec.toggle"
           :model-value="spec.toggle.value.value"
           :options="spec.toggle.options"
           :label="spec.toggle.label"
+          :data-testid="spec.toggle.testid"
           @update:model-value="spec.toggle.set"
         />
+        <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
       </div>
       <!-- Périodes au choix (graphique de Snapshot, en jours) : pastilles, ajout et retrait -->
       <WindowsPicker

@@ -42,23 +42,18 @@
                 />
               </template>
             </div>
-            <SegmentedControl
-              v-if="status === 'ready'"
-              v-model="view"
-              class="ml-auto"
-              :options="VIEWS"
-              :label="t('chartUi.display')"
-            />
-            <!-- Choix propre au graphique, gardé hors de la page (spec.toggle : valeur en ref, set pour la changer), sur
-                 sa propre ligne : Graphique / Tableau reste en haut à droite, comme sur les autres pages de graphique -->
-            <div v-if="spec.toggle" class="flex w-full items-center gap-2" :data-testid="spec.toggle.testid">
-              <span class="text-sm text-ink-2">{{ spec.toggle.label }}</span>
+            <!-- Choix propre au graphique, gardé hors de la page (spec.toggle : valeur en ref, set pour la changer), juste
+                 à gauche de Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
+            <div class="ml-auto flex flex-wrap items-center gap-2">
               <SegmentedControl
+                v-if="spec.toggle && status === 'ready'"
                 :model-value="spec.toggle.value.value"
                 :options="spec.toggle.options"
                 :label="spec.toggle.label"
+                :data-testid="spec.toggle.testid"
                 @update:model-value="spec.toggle.set"
               />
+              <SegmentedControl v-if="status === 'ready'" v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
             </div>
           </div>
 
