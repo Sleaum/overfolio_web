@@ -857,16 +857,15 @@
       "text": "The standard way: sign in with your Google account, then choose your sheet in Google’s file picker. Overfolio can only access that sheet, which stays private. No sharing needed.",
       "unavailable": "This mode is not set up on this server yet (see the README, “Mode compte Google”). Meanwhile, use the public link.",
       "signInFirst": "Sign in with Google",
-      "authorize": "Allow access to my sheet",
-      "authorizeHelp": "Google will ask you to allow Overfolio for {email}. Overfolio will only be able to read the files you choose next.",
+      "authorizeHelp": "Google first asks for your consent for {email} (tick the Google Drive files box), then the picker opens: Overfolio will only be able to read the sheet you choose there.",
       "choose": "Choose my sheet",
       "change": "Choose another sheet",
       "picking": "Opening the picker…",
       "chosen": "Chosen sheet: “{name}”.",
       "authorizedAs": "Access granted by {email}.",
       "revoke": "Remove access",
-      "confirmRevoke": "Remove Overfolio’s access to your Google sheets? Syncing will stop working: you will need to allow access again, then choose your sheet again.",
-      "revoked": "Access removed. To start again, allow access again, then choose your sheet.",
+      "confirmRevoke": "Remove Overfolio’s access to your Google sheets? Syncing will stop working: you will need to choose your sheet again.",
+      "revoked": "Access removed. To start again, click “Choose my sheet”.",
       "connected": "Access granted. Now choose your sheet.",
       "saved": "Sheet “{name}” saved. Choose your tabs, then click Refresh all.",
       "pickerFailed": "Google’s file picker could not open. Check your connection, then try again."
@@ -2261,12 +2260,12 @@
       },
       "connect": {
         "title": "Connect the sheet",
-        "driveCheckbox": "On the Google screen that opens after “Allow access to my sheet”, tick the Google Drive files box: it starts unticked. Without it, Overfolio cannot read your sheet.",
+        "driveCheckbox": "On the Google screen that opens after “Choose my sheet”, tick the Google Drive files box: it starts unticked. Without it, Overfolio cannot read your sheet.",
         "driveCheckboxAlt": "Google screen “Select what overfolio.duckdns.org can access”, with the Google Drive files box circled in red",
         "driveCheckboxCaption": "The box circled in red must be ticked before you click “Continue”.",
         "items": [
           "Open Connection, in the left menu.",
-          "Choose “2. Select from your Drive” (recommended: your sheet stays private and Overfolio only sees this file), click “Allow access to my sheet”, then “Choose my sheet”. Or “1. Link to your Google Sheet”, if you accept that anyone with the link can see your sheet. Or “3. Select an Excel file on your computer”, if you keep track of your wealth in Excel: pick the file, then “Import”.",
+          "Choose “2. Select from your Drive” (recommended: your sheet stays private and Overfolio only sees this file), click “Choose my sheet”: Google first asks for your consent, then the picker opens. Or “1. Link to your Google Sheet”, if you accept that anyone with the link can see your sheet. Or “3. Select an Excel file on your computer”, if you keep track of your wealth in Excel: pick the file, then “Import”.",
           "Check the tabs to sync (“Suggest the document’s tabs”), then click Refresh all.",
           "Pick each tab in the drop-down menu: you see your rows as Overfolio read them."
         ]
@@ -2732,8 +2731,8 @@
     "reasons": {
       "googleUnavailable": "Drive is not available on this server: choose the link or an Excel file",
       "googleSignIn": "Sign in with Google to choose your sheet",
-      "googleAuthorize": "Allow access to your sheet, then choose it",
-      "googleRevoked": "Access removed: allow access to your sheet again",
+      "googleAuthorize": "Click “Choose my sheet”",
+      "googleRevoked": "Access removed: choose your sheet again",
       "excelMissing": "File not found: import it again",
       "otherDocument": "Some tabs in the database come from another sheet: refresh"
     }

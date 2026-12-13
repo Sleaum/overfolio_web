@@ -857,16 +857,15 @@
       "text": "La façon standard : tu te connectes avec ton compte Google, puis tu choisis ta feuille dans le sélecteur de fichiers de Google. Overfolio n’a accès qu’à cette feuille, qui reste privée. Pas de partage à faire.",
       "unavailable": "Ce mode n’est pas encore configuré sur ce serveur (voir le README, « Mode compte Google »). En attendant, utilise le lien public.",
       "signInFirst": "Se connecter avec Google",
-      "authorize": "Autoriser l’accès à ma feuille",
-      "authorizeHelp": "Google te demandera d’autoriser Overfolio pour {email}. Overfolio ne pourra lire que les fichiers que tu choisiras ensuite.",
+      "authorizeHelp": "Google te demande d’abord ton accord pour {email} (coche la case des fichiers Google Drive), puis le sélecteur s’ouvre : Overfolio ne pourra lire que la feuille que tu y choisis.",
       "choose": "Choisir ma feuille",
       "change": "Choisir une autre feuille",
       "picking": "Ouverture du sélecteur…",
       "chosen": "Feuille choisie : « {name} ».",
       "authorizedAs": "Accès accordé par {email}.",
       "revoke": "Retirer l’accès",
-      "confirmRevoke": "Retirer l’accès d’Overfolio à tes feuilles Google ? La synchronisation ne fonctionnera plus : il faudra autoriser l’accès de nouveau, puis choisir ta feuille de nouveau.",
-      "revoked": "Accès retiré. Pour reprendre, autorise l’accès de nouveau, puis choisis ta feuille.",
+      "confirmRevoke": "Retirer l’accès d’Overfolio à tes feuilles Google ? La synchronisation ne fonctionnera plus : il faudra choisir ta feuille de nouveau.",
+      "revoked": "Accès retiré. Pour reprendre, clique sur « Choisir ma feuille ».",
       "connected": "Accès accordé. Choisis maintenant ta feuille.",
       "saved": "Feuille « {name} » enregistrée. Choisis tes onglets, puis clique sur Tout actualiser.",
       "pickerFailed": "Le sélecteur de Google n’a pas pu s’ouvrir. Vérifie ta connexion, puis réessaie."
@@ -2261,12 +2260,12 @@
       },
       "connect": {
         "title": "Brancher la feuille",
-        "driveCheckbox": "Sur l’écran de Google qui s’ouvre après « Autoriser l’accès à ma feuille », coche la case de l’accès aux fichiers Google Drive : elle est décochée au départ. Sans elle, Overfolio ne peut pas lire ta feuille.",
+        "driveCheckbox": "Sur l’écran de Google qui s’ouvre après « Choisir ma feuille », coche la case de l’accès aux fichiers Google Drive : elle est décochée au départ. Sans elle, Overfolio ne peut pas lire ta feuille.",
         "driveCheckboxAlt": "Écran de Google « Sélectionner ce à quoi overfolio.duckdns.org peut accéder », avec la case de l’accès aux fichiers Google Drive entourée en rouge",
         "driveCheckboxCaption": "La case entourée en rouge doit être cochée avant de cliquer sur « Continuer » (l’écran peut être en anglais).",
         "items": [
           "Ouvre Connection, dans le menu de gauche.",
-          "Choisis « 2. Sélectionner depuis ton Drive » (conseillé : ta feuille reste privée et Overfolio ne voit que ce fichier), clique sur « Autoriser l’accès à ma feuille », puis « Choisir ma feuille ». Ou « 1. Lien vers ton Google Sheet », si tu acceptes que quiconque a le lien voie ta feuille. Ou encore « 3. Sélectionner un fichier Excel sur ton ordinateur », si tu tiens ton patrimoine dans Excel : choisis le fichier, puis « Importer ».",
+          "Choisis « 2. Sélectionner depuis ton Drive » (conseillé : ta feuille reste privée et Overfolio ne voit que ce fichier), clique sur « Choisir ma feuille » : Google demande d’abord ton accord, puis le sélecteur s’ouvre. Ou « 1. Lien vers ton Google Sheet », si tu acceptes que quiconque a le lien voie ta feuille. Ou encore « 3. Sélectionner un fichier Excel sur ton ordinateur », si tu tiens ton patrimoine dans Excel : choisis le fichier, puis « Importer ».",
           "Vérifie les onglets à synchroniser (« Proposer les onglets du document »), puis clique sur Tout actualiser.",
           "Choisis chaque onglet dans le menu déroulant : tu vois tes lignes telles qu’Overfolio les a lues."
         ]
@@ -2732,8 +2731,8 @@
     "reasons": {
       "googleUnavailable": "Le Drive n’est pas disponible sur ce serveur : choisis le lien ou un fichier Excel",
       "googleSignIn": "Connecte-toi avec Google pour choisir ta feuille",
-      "googleAuthorize": "Autorise l’accès à ta feuille, puis choisis-la",
-      "googleRevoked": "Accès retiré : autorise de nouveau l’accès à ta feuille",
+      "googleAuthorize": "Clique sur « Choisir ma feuille »",
+      "googleRevoked": "Accès retiré : choisis de nouveau ta feuille",
       "excelMissing": "Fichier introuvable : importe-le de nouveau",
       "otherDocument": "Des onglets en base viennent d’une autre feuille : actualise"
     }
