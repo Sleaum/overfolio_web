@@ -23,6 +23,9 @@ une décision prend effet à la requête suivante, sans redémarrer, même pour 
   OPEN_SIGNUP   True : tout compte Google (adresse vérifiée, non bloqué) peut se connecter et devient membre.
                 False (défaut) : seuls le propriétaire et les comptes avec un accès complet ou une décision en attente.
                 À passer à True quand l'abonnement est en place.
+  SUBSCRIPTION_REQUIRED  True (défaut) : l'accès complet demande un abonnement payé (ou un accès gratuit).
+                False : tout compte connecté et non bloqué a l'accès complet, comme un abonné. Le code Stripe reste en
+                place (page /abonnement, webhook) ; remettre True rétablit l'abonnement sans autre changement.
 """
 import os
 
@@ -39,6 +42,11 @@ FULL = "full"
 
 def open_signup() -> bool:
     return os.getenv("OPEN_SIGNUP", "False").strip().lower() in ("1", "true", "yes", "on")
+
+
+def subscription_required() -> bool:
+    """SUBSCRIPTION_REQUIRED du .env : False rend l'accès complet à tout compte connecté (abonnement facultatif)."""
+    return os.getenv("SUBSCRIPTION_REQUIRED", "True").strip().lower() not in ("0", "false", "no", "off")
 
 
 def owner_emails() -> set[str]:
@@ -79,6 +87,8 @@ def level_of(user, today=None) -> str:
         return NONE
     if getattr(settings, "ACCESS_EVERYONE_FOR_TESTS", False):
         return FULL  # tests seulement (core/test_runner.py)
+    if not subscription_required():
+        return FULL  # SUBSCRIPTION_REQUIRED=False : tout compte connecté, comme un abonné
     if access is not None and access.status == access.FREE and _free_until_ok(access, today or timezone.localdate()):
         return FULL
     if _paid_subscription(user):
