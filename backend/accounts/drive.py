@@ -49,7 +49,13 @@ def settings_values():
 def is_configured() -> bool:
     """Mode 3 disponible : connexion Google réglée, clé API et numéro de projet du Picker, clé de chiffrement valable."""
     values = settings_values()
-    return google.is_configured() and bool(values["api_key"] and values["app_id"]) and crypto.has_explicit_key()
+    # Le numéro du projet (que des chiffres), pas son ID : avec un autre appId, le sélecteur n'accorde pas l'accès au
+    # fichier choisi (feuille enregistrée mais illisible) ; contrôle au démarrage : core/checks.py (overfolio.W004)
+    return (
+        google.is_configured()
+        and bool(values["api_key"] and values["app_id"].isdigit())
+        and crypto.has_explicit_key()
+    )
 
 
 def _require_key() -> None:

@@ -136,6 +136,8 @@
     "google_not_authorized": "First allow access to your sheet with your Google account.",
     "google_access_revoked": "Google access was removed: please allow it again.",
     "google_sheet_not_found": "Sheet not found or no longer allowed: choose it again in Google’s file picker.",
+    "google_sheet_not_granted": "Google did not give Overfolio access to the sheet you chose. Choose it again; if it happens again, tell the site administrator.",
+    "google_sheets_api_disabled": "The Google Sheets API is not enabled for this site: tell its administrator.",
     "google_account_mismatch": "You chose a different Google account from the one you are signed in with.",
     "google_drive_denied": "You did not tick file access at Google: try again and tick it.",
     "google_drive_not_configured": "Google account mode is not set up on this server.",

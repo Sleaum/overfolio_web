@@ -203,14 +203,15 @@ class ConfigInvalid(Exception):
         self.codes = codes
 
 
-def save(data: dict, owner=None) -> SheetSettings:
+def save(data: dict, owner=None, verify=None) -> SheetSettings:
     """
     Enregistre les valeurs saisies sur la page ; renvoie la configuration enregistrée.
 
     method="google" (compte connecté seulement) : feuille choisie dans le sélecteur de Google ; sinon, lien d'une
     feuille partagée par lien. L'identifiant du document (sheet_id, ou l'adresse complète) est obligatoire.
     Le fichier Excel d'un import précédent (mode 3) est alors supprimé : il ne sert plus. Le mode Excel s'enregistre
-    avec save_excel.
+    avec save_excel. `verify(owner, sheet_id)` (mode compte Google, services.verify_google_sheet) : appelé une fois la
+    saisie valide, avant d'écrire ; ses erreurs (SheetError) remontent, rien n'est écrit.
     """
     row = _saved_row(owner)
     google_mode = data.get("method") == "google"
@@ -220,6 +221,8 @@ def save(data: dict, owner=None) -> SheetSettings:
     _tidy(values)
     _validate(values, google_mode)
     values["method"] = "google" if google_mode else ""
+    if google_mode and verify is not None:
+        verify(owner, values["sheet_id"])
     if not google_mode:
         values["doc_name"] = ""  # le nom ne vient que du sélecteur de Google
     with transaction.atomic():
