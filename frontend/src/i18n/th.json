@@ -136,6 +136,8 @@
     "google_not_authorized": "โปรดอนุญาตการเข้าถึงชีตด้วยบัญชี Google ก่อน",
     "google_access_revoked": "การเข้าถึง Google ถูกยกเลิก โปรดอนุญาตอีกครั้ง",
     "google_sheet_not_found": "ไม่พบชีตหรือไม่ได้รับอนุญาตแล้ว โปรดเลือกอีกครั้งในตัวเลือกของ Google",
+    "google_sheet_not_granted": "Google ไม่ได้ให้ Overfolio เข้าถึงชีตที่คุณเลือก ให้เลือกอีกครั้ง หากยังเกิดขึ้นอีก ให้แจ้งผู้ดูแลเว็บไซต์",
+    "google_sheets_api_disabled": "Google Sheets API ยังไม่ได้เปิดใช้งานสำหรับเว็บไซต์นี้ ให้แจ้งผู้ดูแลเว็บไซต์",
     "google_account_mismatch": "คุณเลือกบัญชี Google อื่นที่ไม่ใช่บัญชีที่เข้าสู่ระบบอยู่",
     "google_drive_denied": "คุณไม่ได้เลือกการเข้าถึงไฟล์ที่ Google โปรดลองอีกครั้งและเลือกช่องนั้น",
     "google_drive_not_configured": "ยังไม่ได้ตั้งค่าโหมดบัญชี Google บนเซิร์ฟเวอร์นี้",

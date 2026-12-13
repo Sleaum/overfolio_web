@@ -1,4 +1,5 @@
 import json
+from contextlib import contextmanager
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
@@ -50,6 +51,37 @@ def refreshed(token="acces-court"):
         self.expiry = None
 
     return mock.patch.object(Credentials, "refresh", autospec=True, side_effect=refresh)
+
+
+def google_client(error=None, tabs=("portfolio",)):
+    """Client gspread simulé : la feuille s'ouvre avec ces onglets, ou `error` est levée à l'ouverture."""
+    worksheets = []
+    for title in tabs:
+        worksheet = mock.Mock()
+        worksheet.title = title
+        worksheets.append(worksheet)
+    spreadsheet = mock.Mock()
+    spreadsheet.worksheets.return_value = worksheets
+    client = mock.Mock()
+    if error is not None:
+        client.open_by_key.side_effect = error
+    else:
+        client.open_by_key.return_value = spreadsheet
+    return client
+
+
+@contextmanager
+def opened_with(client):
+    """Lecture avec le compte Google : jeton rafraîchi, puis le client gspread donné."""
+    with refreshed(), mock.patch("googlesheet.services.gspread.authorize", return_value=client) as authorize:
+        yield authorize
+
+
+def forbidden(text):
+    """403 de Google tel que gspread le lève : PermissionError, avec l'APIError d'origine en cause."""
+    error = PermissionError()
+    error.__cause__ = Exception(text)
+    return error
 
 
 class AccountBase(TestCase):
@@ -253,7 +285,8 @@ class GoogleModeConfigTests(AccountBase):
     def test_google_mode_reads_chosen_sheet_with_user_account(self):
         alice = self.sign_in()
         self.authorize(alice)
-        response = self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine"})
+        with opened_with(google_client()):  # feuille lisible juste après le sélecteur : enregistrée
+            response = self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine"})
         self.assertEqual(response.status_code, 200, response.content)
         body = response.json()
         self.assertEqual((body["mode"], body["method"], body["values"]["sheet_id"]), ("google", "google", "id-choisi"))
@@ -276,7 +309,8 @@ class GoogleModeConfigTests(AccountBase):
     def test_google_mode_without_access_any_more(self):
         alice = self.sign_in()
         self.authorize(alice)
-        self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi"})
+        with opened_with(google_client()):
+            self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi"})
         with mock.patch("accounts.drive.requests.post"):
             self.post(alice, "/api/auth/google/drive/revoke/")
         # Accès retiré : Google a oublié la feuille choisie, la page demande d'en choisir une (409, pas une panne)
@@ -290,16 +324,70 @@ class GoogleModeConfigTests(AccountBase):
 
         alice = self.sign_in()
         self.authorize(alice)
-        self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine", "sync_tabs": "portfolio"})
-        client = mock.Mock()
-        client.open_by_key.side_effect = gspread.exceptions.SpreadsheetNotFound
-        with refreshed(), mock.patch("googlesheet.services.gspread.authorize", return_value=client):
+        with opened_with(google_client()):
+            self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine", "sync_tabs": "portfolio"})
+        with opened_with(google_client(gspread.exceptions.SpreadsheetNotFound)):
             response = alice.get("/api/sheet-config/tabs/")
         self.assertEqual((response.status_code, response.json()["code"]), (404, "google_sheet_not_found"))
         view = alice.get("/api/sheet-config/").json()
         self.assertEqual((view["mode"], view["method"], view["values"]["doc_name"]), ("none", "google", ""))
         self.assertEqual(view["values"]["sync_tabs"], "portfolio")  # onglets gardés
         self.assertTrue(view["google"]["authorized"])  # l'accès reste : il suffit de rechoisir la feuille
+
+    def test_forbidden_sheet_is_forgotten_too(self):
+        """403 (feuille pas couverte par l'accès) : comme un 404, et plus une erreur 500."""
+        alice = self.sign_in()
+        self.authorize(alice)
+        with opened_with(google_client()):
+            self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine"})
+        with opened_with(google_client(forbidden("The caller does not have permission"))):
+            response = alice.get("/api/sheet-config/tabs/")
+        self.assertEqual((response.status_code, response.json()["code"]), (404, "google_sheet_not_found"))
+        self.assertEqual(alice.get("/api/sheet-config/").json()["mode"], "none")
+
+    def test_sheets_api_disabled_is_said_and_keeps_the_sheet(self):
+        alice = self.sign_in()
+        self.authorize(alice)
+        with opened_with(google_client()):
+            self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine"})
+        disabled = forbidden("Google Sheets API has not been used in project 123 before or it is disabled. SERVICE_DISABLED")
+        with opened_with(google_client(disabled)):
+            response = alice.get("/api/sheet-config/tabs/")
+        self.assertEqual((response.status_code, response.json()["code"]), (503, "google_sheets_api_disabled"))
+        self.assertEqual(alice.get("/api/sheet-config/").json()["values"]["sheet_id"], "id-choisi")  # réglage du serveur
+
+    def test_unreadable_pick_is_refused_and_the_previous_sheet_kept(self):
+        """Feuille choisie mais pas accordée par le sélecteur (mauvais appId) : refusée tout de suite, rien d'écrit."""
+        import gspread
+
+        alice = self.sign_in()
+        self.authorize(alice)
+        with opened_with(google_client()):
+            self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-ancien", "doc_name": "Ancienne"})
+        with opened_with(google_client(gspread.exceptions.SpreadsheetNotFound)):
+            response = self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-nouveau", "doc_name": "Nouvelle"})
+        self.assertEqual((response.status_code, response.json()["code"]), (409, "google_sheet_not_granted"))
+        values = alice.get("/api/sheet-config/").json()["values"]
+        self.assertEqual((values["sheet_id"], values["doc_name"]), ("id-ancien", "Ancienne"))
+
+    def test_pick_is_saved_when_google_does_not_answer(self):
+        import requests
+
+        alice = self.sign_in()
+        self.authorize(alice)
+        with opened_with(google_client(requests.ConnectionError("injoignable"))):
+            response = self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine"})
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["mode"], "google")
+
+    def test_project_id_instead_of_number_disables_the_drive_mode(self):
+        from django.core.checks import run_checks
+
+        alice = self.sign_in()
+        with mock.patch.dict("os.environ", {"GOOGLE_CLOUD_PROJECT_NUMBER": "overfolio-123456"}):
+            self.assertFalse(alice.get("/api/sheet-config/").json()["google"]["available"])
+            self.assertIn("overfolio.W004", [message.id for message in run_checks()])
+        self.assertNotIn("overfolio.W004", [message.id for message in run_checks()])
 
 
 class ExpiredSessionTests(AccountBase):

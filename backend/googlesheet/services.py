@@ -328,8 +328,24 @@ def worksheet_titles(spreadsheet) -> List[str]:
         return [worksheet.title for worksheet in spreadsheet.worksheets()]
 
 
-def open_google_account_spreadsheet(owner, sheet_id: str):
-    """Mode 3 : feuille choisie dans le sélecteur de Google, lue avec le compte Google de la personne (drive.file)."""
+# Réponse 403 de Google quand l'API Google Sheets n'est pas activée dans le projet Google Cloud du client OAuth
+_API_DISABLED_MARKERS = ("SERVICE_DISABLED", "has not been used in project", "it is disabled")
+
+
+class GoogleSheetsApiDisabled(SheetConfigError):
+    """API Google Sheets pas activée dans le projet Google Cloud : réglage du serveur, pas de la personne."""
+
+    status = 503
+
+
+def open_google_account_spreadsheet(owner, sheet_id: str, forget_unreadable: bool = True):
+    """
+    Mode 3 : feuille choisie dans le sélecteur de Google, lue avec le compte Google de la personne (drive.file).
+
+    Feuille illisible (404, ou 403 : pas couverte par l'accès accordé) : SheetNotFound google_sheet_not_found, et la
+    feuille enregistrée est oubliée si `forget_unreadable` (la page redemande de la choisir). 403 parce que l'API
+    Google Sheets n'est pas activée dans le projet : GoogleSheetsApiDisabled, la feuille est gardée.
+    """
     from accounts import drive  # import différé
 
     try:
@@ -341,14 +357,51 @@ def open_google_account_spreadsheet(owner, sheet_id: str):
     with google_errors():
         try:
             return client.open_by_key(sheet_id)
-        except gspread.exceptions.SpreadsheetNotFound:
+        except (gspread.exceptions.SpreadsheetNotFound, PermissionError) as exc:
+            # gspread transforme un 403 en PermissionError (ni APIError, ni erreur réseau : avant, une erreur 500)
+            detail = str(exc.__cause__ or exc)
+            if isinstance(exc, PermissionError) and any(marker in detail for marker in _API_DISABLED_MARKERS):
+                logger.warning("API Google Sheets désactivée dans le projet Google Cloud (HTTP 403)")
+                raise GoogleSheetsApiDisabled(
+                    "L'API Google Sheets n'est pas activée pour ce site : préviens son administrateur.",
+                    "google_sheets_api_disabled",
+                )
             # Fichier supprimé, ou plus couvert par l'accès (accordé de nouveau après un retrait fait dans le compte
             # Google) : la feuille choisie est oubliée, la page GoogleSheet redemande de la choisir
-            drive.drop_chosen_sheet(owner)
+            if forget_unreadable:
+                drive.drop_chosen_sheet(owner)
             raise SheetNotFound(
                 "Feuille introuvable ou plus autorisée : choisis-la de nouveau dans le sélecteur de Google.",
                 "google_sheet_not_found",
             )
+
+
+class GoogleSheetNotGranted(SheetError):
+    status = 409
+
+
+def verify_google_sheet(owner, sheet_id: str) -> None:
+    """
+    Juste après le sélecteur de Google : la feuille choisie s'ouvre-t-elle avec l'accès accordé ? Choisir un fichier
+    dans le sélecteur donne à Overfolio l'accès à ce fichier, si GOOGLE_CLOUD_PROJECT_NUMBER est bien le numéro du
+    projet du client OAuth. Sinon la feuille serait enregistrée mais illisible : refusée tout de suite
+    (google_sheet_not_granted), la feuille déjà enregistrée est gardée. Google injoignable : pas de verdict, la feuille
+    est enregistrée.
+    """
+    try:
+        open_google_account_spreadsheet(owner, sheet_id, forget_unreadable=False)
+    except SheetNotFound:
+        logger.warning(
+            "Feuille illisible juste après le sélecteur de Google : vérifie GOOGLE_CLOUD_PROJECT_NUMBER (numéro du "
+            "projet du client OAuth) et la Google Sheets API"
+        )
+        raise GoogleSheetNotGranted(
+            "Google n'a pas donné à Overfolio l'accès à la feuille choisie. Choisis-la de nouveau ; si ça recommence, "
+            "préviens l'administrateur du site.",
+            "google_sheet_not_granted",
+        )
+    except SheetAPIError:
+        pass  # Google injoignable ou en erreur passagère : la lecture suivante le dira
 
 
 def open_spreadsheet(settings):

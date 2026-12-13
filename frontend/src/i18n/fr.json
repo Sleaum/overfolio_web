@@ -136,6 +136,8 @@
     "google_not_authorized": "Autorise d’abord l’accès à ta feuille avec ton compte Google.",
     "google_access_revoked": "L’accès Google a été retiré : autorise-le de nouveau.",
     "google_sheet_not_found": "Feuille introuvable ou plus autorisée : choisis-la de nouveau dans le sélecteur de Google.",
+    "google_sheet_not_granted": "Google n’a pas donné à Overfolio l’accès à la feuille choisie. Choisis-la de nouveau ; si ça recommence, préviens l’administrateur du site.",
+    "google_sheets_api_disabled": "L’API Google Sheets n’est pas activée pour ce site : préviens son administrateur.",
     "google_account_mismatch": "Tu as choisi un autre compte Google que celui avec lequel tu es connecté.",
     "google_drive_denied": "Tu n’as pas coché l’accès aux fichiers chez Google : réessaie et coche-le.",
     "google_drive_not_configured": "Le mode compte Google n’est pas configuré sur ce serveur.",

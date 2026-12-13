@@ -5,6 +5,22 @@ from django.core.checks import Warning, register
 
 
 @register()
+def picker_project_number(app_configs, **kwargs):
+    """GOOGLE_CLOUD_PROJECT_NUMBER : le numéro du projet Google Cloud (chiffres), pas son ID (« overfolio-123456 »)."""
+    value = os.getenv("GOOGLE_CLOUD_PROJECT_NUMBER", "").strip()
+    if not value or value.isdigit():
+        return []
+    return [
+        Warning(
+            "GOOGLE_CLOUD_PROJECT_NUMBER n'est pas un numéro : le mode « Sélectionner depuis ton Drive » est désactivé.",
+            hint="Mets le « Numéro du projet » (que des chiffres) du tableau de bord Google Cloud, celui du client OAuth, "
+            "pas l'ID du projet.",
+            id="overfolio.W004",
+        )
+    ]
+
+
+@register()
 def allowed_emails_retired(app_configs, **kwargs):
     """ALLOWED_EMAILS n'est plus lu : ses adresses sont devenues des accès gratuits en base (migration accounts 0003)."""
     if not os.getenv("ALLOWED_EMAILS", "").strip():

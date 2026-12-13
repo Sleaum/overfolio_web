@@ -11,7 +11,7 @@ from core.throttles import SYNC_THROTTLES
 
 from . import config, history_copy, services
 from .models import SheetTable
-from .services import SheetError, check_excel_file, open_spreadsheet, worksheet_titles
+from .services import SheetError, check_excel_file, open_spreadsheet, verify_google_sheet, worksheet_titles
 from .sync import sync_sheets
 
 # Délai minimal entre deux synchronisations de la même table (secondes)
@@ -255,10 +255,16 @@ def sheet_config(request, owner):
     PUT    -> enregistre les valeurs saisies : {"sheet_id": lien ou identifiant} (lien public), ou
               {"method": "google", "sheet_id": …} (feuille choisie avec le compte Google, compte connecté).
               400 avec {"error", "code", "fields": {champ: message}, "field_codes": {champ: code}} si la saisie est incomplète.
+              Mode compte Google : 409 google_sheet_not_granted si la feuille choisie ne s'ouvre pas avec l'accès
+              accordé (rien n'est écrit), 503 google_sheets_api_disabled.
     DELETE -> efface la configuration du compte (et le fichier Excel gardé).
     """
     if request.method == "PUT":
-        settings, error = _save_form(request, lambda data: config.save(data, owner))
+        try:
+            # Mode compte Google : la feuille choisie doit s'ouvrir avec l'accès accordé (google_sheet_not_granted)
+            settings, error = _save_form(request, lambda data: config.save(data, owner, verify=verify_google_sheet))
+        except SheetError as exc:
+            return error_response(str(exc), exc.code, exc.status, exc.params)
         if error:
             return error
     elif request.method == "DELETE":
