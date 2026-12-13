@@ -7,8 +7,21 @@ from django.core.checks import Warning, register
 @register()
 def picker_project_number(app_configs, **kwargs):
     """GOOGLE_CLOUD_PROJECT_NUMBER : le numéro du projet Google Cloud (chiffres), pas son ID (« overfolio-123456 »)."""
+    from accounts.drive import client_project_number  # import différé : les apps ne sont pas encore prêtes
+
     value = os.getenv("GOOGLE_CLOUD_PROJECT_NUMBER", "").strip()
-    if not value or value.isdigit():
+    client = client_project_number()
+    if client and value and value != client:
+        return [
+            Warning(
+                f"GOOGLE_CLOUD_PROJECT_NUMBER ({value}) n'est pas le projet du client OAuth ({client}) : {client} est utilisé "
+                "pour le sélecteur de Google.",
+                hint="Le sélecteur n'accorde l'accès à la feuille choisie qu'au projet du client OAuth. Corrige ou retire "
+                "GOOGLE_CLOUD_PROJECT_NUMBER, et vérifie que la clé GOOGLE_PICKER_API_KEY vient du même projet.",
+                id="overfolio.W005",
+            )
+        ]
+    if client or not value or value.isdigit():
         return []
     return [
         Warning(

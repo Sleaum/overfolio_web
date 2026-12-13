@@ -364,9 +364,12 @@ class GoogleModeConfigTests(AccountBase):
         self.authorize(alice)
         with opened_with(google_client()):
             self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-ancien", "doc_name": "Ancienne"})
-        with opened_with(google_client(gspread.exceptions.SpreadsheetNotFound)):
+        client = google_client(gspread.exceptions.SpreadsheetNotFound)
+        with opened_with(client), mock.patch("googlesheet.services.time.sleep") as sleep:
             response = self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-nouveau", "doc_name": "Nouvelle"})
         self.assertEqual((response.status_code, response.json()["code"]), (409, "google_sheet_not_granted"))
+        self.assertEqual(client.open_by_key.call_count, 2)  # un second essai, après une courte attente
+        sleep.assert_called_once()
         values = alice.get("/api/sheet-config/").json()["values"]
         self.assertEqual((values["sheet_id"], values["doc_name"]), ("id-ancien", "Ancienne"))
 
@@ -379,6 +382,33 @@ class GoogleModeConfigTests(AccountBase):
             response = self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine"})
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()["mode"], "google")
+
+    def test_pick_readable_on_the_second_try_is_saved(self):
+        import gspread
+
+        alice = self.sign_in()
+        self.authorize(alice)
+        client = google_client()
+        client.open_by_key.side_effect = [gspread.exceptions.SpreadsheetNotFound, client.open_by_key.return_value]
+        with opened_with(client), mock.patch("googlesheet.services.time.sleep"):
+            response = self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi", "doc_name": "Mon patrimoine"})
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def test_picker_app_id_comes_from_the_oauth_client(self):
+        """L'identifiant du client OAuth commence par le numéro de son projet : c'est lui que reçoit le sélecteur."""
+        from django.core.checks import run_checks
+
+        alice = self.sign_in()
+        self.authorize(alice)
+        client_id = {"GOOGLE_OAUTH_CLIENT_ID": "987654321098-abc.apps.googleusercontent.com"}
+        with mock.patch.dict("os.environ", client_id), refreshed():
+            self.assertEqual(alice.get("/api/auth/google/picker-token/").json()["app_id"], "987654321098")
+            ids = [message.id for message in run_checks()]
+        self.assertIn("overfolio.W005", ids)  # GOOGLE_CLOUD_PROJECT_NUMBER (123456789012) : un autre projet
+        with mock.patch.dict("os.environ", {**client_id, "GOOGLE_CLOUD_PROJECT_NUMBER": "987654321098"}):
+            self.assertNotIn("overfolio.W005", [message.id for message in run_checks()])
+        with mock.patch.dict("os.environ", {**client_id, "GOOGLE_CLOUD_PROJECT_NUMBER": "projet-id"}):
+            self.assertTrue(alice.get("/api/sheet-config/").json()["google"]["available"])  # numéro pris du client
 
     def test_project_id_instead_of_number_disables_the_drive_mode(self):
         from django.core.checks import run_checks
