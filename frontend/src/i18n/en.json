@@ -232,11 +232,17 @@
     },
     "currency": {
       "title": "Wealth by currency",
+      "axisStart": {
+        "label": "Amount axis",
+        "zero": "From 0",
+        "min": "From the minimum"
+      },
       "summary": "The value of your wealth in the currencies of your choice (euro, dollar, Swiss franc, baht…), month by month.",
       "source": "history table: Date and the amounts in euros (Assets Master Currency, Liabilities Master Currency), converted by the site into each currency at the ECB rate of the record’s date, or a currency column of the sheet (EUR, USD…). Added up by date.",
       "explain": [
         "For each month, one bar per selected currency gives the total value of your wealth expressed in that currency. It is not a breakdown: it is the same wealth, converted into each currency.",
-        "Each currency has its own scale, starting at 0: the scales are set so that, in the first month of the chosen period, all bars have the same height. Only the main currency's scale is shown on the left; the amounts in the other currencies are in the tooltip and the table.",
+        "Each currency has its own scale: the scales are set so that, in the first month of the chosen period, all bars have the same height. Only the main currency's scale is shown on the left; the amounts in the other currencies are in the tooltip and the table.",
+        "Above the chart, “From 0” starts each scale at 0; “From the minimum” starts it just below the smallest amount of the period (the lowest currency and month): the gaps between currencies look bigger, but a bar’s height no longer reads as an amount from 0. Your choice is kept by this browser.",
         "After that, a bar taller than the others means your wealth grew more in that currency: the gap comes from exchange rates. The tooltip gives the change since the first month. A month's amount is that of its last record.",
         "Tick the currencies to show at the top of the Flow page (or above the chart on its own page), or add one with “Add a currency”: your choice is saved (to your account if you are signed in). The display currency, chosen to the right of the menu, is always ticked.",
         "Amounts in other currencies are calculated by the site with the European Central Bank (ECB) reference rates, on the date of each record. Your sheet only needs the amounts in euros."

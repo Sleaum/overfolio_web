@@ -24,6 +24,7 @@ export const PREFERENCES = {
   benchmarks: 'overfolio-benchmarks', // ETF de comparaison de la page Performance, « msciWorld,sp500 » (lib/benchmarks.js) ; absente = MSCI World
   performanceAssets: 'overfolio-performance-assets', // paires type - sous-type écartées de la page Performance (JSON, lib/returns.js pairKey) ; absente = toutes
   riskFree: 'overfolio-risk-free', // taux sans risque de la page Performance, en % par an (« 2.5 ») ; absente = 0
+  currencyAxis: 'overfolio-currency-axis', // 'min' : axe de Patrimoine par devise depuis le minimum (lib/currencyAxis.js) ; absente = depuis 0
   demo: 'overfolio-demo', // profil de la feuille de démo affiché dans Charts (lib/demo.js) ; absente = ta feuille
   // Ancien emplacement des couleurs des types d'actifs : elles sont désormais sur le profil, en base.
   // Lu une fois pour les recopier sur le profil, puis effacé (assetColorsSetting de lib/palette.js).

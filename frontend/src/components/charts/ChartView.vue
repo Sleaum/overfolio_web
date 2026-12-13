@@ -15,7 +15,7 @@
         <div class="rounded-xl border border-line bg-paper shadow-soft">
           <!-- Réglages du graphique et bascule graphique / tableau -->
           <div
-            v-if="controls.length || status === 'ready' || model?.currencies || spec.windows"
+            v-if="controls.length || status === 'ready' || model?.currencies || spec.windows || spec.toggle"
             class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line px-4 py-3 sm:px-6"
           >
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -33,6 +33,16 @@
                 :unit="spec.windows.unit"
                 :testid="spec.windows.testid"
               />
+              <!-- Choix propre au graphique, gardé hors de la page (spec.toggle : valeur en ref, set pour la changer) -->
+              <div v-if="spec.toggle" class="flex items-center gap-2" :data-testid="spec.toggle.testid">
+                <span class="text-sm text-ink-2">{{ spec.toggle.label }}</span>
+                <SegmentedControl
+                  :model-value="spec.toggle.value.value"
+                  :options="spec.toggle.options"
+                  :label="spec.toggle.label"
+                  @update:model-value="spec.toggle.set"
+                />
+              </div>
               <template v-for="control in controls" :key="control.key">
                 <span class="text-sm text-ink-2">{{ control.label }}</span>
                 <SegmentedControl
