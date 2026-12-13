@@ -2258,6 +2258,9 @@
       },
       "connect": {
         "title": "Connect the sheet",
+        "driveCheckbox": "On the Google screen that opens after “Allow access to my sheet”, tick the Google Drive files box: it starts unticked. Without it, Overfolio cannot read your sheet.",
+        "driveCheckboxAlt": "Google screen “Select what overfolio.duckdns.org can access”, with the Google Drive files box circled in red",
+        "driveCheckboxCaption": "The box circled in red must be ticked before you click “Continue”.",
         "items": [
           "Open Connection, in the left menu.",
           "Choose “2. Select from your Drive” (recommended: your sheet stays private and Overfolio only sees this file), click “Allow access to my sheet”, then “Choose my sheet”. Or “1. Link to your Google Sheet”, if you accept that anyone with the link can see your sheet. Or “3. Select an Excel file on your computer”, if you keep track of your wealth in Excel: pick the file, then “Import”.",

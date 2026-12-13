@@ -2258,6 +2258,9 @@
       },
       "connect": {
         "title": "Brancher la feuille",
+        "driveCheckbox": "Sur l’écran de Google qui s’ouvre après « Autoriser l’accès à ma feuille », coche la case de l’accès aux fichiers Google Drive : elle est décochée au départ. Sans elle, Overfolio ne peut pas lire ta feuille.",
+        "driveCheckboxAlt": "Écran de Google « Sélectionner ce à quoi overfolio.duckdns.org peut accéder », avec la case de l’accès aux fichiers Google Drive entourée en rouge",
+        "driveCheckboxCaption": "La case entourée en rouge doit être cochée avant de cliquer sur « Continuer » (l’écran peut être en anglais).",
         "items": [
           "Ouvre Connection, dans le menu de gauche.",
           "Choisis « 2. Sélectionner depuis ton Drive » (conseillé : ta feuille reste privée et Overfolio ne voit que ce fichier), clique sur « Autoriser l’accès à ma feuille », puis « Choisir ma feuille ». Ou « 1. Lien vers ton Google Sheet », si tu acceptes que quiconque a le lien voie ta feuille. Ou encore « 3. Sélectionner un fichier Excel sur ton ordinateur », si tu tiens ton patrimoine dans Excel : choisis le fichier, puis « Importer ».",
