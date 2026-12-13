@@ -168,14 +168,24 @@ class DriveAuthorizationTests(AccountBase):
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.json()["code"], "login_required")
 
+    def chosen_sheet(self):
+        user = GoogleAccount.objects.get().user
+        return SheetConfig.objects.create(user=user, method="google", sheet_id="id-choisi", doc_name="Mon patrimoine", sync_tabs="portfolio")
+
+    def assert_sheet_dropped(self):
+        row = SheetConfig.objects.get()
+        self.assertEqual((row.sheet_id, row.doc_name, row.sync_tabs), ("", "", "portfolio"))  # onglets gardés
+
     def test_revoked_access_is_forgotten(self):
         alice = self.sign_in()
         self.authorize(alice)
+        self.chosen_sheet()
         with mock.patch.object(Credentials, "refresh", side_effect=RefreshError("invalid_grant: Token has been expired or revoked.", {"error": "invalid_grant"})):
             response = alice.get("/api/auth/google/picker-token/")
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["code"], "google_access_revoked")
         self.assertFalse(GoogleAccount.objects.get().drive_refresh_token)
+        self.assert_sheet_dropped()  # Google a oublié la feuille choisie avec l'accès
 
     def test_temporary_google_error_keeps_access(self):
         alice = self.sign_in()
@@ -189,10 +199,12 @@ class DriveAuthorizationTests(AccountBase):
     def test_changed_encryption_key_asks_to_authorize_again(self):
         alice = self.sign_in()
         self.authorize(alice)
+        self.chosen_sheet()
         with mock.patch.dict("os.environ", {"FIELD_ENCRYPTION_KEY": Fernet.generate_key().decode()}):
             response = alice.get("/api/auth/google/picker-token/")
             self.assertEqual((response.status_code, response.json()["code"]), (409, "google_not_authorized"))
             self.assertFalse(alice.get("/api/sheet-config/").json()["google"]["authorized"])
+        self.assertEqual(SheetConfig.objects.get().sheet_id, "id-choisi")  # accès gardé chez Google : feuille gardée
 
     def test_refusal_at_google_returns_to_sheet_page(self):
         alice = self.sign_in()
@@ -211,12 +223,14 @@ class DriveAuthorizationTests(AccountBase):
     def test_revoke(self):
         alice = self.sign_in()
         self.authorize(alice)
+        self.chosen_sheet()
         self.assertEqual(alice.post("/api/auth/google/drive/revoke/").status_code, 403)  # CSRF exigé
         with mock.patch("accounts.drive.requests.post") as post:
             response = self.post(alice, "/api/auth/google/drive/revoke/")
         self.assertEqual(response.json(), {"authorized": False})
         self.assertEqual(post.call_args.kwargs["data"], {"token": REFRESH})
         self.assertFalse(GoogleAccount.objects.get().drive_refresh_token)
+        self.assert_sheet_dropped()
 
     def test_not_configured_without_picker_or_valid_key(self):
         alice = self.sign_in()
@@ -263,10 +277,12 @@ class GoogleModeConfigTests(AccountBase):
         alice = self.sign_in()
         self.authorize(alice)
         self.put(alice, "/api/sheet-config/", {"method": "google", "sheet_id": "id-choisi"})
-        self.post(alice, "/api/auth/google/drive/revoke/")
+        with mock.patch("accounts.drive.requests.post"):
+            self.post(alice, "/api/auth/google/drive/revoke/")
+        # Accès retiré : Google a oublié la feuille choisie, la page demande d'en choisir une (409, pas une panne)
         response = alice.get("/api/sheet-config/tabs/")
-        self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json()["code"], "google_not_authorized")
+        self.assertEqual((response.status_code, response.json()["code"]), (409, "no_access_configured"))
+        self.assertEqual(alice.get("/api/sheet-config/").json()["mode"], "none")
 
 
 class ExpiredSessionTests(AccountBase):

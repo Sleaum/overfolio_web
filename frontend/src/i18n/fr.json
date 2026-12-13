@@ -863,8 +863,8 @@
       "chosen": "Feuille choisie : « {name} ».",
       "authorizedAs": "Accès accordé par {email}.",
       "revoke": "Retirer l’accès",
-      "confirmRevoke": "Retirer l’accès d’Overfolio à tes feuilles Google ? La synchronisation ne fonctionnera plus jusqu’à une nouvelle autorisation.",
-      "revoked": "Accès retiré.",
+      "confirmRevoke": "Retirer l’accès d’Overfolio à tes feuilles Google ? La synchronisation ne fonctionnera plus : il faudra autoriser l’accès de nouveau, puis choisir ta feuille de nouveau.",
+      "revoked": "Accès retiré. Pour reprendre, autorise l’accès de nouveau, puis choisis ta feuille.",
       "connected": "Accès accordé. Choisis maintenant ta feuille.",
       "saved": "Feuille « {name} » enregistrée. Choisis tes onglets, puis clique sur Tout actualiser.",
       "pickerFailed": "Le sélecteur de Google n’a pas pu s’ouvrir. Vérifie ta connexion, puis réessaie."

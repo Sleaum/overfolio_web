@@ -118,8 +118,9 @@ def fresh_credentials(user) -> Credentials:
         details = exc.args[1] if len(exc.args) > 1 and isinstance(exc.args[1], dict) else {}
         revoked = details.get("error") == "invalid_grant" or "invalid_grant" in str(exc.args[0] if exc.args else "")
         if revoked and not getattr(exc, "retryable", False):
-            # Accès retiré dans le compte Google, ou jeton expiré : on oublie le jeton
+            # Accès retiré dans le compte Google, ou jeton expiré : on oublie le jeton, et la feuille choisie avec lui
             forget(user)
+            drop_chosen_sheet(user)
             raise DriveError("L'accès Google a été retiré : autorise-le de nouveau.", "google_access_revoked", 409)
         # Google indisponible, ou réglage OAuth du serveur faux : l'accès est gardé
         raise DriveError("Google refuse ou ne répond pas pour le moment.", "google_unreachable", 502)
@@ -145,6 +146,19 @@ def picker_token(user) -> dict:
     }
 
 
+def drop_chosen_sheet(user) -> None:
+    """
+    Accès retiré chez Google (par Overfolio ou dans le compte Google) : Google oublie aussi les fichiers choisis avec
+    drive.file. La feuille choisie (mode compte Google) n'est donc plus lisible, même après un nouvel accord : on
+    l'efface, pour que la page GoogleSheet redemande de la choisir au lieu d'afficher « Feuille introuvable ».
+    Les onglets à synchroniser et les données déjà en base sont gardés.
+    """
+    from googlesheet.models import SheetConfig  # import différé : accounts ne dépend pas de googlesheet au chargement
+
+    if user is not None and getattr(user, "pk", None):
+        SheetConfig.objects.filter(user=user, method="google").exclude(sheet_id="", doc_name="").update(sheet_id="", doc_name="")
+
+
 def forget(user) -> None:
     account = _account(user)
     if account and account.drive_refresh_token:
@@ -167,6 +181,7 @@ def revoke_grant(user, tokens: dict) -> None:
         except Exception:  # au mieux : l'erreur reste affichée, la personne peut retirer l'accès depuis son compte Google
             logger.warning("Révocation chez Google impossible après un refus de l'accès Drive")
     forget(user)
+    drop_chosen_sheet(user)
 
 
 def revoke(user) -> None:
@@ -180,3 +195,4 @@ def revoke(user) -> None:
     except Exception:  # l'accès est oublié ici même si Google ne répond pas
         logger.warning("Révocation chez Google impossible ; accès oublié en base")
     forget(user)
+    drop_chosen_sheet(user)
