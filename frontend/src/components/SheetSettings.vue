@@ -5,8 +5,9 @@
     Google), 3. fichier Excel de l'ordinateur (importé, puis gardé par le serveur). Le formulaire est toujours
     affiché, avec les trois modes.
   - Les onglets à synchroniser ne sont pas ici : section Onglet de la page (SyncTabs.vue).
-  - Mode compte Google (compte connecté) : autoriser l'accès (navigation vers Google), puis choisir la feuille
-    dans le sélecteur de Google (lib/googlePicker.js) ; Overfolio n'a accès qu'à cette feuille.
+  - Mode compte Google (compte connecté) : un seul bouton, « Choisir ma feuille ». Sans accès accordé, il passe d'abord
+    par Google (accord, ?pick=1 dans l'adresse de retour), puis le sélecteur de Google s'ouvre tout seul au retour
+    (lib/googlePicker.js) ; Overfolio n'a accès qu'à la feuille choisie.
   - Mode Excel : choisir un fichier .xlsx, puis Importer (POST /api/sheet-config/excel/) : le serveur le garde à la
     place du précédent et lit aussitôt ses onglets, comme Tout actualiser.
   - Événements : `loaded` et `saved` avec la configuration ({ source, mode, values, google, excel, … }) ;
@@ -101,9 +102,9 @@
             {{ t('sheetSettings.google.signInFirst') }}
           </AppButton>
         </div>
-        <!-- Connecté, accès pas encore accordé -->
+        <!-- Connecté, accès pas encore accordé : même bouton, l'accord chez Google d'abord, puis le sélecteur au retour -->
         <div v-else-if="!google.authorized" class="mt-4">
-          <AppButton data-testid="sheet-google-authorize" @click="authorizeGoogle">{{ t('sheetSettings.google.authorize') }}</AppButton>
+          <AppButton data-testid="sheet-google-authorize" @click="authorizeGoogle">{{ t('sheetSettings.google.choose') }}</AppButton>
           <p class="mt-2 max-w-2xl text-xs text-ink-3">{{ t('sheetSettings.google.authorizeHelp', { email: google.email }) }}</p>
         </div>
         <!-- Accès accordé : choisir (ou changer) la feuille -->
@@ -385,18 +386,20 @@ async function sheetNoLongerReadable(message) {
 }
 defineExpose({ sheetNoLongerReadable })
 
-// Retour de Google (?google=connected ou ?google_error=<code>) ou lien vers le mode compte Google (?mode=google)
+// Retour de Google (?google=connected ou ?google_error=<code>) ou lien vers le mode compte Google (?mode=google).
+// Accord donné depuis « Choisir ma feuille » (?pick=1) : le sélecteur s'ouvre tout seul.
 function applyGoogleReturn() {
-  const { google: done, google_error: failure, mode, ...rest } = route.query
+  const { google: done, google_error: failure, mode, pick, ...rest } = route.query
   if (!done && !failure && mode !== 'google') return
   method.value = 'google'
   if (done === 'connected') googleNotice.value = t('sheetSettings.google.connected')
   if (typeof failure === 'string') saveError.value = apiMessage(failure, {}, t('login.error'))
-  router.replace({ query: rest }) // un rechargement ne réaffiche pas le message
+  router.replace({ query: rest }) // un rechargement ne réaffiche pas le message, ni ne rouvre le sélecteur
+  if (done === 'connected' && pick === '1' && google.value.authorized) chooseSheet()
 }
 
 function authorizeGoogle() {
-  window.location.assign(googleDriveStartUrl('/googlesheet?mode=google'))
+  window.location.assign(googleDriveStartUrl('/googlesheet?mode=google&pick=1'))
 }
 
 async function chooseSheet() {

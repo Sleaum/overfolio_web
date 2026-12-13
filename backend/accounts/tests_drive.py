@@ -131,6 +131,15 @@ class DriveAuthorizationTests(AccountBase):
         response = self.client.get("/api/auth/google/drive/start/", {"next": "/sheet"})
         self.assertEqual(response["Location"], "/newpage?next=/sheet")
 
+    def test_return_keeps_the_pick_request(self):
+        """« Choisir ma feuille » sans accès : retour avec ?pick=1, le site ouvre alors le sélecteur tout seul."""
+        alice = self.sign_in()
+        alice.get("/api/auth/google/drive/start/", {"next": "/googlesheet?mode=google&pick=1"})
+        state = alice.session[SESSION_KEY]["state"]
+        with drive_tokens(None, REFRESH), verified(CLAIMS):
+            response = alice.get("/api/auth/google/callback/", {"state": state, "code": "c"})
+        self.assertEqual(response["Location"], "/googlesheet?mode=google&pick=1&google=connected")
+
     def test_refresh_token_is_encrypted_and_never_sent(self):
         alice = self.sign_in()
         _, response = self.authorize(alice)
