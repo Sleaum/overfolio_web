@@ -24,7 +24,7 @@ from rest_framework.decorators import api_view, permission_classes
 
 from accounts.models import Access
 from billing.models import Subscription
-from core.access import OwnerOnly, owner_emails
+from core.access import OwnerOnly, owner_emails, subscription_required
 from core.errors import error_response
 
 # Accès d'un compte, dans l'ordre où la page les affiche
@@ -70,6 +70,8 @@ def access_kind(user, owners, today, now) -> str:
     subscription = _related(user, "subscription")
     if subscription is not None and subscription.is_paid(now):
         return SUBSCRIBER
+    if not subscription_required():
+        return FREE  # SUBSCRIPTION_REQUIRED=False : accès complet sans abonnement
     return MEMBER
 
 

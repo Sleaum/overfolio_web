@@ -73,6 +73,33 @@ class LevelTests(TestCase):
 
 
 @override_settings(ACCESS_EVERYONE_FOR_TESTS=False)
+class SubscriptionOptionalTests(TestCase):
+    """SUBSCRIPTION_REQUIRED du .env : True (défaut) comme avant ; False, tout compte connecté a l'accès complet."""
+
+    def test_default_and_true_keep_the_subscription(self):
+        user = account()
+        self.assertEqual(level_of(user), MEMBER)
+        with mock.patch.dict("os.environ", {"SUBSCRIPTION_REQUIRED": "True"}):
+            self.assertEqual(level_of(user), MEMBER)
+
+    @mock.patch.dict("os.environ", {"SUBSCRIPTION_REQUIRED": "False"})
+    def test_false_gives_full_access_to_every_signed_in_account(self):
+        user = account()
+        self.assertEqual(level_of(user), FULL)
+        self.client.force_login(user)
+        response = self.client.get("/api/data/history/")
+        self.assertNotEqual(response.status_code, 402, response.content[:120])
+        self.assertEqual(self.client.get("/api/auth/me/").json()["level"], FULL)
+
+    @mock.patch.dict("os.environ", {"SUBSCRIPTION_REQUIRED": "false"})
+    def test_false_keeps_blocked_accounts_and_visitors_out(self):
+        user = account()
+        blocked(user)
+        self.assertEqual(level_of(user), NONE)
+        self.assertEqual(self.client.get("/api/data/history/").status_code, 401)
+
+
+@override_settings(ACCESS_EVERYONE_FOR_TESTS=False)
 class ApiAccessTests(TestCase):
     def test_every_route_refuses_visitors_with_401(self):
         for url in PROTECTED:

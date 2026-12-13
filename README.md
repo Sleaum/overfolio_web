@@ -14,7 +14,7 @@ overfolio/
 │   │   ├── settings.py
 │   │   └── urls.py                 # routage principal
 │   ├── core/                       # code partagé par les apps (app Django sans modèle)
-│   │   ├── access.py               # droits : niveau d'un compte (aucun, membre, complet : propriétaire, accès gratuit ou abonnement payé), permissions FullAccess et SignedIn
+│   │   ├── access.py               # droits : niveau d'un compte (aucun, membre, complet : propriétaire, accès gratuit, abonnement payé, ou tout compte connecté si SUBSCRIPTION_REQUIRED=False), permissions FullAccess et SignedIn
 │   │   ├── checks.py               # contrôles au démarrage : ALLOWED_EMAILS n'est plus lu
 │   │   ├── errors.py               # forme commune des erreurs de l'API (message, code, params), y compris celles de DRF
 │   │   ├── test_runner.py          # lanceur des tests : accès complet pour tout compte de test (connexion : core/testing.py)
@@ -70,7 +70,7 @@ overfolio/
 │   │   ├── models.py               # Subscription (client et abonnement Stripe d'un compte) ; StripeEvent (événements déjà traités)
 │   │   ├── webhooks.py             # événements Stripe : abonnement relu chez Stripe puis recopié en base
 │   │   ├── views.py, urls.py       # /api/billing/ (checkout, portal, webhook)
-│   │   ├── checks.py               # contrôles au démarrage : réglages Stripe incomplets, OPEN_SIGNUP sans Stripe
+│   │   ├── checks.py               # contrôles au démarrage : réglages Stripe incomplets, OPEN_SIGNUP sans Stripe (sauf SUBSCRIPTION_REQUIRED=False)
 │   │   ├── admin.py, tests.py
 │   │   ├── migrations/
 │   │   └── management/commands/billing_check.py   # vérifie chez Stripe : clé, prix annuel, webhook, portail client
@@ -299,6 +299,7 @@ python3 -c "import secrets; print(secrets.token_urlsafe(50))"
 | `SYNC_COOLDOWN_SECONDS` | `10` | Délai minimal entre deux synchronisations d'une même table |
 | `OWNER_EMAILS` | vide | Adresses Google du ou des propriétaires, séparées par des virgules (majuscules ignorées) : accès complet, jamais bloquées ni supprimables par `manage.py access`. Les autres accès sont en base (voir « Comptes et droits ») ; changer cette ligne demande de recréer le backend |
 | `OPEN_SIGNUP` | `False` | `True` : tout compte Google (adresse vérifiée, non bloqué) peut se connecter et devient **membre** (page GoogleSheet seulement). `False` : seuls le propriétaire et les comptes avec un accès accordé (ou en attente) se connectent. À passer à `True` quand l'abonnement est en place ; demande de recréer le backend |
+| `SUBSCRIPTION_REQUIRED` | `True` | `True` : l'accès complet demande un abonnement payé (ou un accès gratuit), comme décrit dans « Droits d'accès ». `False` : **tout compte connecté et non bloqué a les droits d'un abonné**, sans payer ; le code Stripe reste en place (page `/abonnement`, webhook, Admin) et remettre `True` rétablit l'abonnement. Qui peut se connecter dépend toujours de `OPEN_SIGNUP`. Demande de recréer le backend |
 | `ALLOWED_EMAILS` | — | **Ne sert plus.** À la mise à jour, la migration `accounts 0003` a fait de chacune de ses adresses un accès gratuit en base (`*` n'est pas repris). Tant que la ligne reste dans `.env`, `manage.py check` et le démarrage le signalent (`overfolio.W001`) : la retirer |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | vide | Client OAuth « Application Web » de Google Cloud, pour la connexion avec Google (voir « Connexion avec Google »). Vides : bouton grisé, personne ne peut se connecter |
 | `GOOGLE_OAUTH_REDIRECT_URI` | vide | Adresse de retour après Google, **identique** à celle déclarée dans Google Cloud : `http://localhost/api/auth/google/callback/` (Docker), `http://localhost:5173/api/auth/google/callback/` (Vite en développement), `https://ton-domaine/api/auth/google/callback/` (production) |
@@ -601,7 +602,7 @@ Les droits sont **calculés à chaque requête** (`backend/core/access.py`), à 
 |---|---|---|
 | Aucun | pas connecté, compte bloqué, ou désactivé | présentation, connexion et Resources (liens vers des ressources publiques, aucun appel à l'API) |
 | Membre | connecté, sans accès accordé ni abonnement payé (avec `OPEN_SIGNUP=True`, accès gratuit échu ou abonnement arrêté) | rubrique GoogleSheet (Tutorial ; Connection : brancher sa feuille, Tout actualiser, vérifier ses onglets ; Demo, et les couleurs des actifs sous le menu, qui lisent la table brute `?values=raw`) et `/abonnement` ; Charts en mode démo seulement (voir « Feuilles de démo ») ; Resources aussi, comme pour tous ; sinon Charts, Simulation et Models mènent à `/abonnement`. Tout ce que la rubrique GoogleSheet demande au serveur doit être ouvert aux membres (`SignedIn`, ou la table brute) : une seule requête refusée (402) mène toute la page à l'abonnement |
-| Complet | propriétaire (`OWNER_EMAILS` du `.env`), accès gratuit valable ou abonnement payé (voir « Abonnement Stripe ») | tout le site |
+| Complet | propriétaire (`OWNER_EMAILS` du `.env`), accès gratuit valable ou abonnement payé (voir « Abonnement Stripe ») ; avec `SUBSCRIPTION_REQUIRED=False`, tout compte connecté non bloqué (Admin : « accès gratuit ») | tout le site |
 
 - **Identité** : le compte Google, retrouvé par `sub` ; une autre personne qui reprend une adresse n'hérite pas du compte.
 - **Décisions** : table `accounts_access` (accès gratuit avec ou sans date de fin, ou blocage). Pour une adresse qui ne s'est jamais connectée, la décision attend sous son adresse et se rattache au compte à sa première connexion (adresse vérifiée par Google).

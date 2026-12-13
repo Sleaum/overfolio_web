@@ -6,7 +6,7 @@ import os
 
 from django.core.checks import Warning, register
 
-from core.access import open_signup
+from core.access import open_signup, subscription_required
 
 from . import config
 
@@ -27,7 +27,7 @@ def stripe_settings(app_configs, **kwargs):
                 id="overfolio.W003",
             )
         )
-    if open_signup() and not config.is_configured():
+    if open_signup() and subscription_required() and not config.is_configured():
         messages.append(
             Warning(
                 "OPEN_SIGNUP=True sans abonnement Stripe configuré : les nouveaux comptes deviennent membres sans "
