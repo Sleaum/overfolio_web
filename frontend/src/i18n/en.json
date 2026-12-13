@@ -49,7 +49,8 @@
     "columns": {
       "product": "Product",
       "start": "Get started",
-      "account": "Account"
+      "account": "Account",
+      "contact": "Contact"
     },
     "trust": {
       "readOnly": "Overfolio reads your sheet; it only writes to it when you ask (Monthly copy).",
@@ -58,7 +59,14 @@
     },
     "copyright": "© {year} Overfolio",
     "disclaimer": "A wealth tracking tool: it gives no investment advice or recommendation. Past performance is no guarantee of future results.",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "contact": {
+      "bug": "Report a bug",
+      "message": "Contact us",
+      "bugSubject": "Overfolio: bug",
+      "bugBody": "Page: {page}\n\nWhat happened:\n\n\nWhat was expected:\n\n",
+      "messageSubject": "Overfolio: contact"
+    }
   },
   "pages": {
     "home": "Your wealth in charts",

@@ -5,7 +5,7 @@ Lanceur des tests (settings.TEST_RUNNER).
   accès gratuit à créer. Les tests des droits (core/tests_access.py) le coupent.
 - BENCHMARKS_FETCH et FUNDS_FETCH sont coupés : aucun test ne télécharge les cours des ETF chez Yahoo, ni leur
   composition chez iShares.
-- OWNER_EMAILS et ALLOWED_EMAILS sont vidés : le .env de la machine ne change pas les résultats.
+- OWNER_EMAILS, ALLOWED_EMAILS et CONTACT_EMAIL sont vidés : le .env de la machine ne change pas les résultats.
 - L'API exige une connexion, en test comme en ligne : un test qui l'appelle se connecte d'abord
   (core/testing.py : SignedInTestCase).
 """
@@ -18,7 +18,7 @@ from django.test.utils import override_settings
 class Runner(DiscoverRunner):
     def setup_test_environment(self, **kwargs):
         super().setup_test_environment(**kwargs)
-        self._saved_env = {name: os.environ.pop(name, None) for name in ("OWNER_EMAILS", "ALLOWED_EMAILS")}
+        self._saved_env = {name: os.environ.pop(name, None) for name in ("OWNER_EMAILS", "ALLOWED_EMAILS", "CONTACT_EMAIL")}
         self._everyone = override_settings(ACCESS_EVERYONE_FOR_TESTS=True, BENCHMARKS_FETCH=False, FUNDS_FETCH=False)
         self._everyone.enable()
 

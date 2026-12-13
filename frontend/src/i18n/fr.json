@@ -49,7 +49,8 @@
     "columns": {
       "product": "Produit",
       "start": "Démarrer",
-      "account": "Compte"
+      "account": "Compte",
+      "contact": "Contact"
     },
     "trust": {
       "readOnly": "Overfolio lit ta feuille ; il n’y écrit que si tu le lui demandes (Monthly copy).",
@@ -58,7 +59,14 @@
     },
     "copyright": "© {year} Overfolio",
     "disclaimer": "Outil de suivi de patrimoine : il ne donne ni conseil en investissement ni recommandation. Les performances passées ne préjugent pas des performances futures.",
-    "backToTop": "Haut de page"
+    "backToTop": "Haut de page",
+    "contact": {
+      "bug": "Signaler un bug",
+      "message": "Nous contacter",
+      "bugSubject": "Overfolio : bug",
+      "bugBody": "Page : {page}\n\nCe qui s’est passé :\n\n\nCe qui était attendu :\n\n",
+      "messageSubject": "Overfolio : contact"
+    }
   },
   "pages": {
     "home": "Ton patrimoine en graphiques",

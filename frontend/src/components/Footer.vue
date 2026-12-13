@@ -2,9 +2,11 @@
   Pied de page de toutes les pages.
   - Colonne de gauche : nom, phrase d'accroche, trois garanties (lecture seule de la feuille, taux de la BCE, connexion
     Google sans mot de passe).
-  - Trois colonnes de liens : Produit (rubriques), Démarrer (Tutorial, Connection, Demo, Resources) et Compte (selon la
+  - Colonnes de liens : Produit (rubriques), Démarrer (Tutorial, Connection, Demo, Resources), Compte (selon la
     session : se connecter, ou mon abonnement, résilier tant qu'un abonnement court, Admin pour le propriétaire, se
-    déconnecter). Noms des rubriques et menus toujours en anglais (i18n/menu.js).
+    déconnecter) et Contact (« Signaler un bug » et « Nous contacter » : un e-mail à l'administrateur, adresse donnée par
+    /api/auth/me/, CONTACT_EMAIL ou le propriétaire ; colonne cachée sans adresse). Le mail d'un bug est prérempli avec
+    l'adresse de la page. Noms des rubriques et menus toujours en anglais (i18n/menu.js).
   - Bande du bas : copyright et avertissement (pas de conseil en investissement), bouton « Haut de page ».
 -->
 <template>
@@ -30,12 +32,17 @@
         </div>
 
         <!-- Liens -->
-        <nav class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7" :aria-label="t('footer.pagesLabel')">
+        <nav
+          class="grid grid-cols-2 gap-8 lg:col-span-7"
+          :class="columns.length > 3 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'"
+          :aria-label="t('footer.pagesLabel')"
+        >
           <div v-for="column in columns" :key="column.key">
             <h2 class="text-xs font-semibold uppercase tracking-wide text-ink-3">{{ t(`footer.columns.${column.key}`) }}</h2>
             <ul class="mt-4 space-y-2.5 text-sm">
               <li v-for="link in column.links" :key="link.label">
                 <button v-if="link.action" type="button" :class="LINK" @click="link.action">{{ link.label }}</button>
+                <a v-else-if="link.href" :href="link.href" :class="LINK" :data-testid="link.testid">{{ link.label }}</a>
                 <router-link v-else :to="link.to" :class="LINK" :data-testid="link.testid">{{ link.label }}</router-link>
               </li>
             </ul>
@@ -67,6 +74,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { OWNER_PATH, SUBSCRIPTION_PATH } from '../lib/access.js'
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
@@ -74,6 +82,7 @@ import { DEMO_PATH } from '../lib/demo.js'
 import { canCancel, subscriptionState } from '../lib/subscription.js'
 
 const { t } = useI18n()
+const route = useRoute()
 const year = new Date().getFullYear()
 
 const TRUST = ['readOnly', 'fx', 'google']
@@ -109,8 +118,20 @@ const columns = computed(() => {
       ],
     },
     { key: 'account', links: account },
+    ...(session.contactEmail ? [{ key: 'contact', links: contactLinks(session.contactEmail) }] : []),
   ]
 })
+
+/** E-mails à l'administrateur : un bug (prérempli avec l'adresse de la page), ou un message libre. */
+function contactLinks(email) {
+  const mail = (subject, body = '') =>
+    `mailto:${email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ''}`
+  const page = `${window.location.origin}${route.fullPath}`
+  return [
+    { href: mail(t('footer.contact.bugSubject'), t('footer.contact.bugBody', { page })), label: t('footer.contact.bug'), testid: 'footer-bug' },
+    { href: mail(t('footer.contact.messageSubject')), label: t('footer.contact.message'), testid: 'footer-contact' },
+  ]
+}
 
 function toTop() {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
