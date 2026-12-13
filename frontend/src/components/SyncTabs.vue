@@ -9,7 +9,7 @@
   - Prop `hasDocument` : faux tant qu'aucune feuille n'est choisie (mode « none ») : « Proposer les onglets » est grisé,
     avec « Choisis d'abord ta feuille (étape 2) » au lieu d'une erreur du serveur.
   - Prop `tabs` : liste enregistrée. Prop `autoload` : lit les onglets du document dès l'affichage (document changé).
-  - Événement `saved` avec la configuration renvoyée par le serveur.
+  - Événement `saved` avec la configuration renvoyée par le serveur ; `lost` (message) quand la feuille n'est plus lisible.
 -->
 <template>
   <div>
@@ -71,7 +71,9 @@ const props = defineProps({
   autoload: { type: Boolean, default: false },
   hasDocument: { type: Boolean, default: true }, // une feuille est choisie (sinon rien à proposer)
 })
-const emit = defineEmits(['saved'])
+const emit = defineEmits(['saved', 'lost'])
+// Feuille plus lisible : le serveur l'a oubliée (google_sheet_not_found) ou l'accès est retiré ; la page relit la configuration
+const LOST_CODES = ['google_sheet_not_found', 'google_access_revoked']
 
 const { t } = useI18n()
 
@@ -137,6 +139,7 @@ async function loadDocTabs() {
   } catch (err) {
     docTabs.value = []
     docError.value = err.message
+    if (LOST_CODES.includes(err.code)) emit('lost', err.message)
     return
   } finally {
     docLoading.value = false

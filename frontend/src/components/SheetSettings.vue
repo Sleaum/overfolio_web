@@ -12,6 +12,8 @@
   - Événements : `loaded` et `saved` avec la configuration ({ source, mode, values, google, excel, … }) ;
     `synced` avec le résultat de la lecture des onglets après un import (même forme que Tout actualiser) ; `method` avec
     le mode choisi dans les cartes, même pas encore enregistré (suivi des étapes, ConnectionSteps.vue).
+  - Feuille devenue illisible (fichier supprimé, accès qui ne la couvre plus) : le serveur l'oublie ; la page appelle
+    `sheetNoLongerReadable(message)` (defineExpose) qui relit la configuration et dit pourquoi la rechoisir.
   - Deux cartes d'étape (StepCard.vue), comme le suivi des étapes sous le menu : 1. mode de connexion (avec l'état des
     paramètres en vigueur), 2. feuille choisie ou fichier importé. Prop `steps` : les étapes de connectionSteps().
 -->
@@ -119,6 +121,7 @@
           </div>
           <p class="text-xs text-ink-3">{{ t('sheetSettings.google.authorizedAs', { email: google.email }) }}</p>
         </div>
+        <p v-if="sheetLost" class="mt-3 text-sm font-medium text-danger" role="alert" data-testid="sheet-google-lost">{{ sheetLost }}</p>
         <p v-if="googleNotice" class="mt-3 text-sm font-medium text-success" role="status">{{ googleNotice }}</p>
       </section>
 
@@ -371,6 +374,16 @@ const picking = ref(false)
 // Retour de Google sans l'accès aux fichiers Drive (google_drive_denied) : l'encadré d'erreur montre la case à cocher
 const driveDenied = computed(() => Boolean(saveError.value) && saveError.value === apiMessage('google_drive_denied'))
 const googleNotice = ref('')
+// Feuille oubliée par le serveur (plus lisible : google_sheet_not_found, ou accès retiré) : dit pourquoi il faut la rechoisir
+const sheetLost = ref('')
+
+/** Appelée par la page quand une lecture (onglets, Tout actualiser) a trouvé la feuille illisible : relit la configuration. */
+async function sheetNoLongerReadable(message) {
+  await load()
+  sheetLost.value = message
+  googleNotice.value = ''
+}
+defineExpose({ sheetNoLongerReadable })
 
 // Retour de Google (?google=connected ou ?google_error=<code>) ou lien vers le mode compte Google (?mode=google)
 function applyGoogleReturn() {
@@ -390,6 +403,7 @@ async function chooseSheet() {
   picking.value = true
   saveError.value = ''
   googleNotice.value = ''
+  sheetLost.value = ''
   try {
     const token = await getPickerToken()
     const doc = await pickSpreadsheet({
@@ -409,6 +423,7 @@ async function chooseSheet() {
       err.message === 'picker_unavailable' ? t('sheetSettings.google.pickerFailed') : Object.values(err.fields || {})[0] || err.message
     // Accès retiré entre-temps : la page repropose de l'autoriser
     if (['google_access_revoked', 'google_not_authorized'].includes(err.code)) await load()
+    if (err.code === 'google_access_revoked') sheetLost.value = saveError.value
   } finally {
     picking.value = false
     saving.value = false

@@ -342,6 +342,9 @@ def open_google_account_spreadsheet(owner, sheet_id: str):
         try:
             return client.open_by_key(sheet_id)
         except gspread.exceptions.SpreadsheetNotFound:
+            # Fichier supprimé, ou plus couvert par l'accès (accordé de nouveau après un retrait fait dans le compte
+            # Google) : la feuille choisie est oubliée, la page GoogleSheet redemande de la choisir
+            drive.drop_chosen_sheet(owner)
             raise SheetNotFound(
                 "Feuille introuvable ou plus autorisée : choisis-la de nouveau dans le sélecteur de Google.",
                 "google_sheet_not_found",
