@@ -82,6 +82,8 @@
     "owner": "Administration du site"
   },
   "apiErrors": {
+    "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
+    "funds_invalid": "Le fichier de composition d’iShares est illisible : la composition déjà enregistrée reste utilisée.",
     "unreachable": "Impossible de joindre le serveur. Vérifie que l’application est démarrée.",
     "http": "Erreur HTTP {status}",
     "notJson": "Réponse inattendue du serveur (ce n’est pas du JSON).",
@@ -494,7 +496,27 @@
     "a11yDouble": "Anneau à deux niveaux : {title}. {parts} pour {total}. La plus grosse : {biggest}, {share}.",
     "a11ySingle": "Anneau simple : {title}. {parts} pour {total}. La plus grosse : {biggest}, {share}.",
     "positionsAt": "Positions au {date}.",
-    "subtitleDefault": "Les actions de ton portefeuille, regroupées de plusieurs façons."
+    "subtitleDefault": "Les actions de ton portefeuille, regroupées de plusieurs façons.",
+    "funds": {
+      "category": "ETF indiciel",
+      "used": "ETF répartis selon la composition de leur indice : {list}.",
+      "item": "{names} → {index} (au {date})",
+      "notLoaded": "Composition pas encore chargée pour {list} : clique sur « Mettre à jour les ETF » en haut de la page.",
+      "unknown": "ETF sans indice connu (pays et secteur « Non renseigné ») : {list}. Indique l’indice suivi dans une colonne Index (MSCI World, S&P 500…) pour le répartir."
+    },
+    "gics": {
+      "it": "Technologies de l’information",
+      "financials": "Finance",
+      "healthCare": "Santé",
+      "industrials": "Industrie",
+      "consumerDiscretionary": "Consommation discrétionnaire",
+      "communication": "Services de communication",
+      "consumerStaples": "Consommation de base",
+      "energy": "Énergie",
+      "materials": "Matériaux",
+      "utilities": "Services aux collectivités",
+      "realEstate": "Immobilier"
+    }
   },
   "snapshot": {
     "dims": {
@@ -775,7 +797,14 @@
     "footer": "Chaque anneau additionne le montant « Assets Master Currency » des lignes supérieures à 0. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
     "footerScope": "Chaque anneau additionne le montant « Assets Master Currency » des lignes supérieures à 0 (enveloppe : {scope}). Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
     "columnsRead": "Colonnes lues dans la feuille",
-    "defaultSubtitle": "Tes actions regroupées de plusieurs façons, sur deux niveaux."
+    "defaultSubtitle": "Tes actions regroupées de plusieurs façons, sur deux niveaux.",
+    "funds": {
+      "refresh": "Mettre à jour les ETF",
+      "refreshing": "Mise à jour…",
+      "asOf": "Composition des ETF au {date} (iShares).",
+      "none": "Composition des ETF pas encore chargée.",
+      "help": "Un ETF qui suit un indice connu (MSCI World, S&P 500, ACWI, MSCI Emerging Markets, MSCI Europe, CAC 40) est réparti par pays et par secteur selon la composition de cet indice."
+    }
   },
   "sheetPage": {
     "lead": "Les onglets de ta feuille, tels qu’Overfolio les a lus.",

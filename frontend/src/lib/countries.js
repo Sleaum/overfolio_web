@@ -29,7 +29,7 @@ const COUNTRIES = {
   IL: { geo: 'Israel', at: [35, 31.4], aliases: ['israel'] },
   CN: { geo: 'China', at: [104, 35], aliases: ['china', 'chine'] },
   TW: { geo: 'Taiwan', at: [121, 23.7], aliases: ['taiwan'] },
-  KR: { geo: 'South Korea', at: [127.8, 36.5], aliases: ['korea', 'south korea', 'coree', 'coree du sud'] },
+  KR: { geo: 'South Korea', at: [127.8, 36.5], aliases: ['korea', 'south korea', 'korea (south)', 'coree', 'coree du sud'] },
   JP: { geo: 'Japan', at: [138, 36.5], aliases: ['japan', 'japon'] },
   IN: { geo: 'India', at: [79, 22], aliases: ['india', 'inde'] },
   TH: { geo: 'Thailand', at: [101, 15], aliases: ['thailand', 'thailande'] },
@@ -42,6 +42,18 @@ const COUNTRIES = {
   SA: { geo: 'Saudi Arabia', at: [45, 24], aliases: ['saudi arabia', 'arabie saoudite'] },
   AR: { geo: 'Argentina', at: [-64, -34], aliases: ['argentina', 'argentine'] },
   CL: { geo: 'Chile', at: [-71, -33], aliases: ['chile', 'chili'] },
+  // Pays des indices émergents (composition des ETF : lib/funds.js), nommés en anglais par iShares
+  MY: { geo: 'Malaysia', at: [102, 4], aliases: ['malaysia', 'malaisie'] },
+  PH: { geo: 'Philippines', at: [122, 12], aliases: ['philippines'] },
+  TR: { geo: 'Turkey', at: [35, 39], aliases: ['turkey', 'turkiye', 'turquie'] },
+  GR: { geo: 'Greece', at: [22, 39], aliases: ['greece', 'grece'] },
+  QA: { geo: 'Qatar', at: [51.2, 25.3], aliases: ['qatar'] },
+  KW: { geo: 'Kuwait', at: [47.6, 29.3], aliases: ['kuwait', 'koweit'] },
+  PE: { geo: 'Peru', at: [-75, -9.5], aliases: ['peru', 'perou'] },
+  HU: { geo: 'Hungary', at: [19.5, 47.2], aliases: ['hungary', 'hongrie'] },
+  CZ: { geo: 'Czechia', at: [15.5, 49.8], aliases: ['czech republic', 'czechia', 'republique tcheque', 'tchequie'] },
+  CO: { geo: 'Colombia', at: [-74, 4.5], aliases: ['colombia', 'colombie'] },
+  EG: { geo: 'Egypt', at: [30, 27], aliases: ['egypt', 'egypte'] },
 }
 
 const normalize = (text) =>

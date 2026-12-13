@@ -59,6 +59,8 @@ POSITIONS = (
     Column("Rating", TEXT, ("Note SP Trié", "Note SP Trie", "Note SP", "S&P Rating", "SP Rating", "Notation", "Note")),
     Column("Business", TEXT, ("Business Model", "Modèle", "Modele")),
     Column("Exchange", TEXT, ("New Field", "Place", "Bourse", "Place de cotation")),
+    # Indice suivi par un ETF (MSCI World, S&P 500…) : page Strategy, composition de l'indice (funds/catalog.py)
+    Column("Index", TEXT, ("Indice", "Indice suivi", "Benchmark")),
 )
 
 SCHEMAS: Dict[str, Tuple[Column, ...]] = {

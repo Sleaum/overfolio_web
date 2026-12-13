@@ -3,7 +3,8 @@ Lanceur des tests (settings.TEST_RUNNER).
 
 - ACCESS_EVERYONE_FOR_TESTS est mis : tout compte de test connecté a un accès complet (sauf bloqué), sans
   accès gratuit à créer. Les tests des droits (core/tests_access.py) le coupent.
-- BENCHMARKS_FETCH est coupé : aucun test ne télécharge les cours des ETF chez Yahoo.
+- BENCHMARKS_FETCH et FUNDS_FETCH sont coupés : aucun test ne télécharge les cours des ETF chez Yahoo, ni leur
+  composition chez iShares.
 - OWNER_EMAILS et ALLOWED_EMAILS sont vidés : le .env de la machine ne change pas les résultats.
 - L'API exige une connexion, en test comme en ligne : un test qui l'appelle se connecte d'abord
   (core/testing.py : SignedInTestCase).
@@ -18,7 +19,7 @@ class Runner(DiscoverRunner):
     def setup_test_environment(self, **kwargs):
         super().setup_test_environment(**kwargs)
         self._saved_env = {name: os.environ.pop(name, None) for name in ("OWNER_EMAILS", "ALLOWED_EMAILS")}
-        self._everyone = override_settings(ACCESS_EVERYONE_FOR_TESTS=True, BENCHMARKS_FETCH=False)
+        self._everyone = override_settings(ACCESS_EVERYONE_FOR_TESTS=True, BENCHMARKS_FETCH=False, FUNDS_FETCH=False)
         self._everyone.enable()
 
     def teardown_test_environment(self, **kwargs):
