@@ -32,7 +32,13 @@
 
     <!-- Étape 3 : onglets à synchroniser (champ + onglets du document à cocher) -->
     <StepCard :step="stepsModel.steps[2]" :number="3">
-      <SyncTabs :key="docKey" :tabs="knownTabs" :autoload="docChanged" @saved="onConfigSaved" />
+      <SyncTabs
+        :key="docKey"
+        :tabs="knownTabs"
+        :autoload="docChanged"
+        :has-document="!config || config.mode !== 'none'"
+        @saved="onConfigSaved"
+      />
     </StepCard>
 
     <!-- Étape 4 : Tout actualiser, puis les onglets en base -->

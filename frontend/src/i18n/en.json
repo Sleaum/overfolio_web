@@ -1585,6 +1585,7 @@
     "saving": "Saving…",
     "saved": "Tab list saved.",
     "suggest": "Suggest the document’s tabs",
+    "chooseSheetFirst": "First choose your sheet, in step 2 “Sheet chosen”.",
     "loading": "Reading tabs…",
     "legend": "Document tabs",
     "instant": "Ticking or unticking a tab saves the list right away.",
