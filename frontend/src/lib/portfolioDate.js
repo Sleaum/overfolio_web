@@ -8,7 +8,7 @@
 // ou l'abonnement, même depuis la présentation ou la page GoogleSheet.
 
 import { computed, ref } from 'vue'
-import { getTable, syncAll } from './api.js'
+import { apiMessage, getTable, syncAll } from './api.js'
 import { findColumn, latestDate, rowsOf } from './aggregate.js'
 import { hasFullAccess } from './access.js'
 import { session, sessionReady } from './auth.js'
@@ -40,7 +40,12 @@ export async function refreshSheet() {
   try {
     const result = await syncAll()
     const failed = (result.tabs ?? []).filter((tab) => !tab.ok)
-    if (failed.length) refreshError.value = failed.map((tab) => tab.name).join(', ')
+    // Onglet en échec : son nom et la raison (en info-bulle dans l'en-tête), par exemple amounts_not_ready
+    if (failed.length) {
+      refreshError.value = failed
+        .map((tab) => `${tab.name} : ${tab.code ? apiMessage(tab.code, tab.params ?? {}, tab.message || '') : tab.message || ''}`)
+        .join('\n')
+    }
     dataVersion.value += 1
     await loadPortfolioDate()
   } catch (err) {

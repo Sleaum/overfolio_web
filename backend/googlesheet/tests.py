@@ -381,3 +381,49 @@ class SheetTemplateTests(SignedInTestCase):
         with mock.patch.dict("os.environ", {"SHEET_TEMPLATE_URL": self.ID}):
             body = self.client.get("/api/auth/me/").json()
         self.assertEqual(body["sheet_template"], f"https://docs.google.com/spreadsheets/d/{self.ID}/copy")
+
+
+class FormulasNotReadyTests(SignedInTestCase):
+    """Feuille lue en plein recalcul (« Loading... », #N/A) : relue, et jamais écrite si tous ses montants sont vides."""
+
+    sheet = PUBLIC_SHEET
+    HEADER = ["Asset", "Instrument", "Assets Master Currency"]
+
+    def grid(self, *amounts):
+        return [self.HEADER] + [["public equity", f"ligne {i}", amount] for i, amount in enumerate(amounts)]
+
+    def sync(self, *grids):
+        from .sync import sync_sheets
+
+        with mock.patch("googlesheet.sync.open_spreadsheet"), mock.patch(
+            "googlesheet.sync.read_worksheet_values", side_effect=list(grids)
+        ) as read, mock.patch("googlesheet.sync.time.sleep") as sleep:
+            results = sync_sheets(config.load_settings(self.user), tabs=["portfolio"])
+        return results[0], read, sleep
+
+    def amounts(self):
+        from .models import SheetTable
+
+        return [row["Assets Master Currency"] for row in SheetTable.objects.get(name="portfolio").rows.values_list("data", flat=True)]
+
+    def test_loading_is_read_again(self):
+        result, read, sleep = self.sync(self.grid("Loading...", 200), self.grid(100, 200))
+        self.assertTrue(result.saved)
+        self.assertEqual(read.call_count, 2)
+        sleep.assert_called_once_with(3)
+        self.assertEqual(self.amounts(), [100, 200])
+
+    def test_all_amounts_lost_keeps_the_previous_table(self):
+        self.sync(self.grid(100, 200))
+        with self.assertLogs("googlesheet.sync", level="WARNING"):
+            result, _, _ = self.sync(self.grid("#N/A", "#N/A"))
+        self.assertEqual((result.saved, result.code), (False, "amounts_not_ready"))
+        self.assertEqual(self.amounts(), [100, 200])  # les graphiques gardent leurs données
+
+    def test_first_sync_or_real_zero_amounts_are_written(self):
+        result, _, _ = self.sync(self.grid("", ""))  # rien en base : rien à protéger
+        self.assertTrue(result.saved)
+        self.sync(self.grid(100, 200))
+        with self.assertLogs("googlesheet.sync", level="WARNING"):  # une seule ligne en erreur : écrite, signalée
+            result, _, _ = self.sync(self.grid(100, "#N/A"))
+        self.assertTrue(result.saved)

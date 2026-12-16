@@ -108,6 +108,7 @@
     "no_tabs": "The document has no tabs.",
     "tab_not_found": "Tab “{tab}” not found.",
     "empty_kept": "No rows read: existing data kept.",
+    "amounts_not_ready": "Tab {tab}: the sheet returned empty or failing amounts (formulas still calculating, #N/A). Existing data kept: open the sheet in Google Sheets, wait for it to finish calculating, then try again.",
     "dry_run": "Dry run: nothing was written.",
     "database_error": "Database error: {detail}",
     "fields": {

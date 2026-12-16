@@ -18,12 +18,16 @@ describe('Actualiser de l’en-tête', () => {
   it('relit la feuille puis demande aux tables de se recharger', async () => {
     vi.resetModules()
     const syncAll = vi.fn().mockResolvedValue({ tabs: [{ name: 'portfolio', ok: true }, { name: 'budget', ok: false }] })
-    vi.doMock('../src/lib/api.js', () => ({ syncAll, getTable: vi.fn().mockRejectedValue(new Error('absente')) }))
+    vi.doMock('../src/lib/api.js', () => ({
+      syncAll,
+      getTable: vi.fn().mockRejectedValue(new Error('absente')),
+      apiMessage: (code, params, fallback) => fallback || code,
+    }))
     const module = await import('../src/lib/portfolioDate.js')
     await module.refreshSheet()
     expect(syncAll).toHaveBeenCalledTimes(1)
     expect(module.dataVersion.value).toBe(1)
-    expect(module.refreshError.value).toBe('budget') // onglet en échec : signalé
+    expect(module.refreshError.value).toBe('budget : ') // onglet en échec : signalé, avec sa raison
     expect(module.refreshing.value).toBe(false)
     vi.doUnmock('../src/lib/api.js')
   })
