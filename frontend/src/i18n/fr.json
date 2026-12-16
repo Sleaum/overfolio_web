@@ -108,6 +108,7 @@
     "no_tabs": "Le document ne contient aucun onglet.",
     "tab_not_found": "Onglet « {tab} » introuvable.",
     "empty_kept": "Aucune ligne lue : données existantes conservées.",
+    "amounts_not_ready": "Onglet {tab} : la feuille a renvoyé des montants vides ou en erreur (formules en cours de calcul, #N/A). Données existantes conservées : ouvre la feuille dans Google Sheets, attends la fin du calcul, puis réessaie.",
     "dry_run": "Simulation : rien n’a été écrit.",
     "database_error": "Erreur de base de données : {detail}",
     "fields": {

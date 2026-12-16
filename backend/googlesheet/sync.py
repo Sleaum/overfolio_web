@@ -1,5 +1,6 @@
 """Recopie des onglets du Google Sheet dans la base de données (PostgreSQL)."""
 import logging
+import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
@@ -8,6 +9,7 @@ from django.utils import timezone
 
 from . import config
 from .models import SheetRow, SheetTable
+from .schema import ASSETS, to_number
 from .services import SheetError, detect_currency, open_spreadsheet, parse_values, read_worksheet_values
 from .signals import tables_synced
 
@@ -41,6 +43,45 @@ class SyncResults(list):
         super().__init__(*args)
         self.removed = []
         self.computed = {}
+
+
+# Cases d'une formule pas encore calculée (« Loading... ») ou en erreur (#N/A…), telles que l'API les renvoie. Une
+# feuille qu'on n'a pas ouverte depuis la veille (=TODAY(), GOOGLEFINANCE…) peut être lue en plein recalcul.
+LOADING = "Loading..."
+FORMULA_ERRORS = ("#N/A", "#ERROR!", "#REF!", "#VALUE!", "#NAME?", "#DIV/0!", "#NUM!", "#NULL!")
+RETRY_SECONDS = (3, 6)  # attentes avant de relire un onglet encore en calcul
+
+
+def _pending_cells(values) -> int:
+    """Cases en calcul ou en erreur de formule dans la grille."""
+    return sum(1 for row in values for cell in row if isinstance(cell, str) and (cell == LOADING or cell in FORMULA_ERRORS))
+
+
+def _read_settled(spreadsheet, tab):
+    """Grille de l'onglet ; relue (RETRY_SECONDS) tant que des formules affichent « Loading... »."""
+    values = read_worksheet_values(spreadsheet, tab)
+    for delay in RETRY_SECONDS:
+        if not any(cell == LOADING for row in values for cell in row):
+            break
+        time.sleep(delay)
+        values = read_worksheet_values(spreadsheet, tab)
+    return values
+
+
+def _has_amounts(rows) -> bool:
+    """Au moins un montant non nul dans la colonne « Assets Master Currency »."""
+    return any((to_number(row.get(ASSETS)) or 0) != 0 for row in rows)
+
+
+def _amounts_lost(owner, tab, columns, rows) -> bool:
+    """
+    La table en base a des montants, la lecture d'aujourd'hui n'en a plus aucun (formules en calcul ou en erreur) :
+    l'écrire viderait tous les graphiques. Seulement pour les onglets qui ont la colonne des montants.
+    """
+    if ASSETS not in columns or _has_amounts(rows):
+        return False
+    table = SheetTable.objects.filter(user=owner, name=tab, row_count__gt=0).first()
+    return table is not None and _has_amounts(table.rows.values_list("data", flat=True))
 
 
 def document_source(settings: config.SheetSettings) -> str:
@@ -89,6 +130,9 @@ def sync_sheets(
     - Un onglet qui ne renvoie aucune ligne n'écrase pas des données existantes
       (sauf allow_empty=True) : cela évite de vider la base si la feuille est vide
       ou si la ligne d'en-tête est mal détectée.
+    - Formules encore en calcul (« Loading... ») : l'onglet est relu après 3 puis 6 secondes. Un onglet dont tous les
+      montants (« Assets Master Currency ») sont vides ou en erreur, alors que la base en a, n'est pas écrit
+      (amounts_not_ready) : une feuille lue en plein recalcul ne vide plus les graphiques.
     - Lève SheetError si le document lui-même est inaccessible (rien n'est alors modifié en base).
     - Les tables venues d'un autre document (feuille changée sur la page GoogleSheet), ou d'origine inconnue
       et non relues ici, sont retirées : la base ne garde que des données du document configuré.
@@ -108,7 +152,7 @@ def sync_sheets(
         results.append(result)
 
         try:
-            values = read_worksheet_values(spreadsheet, tab)
+            values = _read_settled(spreadsheet, tab)
             header_row, columns, rows = parse_values(values, header_rows.get(tab))
         except SheetError as exc:
             result.message, result.code, result.params = str(exc), exc.code, exc.params
@@ -120,6 +164,17 @@ def sync_sheets(
         if not rows and not allow_empty and SheetTable.objects.filter(user=owner, name=tab, row_count__gt=0).exists():
             result.message = "aucune ligne lue : données existantes conservées (--allow-empty pour forcer)"
             result.code = "empty_kept"
+            continue
+
+        pending = _pending_cells(values)
+        if pending:
+            logger.warning("Onglet %s : %d cases en calcul ou en erreur de formule (#N/A, Loading...)", tab, pending)
+        if _amounts_lost(owner, tab, columns, rows):
+            result.message = (
+                "la feuille a renvoyé des montants vides ou en erreur (formules en cours de calcul, #N/A) : données "
+                "existantes conservées. Ouvre la feuille dans Google Sheets, attends la fin du calcul, puis réessaie."
+            )
+            result.code, result.params = "amounts_not_ready", {"tab": tab}
             continue
 
         if dry_run:
