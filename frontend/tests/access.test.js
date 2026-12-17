@@ -55,5 +55,8 @@ describe("garde du routeur selon le niveau d'accès", () => {
     expect(guardTarget(route('/owner'), full)).toEqual({ path: '/' })
     expect(guardTarget(route('/owner'), member)).toEqual({ path: '/' })
     expect(guardTarget(route('/owner'), visitor)).toEqual({ path: '/newpage', query: { next: '/owner' } })
+    expect(guardTarget(route('/owner/charts'), owner)).toBe(true)
+    expect(guardTarget(route('/owner/charts'), full)).toEqual({ path: '/' })
+    expect(guardTarget(route('/owner/charts'), member)).toEqual({ path: '/' })
   })
 })

@@ -186,6 +186,7 @@
         <div class="mt-10 space-y-8">
           <template v-for="panel in panels" :key="panel.id">
             <ChartPanel
+              v-if="isChartVisible(`performance-${panel.id}`)"
               :id="panel.id"
               :title="panel.title"
               :subtitle="panel.subtitle"
@@ -197,7 +198,7 @@
             />
             <!-- Sous « Patrimoine net et investi » : ta performance face aux ETF de comparaison choisis -->
             <ChartPanel
-              v-if="panel.id === 'wealth'"
+              v-if="panel.id === 'wealth' && isChartVisible('performance-compare')"
               id="compare"
               :title="t('performancePage.compareTitle')"
               :subtitle="t('performancePage.compareSub')"
@@ -232,6 +233,7 @@
 </template>
 
 <script setup>
+import { isChartVisible } from '../lib/hiddenCharts.js'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageState from '../components/PageState.vue'

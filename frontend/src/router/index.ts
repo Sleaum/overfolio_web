@@ -34,6 +34,13 @@ const routes: RouteRecordRaw[] = [
   },
   // Page Admin : propriétaire du site seulement (garde du routeur, lib/access.js ; le serveur refuse les autres)
   { path: '/owner', name: 'Owner', component: () => import('../views/OwnerPage.vue'), meta: { titleKey: 'pages.owner' } },
+  // Graphiques de Charts affichés ou masqués pour tous (propriétaire seulement, lib/hiddenCharts.js)
+  {
+    path: '/owner/charts',
+    name: 'OwnerCharts',
+    component: () => import('../views/OwnerChartsPage.vue'),
+    meta: { titleKey: 'pages.ownerCharts' },
+  },
   {
     // Rubrique GoogleSheet : menu à gauche (SheetLayout.vue : Connection, Monthly copy, Demo, Tutorial), Connection (/googlesheet, brancher la feuille et
     // Tout actualiser), Tutorial (/googlesheet/tutorial, comment créer et remplir la feuille) et Demo

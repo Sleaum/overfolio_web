@@ -9,6 +9,7 @@
 
 import { nextTick, reactive } from 'vue'
 import { allCharts } from './charts/index.js'
+import { visibleSpecs } from './hiddenCharts.js'
 
 /** Toutes les pages du site, dans l'ordre des menus ; les pages de chaque graphique à la suite de Charts. */
 export function sitePages() {
@@ -21,7 +22,7 @@ export function sitePages() {
     '/charts/envelopes',
     '/charts/strategy',
     '/charts/volatility',
-    ...allCharts().map((chart) => `/charts/${chart.slug}`), // Volatility : les périodes choisies
+    ...visibleSpecs(allCharts()).map((chart) => `/charts/${chart.slug}`), // Volatility : les périodes choisies ; sans les masqués
     '/simulation',
     '/simulation/backtesting',
     '/simulation/stress-testing',

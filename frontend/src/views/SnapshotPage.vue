@@ -44,8 +44,12 @@
             </div>
           </dl>
 
-          <div class="col-span-12 grid items-center gap-8 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:col-span-9">
-            <BaseChart :option="donut" :height="300" :label="donutSummary" />
+          <div
+            class="col-span-12 grid items-center gap-8 lg:col-span-9"
+            :class="{ 'md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]': showDonut }"
+          >
+            <!-- Anneau masquable pour tous par le propriétaire (page Chart visibility) : la liste reste -->
+            <BaseChart v-if="showDonut" :option="donut" :height="300" :label="donutSummary" />
             <ul class="divide-y divide-line" :aria-label="t('snapshotPage.amountsByType')">
               <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">
                 <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
@@ -62,7 +66,7 @@
 
       <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre pondéré par les montants (aucun montant affiché) -->
       <section
-        v-if="triangle"
+        v-if="triangle && isChartVisible('snapshot-triangle')"
         aria-labelledby="titre-triangle"
         class="mt-10 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6"
         data-testid="snapshot-triangle"
@@ -153,6 +157,7 @@
 </template>
 
 <script setup>
+import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import PageState from '../components/PageState.vue'
@@ -172,6 +177,8 @@ import { barycenterText, buildTriangle, triangleOption } from '../lib/charts/tri
 import { useTheme } from '../composables/useTheme.js'
 
 const { t } = useI18n()
+
+const showDonut = computed(() => isChartVisible('snapshot-donut'))
 
 // Dettes : la couleur des baisses du site
 const DEBT_COLOR = NEGATIVE

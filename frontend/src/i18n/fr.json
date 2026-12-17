@@ -87,7 +87,8 @@
     "sheetTutorial": "Créer et remplir ta feuille",
     "sheetMonthlyCopy": "Relevé du mois",
     "sheetDemo": "Essayer avec une feuille de démo",
-    "owner": "Administration du site"
+    "owner": "Administration du site",
+    "ownerCharts": "Graphiques affichés"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -183,7 +184,8 @@
     "history_copy_no_rows": "L’onglet portfolio n’a aucune ligne à recopier.",
     "history_copy_duplicate": "history a déjà {count} lignes datées comme portfolio : coche « Copier quand même » pour copier.",
     "history_copy_changed": "L’onglet portfolio a changé depuis l’aperçu : relis-le avant de copier.",
-    "history_copy_running": "Copie déjà faite à l’instant : attends quelques secondes avant de recommencer."
+    "history_copy_running": "Copie déjà faite à l’instant : attends quelques secondes avant de recommencer.",
+    "invalid_hidden_charts": "Liste de graphiques invalide."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -705,7 +707,8 @@
     "otherCharts": "Autres graphiques",
     "previous": "Graphique précédent",
     "next": "Graphique suivant",
-    "notFoundDocTitle": "Graphique introuvable"
+    "notFoundDocTitle": "Graphique introuvable",
+    "hiddenText": "Ce graphique n’est pas affiché sur le site pour le moment. Les autres graphiques sont dans Charts."
   },
   "flowPage": {
     "lead": "L’historique de ton patrimoine, mois par mois : devises, répartition, évolution par type d’actif, variation, entrées et sorties, tendance et objectifs. Chaque carte a sa version tableau et sa page d’explication.",
@@ -2780,5 +2783,16 @@
       "excelMissing": "Fichier introuvable : importe-le de nouveau",
       "otherDocument": "Des onglets en base viennent d’une autre feuille : actualise"
     }
+  },
+  "chartVisibility": {
+    "intro": "Choisis les graphiques de Charts que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris : de sa page, de son adresse et du PDF du site. Chaque changement est enregistré tout de suite.",
+    "countNone": "Les {total} graphiques sont affichés.",
+    "count": "{hidden} graphique masqué sur {total} | {hidden} graphiques masqués sur {total}",
+    "showAll": "Tout afficher",
+    "shown": "Affiché",
+    "hidden": "Masqué",
+    "saveFailed": "L’enregistrement a échoué : {reason}",
+    "snapshotDonut": "Anneau de ton patrimoine",
+    "volatilityPeriods": "Volatilité (toutes les périodes)"
   }
 }

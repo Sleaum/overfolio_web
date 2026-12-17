@@ -1,9 +1,11 @@
 """
 Page Admin du propriétaire (page /owner du site) : lecture seule. Les droits se changent toujours avec
-`manage.py access`, jamais d'ici.
+`manage.py access`, jamais d'ici. Seule écriture : les graphiques masqués pour tous (page « Chart visibility »).
 
   GET /api/owner/summary/   comptes par accès, abonnements par statut Stripe, sessions ouvertes, comptes actifs
                             (5 dernières minutes, 24 dernières heures), liens de surveillance (GRAFANA_URL, PROMETHEUS_URL).
+  PUT /api/owner/charts/    {"hidden": [identifiants]} : graphiques masqués pour tous (frontend/src/lib/chartCatalog.js) ;
+                            renvoie {"hidden"}. Tout le site les lit dans GET /api/auth/me/ (hidden_charts).
   GET /api/owner/accounts/  comptes, page par page : ?q= (recherche dans l'adresse), ?sort= (email, created, last_seen,
                             précédé de « - » pour l'ordre inverse), ?page=, ?page_size= (1 à 100).
 
@@ -26,6 +28,8 @@ from accounts.models import Access
 from billing.models import Subscription
 from core.access import OwnerOnly, owner_emails, subscription_required
 from core.errors import error_response
+
+from .models import set_hidden_charts
 
 # Accès d'un compte, dans l'ordre où la page les affiche
 OWNER, FREE, SUBSCRIBER, MEMBER, BLOCKED, DISABLED = "owner", "free", "subscriber", "member", "blocked", "disabled"
@@ -197,3 +201,14 @@ def accounts(request):
             "results": [_account_view(user, owners, today, now) for user in rows[start : start + page_size]],
         }
     )
+
+
+@api_view(["PUT"])
+@permission_classes([OwnerOnly])
+def charts(request):
+    """PUT /api/owner/charts/ : graphiques masqués pour tous ; 400 invalid_hidden_charts si la liste ne convient pas."""
+    try:
+        hidden = set_hidden_charts((request.data or {}).get("hidden") if isinstance(request.data, dict) else None)
+    except ValueError:
+        return error_response("Liste de graphiques invalide.", "invalid_hidden_charts", 400)
+    return JsonResponse({"hidden": hidden})

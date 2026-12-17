@@ -76,7 +76,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { OWNER_PATH, SUBSCRIPTION_PATH } from '../lib/access.js'
+import { OWNER_CHARTS_PATH, OWNER_PATH, SUBSCRIPTION_PATH } from '../lib/access.js'
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
 import { DEMO_PATH } from '../lib/demo.js'
 import { canCancel, subscriptionState } from '../lib/subscription.js'
@@ -94,7 +94,12 @@ const columns = computed(() => {
     ? [
         { to: SUBSCRIPTION_PATH, label: t('account.subscription') },
         ...(canCancel(subscriptionState(session)) ? [{ to: SUBSCRIPTION_PATH, label: t('footer.cancel'), testid: 'footer-cancel' }] : []),
-        ...(session.owner ? [{ to: OWNER_PATH, label: MENU_NAMES.owner }] : []),
+        ...(session.owner
+          ? [
+              { to: OWNER_PATH, label: MENU_NAMES.owner },
+              { to: OWNER_CHARTS_PATH, label: MENU_NAMES.ownerCharts },
+            ]
+          : []),
         { action: () => signOut(), label: t('account.signOut') },
       ]
     : [{ to: LOGIN_PATH, label: t('account.signInGoogle') }]
