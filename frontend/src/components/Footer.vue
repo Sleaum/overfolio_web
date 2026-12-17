@@ -16,7 +16,7 @@
         <!-- Marque et garanties -->
         <div class="lg:col-span-5">
           <router-link to="/" class="inline-flex items-center gap-2 font-logo text-lg text-ink hover:text-accent">
-            <img src="/logo.svg" alt="" class="h-6 w-6" />
+            <img :src="LOGO" alt="" class="h-6 w-6" />
             <!-- En minuscules, comme l'en-tête : même dessin pour toutes les lettres -->
             overfolio
           </router-link>
@@ -80,6 +80,9 @@ import { OWNER_CHARTS_PATH, OWNER_PATH, SUBSCRIPTION_PATH } from '../lib/access.
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
 import { DEMO_PATH } from '../lib/demo.js'
 import { canCancel, subscriptionState } from '../lib/subscription.js'
+
+// Fichier de public/ : lien direct, pas d'import (Vite refuse de charger /logo.svg comme module dans les tests)
+const LOGO = '/logo.svg'
 
 const { t } = useI18n()
 const route = useRoute()
