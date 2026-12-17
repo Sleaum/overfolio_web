@@ -94,7 +94,7 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   const broker = findColumn(table.columns, ['Broker'])
   const subAsset = findColumn(table.columns, ['Sub Asset'])
   const projection = table?.projection?.rows ? table.projection : null
-  const empty = { latest: '', reference: '', lines: [], missing: [], current: false, estimated: null }
+  const empty = { latest: '', reference: '', lines: [], missing: [], unpriced: [], current: false, estimated: null }
 
   const keyOf = (row) =>
     [row[cols.instrument], envelope ? row[envelope] : '', broker ? row[broker] : ''].map(lower).join('|')
@@ -130,7 +130,9 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   const before = dates.filter((iso) => iso < latest)
   const daily = dailyPrices(table, latest)
   const pairs = new Map() // relevés utilisés pour l'estimation -> nombre de lignes (pour la phrase sous le graphique)
+  let linePair = null // relevés qui encadrent le départ de la ligne en cours, s'il est dit « estimé »
   const priceAtReference = (key, now) => {
+    linePair = null
     // Relevés de history de la ligne, puis prix gardés chaque jour (un relevé de history l'emporte le même jour)
     const known = new Map(daily.get(key) ?? [])
     for (const iso of before) if (records.get(iso).has(key)) known.set(iso, price(records.get(iso).get(key)))
@@ -144,6 +146,7 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
     if (isoToTimestamp(next[0]) - isoToTimestamp(previous[0]) > EXACT_GAP_DAYS * DAY) {
       const pair = `${previous[0]}|${next[0]}`
       pairs.set(pair, (pairs.get(pair) ?? 0) + 1)
+      linePair = { before: previous[0], after: next[0] }
     }
     const weight = (isoToTimestamp(reference) - isoToTimestamp(previous[0])) / (isoToTimestamp(next[0]) - isoToTimestamp(previous[0]))
     return previous[1] + (next[1] - previous[1]) * weight
@@ -151,25 +154,28 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
 
   const lines = []
   const missing = []
+  const unpriced = [] // lignes sans prix de départ, pour qui sait le trouver ailleurs (Snapshot : variation Yahoo du jour)
   for (const [key, now] of end) {
     const priceBefore = priceAtReference(key, now)
-    if (priceBefore === null) {
-      const name = envelopeLabel(toLabel(now.row[cols.instrument]))
-      missing.push(envelope && toLabel(now.row[envelope], '') ? `${name} (${envelopeLabel(toLabel(now.row[envelope]))})` : name)
-      continue
-    }
-    const priceAfter = price(now)
-    lines.push({
+    const line = {
+      key, // « instrument|enveloppe|courtier » : la ligne pour le serveur (day_changes, Yahoo Finance)
       name: envelopeLabel(toLabel(now.row[cols.instrument])),
       envelope: envelope ? toLabel(now.row[envelope], '') : '',
       asset: asset ? toLabel(now.row[asset]) : t('data.unknown'),
       subAsset: subAsset ? toLabel(now.row[subAsset], '') : '',
       instrument: toLabel(now.row[cols.instrument]),
       amount: now.amount,
-      before: priceBefore,
-      after: priceAfter,
-      pct: (priceAfter / priceBefore - 1) * 100,
-    })
+      after: price(now),
+    }
+    if (priceBefore === null) {
+      const label = line.envelope ? `${line.name} (${envelopeLabel(line.envelope)})` : line.name
+      missing.push(label)
+      unpriced.push({ ...line, label })
+      continue
+    }
+    // estimate : relevés qui encadrent le départ de cette ligne s'il est dit « estimé » (Snapshot écarte ceux que Yahoo
+    // Finance remplace), sinon null
+    lines.push({ ...line, before: priceBefore, pct: (line.after / priceBefore - 1) * 100, estimate: linePair })
   }
   lines.sort((a, b) => a.pct - b.pct)
   return {
@@ -177,6 +183,7 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
     reference,
     lines,
     missing,
+    unpriced,
     current: useCurrent,
     // Relevés de l'estimation la plus courante (null si toutes les lignes avaient un relevé ce jour-là)
     estimated: pairs.size

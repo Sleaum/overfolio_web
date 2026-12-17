@@ -10,11 +10,14 @@
 // - Variation d'un groupe = variation de sa valeur à quantités constantes (celles d'aujourd'hui) :
 //   somme des montants actuels ÷ somme des montants au prix de départ − 1. Les achats et ventes ne comptent pas.
 // - Un placement sans prix de départ (acheté depuis) ne compte pas pour cette période ; il est nommé dans la note.
+// - Période « 1 jour » : la variation du jour lue chez Yahoo Finance quand la ligne a un symbole (`day_changes` de la
+//   réponse, backend/wealth/day_changes.py), comme sur TradingView : dernier cours comparé à la clôture de la séance
+//   d'avant, dans la devise de cotation. Les autres lignes gardent le calcul ci-dessus ; la note dit lesquelles.
 
 import { DataError } from '../aggregate.js'
 import { isoToTimestamp } from '../dates.js'
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
-import { axisPercent, capitalize, formatAmount, formatDateLong } from '../format.js'
+import { axisPercent, capitalize, formatAmount, formatDateLong, formatDateTime } from '../format.js'
 import { blues, reds } from '../palette.js'
 import { daysBefore, priceChanges } from './volatility.js'
 import { signedPercent } from './flowData.js'
@@ -29,6 +32,9 @@ const gapDays = (pair) => Math.round((isoToTimestamp(pair.after) - isoToTimestam
 /** Durée lisible : « 1 jour », « 30 jours ». */
 export const daysLabel = (days) => t('subAssetPerformance.days', { count: days }, days)
 
+/** Variation du jour Yahoo Finance utilisable : un nombre, au-dessus de −100 %. */
+const usable = (quote) => Boolean(quote) && Number.isFinite(quote.pct) && quote.pct > -100
+
 /** Groupe d'un placement : son sous-type, et pour un ETF son instrument. */
 function groupOf(line) {
   const sub = line.subAsset || line.asset
@@ -39,22 +45,40 @@ function groupOf(line) {
 /**
  * Variation par groupe et par période : { latest, groups: [{ key, label, amount, changes: [pct | null] }],
  * missing: [[période, noms]], estimated: [{ before, after } | null] (une entrée par période : prix connus qui encadrent
- * un départ estimé) }. Groupes rangés du plus gros montant actuel au plus petit.
+ * un départ estimé), yahoo: { time, count, others: [noms] } | null (période « 1 jour » : variation du jour de Yahoo
+ * Finance) }. Groupes rangés du plus gros montant actuel au plus petit.
  */
 export function performanceByGroup(table, periods) {
   const groups = new Map()
   const missing = []
   const estimated = []
+  const quotes = table?.day_changes ?? null
+  /** @type {{ time: string, count: number, others: string[] } | null} */
+  let yahoo = null
   let latest = ''
   periods.forEach((days, index) => {
     const result = priceChanges(table, null, (end) => daysBefore(end, days))
     latest = result.latest || latest
-    // « Estimé » seulement si les prix connus qui encadrent le départ sont loin l'un de l'autre par rapport à la
-    // période : sur 365 jours, un mois d'écart entre deux relevés ne change presque rien ; sur 1 jour, tout
-    const pair = result.lines.length ? result.estimated : null
-    estimated.push(pair && gapDays(pair) * 2 > days ? pair : null)
-    if (result.missing.length) missing.push([days, result.missing])
-    for (const line of result.lines) {
+    // « 1 jour » : prix de la veille tiré de la variation du jour Yahoo Finance, quand la ligne en a une ; une ligne
+    // sans prix de départ (achetée depuis) est alors comptée aussi. Les autres gardent le prix gardé ou l'estimation
+    const daily = days === 1 && quotes ? (yahoo ??= { time: '', count: 0, others: [] }) : null
+    const rescued = daily ? result.unpriced.filter((line) => usable(quotes[line.key])) : []
+    const stillMissing = result.missing.filter((label) => !rescued.some((line) => line.label === label))
+    if (stillMissing.length) missing.push([days, stillMissing])
+    const kept = new Map() // relevés des départs estimés gardés (sans variation Yahoo) -> nombre de lignes
+    for (const line of [...result.lines, ...rescued]) {
+      const quote = daily ? quotes[line.key] : null
+      if (usable(quote)) {
+        line.before = line.after / (1 + quote.pct / 100)
+        daily.count += 1
+        if (quote.time > daily.time) daily.time = quote.time
+      } else {
+        if (daily) daily.others.push(line.name)
+        if (line.estimate) {
+          const pair = `${line.estimate.before}|${line.estimate.after}`
+          kept.set(pair, (kept.get(pair) ?? 0) + 1)
+        }
+      }
       const { key, label } = groupOf(line)
       const group = groups.get(key) ?? { key, label, amount: 0, sums: periods.map(() => ({ now: 0, then: 0 })) }
       // Montant au prix de départ, à la quantité d'aujourd'hui
@@ -62,6 +86,12 @@ export function performanceByGroup(table, periods) {
       group.sums[index].then += (line.amount * line.before) / line.after
       groups.set(key, group)
     }
+    // « Estimé » seulement si les prix connus qui encadrent le départ sont loin l'un de l'autre par rapport à la
+    // période : sur 365 jours, un mois d'écart entre deux relevés ne change presque rien ; sur 1 jour, tout.
+    // Seules comptent les lignes sans variation Yahoo Finance ; on garde l'encadrement le plus courant
+    const top = [...kept].sort((a, b) => b[1] - a[1])[0]?.[0]
+    const pair = top ? { before: top.split('|')[0], after: top.split('|')[1] } : null
+    estimated.push(pair && gapDays(pair) * 2 > days ? pair : null)
   })
   // Montant actuel d'un groupe : celui de la période qui compare le plus de ses placements
   const list = [...groups.values()].map((group) => {
@@ -70,7 +100,7 @@ export function performanceByGroup(table, periods) {
     return { key: group.key, label: group.label, amount, changes }
   })
   list.sort((a, b) => b.amount - a.amount)
-  return { latest, groups: list, missing, estimated }
+  return { latest, groups: list, missing, estimated, yahoo: yahoo?.count ? yahoo : null }
 }
 
 /** Nom d'une période dans la légende : « 1 jour », ou « 1 jour (estimé) » si son départ est estimé. */
@@ -140,7 +170,7 @@ export default {
 
   build(table) {
     const periods = performanceDays.value
-    const { latest, groups, missing, estimated } = performanceByGroup(table, periods)
+    const { latest, groups, missing, estimated, yahoo } = performanceByGroup(table, periods)
     if (!latest) return { empty: t('charts.envelopes.noRecord') }
     if (!groups.length) {
       throw new DataError(t('subAssetPerformance.noCommon', { date: formatDateLong(latest) }))
@@ -168,6 +198,14 @@ export default {
       },
       note: [
         t('subAssetPerformance.note', { date: formatDateLong(latest) }),
+        ...(yahoo
+          ? [
+              t('subAssetPerformance.yahoo', { period: daysLabel(1), time: formatDateTime(yahoo.time) }),
+              ...(yahoo.others.length
+                ? [t('subAssetPerformance.yahooOthers', { names: [...new Set(yahoo.others)].join(', ') }, yahoo.others.length)]
+                : []),
+            ]
+          : []),
         // Départ estimé : entre quels prix connus, et pourquoi ça s'améliore avec le temps
         ...periods.flatMap((days, i) =>
           estimated[i]

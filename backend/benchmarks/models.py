@@ -20,3 +20,30 @@ class BenchmarkPrice(models.Model):
 
     def __str__(self):
         return f"{self.symbol} {self.date} {self.close} {self.currency}"
+
+
+class DayQuote(models.Model):
+    """
+    Dernier cours et clôture de la veille d'un symbole Yahoo Finance (action, ETF, crypto…), relus à chaque
+    synchronisation de portfolio (wealth/day_changes.py) : variation du jour « 1 jour » de Snapshot, comme sur
+    TradingView (clôture de la veille -> dernier cours, dans la devise de cotation). Données publiques, communes à tout
+    le site : une ligne par symbole, remplacée à chaque lecture.
+    """
+
+    symbol = models.CharField(max_length=30, unique=True)
+    currency = models.CharField(max_length=3)
+    price = models.FloatField()  # dernier cours (séance en cours, ou dernière clôture)
+    previous_close = models.FloatField()  # clôture de la séance d'avant
+    market_time = models.DateTimeField()  # heure du dernier cours
+    fetched_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "variation du jour d'un symbole"
+        verbose_name_plural = "variations du jour"
+
+    @property
+    def change_pct(self) -> float:
+        return (self.price / self.previous_close - 1) * 100
+
+    def __str__(self):
+        return f"{self.symbol} {self.price} {self.currency} ({self.change_pct:+.2f} %)"

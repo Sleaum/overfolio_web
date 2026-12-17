@@ -16,6 +16,7 @@ from profiles.services import current_profile
 
 from .currencies import HISTORY_TABLE, merged_rows
 from .daily import previous_day, price_days
+from .day_changes import day_changes
 from .projection import projected_rows
 
 
@@ -97,6 +98,9 @@ def table_response(request, owner, name):
             # history avec ?projection=1 : prix gardés de chaque ligne, jour par jour (daily.py), pour les variations
             # sur quelques jours : {keys, days: [{date, prices}]} dans la devise d'affichage, sinon null
             "price_days": price_days(table, display) if request.GET.get("projection") == "1" else None,
+            # history avec ?projection=1 : variation du jour Yahoo Finance de chaque ligne de portfolio (day_changes.py),
+            # {ligne: {symbol, pct, currency, time}}, sinon null
+            "day_changes": day_changes(table) if request.GET.get("projection") == "1" else None,
             **clean,
         }
     )

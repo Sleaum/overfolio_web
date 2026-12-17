@@ -10,6 +10,13 @@ lève jamais : elle est renvoyée dans le résultat, et les cours déjà en base
 Le téléchargement peut être coupé par le réglage BENCHMARKS_FETCH (False dans les tests : core/test_runner.py).
 
 Yahoo Finance n'est pas une API officielle : si l'adresse change, seule FETCH_URL et parse_chart sont à revoir.
+
+Même source pour la variation du jour des placements de portfolio (fetch_quotes, parse_quote : wealth/day_changes.py),
+lue par lots de SPARK_BATCH symboles (adresse « spark », même format de réponse que « chart » pour chaque symbole).
+
+Pause : une réponse 429 (trop de requêtes) ou 403 arrête tous les appels à Yahoo du site pendant PAUSE_SECONDS (clé de
+cache commune à tous les processus) : ETF de comparaison comme variations du jour gardent leurs derniers cours, plutôt
+que d'insister et de faire bloquer l'adresse du serveur.
 """
 import datetime
 import logging
@@ -38,6 +45,27 @@ BENCHMARKS = {
 FETCH_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; Overfolio)", "Accept": "application/json"}
 TIMEOUT = 20
+SPARK_URL = "https://query1.finance.yahoo.com/v7/finance/spark"
+SPARK_BATCH = 20  # symboles par requête « spark »
+PAUSE_KEY = "yahoo-paused"
+PAUSE_SECONDS = 3600
+LIMITED = {403, 429}  # réponses qui veulent dire « trop de requêtes » : pause de tous les appels
+
+
+def paused() -> bool:
+    """Vrai pendant la pause qui suit un 429 ou un 403 de Yahoo."""
+    return bool(cache.get(PAUSE_KEY))
+
+
+def pause_if_limited(exc: Exception) -> bool:
+    """Met tous les appels à Yahoo en pause si `exc` est une réponse 429 ou 403 ; vrai dans ce cas."""
+    status = getattr(getattr(exc, "response", None), "status_code", None)
+    if status in LIMITED:
+        cache.set(PAUSE_KEY, 1, PAUSE_SECONDS)
+        logger.warning("Yahoo Finance répond %s : appels en pause pour %s s", status, PAUSE_SECONDS)
+        return True
+    return False
+QUOTE_TIMEOUT = 8  # variation du jour : lue pendant la synchronisation, qui ne doit pas trop attendre
 RECENT_DAYS = 60  # au-delà, 3 mois ne suffisent plus : tout l'historique
 CHECK_EVERY = 3600  # secondes
 
@@ -97,9 +125,14 @@ def update_symbol(symbol: str, update: Update, force: bool = False, today: datet
         if not cache.add(f"benchmark-checked-{symbol}", 1, CHECK_EVERY):
             return
     full = latest is None or (today - latest).days > RECENT_DAYS
+    if paused():  # trop de requêtes il y a peu : les cours en base restent
+        cache.delete(f"benchmark-checked-{symbol}")
+        update.errors[symbol] = "benchmarks_unreachable"
+        return
     try:
         payload = _fetch(symbol, full)
     except Exception as exc:  # réseau, réponse HTTP en erreur, JSON illisible
+        pause_if_limited(exc)
         logger.warning("Cours de %s injoignables : %s", symbol, exc.__class__.__name__)
         cache.delete(f"benchmark-checked-{symbol}")
         update.errors[symbol] = "benchmarks_unreachable"
@@ -130,3 +163,57 @@ def update_benchmarks(ids=None, force: bool = False, today: datetime.date | None
     for key in ids or BENCHMARKS:
         update_symbol(BENCHMARKS[key]["symbol"], update, force=force, today=today)
     return update
+
+
+def parse_quote(payload: dict):
+    """
+    Réponse « chart » (range=5d, interval=1d) -> (devise, dernier cours, clôture de la séance d'avant, heure du dernier
+    cours en UTC), comme la variation du jour de TradingView. Cours bruts (pas ajustés). Lève si inattendue.
+    """
+    result = payload["chart"]["result"][0]
+    meta = result["meta"]
+    currency = str(meta["currency"])
+    offset = int(meta.get("gmtoffset") or 0)
+    scale = 1.0
+    if currency == "GBp":  # pence : en livres
+        currency, scale = "GBP", 0.01
+    if len(currency) != 3:
+        raise ValueError("devise inattendue")
+    closes = {}
+    for stamp, close in zip(result.get("timestamp") or [], result["indicators"]["quote"][0]["close"]):
+        if close is not None and close > 0:
+            day = datetime.datetime.fromtimestamp(int(stamp) + offset, tz=datetime.timezone.utc).date()
+            closes[day] = float(close)
+    stamp = int(meta.get("regularMarketTime") or 0)
+    price = meta.get("regularMarketPrice")
+    if not stamp or not price or price <= 0:
+        raise ValueError("pas de dernier cours")
+    market_day = datetime.datetime.fromtimestamp(stamp + offset, tz=datetime.timezone.utc).date()
+    earlier = [day for day in closes if day < market_day]
+    previous = closes[max(earlier)] if earlier else meta.get("chartPreviousClose")
+    if not previous or previous <= 0:
+        raise ValueError("pas de clôture de la veille")
+    market_time = datetime.datetime.fromtimestamp(stamp, tz=datetime.timezone.utc)
+    return currency.upper(), float(price) * scale, float(previous) * scale, market_time
+
+
+def fetch_quotes(symbols) -> dict:
+    """
+    Variation du jour d'au plus SPARK_BATCH symboles en une requête « spark » (5 derniers jours) :
+    {symbole: (devise, dernier cours, clôture d'avant, heure) ou None si Yahoo n'a rien de lisible pour lui}.
+    Lève en cas d'erreur réseau ou de réponse HTTP en erreur (voir pause_if_limited).
+    """
+    params = {"symbols": ",".join(symbols), "range": "5d", "interval": "1d"}
+    response = requests.get(SPARK_URL, params=params, headers=HEADERS, timeout=QUOTE_TIMEOUT)
+    response.raise_for_status()
+    results = (response.json().get("spark") or {}).get("result") or []
+    found = {symbol: None for symbol in symbols}
+    for item in results:
+        symbol = str(item.get("symbol") or "").upper()
+        if symbol not in found:
+            continue
+        try:
+            found[symbol] = parse_quote({"chart": {"result": [item["response"][0]]}})
+        except Exception:
+            found[symbol] = None
+    return found
