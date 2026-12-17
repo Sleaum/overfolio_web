@@ -71,7 +71,7 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   const broker = findColumn(table.columns, ['Broker'])
   const subAsset = findColumn(table.columns, ['Sub Asset'])
   const projection = table?.projection?.rows ? table.projection : null
-  const empty = { latest: '', reference: '', lines: [], missing: [], current: false, estimated: null }
+  const empty = { latest: '', reference: '', lines: [], missing: [], unpriced: [], current: false, estimated: null }
 
   const keyOf = (row) =>
     [row[cols.instrument], envelope ? row[envelope] : '', broker ? row[broker] : ''].map(lower).join('|')
@@ -122,25 +122,26 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
 
   const lines = []
   const missing = []
+  const unpriced = [] // lignes sans prix de départ, pour qui sait le trouver ailleurs (Snapshot : variation Yahoo du jour)
   for (const [key, now] of end) {
     const priceBefore = priceAtReference(key, now)
-    if (priceBefore === null) {
-      const name = envelopeLabel(toLabel(now.row[cols.instrument]))
-      missing.push(envelope && toLabel(now.row[envelope], '') ? `${name} (${envelopeLabel(toLabel(now.row[envelope]))})` : name)
-      continue
-    }
-    const priceAfter = price(now)
-    lines.push({
+    const line = {
+      key, // « instrument|enveloppe|courtier » : la ligne pour le serveur (day_changes, Yahoo Finance)
       name: envelopeLabel(toLabel(now.row[cols.instrument])),
       envelope: envelope ? toLabel(now.row[envelope], '') : '',
       asset: asset ? toLabel(now.row[asset]) : t('data.unknown'),
       subAsset: subAsset ? toLabel(now.row[subAsset], '') : '',
       instrument: toLabel(now.row[cols.instrument]),
       amount: now.amount,
-      before: priceBefore,
-      after: priceAfter,
-      pct: (priceAfter / priceBefore - 1) * 100,
-    })
+      after: price(now),
+    }
+    if (priceBefore === null) {
+      const label = line.envelope ? `${line.name} (${envelopeLabel(line.envelope)})` : line.name
+      missing.push(label)
+      unpriced.push({ ...line, label })
+      continue
+    }
+    lines.push({ ...line, before: priceBefore, pct: (line.after / priceBefore - 1) * 100 })
   }
   lines.sort((a, b) => a.pct - b.pct)
   return {
@@ -148,6 +149,7 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
     reference,
     lines,
     missing,
+    unpriced,
     current: useCurrent,
     // Relevés de l'estimation la plus courante (null si toutes les lignes avaient un relevé ce jour-là)
     estimated: pairs.size

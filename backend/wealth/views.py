@@ -16,6 +16,7 @@ from profiles.services import current_profile
 
 from .currencies import HISTORY_TABLE, merged_rows
 from .daily import previous_day
+from .day_changes import day_changes
 from .projection import projected_rows
 
 
@@ -94,6 +95,9 @@ def table_response(request, owner, name):
             # portfolio : total du jour gardé le plus récent avant cette synchronisation (variation « 24h » de Snapshot) :
             # {date, assets, liabilities} dans la devise d'affichage, sinon null
             "previous_day": previous_day(table, display),
+            # history avec ?projection=1 : variation du jour Yahoo Finance de chaque ligne de portfolio (day_changes.py),
+            # {ligne: {symbol, pct, currency, time}}, sinon null
+            "day_changes": day_changes(table) if request.GET.get("projection") == "1" else None,
             **clean,
         }
     )
