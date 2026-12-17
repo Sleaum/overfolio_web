@@ -16,7 +16,14 @@
     </nav>
 
     <div>
-      <ChartView v-if="spec" :key="spec.slug" :spec="spec" />
+      <ChartView v-if="spec && visible" :key="spec.slug" :spec="spec" />
+
+      <!-- Graphique masqué pour tous par le propriétaire (page Chart visibility) -->
+      <div v-else-if="spec" class="max-w-2xl" data-testid="chart-hidden">
+        <h1 class="text-h2 text-ink">{{ spec.title }}</h1>
+        <p class="mt-3 text-lead text-ink-2">{{ t('chartPage.hiddenText') }}</p>
+        <AppButton to="/charts" class="mt-8">{{ t('chartPage.allCharts') }}</AppButton>
+      </div>
 
       <div v-else class="max-w-2xl">
         <h1 class="text-h2 text-ink">{{ t('chartPage.notFoundTitle') }}</h1>
@@ -52,6 +59,7 @@ import { useRoute } from 'vue-router'
 import AppButton from '../components/ui/AppButton.vue'
 import ChartView from '../components/charts/ChartView.vue'
 import { getChart, neighbours, parentPage } from '../lib/charts/index.js'
+import { isSlugVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 
@@ -59,6 +67,7 @@ const route = useRoute()
 
 const slug = computed(() => String(route.params.slug ?? ''))
 const spec = computed(() => getChart(slug.value))
+const visible = computed(() => isSlugVisible(slug.value))
 const parent = computed(() => (spec.value ? parentPage(spec.value.slug) : null))
 const around = computed(() => (spec.value ? neighbours(spec.value.slug) : { previous: null, next: null }))
 

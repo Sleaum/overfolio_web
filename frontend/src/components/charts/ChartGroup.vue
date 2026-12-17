@@ -21,6 +21,7 @@
 import { computed } from 'vue'
 import { useTable } from '../../composables/useTable.js'
 import ChartCard from './ChartCard.vue'
+import { isSlugVisible } from '../../lib/hiddenCharts.js'
 
 const props = defineProps({
   charts: { type: Array, required: true },
@@ -42,6 +43,7 @@ const tableOf = (name) => Object.entries(tables).find(([key]) => key.split('+')[
 const cards = computed(() =>
   props.charts
     .filter((spec) => !spec.hidden?.()) // graphique qui ne s'affiche que dans un mode (ex. « Tes dettes » en Brut)
+    .filter((spec) => isSlugVisible(spec.slug)) // masqué pour tous par le propriétaire (page Chart visibility)
     .map((spec) => {
       const table = tables[tableKey(spec)]
       const data = table.data.value

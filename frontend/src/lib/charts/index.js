@@ -4,7 +4,8 @@
 // - allCharts() : tous les graphiques qui ont leur propre page /charts/<slug> (Flux du budget et ceux des GROUPS).
 //   Ceux de Volatility suivent les périodes choisies sur la page (lib/volatilityWindows.js) ; l'adresse d'une autre
 //   période (volatility-6-months) s'ouvre aussi.
-// - MENU : les entrées du menu de gauche (GraphiquesLayout.vue), dans l'ordre d'affichage ; /charts ouvre la première.
+// - MENU : les entrées du menu de gauche (GraphiquesLayout.vue, par visibleMenu() : sans un graphique masqué pour tous),
+//   dans l'ordre d'affichage ; /charts ouvre la première.
 //   Leur nom est toujours en anglais (i18n/menu.js), non traduit.
 // Pour ajouter un graphique : créer un fichier de spécification (voir budgetFlow.js), puis l'ajouter à un groupe
 // (il apparaît sur la page du groupe) ou à STATIC_CHARTS avec une entrée dans MENU.
@@ -24,6 +25,7 @@ import { monthsOfSlug, volatilityChart, volatilityCharts } from './volatility.js
 import { volatilityMonths } from '../volatilityWindows.js'
 import { t } from '../../i18n/index.js'
 import { MENU_NAMES } from '../../i18n/menu.js'
+import { isSlugVisible, visibleSpecs } from '../hiddenCharts.js'
 
 // Les graphiques « Portfolio Flow » sont regroupés sur la page /charts/flow
 // (« Tes dettes » ne s'y affiche qu'en mode Brut du bouton Brut / Net)
@@ -51,7 +53,7 @@ const VOLATILITY = {
 const SNAPSHOT = { key: 'snapshot', titleKey: 'pages.snapshot', to: '/charts/snapshot', charts: SNAPSHOT_CHARTS }
 export const GROUPS = [PORTFOLIO_FLOW, SNAPSHOT, ENVELOPES, VOLATILITY]
 
-const STATIC_CHARTS = [budgetFlow]
+export const STATIC_CHARTS = [budgetFlow]
 
 /** Tous les graphiques qui ont leur page (Volatility : périodes choisies). */
 export const allCharts = () => [...STATIC_CHARTS, ...GROUPS.flatMap((group) => group.charts)]
@@ -96,8 +98,12 @@ export const MENU = [
     key: budgetFlow.slug,
     to: { name: 'ChartPage', params: { slug: budgetFlow.slug } },
     title: MENU_NAMES.budget,
+    chart: budgetFlow.slug, // entrée qui est un graphique : retirée du menu s'il est masqué pour tous
   },
 ]
+
+/** Menu de la rubrique Graphiques, sans les graphiques masqués pour tous (réactif : à lire dans un computed). */
+export const visibleMenu = () => MENU.filter((item) => !item.chart || isSlugVisible(item.chart))
 
 /**
  * Entrée du menu à mettre en avant pour une route : la page elle-même, ou, pour /charts/<slug>,
@@ -118,10 +124,13 @@ export const getChart = (slug) => {
   return months !== null ? volatilityChart(months) : (allCharts().find((chart) => chart.slug === slug) ?? null)
 }
 
-/** Graphiques voisins, pour les liens « précédent » et « suivant » (seulement entre graphiques d'une même page). */
+/**
+ * Graphiques voisins, pour les liens « précédent » et « suivant » (seulement entre graphiques d'une même page, sans ceux
+ * qui sont masqués pour tous).
+ */
 export function neighbours(slug) {
   const sets = [STATIC_CHARTS, ...GROUPS.map((group) => group.charts)]
-  const set = sets.find((list) => list.some((chart) => chart.slug === slug)) ?? []
+  const set = visibleSpecs(sets.find((list) => list.some((chart) => chart.slug === slug)) ?? [])
   const index = set.findIndex((chart) => chart.slug === slug)
   return {
     previous: index > 0 ? set[index - 1] : null,

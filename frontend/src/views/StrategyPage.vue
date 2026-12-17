@@ -52,9 +52,9 @@
       </div>
 
       <!-- Carte du monde en premier : pays de la colonne Area, même choix d'enveloppe que les anneaux -->
-      <WorldMapCard v-if="model.map" class="mt-8" :map="model.map" />
-      <ul class="grid grid-cols-1 gap-6 lg:grid-cols-2" :class="model.map ? 'mt-6' : 'mt-8'">
-        <li v-for="chart in model.charts" :key="chart.key" class="min-w-0">
+      <WorldMapCard v-if="showMap" class="mt-8" :map="model.map" />
+      <ul class="grid grid-cols-1 gap-6 lg:grid-cols-2" :class="showMap ? 'mt-6' : 'mt-8'">
+        <li v-for="chart in rings" :key="chart.key" class="min-w-0">
           <StrategyCard :chart="chart" class="h-full" />
         </li>
       </ul>
@@ -90,6 +90,7 @@
 </template>
 
 <script setup>
+import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
 import AppSelect from '../components/ui/AppSelect.vue'
 import AppButton from '../components/ui/AppButton.vue'
@@ -116,6 +117,10 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
   waitOptional: true,
   build: ({ portfolio, stock }) => buildStrategy(portfolio, stock, scopeChoice.value, funds.value),
 })
+
+// Carte et anneaux masquables pour tous par le propriétaire (page Chart visibility, lib/hiddenCharts.js)
+const showMap = computed(() => Boolean(model.value?.map) && isChartVisible('strategy-map'))
+const rings = computed(() => (model.value?.charts ?? []).filter((chart) => isChartVisible(`strategy-${chart.key}`)))
 
 // Composition des indices suivis par les ETF : lue à l'ouverture, relue chez iShares par le bouton. Sans elle (erreur,
 // rien encore en base), les ETF restent en « Non renseigné » pour le pays et le secteur, la page s'affiche quand même.

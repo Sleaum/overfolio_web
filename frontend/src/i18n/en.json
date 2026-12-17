@@ -87,7 +87,8 @@
     "sheetTutorial": "Create and fill in your sheet",
     "sheetMonthlyCopy": "Monthly record",
     "sheetDemo": "Try it with a demo sheet",
-    "owner": "Site administration"
+    "owner": "Site administration",
+    "ownerCharts": "Charts shown"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -183,7 +184,8 @@
     "history_copy_no_rows": "The portfolio tab has no row to copy.",
     "history_copy_duplicate": "history already has {count} rows with the same date as portfolio: tick “Copy anyway” to copy.",
     "history_copy_changed": "The portfolio tab has changed since the preview: read it again before copying.",
-    "history_copy_running": "Copy just done: wait a few seconds before trying again."
+    "history_copy_running": "Copy just done: wait a few seconds before trying again.",
+    "invalid_hidden_charts": "Invalid list of charts."
   },
   "data": {
     "unknown": "Not specified",
@@ -705,7 +707,8 @@
     "otherCharts": "Other charts",
     "previous": "Previous chart",
     "next": "Next chart",
-    "notFoundDocTitle": "Chart not found"
+    "notFoundDocTitle": "Chart not found",
+    "hiddenText": "This chart isn’t shown on the site at the moment. The other charts are in Charts."
   },
   "flowPage": {
     "lead": "Your wealth’s history, month by month: currencies, breakdown, change by asset type, monthly change, inflows and outflows, trend and goals. Each card has a table view and an explanation page.",
@@ -2780,5 +2783,16 @@
       "excelMissing": "File not found: import it again",
       "otherDocument": "Some tabs in the database come from another sheet: refresh"
     }
+  },
+  "chartVisibility": {
+    "intro": "Choose which Charts the site shows. A hidden chart disappears for every account, yours included: from its page, its address and the site PDF. Each change is saved right away.",
+    "countNone": "All {total} charts are shown.",
+    "count": "{hidden} chart hidden out of {total} | {hidden} charts hidden out of {total}",
+    "showAll": "Show all",
+    "shown": "Shown",
+    "hidden": "Hidden",
+    "saveFailed": "Saving failed: {reason}",
+    "snapshotDonut": "Your wealth ring",
+    "volatilityPeriods": "Volatility (all periods)"
   }
 }

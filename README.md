@@ -74,8 +74,9 @@ overfolio/
 │   │   ├── admin.py, tests.py
 │   │   ├── migrations/
 │   │   └── management/commands/billing_check.py   # vérifie chez Stripe : clé, prix annuel, webhook, portail client
-│   ├── ownerpanel/                 # app : page Admin du propriétaire, lecture seule (voir « Page Admin »)
-│   │   ├── views.py, urls.py       # /api/owner/summary/ (comptes par accès, abonnements, sessions, activité), /api/owner/accounts/ (liste paginée)
+│   ├── ownerpanel/                 # app : page Admin du propriétaire, lecture seule, et graphiques masqués (voir « Page Admin »)
+│   │   ├── views.py, urls.py       # /api/owner/summary/ (comptes par accès, abonnements, sessions, activité), /api/owner/accounts/ (liste paginée), /api/owner/charts/ (graphiques masqués)
+│   │   ├── models.py               # SiteSetting : réglages de tout le site (hidden_charts : graphiques de Charts masqués pour tous)
 │   │   └── tests.py
 │   ├── demo/                       # app : feuilles de démo, profils types aux données FICTIVES (voir « Feuilles de démo »)
 │   │   ├── profiles.py             # les six profils (placements, dettes, budget) ; build_tables : onglets portfolio, history, inout, budget
@@ -149,17 +150,18 @@ overfolio/
 │       │   ├── NotFoundPage.vue    #   toute autre adresse
 │       │   ├── SubscriptionPage.vue #  /abonnement         abonnement : s'abonner (page Stripe), état de l'abonnement, portail client
 │       │   ├── OwnerPage.vue       #   /owner              page Admin du propriétaire : synthèse, comptes, liens de surveillance
+│       │   ├── OwnerChartsPage.vue #   /owner/charts       page Chart visibility du propriétaire : chaque graphique de Charts affiché ou masqué pour tous
 │       │   ├── ResourcesLayout.vue, ResourcesPage.vue   # /resources/…  rubrique Resources : livres, vidéos, plateformes, logiciels et sites, par actif
 │       │   └── NewPage.vue         #   /newpage            connexion avec Google
 │       ├── components/
-│       │   ├── Header.vue, Footer.vue   # en-tête : titre, date des positions (et bouton « Actualiser » si elle date d'avant aujourd'hui), menus, bouton du compte tout à droite (Connexion ou photo) ; pied de page : nom, accroche et trois garanties (la feuille lue, écrite seulement sur demande avec Monthly copy, taux de la BCE, connexion Google sans mot de passe), colonnes Produit (rubriques), Démarrer (Tutorial, Connection, Demo, Resources) et Compte (se connecter ; ou mon abonnement, « Résilier mon abonnement » tant qu'un abonnement court, Admin pour le propriétaire, se déconnecter), et Contact (« Signaler un bug », prérempli avec l'adresse de la page, et « Nous contacter » : e-mails à `CONTACT_EMAIL`, sinon au propriétaire ; cachée sans adresse), puis copyright, avertissement et « Haut de page »
+│       │   ├── Header.vue, Footer.vue   # en-tête : titre, date des positions (et bouton « Actualiser » si elle date d'avant aujourd'hui), menus, bouton du compte tout à droite (Connexion ou photo) ; pied de page : nom, accroche et trois garanties (la feuille lue, écrite seulement sur demande avec Monthly copy, taux de la BCE, connexion Google sans mot de passe), colonnes Produit (rubriques), Démarrer (Tutorial, Connection, Demo, Resources) et Compte (se connecter ; ou mon abonnement, « Résilier mon abonnement » tant qu'un abonnement court, Admin et Chart visibility pour le propriétaire, se déconnecter), et Contact (« Signaler un bug », prérempli avec l'adresse de la page, et « Nous contacter » : e-mails à `CONTACT_EMAIL`, sinon au propriétaire ; cachée sans adresse), puis copyright, avertissement et « Haut de page »
 │       │   ├── ConversionNote.vue  # phrase « montants convertis de … en … » sous le titre d'une page
 │       │   ├── DemoBanner.vue      # bandeau du mode démo en haut de Charts : profil affiché, Quitter la démo
 │       │   ├── PageState.vue       # états d'une page ou d'un graphique : chargement, table illisible, données inadaptées, rien à afficher
 │       │   ├── SectionLayout.vue   # rubriques à menu (Charts, Models, Simulation) : menu à gauche, onglets défilants sur mobile
 │       │   ├── AmountModeToggle.vue # bouton Brut / Net et sa phrase d'aide, en haut du menu de Charts et Models
 │       │   ├── AssetColorSettings.vue # « Couleurs des actifs », sous le menu de GoogleSheet : une teinte par type d'actif, pour tous les graphiques
-│       │   ├── AccountMenu.vue     # bouton du compte (Connexion, ou photo) et son menu : e-mail, réglages, Admin (propriétaire), Se connecter / Se déconnecter
+│       │   ├── AccountMenu.vue     # bouton du compte (Connexion, ou photo) et son menu : e-mail, réglages, Mon abonnement, Admin et Chart visibility (propriétaire), Se connecter / Se déconnecter
 │       │   ├── AccountSettings.vue # réglages du menu du compte : devise, langue, mode sombre, Privacy, PDF de tout le site
 │       │   ├── PdfProgress.vue     # bandeau de progression de l'export PDF (absent du PDF)
 │       │   ├── SettingErrors.vue   # mode clair / sombre, devise ou Privacy refusé par le serveur : message en bas à gauche
@@ -180,6 +182,8 @@ overfolio/
 │           ├── api.js              # appels /api/… (jeton CSRF ajouté aux requêtes qui modifient)
 │           ├── auth.js             # état de la connexion (session, niveau d'accès), se connecter, se déconnecter
 │           ├── access.js           # pages selon le niveau d'accès (publiques, membres, accès complet, propriétaire) : garde du routeur
+│           ├── hiddenCharts.js     # graphiques masqués pour tous (session.hiddenCharts) : identifiant d'un graphique, isChartVisible, visibleSpecs
+│           ├── chartCatalog.js     # graphiques de Charts page par page, avec leur identifiant, pour la page Chart visibility
 │           ├── demo.js             # mode démo de Charts : profil choisi (navigateur), DEMO_KEY fourni par Charts et lu par useTable
 │           ├── subscription.js     # page /abonnement : situation de l'abonnement, adresses de Stripe, attente de l'activation
 │           ├── googlePicker.js     # sélecteur de fichiers de Google (mode compte Google de la page GoogleSheet)
@@ -648,6 +652,15 @@ Page `/owner` (menu « Admin » du compte), réservée au **propriétaire** (`OW
 - **Surveillance** : si `GRAFANA_URL` est réglée, un encadré renvoie vers Grafana (et vers Prometheus si `PROMETHEUS_URL` l'est aussi). Ces outils ne s'affichent pas dans le site (nginx interdit les cadres : `X-Frame-Options DENY`).
 - **Droits** : permission `OwnerOnly` (`core/access.py`) : 401 `login_required` sans session, 403 `owner_required` pour tout autre compte, y compris abonné ou accès gratuit. Elle ne dépend pas du réglage des tests (`ACCESS_EVERYONE_FOR_TESTS`). Côté site, `/api/auth/me/` renvoie `owner`, qui montre le menu ; la garde du routeur renvoie les autres comptes vers l'accueil.
 
+#### Chart visibility
+
+Page `/owner/charts` (menu du compte, entre « Admin » et « Se déconnecter » ; aussi dans la colonne Compte du pied de page), réservée au propriétaire comme la page Admin. Elle liste chaque graphique de la rubrique Charts, page par page (Flow, Snapshot, Performance, Envelopes, Strategy, Volatility, Budget : `frontend/src/lib/chartCatalog.js`), avec un interrupteur « Affiché / Masqué », et un bouton « Tout afficher ».
+
+- **Pour tout le site** : un graphique masqué disparaît pour **tous les comptes**, propriétaire compris, et en mode démo : de sa page, de sa page `/charts/<slug>` (message « pas affiché pour le moment »), des liens « précédent / suivant », du PDF de tout le site, et du menu de Charts pour Budget. Rien n'est supprimé : le rallumer le remet tel quel.
+- **Identifiants** (`lib/hiddenCharts.js`) : le slug de la page `/charts/<slug>` quand le graphique en a une (`wealth-by-currency`, `budget`…), sinon `page-graphique` (`snapshot-donut`, `snapshot-triangle`, `performance-wealth`, `performance-compare`, `strategy-map`, `strategy-sector`…). Toutes les périodes de volatilité partagent `volatility`. Sur Snapshot, masquer l'anneau garde la liste des montants à côté.
+- **Enregistrement** : chaque clic envoie la liste complète (`PUT /api/owner/charts/`), gardée dans `ownerpanel_sitesetting` (clé `hidden_charts`) ; le site la lit avec la session (`GET /api/auth/me/`, `hidden_charts`). En cas d'échec, l'interrupteur revient à sa place et un message l'explique.
+- Les rubriques Simulation et Models ne sont pas concernées : leur graphique est le résultat de la page.
+
 ### Abonnement Stripe
 
 Un abonnement annuel, payé sur la page de paiement hébergée par Stripe (Checkout), donne l'accès complet. Le premier abonnement d'un compte commence par un essai gratuit (`STRIPE_TRIAL_DAYS`, 30 jours). Overfolio ne voit jamais de carte : il garde seulement les identifiants Stripe du client et de l'abonnement (app `backend/billing`).
@@ -1039,7 +1052,7 @@ sequenceDiagram
 | `funds` | Composition des indices suivis par les ETF (pays, secteurs), lue chez iShares (`/api/funds/`). Données publiques, communes à tous. Ne sait rien de la feuille |
 | `benchmarks` | Cours des ETF de comparaison de la page Performance (Yahoo Finance), convertis avec les taux de `fx` (`/api/benchmarks/`). Ne sait rien de la feuille |
 | `billing` | Abonnement Stripe : session de paiement, portail client, webhook (`/api/billing/`). Lu par `core/access.py` pour le niveau d'un compte ; n'importe ni `googlesheet` ni `wealth` |
-| `ownerpanel` | Page Admin du propriétaire, lecture seule (`/api/owner/`) : lit `accounts`, `billing` et les sessions ; n'écrit rien |
+| `ownerpanel` | Page Admin du propriétaire (`/api/owner/`) : lit `accounts`, `billing` et les sessions sans rien y écrire ; garde les graphiques masqués pour tous (`SiteSetting`, page Chart visibility) |
 | `demo` | Feuilles de démo (`/api/demo/`) : profils types aux données fictives, écrits en base comme une feuille synchronisée (`googlesheet.sync.save_table`, puis signal `tables_synced`), lus par la même réponse que `/api/data/<onglet>/` (`wealth.views.table_response`). Voir « Feuilles de démo » |
 | `profiles`, `accounts`, `core` | Profil, connexion avec Google (et dernière activité des comptes), code commun |
 
@@ -1098,11 +1111,12 @@ La base n'est **jamais mise à jour automatiquement**. Pour une mise à jour ré
 | GET | `/api/auth/google/drive/start/?next=/googlesheet` | Navigation, compte connecté : autorise l'accès aux feuilles choisies (`drive.file`, accès hors ligne, autorisation progressive). Retour sur `next` avec `?google=connected`, ou `?google_error=` `google_drive_not_configured`, `google_account_mismatch` (autre compte choisi chez Google), `google_drive_denied` (case décochée ; l'accès donné à Overfolio est alors retiré chez Google pour que la case revienne au prochain essai), `google_token_failed`… |
 | GET | `/api/auth/google/picker-token/` | Compte connecté et accès accordé : `{ access_token, expires_in, api_key, app_id }` pour le sélecteur de Google (jamais le jeton de rafraîchissement ; `Cache-Control: no-store`). 401 `login_required`, 409 `google_not_authorized` ou `google_access_revoked`, 503 `google_drive_not_configured` |
 | POST | `/api/auth/google/drive/revoke/` | Retire l'accès aux feuilles (chez Google et en base) |
-| GET | `/api/auth/me/` | `{ configured, authenticated, user?: { email, name, picture }, level?: "member" \| "full", owner?, first_login?, subscription?, trial_days?, billing, sheet_template, contact_email }` (`contact_email` : adresse du pied de page, `CONTACT_EMAIL` sinon la première de `OWNER_EMAILS`, `''` sans adresse). `sheet_template` : lien « Créer une copie » de la feuille modèle (`https://docs.google.com/spreadsheets/d/<id>/copy`, tiré de `SHEET_TEMPLATE_URL`), ou `null` ; `subscription` (compte connecté) : `{ status, paid, current_period_end, trial_end, cancel_at_period_end }` ou `null`, sans aucun identifiant Stripe ; `trial_days` : jours d'essai offerts au prochain abonnement (0 si le compte a déjà eu son essai) ; `billing` : paiement configuré sur ce serveur ; `owner` : propriétaire du site (menu Admin). Pose le cookie `csrftoken` |
+| GET | `/api/auth/me/` | `{ configured, authenticated, user?: { email, name, picture }, level?: "member" \| "full", owner?, first_login?, subscription?, trial_days?, billing, sheet_template, contact_email, hidden_charts }` (`hidden_charts` : identifiants des graphiques de Charts masqués pour tous, voir « Chart visibility » ; `contact_email` : adresse du pied de page, `CONTACT_EMAIL` sinon la première de `OWNER_EMAILS`, `''` sans adresse). `sheet_template` : lien « Créer une copie » de la feuille modèle (`https://docs.google.com/spreadsheets/d/<id>/copy`, tiré de `SHEET_TEMPLATE_URL`), ou `null` ; `subscription` (compte connecté) : `{ status, paid, current_period_end, trial_end, cancel_at_period_end }` ou `null`, sans aucun identifiant Stripe ; `trial_days` : jours d'essai offerts au prochain abonnement (0 si le compte a déjà eu son essai) ; `billing` : paiement configuré sur ce serveur ; `owner` : propriétaire du site (menu Admin). Pose le cookie `csrftoken` |
 | POST | `/api/billing/checkout/` | Compte connecté (membre) : crée la session de paiement Stripe de l'abonnement annuel et renvoie `{ url }`, à ouvrir. Prix du serveur, essai la première fois seulement. 409 `already_subscribed` (y compris un abonnement ouvert chez Stripe mais pas encore en base) ou `payment_pending` (renouvellement impayé : passer par le portail), 503 `billing_not_configured`, 502 `billing_unavailable` (Stripe injoignable) |
 | POST | `/api/billing/portal/` | Compte connecté : ouvre le portail client Stripe (carte, factures, résiliation), `{ url }`. Corps facultatif `{"flow": "cancel"}` : directement l'écran de résiliation, puis retour sur `/abonnement?resiliation=ok`. 409 `no_customer` (jamais passé par le paiement), 409 `nothing_to_cancel` (rien en cours, ou déjà résilié), 400 `invalid_flow` |
 | POST | `/api/billing/webhook/` | Appelé par Stripe seulement : événements signés (`Stripe-Signature`), sans session ni CSRF. 400 sans signature valable, 503 sans réglages Stripe, 500 si Stripe ne répond pas pendant le traitement (il renverra l'événement) |
 | GET | `/api/owner/summary/` | Propriétaire seulement (voir « Page Admin ») : `{ accounts, by_access: { owner, free, subscriber, member, blocked, disabled }, subscriptions: { statut: nombre }, sessions, active_5_min, active_24_h, monitoring: { grafana, prometheus }, generated_at }`. 401 `login_required`, 403 `owner_required` |
+| PUT | `/api/owner/charts/` | Propriétaire seulement (voir « Chart visibility ») : corps `{ hidden: [identifiant, …] }` (200 au plus, 80 caractères chacun), enregistré dédoublonné et trié ; renvoie `{ hidden }`. 400 `invalid_hidden_charts`, 401 `login_required`, 403 `owner_required` |
 | GET | `/api/owner/accounts/?q=&sort=&page=&page_size=` | Propriétaire seulement : `{ count, page, pages, page_size, sort, results: [{ email, name, access, free_until, subscription: { status, current_period_end, cancel_at_period_end } \| null, created_at, last_seen }] }`. `q` : recherche dans l'adresse ; `sort` : `email`, `created` ou `last_seen`, précédé de `-` pour l'ordre inverse (comptes jamais vus à la fin) ; `page_size` de 1 à 100 (25 par défaut) ; une page au-delà de la dernière donne la dernière. 400 `invalid_sort`, 400 `invalid_page` |
 | POST | `/api/auth/logout/` | Ferme la session (jeton CSRF exigé si une session est ouverte) |
 | GET, PUT | `/api/sheet-config/tabs/` | `GET` : onglets du document, `{ mode, tabs, selected }`, dans les trois modes. `PUT {"sync_tabs": "portfolio, budget"}` : enregistre seulement la liste des onglets à synchroniser et renvoie les paramètres comme `/api/sheet-config/` (400 `sync_tabs_required` si la liste est vide) |
@@ -1249,6 +1263,12 @@ erDiagram
     numeric rate "unités pour 1 EUR"
     varchar source "ECB"
   }
+  ownerpanel_sitesetting {
+    bigint id PK
+    varchar key "réglage, unique (hidden_charts)"
+    jsonb value "valeur (liste des graphiques masqués)"
+    timestamptz updated_at
+  }
   funds_fund {
     bigint id PK
     varchar key "indice du catalogue, unique"
@@ -1278,7 +1298,7 @@ erDiagram
   }
 ```
 
-Le schéma ne montre que les tables du projet ; Django ajoute les siennes (sessions, admin, permissions, migrations). Une ligne sans utilisateur (`user_id` vide) vient de l'ancien mode sans compte : plus personne ne la voit, `delete_site_data` la supprime (voir « Synchronisation »). Pour `auth_user`, seules les colonnes utiles ici sont montrées. `fx_exchangerate` et `benchmarks_benchmarkprice` ne sont liées à aucune table : taux et cours sont communs au site et à tous les comptes.
+Le schéma ne montre que les tables du projet ; Django ajoute les siennes (sessions, admin, permissions, migrations). Une ligne sans utilisateur (`user_id` vide) vient de l'ancien mode sans compte : plus personne ne la voit, `delete_site_data` la supprime (voir « Synchronisation »). Pour `auth_user`, seules les colonnes utiles ici sont montrées. `fx_exchangerate`, `benchmarks_benchmarkprice` et `ownerpanel_sitesetting` ne sont liées à aucune table : taux, cours et réglages du site sont communs à tous les comptes.
 
 ### Tables
 
@@ -1298,6 +1318,7 @@ Le schéma ne montre que les tables du projet ; Django ajoute les siennes (sessi
 | `funds_fund` | `Fund` | Indice suivi par des ETF (MSCI World, S&P 500…) : ETF iShares lu, date de sa composition, nombre d'actions. Données publiques, communes à tout le site |
 | `funds_fundexposure` | `FundExposure` | Part d'un pays (`area`) ou d'un secteur (`sector`) dans un indice, actions seules, ramenées à 100 % (unique par indice, dimension et nom) |
 | `benchmarks_benchmarkprice` | `BenchmarkPrice` | Cours de clôture ajusté (dividendes réinvestis) des ETF de comparaison de Performance : une ligne par jour de bourse et par symbole (unique), dans la devise de cotation. Communs à tous |
+| `ownerpanel_sitesetting` | `SiteSetting` | Réglage de tout le site choisi par le propriétaire, valeur en JSON : `hidden_charts`, graphiques de Charts masqués pour tous (page Chart visibility) |
 | `fx_exchangerate` | `ExchangeRate` | Taux de référence de l'euro publiés par la BCE : une ligne par jour de cotation et par devise (unique), taux = unités de la devise pour 1 EUR. Communs à tous |
 | `auth_user` | `User` (Django) | Comptes Django : l'administrateur (`createsuperuser`) et un utilisateur par compte Google connecté (`google-<sub>`, sans mot de passe) |
 
@@ -1483,6 +1504,7 @@ Bibliothèques chargées à la demande seulement : `world-atlas` et `topojson-cl
 | `/abonnement` | `views/SubscriptionPage.vue`, `lib/subscription.js`, `lib/access.js` | Abonnement (voir « Abonnement Stripe »), aussi dans le menu du compte (« Mon abonnement »). Membre : Charts, Simulation et Models y mènent (garde du routeur, réponse 402) ; bouton vers la page de paiement Stripe, lien vers GoogleSheet. Abonné : état de l'abonnement et « Gérer mon abonnement » (portail Stripe). Accès complet : « Continuer » vers la page demandée |
 | `/resources`, `/resources/<actif>` | `views/ResourcesLayout.vue` et `views/ResourcesPage.vue`, `lib/resources.js` | Rubrique Resources (lien de l'en-tête et du pied de page) : menu à gauche des actifs (General, Stocks, ETFs & funds, Bonds, Cash & savings, Real estate, Bitcoin, Crypto, Commodities, Private equity, Alternatives, Derivatives, Taxes & envelopes). Chaque page : livres, vidéos, plateformes, logiciels et portefeuilles, sites et guides, avec filtres (format, niveau, langue). Voir « Ressources » Ouverte à tous, sans connexion, comme la page de présentation (`isPublicPath` de `lib/access.js`) |
 | `/owner` | `views/OwnerPage.vue`, `lib/access.js` | Page Admin, propriétaire seulement (menu « Admin » du compte) : synthèse des comptes, des abonnements et de l'activité, liens vers Grafana et Prometheus, puis les comptes (recherche, tri, pages). Lecture seule. Voir « Page Admin » |
+| `/owner/charts` | `views/OwnerChartsPage.vue`, `lib/chartCatalog.js`, `lib/hiddenCharts.js` | Chart visibility, propriétaire seulement (menu du compte, sous « Admin ») : chaque graphique de Charts affiché ou masqué pour tous. Voir « Chart visibility » |
 | autre adresse | `views/NotFoundPage.vue` | Page introuvable |
 | `/newpage` | `views/NewPage.vue`, `lib/auth.js` | Connexion avec un compte Google (seule méthode). Connecté : e-mail du compte, Ouvrir Charts, Se déconnecter. Affiche le message traduit d'un échec (`?error=`), et un bouton grisé si Google n'est pas réglé sur le serveur. `?next=/page` : page où revenir après la connexion |
 
@@ -2019,7 +2041,7 @@ t('nav.charts')     titre de l'onglet    nombres et dates       (menu de l'en-t�
 
 **Couverture** : tout le site est traduit, pages, graphiques (titres, explications, légendes, infobulles, vues tableau, textes pour les lecteurs d'écran), messages d'erreur du serveur, nombres, dates et pourcentages. Restent tels quels : les données de ta feuille, les noms de colonnes et d'onglets, les noms des menus et les messages destinés aux développeurs (console, ligne de commande). Les traductions thaïes sont à faire relire par une personne qui parle thaï.
 
-**Menus** : leurs noms sont toujours en anglais, dans toutes les langues : en-tête et pied de page (GoogleSheet, Charts, Simulation, Models, Resources, et Tutorial, Connection, Demo, Admin dans le pied de page), menu de la rubrique Charts (Flow, Snapshot, Performance, Envelopes, Strategy, Volatility, Budget) menu de la rubrique Simulation (Monte Carlo, Backtesting, Stress testing, Scenarios, Parametric, Bootstrap, Regimes, Macro factors) menu de la rubrique Models (Target, Classic) menu de la rubrique GoogleSheet (Connection, Monthly copy, Demo, Tutorial), menu de la rubrique Resources (General, Stocks, ETFs & funds, Bonds, Cash & savings, Real estate, Bitcoin, Crypto, Commodities, Private equity, Alternatives, Derivatives, Taxes & envelopes) et, pour le propriétaire, le lien Admin du menu du compte. Ils sont dans `frontend/src/i18n/menu.js` (`MENU_NAMES`), pas dans les fichiers de langue. Tout le reste est traduit, titres des pages compris (« Historique du patrimoine » sous le menu Flow, « Patrimoine aujourd’hui » sous Snapshot…). Une phrase qui renvoie à un menu reprend son nom anglais (« la page Charts »).
+**Menus** : leurs noms sont toujours en anglais, dans toutes les langues : en-tête et pied de page (GoogleSheet, Charts, Simulation, Models, Resources, et Tutorial, Connection, Demo, Admin dans le pied de page), menu de la rubrique Charts (Flow, Snapshot, Performance, Envelopes, Strategy, Volatility, Budget) menu de la rubrique Simulation (Monte Carlo, Backtesting, Stress testing, Scenarios, Parametric, Bootstrap, Regimes, Macro factors) menu de la rubrique Models (Target, Classic) menu de la rubrique GoogleSheet (Connection, Monthly copy, Demo, Tutorial), menu de la rubrique Resources (General, Stocks, ETFs & funds, Bonds, Cash & savings, Real estate, Bitcoin, Crypto, Commodities, Private equity, Alternatives, Derivatives, Taxes & envelopes) et, pour le propriétaire, les liens Admin et Chart visibility du menu du compte. Ils sont dans `frontend/src/i18n/menu.js` (`MENU_NAMES`), pas dans les fichiers de langue. Tout le reste est traduit, titres des pages compris (« Historique du patrimoine » sous le menu Flow, « Patrimoine aujourd’hui » sous Snapshot…). Une phrase qui renvoie à un menu reprend son nom anglais (« la page Charts »).
 
 **Dans le code** : un graphique déclare son titre, son résumé, son explication et sa source par des getters (`get title() { return t('charts.<nom>.title') }`), lus au moment de l'affichage ; les paragraphes sont des listes (`tList()`). Un texte au pluriel s'écrit « un | plusieurs » et s'appelle `t('cle', { count }, count)`. Un paragraphe qui contient un lien utilise `<i18n-t keypath="…">` avec un emplacement par lien, pour que le lien tombe au bon endroit dans chaque langue.
 

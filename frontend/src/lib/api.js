@@ -231,6 +231,14 @@ export function getOwnerAccounts({ page = 1, pageSize = 25, q = '', sort = 'emai
   return request(`/api/owner/accounts/?${query}`)
 }
 
+// Graphiques de Charts masqués pour tous (page Chart visibility, propriétaire seulement) : renvoie { hidden }
+export const saveHiddenCharts = (hidden) =>
+  request('/api/owner/charts/', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ hidden }),
+  })
+
 // Enregistre les réglages envoyés sur le profil (celui du compte connecté, sinon celui du site) ; les autres ne
 // changent pas. Renvoie le profil enregistré. Appelé par lib/profileSetting.js, un réglage à la fois.
 export const saveProfile = (partial) =>

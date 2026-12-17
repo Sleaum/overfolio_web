@@ -77,6 +77,49 @@ class OwnerAccessTests(TestCase):
 
 @mock.patch.dict("os.environ", ENV)
 @override_settings(ACCESS_EVERYONE_FOR_TESTS=False)
+class HiddenChartsTests(TestCase):
+    """Graphiques masqués pour tous : PUT /api/owner/charts/ (propriétaire), lus par tout le site dans /api/auth/me/."""
+
+    def put(self, body):
+        return self.client.put("/api/owner/charts/", body, content_type="application/json")
+
+    def test_owner_hides_charts_for_everyone(self):
+        self.client.force_login(account(OWNER))
+        response = self.put({"hidden": ["wealth-trend", "budget", "wealth-trend", " flow-currency "]})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["hidden"], ["budget", "flow-currency", "wealth-trend"])
+        self.client.force_login(account("member@gmail.com"))
+        self.assertEqual(self.client.get("/api/auth/me/").json()["hidden_charts"], ["budget", "flow-currency", "wealth-trend"])
+
+    def test_show_everything_again(self):
+        self.client.force_login(account(OWNER))
+        self.put({"hidden": ["budget"]})
+        self.assertEqual(self.put({"hidden": []}).json()["hidden"], [])
+        self.assertEqual(self.client.get("/api/auth/me/").json()["hidden_charts"], [])
+
+    def test_nothing_hidden_by_default(self):
+        self.assertEqual(self.client.get("/api/auth/me/").json()["hidden_charts"], [])
+
+    def test_invalid_lists_are_refused(self):
+        self.client.force_login(account(OWNER))
+        for body in ({}, {"hidden": "budget"}, {"hidden": [3]}, {"hidden": [""]}, {"hidden": ["x" * 81]},
+                     {"hidden": [f"c{i}" for i in range(201)]}):
+            response = self.put(body)
+            self.assertEqual(response.status_code, 400, body)
+            self.assertEqual(response.json()["code"], "invalid_hidden_charts")
+
+    def test_only_the_owner_writes(self):
+        self.assertEqual(self.put({"hidden": []}).status_code, 401)
+        self.client.force_login(account("member@gmail.com"))
+        response = self.put({"hidden": ["budget"]})
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()["code"], "owner_required")
+        self.client.force_login(account(OWNER))
+        self.assertEqual(self.client.get("/api/owner/charts/").status_code, 405)
+
+
+@mock.patch.dict("os.environ", ENV)
+@override_settings(ACCESS_EVERYONE_FOR_TESTS=False)
 class SummaryTests(TestCase):
     def setUp(self):
         self.owner = account(OWNER)

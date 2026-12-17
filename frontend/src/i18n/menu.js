@@ -35,6 +35,7 @@ export const MENU_NAMES = {
   budget: 'Budget',
   // Menu du compte, propriétaire seulement (AccountMenu.vue, page /owner)
   owner: 'Admin',
+  ownerCharts: 'Chart visibility', // page /owner/charts : graphiques affichés ou masqués pour tous
   // Rubrique Resources (ResourcesLayout.vue, lib/resources.js) : une entrée par actif
   resources: 'Resources',
   res_general: 'General',

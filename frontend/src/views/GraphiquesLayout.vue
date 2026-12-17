@@ -12,7 +12,7 @@
   <div v-if="demoProfile" class="page-container pt-6 lg:pt-8">
     <DemoBanner :profile="demoProfile" />
   </div>
-  <SectionLayout :title="MENU_NAMES.charts" :items="MENU" :active-key="activeKey" :width="WIDTH">
+  <SectionLayout :title="MENU_NAMES.charts" :items="menu" :active-key="activeKey" :width="WIDTH">
     <template #above-menu><AmountModeToggle /></template>
   </SectionLayout>
 </template>
@@ -24,13 +24,14 @@ import AmountModeToggle from '../components/AmountModeToggle.vue'
 import DemoBanner from '../components/DemoBanner.vue'
 import SectionLayout from '../components/SectionLayout.vue'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { MENU, menuKeyFor } from '../lib/charts/index.js'
+import { menuKeyFor, visibleMenu } from '../lib/charts/index.js'
 import { DEMO_KEY, demoProfile } from '../lib/demo.js'
 
 const WIDTH = { column: 'lg:w-56', content: 'page-container' }
 
 const route = useRoute()
 const activeKey = computed(() => menuKeyFor(route))
+const menu = computed(() => visibleMenu()) // sans Budget s'il est masqué pour tous (page Chart visibility)
 
 provide(DEMO_KEY, demoProfile)
 </script>
