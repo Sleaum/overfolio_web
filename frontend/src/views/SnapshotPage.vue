@@ -48,7 +48,7 @@
             class="col-span-12 grid items-center gap-8 lg:col-span-9"
             :class="{ 'md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]': showDonut }"
           >
-            <!-- Anneau masquable pour tous par le propriétaire (page Chart visibility) : la liste reste -->
+            <!-- Anneau masquable pour tous par le propriétaire (rubrique Visibility) : la liste reste -->
             <BaseChart v-if="showDonut" :option="donut" :height="300" :label="donutSummary" />
             <ul class="divide-y divide-line" :aria-label="t('snapshotPage.amountsByType')">
               <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">

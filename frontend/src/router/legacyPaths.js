@@ -25,6 +25,11 @@ export const LEGACY_PAGES = {
   '/simulation/stress': '/simulation/stress-testing',
   '/simulation/parametrique': '/simulation/parametric',
   '/simulation/macro': '/simulation/macro-factors',
+  // Pages du propriétaire réunies sous le menu Visibility
+  '/owner/charts': '/visibility/charts',
+  '/owner/simulation': '/visibility/simulation',
+  '/owner/models': '/visibility/models',
+  '/owner/resources': '/visibility/resources',
 }
 
 /** Page d'un graphique : /graphiques/<ancien> -> /charts/<nouveau>. */

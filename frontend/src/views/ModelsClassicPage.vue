@@ -246,7 +246,7 @@ import { modelPieOption } from '../lib/charts/modelPie.js'
 import { assignAssetColors } from '../lib/palette.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 
-// Camemberts des portefeuilles : masquables pour tous par le propriétaire (page Models visibility)
+// Camemberts des portefeuilles : masquables pour tous par le propriétaire (rubrique Visibility)
 const showPies = computed(() => isChartVisible('models-classic-pies'))
 
 const { t, locale } = useI18n()

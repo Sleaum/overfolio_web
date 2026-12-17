@@ -1,6 +1,5 @@
-// Éléments masqués pour tous, choisis par le propriétaire sur les pages « Chart visibility » (/owner/charts),
-// « Simulation visibility », « Models visibility » et « Resources visibility » (/owner/simulation, /owner/models,
-// /owner/resources ; catalogues dans lib/chartCatalog.js) : graphiques de Charts, de Simulation et de Models,
+// Éléments masqués pour tous, choisis par le propriétaire dans la rubrique Visibility (/visibility/charts,
+// /visibility/simulation, /visibility/models, /visibility/resources ; catalogues dans lib/chartCatalog.js) : graphiques de Charts, de Simulation et de Models,
 // rubriques des pages de Resources. Une seule liste pour tout. La liste vient du serveur avec la session
 // (GET /api/auth/me/, hidden_charts : session.hiddenCharts) et s'enregistre avec PUT /api/owner/charts/ (backend/ownerpanel).
 // Identifiant d'un graphique : le slug de sa page /charts/<slug> quand il en a une, sinon « page-graphique »

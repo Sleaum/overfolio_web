@@ -118,7 +118,7 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
   build: ({ portfolio, stock }) => buildStrategy(portfolio, stock, scopeChoice.value, funds.value),
 })
 
-// Carte et anneaux masquables pour tous par le propriétaire (page Chart visibility, lib/hiddenCharts.js)
+// Carte et anneaux masquables pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js)
 const showMap = computed(() => Boolean(model.value?.map) && isChartVisible('strategy-map'))
 const rings = computed(() => (model.value?.charts ?? []).filter((chart) => isChartVisible(`strategy-${chart.key}`)))
 

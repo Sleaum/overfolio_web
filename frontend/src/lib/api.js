@@ -231,7 +231,7 @@ export function getOwnerAccounts({ page = 1, pageSize = 25, q = '', sort = 'emai
   return request(`/api/owner/accounts/?${query}`)
 }
 
-// Graphiques de Charts masqués pour tous (page Chart visibility, propriétaire seulement) : renvoie { hidden }
+// Graphiques de Charts masqués pour tous (rubrique Visibility, propriétaire seulement) : renvoie { hidden }
 export const saveHiddenCharts = (hidden) =>
   request('/api/owner/charts/', {
     method: 'PUT',

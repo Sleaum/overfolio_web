@@ -1,5 +1,5 @@
 // Catalogues des éléments que le propriétaire peut masquer pour tous, page par page : graphiques de Charts (page
-// « Chart visibility », /owner/charts), de Simulation et de Models (« Simulation visibility », « Models visibility »),
+// /visibility/charts), de Simulation et de Models (/visibility/simulation, /visibility/models),
 // rubriques des pages de Resources (« Resources visibility »). Chaque élément a un identifiant stable
 // (lib/hiddenCharts.js) et un titre dans la langue active.
 
@@ -74,7 +74,7 @@ export const CHART_CATALOG = [
 export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((chart) => chart.id))
 
 
-// ---- Simulation visibility (/owner/simulation), Models visibility (/owner/models), Resources visibility (/owner/resources)
+// ---- Rubrique Visibility : pages Simulation, Models et Resources (/visibility/simulation, /models, /resources)
 // Même liste de masqués que Charts (lib/hiddenCharts.js) ; identifiants préfixés par la rubrique et la page.
 
 /** Graphiques des pages de Simulation, page par page (dans l'ordre du menu). Masqué : toute sa carte disparaît. */

@@ -19,7 +19,7 @@ export const session = reactive({
   trialDays: 0, // jours d'essai offerts au prochain abonnement (0 : essai déjà utilisé)
   billing: false, // paiement Stripe configuré sur le serveur
   contactEmail: '', // adresse du pied de page (Signaler un bug, Nous contacter) : CONTACT_EMAIL, sinon le propriétaire
-  hiddenCharts: [], // graphiques masqués pour tous par le propriétaire (lib/hiddenCharts.js, page /owner/charts)
+  hiddenCharts: [], // graphiques masqués pour tous par le propriétaire (lib/hiddenCharts.js, rubrique /visibility)
   sheetTemplate: '', // lien « Créer une copie » de la feuille modèle (SHEET_TEMPLATE_URL du serveur), '' sans modèle
   error: '', // serveur injoignable : message déjà traduit
 })

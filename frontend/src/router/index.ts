@@ -7,7 +7,7 @@ import { UPCOMING_METHODS } from '../lib/simulationMenu.js'
 import { RESOURCE_ASSETS } from '../lib/resources.js'
 import { LEGACY_PAGES, legacyChartSlug } from './legacyPaths.js'
 import { session, sessionReady } from '../lib/auth.js'
-import { SUBSCRIPTION_PATH, guardTarget, isPublicPath } from '../lib/access.js'
+import { SUBSCRIPTION_PATH, VISIBILITY_PATH, guardTarget, isPublicPath } from '../lib/access.js'
 import { demoProfile } from '../lib/demo.js'
 
 // Adresses : le nom anglais du menu, en minuscules, sous sa rubrique (convention et anciennes adresses : legacyPaths.js)
@@ -34,20 +34,22 @@ const routes: RouteRecordRaw[] = [
   },
   // Page Admin : propriétaire du site seulement (garde du routeur, lib/access.js ; le serveur refuse les autres)
   { path: '/owner', name: 'Owner', component: () => import('../views/OwnerPage.vue'), meta: { titleKey: 'pages.owner' } },
-  // Graphiques de Charts affichés ou masqués pour tous (propriétaire seulement, lib/hiddenCharts.js)
   {
-    path: '/owner/charts',
-    name: 'OwnerCharts',
-    component: () => import('../views/OwnerChartsPage.vue'),
-    meta: { titleKey: 'pages.ownerCharts' },
+    // Rubrique Visibility (propriétaire seulement) : menu à gauche, ce que le site affiche ou masque pour tous
+    // (lib/hiddenCharts.js) : graphiques de Charts, de Simulation et de Models, rubriques de Resources. /visibility ouvre Charts.
+    path: VISIBILITY_PATH,
+    component: () => import('../views/VisibilityLayout.vue'),
+    children: [
+      { path: '', redirect: `${VISIBILITY_PATH}/charts` },
+      { path: 'charts', name: 'Visibility-charts', component: () => import('../views/OwnerChartsPage.vue'), meta: { titleKey: 'pages.ownerCharts' } },
+      ...(['simulation', 'models', 'resources'] as const).map((kind) => ({
+        path: kind,
+        name: `Visibility-${kind}`,
+        component: () => import('../views/OwnerVisibilityPage.vue'),
+        meta: { titleKey: `pages.owner${kind[0].toUpperCase()}${kind.slice(1)}`, visibility: kind },
+      })),
+    ],
   },
-  // Graphiques de Simulation et de Models, rubriques de Resources affichés ou masqués pour tous (propriétaire seulement)
-  ...(['simulation', 'models', 'resources'] as const).map((kind) => ({
-    path: `/owner/${kind}`,
-    name: `OwnerVisibility-${kind}`,
-    component: () => import('../views/OwnerVisibilityPage.vue'),
-    meta: { titleKey: `pages.owner${kind[0].toUpperCase()}${kind.slice(1)}`, visibility: kind },
-  })),
   {
     // Rubrique GoogleSheet : menu à gauche (SheetLayout.vue : Connection, Monthly copy, Demo, Tutorial), Connection (/googlesheet, brancher la feuille et
     // Tout actualiser), Tutorial (/googlesheet/tutorial, comment créer et remplir la feuille) et Demo
