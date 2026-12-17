@@ -106,7 +106,7 @@ class HiddenChartsTests(TestCase):
                      {"hidden": [f"c{i}" for i in range(201)]}):
             response = self.put(body)
             self.assertEqual(response.status_code, 400, body)
-            self.assertEqual(response.json()["code"], "invalid_hidden_charts")
+            self.assertEqual(response.json()["code"], "invalid_hidden_list")
 
     def test_only_the_owner_writes(self):
         self.assertEqual(self.put({"hidden": []}).status_code, 401)
@@ -116,6 +116,40 @@ class HiddenChartsTests(TestCase):
         self.assertEqual(response.json()["code"], "owner_required")
         self.client.force_login(account(OWNER))
         self.assertEqual(self.client.get("/api/owner/charts/").status_code, 405)
+
+
+@mock.patch.dict("os.environ", ENV)
+@override_settings(ACCESS_EVERYONE_FOR_TESTS=False)
+class HiddenPagesTests(TestCase):
+    """Pages masquées pour tous : PUT /api/owner/pages/ (propriétaire), lues par tout le site dans /api/auth/me/."""
+
+    def put(self, body):
+        return self.client.put("/api/owner/pages/", body, content_type="application/json")
+
+    def test_owner_hides_pages_for_everyone_even_visitors(self):
+        self.client.force_login(account(OWNER))
+        response = self.put({"hidden": ["resources-crypto", "simulation-regimes"]})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["hidden"], ["resources-crypto", "simulation-regimes"])
+        self.client.logout()  # Resources est ouverte sans compte : la liste vient aussi sans session
+        self.assertEqual(self.client.get("/api/auth/me/").json()["hidden_pages"], ["resources-crypto", "simulation-regimes"])
+
+    def test_pages_and_charts_are_separate(self):
+        self.client.force_login(account(OWNER))
+        self.put({"hidden": ["models-target"]})
+        me = self.client.get("/api/auth/me/").json()
+        self.assertEqual((me["hidden_pages"], me["hidden_charts"]), (["models-target"], []))
+
+    def test_invalid_list_is_refused(self):
+        self.client.force_login(account(OWNER))
+        response = self.put({"hidden": "models-target"})
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["code"], "invalid_hidden_list")
+
+    def test_only_the_owner_writes(self):
+        self.assertEqual(self.put({"hidden": []}).status_code, 401)
+        self.client.force_login(account("member@gmail.com"))
+        self.assertEqual(self.put({"hidden": []}).json()["code"], "owner_required")
 
 
 @mock.patch.dict("os.environ", ENV)

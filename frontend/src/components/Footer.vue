@@ -76,9 +76,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { OWNER_CHARTS_PATH, OWNER_PATH, SUBSCRIPTION_PATH } from '../lib/access.js'
+import { OWNER_CHARTS_PATH, OWNER_PAGES_PATH, OWNER_PATH, SUBSCRIPTION_PATH } from '../lib/access.js'
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
 import { DEMO_PATH } from '../lib/demo.js'
+import { isLinkVisible } from '../lib/hiddenPages.js'
 import { canCancel, subscriptionState } from '../lib/subscription.js'
 
 // Fichier de public/ : lien direct, pas d'import (Vite refuse de charger /logo.svg comme module dans les tests)
@@ -101,29 +102,32 @@ const columns = computed(() => {
           ? [
               { to: OWNER_PATH, label: MENU_NAMES.owner },
               { to: OWNER_CHARTS_PATH, label: MENU_NAMES.ownerCharts },
+              { to: OWNER_PAGES_PATH, label: MENU_NAMES.ownerPages },
             ]
           : []),
         { action: () => signOut(), label: t('account.signOut') },
       ]
     : [{ to: LOGIN_PATH, label: t('account.signInGoogle') }]
+  // Sans une rubrique dont le propriétaire a masqué toutes les pages (page Page visibility, lib/hiddenPages.js)
+  const shown = (links) => links.filter((link) => isLinkVisible(link.to))
   return [
     {
       key: 'product',
-      links: [
+      links: shown([
         { to: '/googlesheet', label: MENU_NAMES.sheet },
         { to: '/charts', label: MENU_NAMES.charts },
         { to: '/simulation', label: MENU_NAMES.simulation },
         { to: '/models', label: MENU_NAMES.models },
-      ],
+      ]),
     },
     {
       key: 'start',
-      links: [
+      links: shown([
         { to: '/googlesheet/tutorial', label: MENU_NAMES.tutorial },
         { to: '/googlesheet', label: MENU_NAMES.connection },
         { to: DEMO_PATH, label: MENU_NAMES.demo },
         { to: '/resources', label: MENU_NAMES.resources },
-      ],
+      ]),
     },
     { key: 'account', links: account },
     ...(session.contactEmail ? [{ key: 'contact', links: contactLinks(session.contactEmail) }] : []),

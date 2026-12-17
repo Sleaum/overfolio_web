@@ -88,7 +88,8 @@
     "sheetMonthlyCopy": "Relevé du mois",
     "sheetDemo": "Essayer avec une feuille de démo",
     "owner": "Administration du site",
-    "ownerCharts": "Graphiques affichés"
+    "ownerCharts": "Graphiques affichés",
+    "ownerPages": "Pages affichées"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -185,7 +186,7 @@
     "history_copy_duplicate": "history a déjà {count} lignes datées comme portfolio : coche « Copier quand même » pour copier.",
     "history_copy_changed": "L’onglet portfolio a changé depuis l’aperçu : relis-le avant de copier.",
     "history_copy_running": "Copie déjà faite à l’instant : attends quelques secondes avant de recommencer.",
-    "invalid_hidden_charts": "Liste de graphiques invalide."
+    "invalid_hidden_list": "Liste invalide."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -2794,5 +2795,10 @@
     "saveFailed": "L’enregistrement a échoué : {reason}",
     "snapshotDonut": "Anneau de ton patrimoine",
     "volatilityPeriods": "Volatilité (toutes les périodes)"
+  },
+  "pageVisibility": {
+    "intro": "Choisis les pages de Simulation, Models et Resources que le site affiche. Une page masquée disparaît pour tous, toi compris : de son menu, et son adresse mène à la première page encore affichée de la rubrique. Si toutes les pages d’une rubrique sont masquées, la rubrique sort de l’en-tête. Chaque changement est enregistré tout de suite.",
+    "countNone": "Les {total} pages sont affichées.",
+    "count": "{hidden} page masquée sur {total} | {hidden} pages masquées sur {total}"
   }
 }
