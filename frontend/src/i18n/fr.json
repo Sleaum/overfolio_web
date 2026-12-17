@@ -429,7 +429,7 @@
       "type": "Type",
       "missing": "Pas encore détenu le {date}, donc sans variation : {names}. | Pas encore détenus le {date}, donc sans variation : {names}.",
       "current": "Prix du {date} : tes positions actuelles (onglet portfolio).",
-      "estimated": "Prix du {date} estimé entre tes relevés du {before} et du {after}, au prorata des jours."
+      "estimated": "Prix du {date} estimé entre les prix connus du {before} et du {after} (relevés de history ou prix gardés à la synchronisation), au prorata des jours."
     },
     "debts": {
       "title": "Tes dettes",
@@ -690,7 +690,7 @@
     "explain": [
       "Une barre par période choisie au-dessus du graphique, pour chaque sous-type de placement (colonne Sub Asset). Les ETF sont séparés par instrument : ETF msci world, ETF dbmfe…",
       "La variation d’un sous-type est celle de sa valeur à quantités constantes : tes quantités d’aujourd’hui, au prix actuel et au prix du jour de départ. Tes achats et tes ventes ne comptent donc pas.",
-      "Le prix actuel vient de l’onglet portfolio. Le prix du jour de départ est estimé entre les deux relevés de history qui l’encadrent, au prorata des jours : sur une courte période, c’est une estimation. Les liquidités, l’immobilier et les biens sans cours de marché ne sont pas comptés."
+      "Le prix actuel vient de l’onglet portfolio. Le prix du jour de départ est celui qu’Overfolio a gardé ce jour-là en synchronisant ta feuille (les 62 derniers jours) ; sinon, il est estimé entre les deux prix connus qui l’encadrent (relevés de history, prix gardés), au prorata des jours ; si ces deux prix sont éloignés par rapport à la période, elle porte « (estimé) ». Les liquidités, l’immobilier et les biens sans cours de marché ne sont pas comptés."
     ],
     "source": "Table history avec tes positions actuelles (onglet portfolio), colonnes Date, Sub Asset, Instrument, Quantity, Assets Master Currency (et Account, Broker si présentes).",
     "range": "Prix au {date}, comparés à {periods} plus tôt.",
@@ -699,8 +699,11 @@
     "noPrice": "pas de prix de départ",
     "noCommon": "Aucun placement avec un prix au {date} et un prix de départ.",
     "a11y": "Variation des prix par sous-type au {date} : {groups}.",
-    "note": "Prix actuels : tes positions au {date} (onglet portfolio) ; prix de départ estimés entre tes relevés de history.",
-    "missing": "Sans prix de départ sur {period}, donc pas compté : {names}. | Sans prix de départ sur {period}, donc pas comptés : {names}."
+    "note": "Prix actuels : tes positions au {date} (onglet portfolio).",
+    "missing": "Sans prix de départ sur {period}, donc pas compté : {names}. | Sans prix de départ sur {period}, donc pas comptés : {names}.",
+    "estimatedName": "{period} (estimé)",
+    "estimatedNote": "{period} : pas de prix gardé ce jour-là, prix de départ estimé entre le {before} et le {after} (moyenne sur l’intervalle, pas la vraie variation).",
+    "dailyHint": "Overfolio garde le prix de chaque placement à chaque synchronisation de ta feuille : les périodes courtes deviennent exactes au fil des jours."
   },
   "chartPage": {
     "breadcrumb": "Fil d’Ariane",
