@@ -76,7 +76,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { OWNER_CHARTS_PATH, OWNER_PATH, OWNER_VISIBILITY_PATHS, SUBSCRIPTION_PATH } from '../lib/access.js'
+import { OWNER_PATH, SUBSCRIPTION_PATH, VISIBILITY_PATH } from '../lib/access.js'
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
 import { DEMO_PATH } from '../lib/demo.js'
 import { canCancel, subscriptionState } from '../lib/subscription.js'
@@ -100,10 +100,7 @@ const columns = computed(() => {
         ...(session.owner
           ? [
               { to: OWNER_PATH, label: MENU_NAMES.owner },
-              { to: OWNER_CHARTS_PATH, label: MENU_NAMES.ownerCharts },
-              { to: OWNER_VISIBILITY_PATHS.simulation, label: MENU_NAMES.ownerSimulation },
-              { to: OWNER_VISIBILITY_PATHS.models, label: MENU_NAMES.ownerModels },
-              { to: OWNER_VISIBILITY_PATHS.resources, label: MENU_NAMES.ownerResources },
+              { to: VISIBILITY_PATH, label: MENU_NAMES.visibility },
             ]
           : []),
         { action: () => signOut(), label: t('account.signOut') },

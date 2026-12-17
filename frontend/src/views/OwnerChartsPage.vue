@@ -1,5 +1,5 @@
 <!--
-  Page « Chart visibility » (/owner/charts) : propriétaire du site seulement. Chaque graphique de la rubrique Charts,
+  Page Charts de la rubrique Visibility (/visibility/charts, views/VisibilityLayout.vue) : propriétaire du site seulement. Chaque graphique de la rubrique Charts,
   page par page (catalogue : lib/chartCatalog.js), avec un interrupteur « affiché / masqué » (components/VisibilityEditor.vue).
   Un graphique masqué disparaît pour tous les comptes, propriétaire compris : de sa page, de sa page /charts/<slug>, du
   menu (Budget) et du PDF de tout le site. Enregistrement : PUT /api/owner/charts/.

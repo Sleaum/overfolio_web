@@ -29,7 +29,7 @@
       </div>
       <p v-else-if="!current" class="px-4 py-6 text-ink-2 sm:px-6">{{ t('targetPage.compare.noData') }}</p>
       <template v-else>
-        <!-- Camemberts masquables pour tous par le propriétaire (page Models visibility, lib/hiddenCharts.js) -->
+        <!-- Camemberts masquables pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
         <div v-if="isChartVisible('models-target-pies')" class="grid gap-4 p-4 sm:p-6 md:grid-cols-2">
           <BaseChart :option="todayPie" :height="260" :label="pieLabel(todaySlices)" />
           <BaseChart v-if="sum > 0" :option="targetPie" :height="260" :label="pieLabel(targetSlices)" />

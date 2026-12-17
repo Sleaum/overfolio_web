@@ -1,6 +1,7 @@
 <!--
-  Pages « Simulation visibility » (/owner/simulation), « Models visibility » (/owner/models) et « Resources visibility »
-  (/owner/resources) : propriétaire du site seulement, comme Chart visibility (components/VisibilityEditor.vue).
+  Pages Simulation, Models et Resources de la rubrique Visibility (/visibility/simulation, /visibility/models,
+  /visibility/resources, views/VisibilityLayout.vue) : propriétaire du site seulement, comme sa page Charts
+  (components/VisibilityEditor.vue).
   route.meta.visibility dit laquelle : chaque graphique des pages de Simulation ou de Models, ou chaque rubrique
   (livres, vidéos, plateformes, logiciels, sites) des pages de Resources (catalogues : lib/chartCatalog.js).
   Un élément masqué disparaît pour tous, propriétaire et visiteurs de Resources compris.

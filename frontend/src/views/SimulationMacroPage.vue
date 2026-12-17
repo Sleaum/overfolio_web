@@ -36,7 +36,7 @@
       </section>
 
       <!-- Les variables simulées -->
-      <!-- Carte masquable pour tous par le propriétaire (page Simulation visibility, lib/hiddenCharts.js) -->
+      <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-macro-factors')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-facteurs">
         <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
           <div class="min-w-0 max-w-3xl">
@@ -113,7 +113,7 @@
       </section>
 
       <!-- Éventail du patrimoine -->
-      <!-- Carte masquable pour tous par le propriétaire (page Simulation visibility, lib/hiddenCharts.js) -->
+      <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-macro-fan')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
         <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
           <div class="min-w-0 max-w-3xl">

@@ -1,7 +1,6 @@
 <!--
-  Interrupteurs « Affiché / Masqué » des pages Chart visibility (/owner/charts), Simulation visibility
-  (/owner/simulation), Models visibility (/owner/models) et Resources visibility (/owner/resources), propriétaire
-  seulement. Une carte par groupe (une page du site), une ligne par élément (graphique, ou rubrique d'une page de
+  Interrupteurs « Affiché / Masqué » des pages de la rubrique Visibility (views/VisibilityLayout.vue : /visibility/charts,
+  /visibility/simulation, /visibility/models, /visibility/resources), propriétaire seulement. Une carte par groupe (une page du site), une ligne par élément (graphique, ou rubrique d'une page de
   Resources), et un bouton « Tout afficher » qui ne touche qu'aux éléments de cette page Admin.
   Les quatre pages partagent une seule liste, `session.hiddenCharts` (identifiants préfixés par la rubrique :
   lib/hiddenCharts.js) : chaque changement l'envoie entière, tout de suite (PUT /api/owner/charts/), et tout le site suit
@@ -14,7 +13,7 @@
   - testid : préfixe des data-testid (owner-charts, owner-simulation…).
 -->
 <template>
-  <div class="page-container py-10 sm:py-14">
+  <div>
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-h2 text-ink">{{ title }}</h1>

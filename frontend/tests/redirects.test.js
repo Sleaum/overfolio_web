@@ -4,11 +4,14 @@ import { CONFIG_FILE, withRedirects } from '../scripts/redirects.js'
 import { getChart } from '../src/lib/charts/index.js'
 import { sitePages } from '../src/lib/pdfExport.js'
 import { SIMULATION_MENU } from '../src/lib/simulationMenu.js'
+import { VISIBILITY_KINDS, VISIBILITY_PATH } from '../src/lib/access.js'
 import { LEGACY_CHART_SLUGS, LEGACY_PAGES, legacyChartSlug } from '../src/router/legacyPaths.js'
 
 describe('anciennes adresses', () => {
   it('chaque page mène à une page du site', () => {
-    const pages = new Set([...sitePages(), ...SIMULATION_MENU.map((item) => item.to), '/charts'])
+    // + les pages de la rubrique Visibility (propriétaire seulement : pas dans le PDF du site)
+    const visibility = VISIBILITY_KINDS.map((kind) => `${VISIBILITY_PATH}/${kind}`)
+    const pages = new Set([...sitePages(), ...SIMULATION_MENU.map((item) => item.to), '/charts', ...visibility])
     for (const [from, to] of Object.entries(LEGACY_PAGES)) expect(pages, from).toContain(to)
   })
 

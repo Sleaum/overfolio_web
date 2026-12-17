@@ -1,7 +1,7 @@
 <!--
   Une page de la rubrique Resources : les ressources d'un actif (route.meta.asset), par format (livres, vidéos,
   plateformes, logiciels, sites), et pour Alternatives par sous-partie (objets de collection, droits d'auteur).
-  Le propriétaire peut masquer une rubrique (format) pour tous : page Resources visibility (lib/chartCatalog.js).
+  Le propriétaire peut masquer une rubrique (format) pour tous : rubrique Visibility (lib/chartCatalog.js).
   Filtres : format, niveau, langue de la ressource. Liens externes dans un nouvel onglet, sans lien d'affiliation.
   Données et descriptions : lib/resources.js, rubrique `resources` des fichiers de langue.
 -->
@@ -120,7 +120,7 @@ function clearFilters() {
 }
 
 const filters = computed(() => ({ format: format.value, level: level.value, lang: lang.value }))
-// Rubriques (formats) masquées pour tous par le propriétaire (page Resources visibility, lib/hiddenCharts.js)
+// Rubriques (formats) masquées pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js)
 const shownFormat = (key) => isChartVisible(resourceSectionId(asset.value, key))
 const sections = computed(() => sectionsFor(asset.value, filters.value).filter((section) => shownFormat(section.format)))
 const total = computed(() => resourcesFor(asset.value, filters.value).filter((item) => shownFormat(item.format)).length)

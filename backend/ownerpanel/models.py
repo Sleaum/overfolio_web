@@ -8,7 +8,7 @@ MAX_ID_LENGTH = 80
 class SiteSetting(models.Model):
     """
     Réglage de tout le site, choisi par le propriétaire sur ses pages Admin. Une ligne par réglage (`key`), valeur en
-    JSON. Aujourd'hui : `hidden_charts`, les graphiques masqués pour tous (page « Chart visibility »).
+    JSON. Aujourd'hui : `hidden_charts`, les éléments masqués pour tous (rubrique « Visibility » du site).
     """
 
     key = models.CharField(max_length=60, unique=True)

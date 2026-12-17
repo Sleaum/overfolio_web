@@ -18,7 +18,7 @@
     <div>
       <ChartView v-if="spec && visible" :key="spec.slug" :spec="spec" />
 
-      <!-- Graphique masqué pour tous par le propriétaire (page Chart visibility) -->
+      <!-- Graphique masqué pour tous par le propriétaire (rubrique Visibility) -->
       <div v-else-if="spec" class="max-w-2xl" data-testid="chart-hidden">
         <h1 class="text-h2 text-ink">{{ spec.title }}</h1>
         <p class="mt-3 text-lead text-ink-2">{{ t('chartPage.hiddenText') }}</p>

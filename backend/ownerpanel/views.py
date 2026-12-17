@@ -1,6 +1,6 @@
 """
 Page Admin du propriétaire (page /owner du site) : lecture seule. Les droits se changent toujours avec
-`manage.py access`, jamais d'ici. Seule écriture : les graphiques masqués pour tous (page « Chart visibility »).
+`manage.py access`, jamais d'ici. Seule écriture : les éléments masqués pour tous (rubrique « Visibility » du site).
 
   GET /api/owner/summary/   comptes par accès, abonnements par statut Stripe, sessions ouvertes, comptes actifs
                             (5 dernières minutes, 24 dernières heures), liens de surveillance (GRAFANA_URL, PROMETHEUS_URL).

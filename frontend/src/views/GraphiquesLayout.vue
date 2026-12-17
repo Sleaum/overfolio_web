@@ -31,7 +31,7 @@ const WIDTH = { column: 'lg:w-56', content: 'page-container' }
 
 const route = useRoute()
 const activeKey = computed(() => menuKeyFor(route))
-const menu = computed(() => visibleMenu()) // sans Budget s'il est masqué pour tous (page Chart visibility)
+const menu = computed(() => visibleMenu()) // sans Budget s'il est masqué pour tous (rubrique Visibility)
 
 provide(DEMO_KEY, demoProfile)
 </script>
