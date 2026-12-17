@@ -20,7 +20,7 @@
           class="flex shrink-0 items-center gap-2 rounded-md font-logo text-xl text-ink"
           :aria-label="t('app.home')"
         >
-          <img src="/logo.svg" alt="" class="h-7 w-7" />
+          <img :src="LOGO" alt="" class="h-7 w-7" />
           <!-- En minuscules : avec Major Mono Display, un « O » majuscule prend un autre dessin que « verfolio » -->
           overfolio
         </router-link>
@@ -126,6 +126,9 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import AccountMenu from './AccountMenu.vue'
 import { formatDateShort } from '../lib/format.js'
 import { loadPortfolioDate, portfolioDate, portfolioStale, refreshError, refreshing, refreshSheet } from '../lib/portfolioDate.js'
+
+// Fichier de public/ : lien direct, pas d'import (Vite refuse de charger /logo.svg comme module dans les tests)
+const LOGO = '/logo.svg'
 
 const { t } = useI18n()
 
