@@ -88,7 +88,8 @@
     "sheetMonthlyCopy": "Monthly record",
     "sheetDemo": "Try it with a demo sheet",
     "owner": "Site administration",
-    "ownerCharts": "Charts shown"
+    "ownerCharts": "Charts shown",
+    "ownerPages": "Pages shown"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -185,7 +186,7 @@
     "history_copy_duplicate": "history already has {count} rows with the same date as portfolio: tick “Copy anyway” to copy.",
     "history_copy_changed": "The portfolio tab has changed since the preview: read it again before copying.",
     "history_copy_running": "Copy just done: wait a few seconds before trying again.",
-    "invalid_hidden_charts": "Invalid list of charts."
+    "invalid_hidden_list": "Invalid list."
   },
   "data": {
     "unknown": "Not specified",
@@ -2794,5 +2795,10 @@
     "saveFailed": "Saving failed: {reason}",
     "snapshotDonut": "Your wealth ring",
     "volatilityPeriods": "Volatility (all periods)"
+  },
+  "pageVisibility": {
+    "intro": "Choose which Simulation, Models and Resources pages the site shows. A hidden page disappears for everyone, you included: from its menu, and its address leads to the first page of the section still shown. If every page of a section is hidden, the section leaves the header. Each change is saved right away.",
+    "countNone": "All {total} pages are shown.",
+    "count": "{hidden} page hidden out of {total} | {hidden} pages hidden out of {total}"
   }
 }
