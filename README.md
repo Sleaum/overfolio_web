@@ -42,6 +42,7 @@ overfolio/
 │   │   ├── currencies.py           # devises calculées avec les taux BCE (history, portfolio dans une autre devise), devise d'affichage
 │   │   ├── projection.py           # mois prochain de history pour Flow : positions de portfolio, datées du 1er du mois suivant
 │   │   ├── daily.py                # total de portfolio gardé chaque jour : variation « 24h » de Snapshot
+│   │   ├── day_changes.py          # variation du jour Yahoo Finance de chaque ligne de portfolio (Ticker ou colonne Yahoo) : « 1 jour » de Snapshot
 │   │   ├── models.py               # PortfolioDay (table googlesheet_portfolioday, nom gardé)
 │   │   ├── signals.py              # after_sync : devises et total du jour recalculés à chaque synchronisation
 │   │   ├── views.py, urls.py       # GET /api/data/<onglet>/ : lignes de l'onglet et ce que le site en calcule
@@ -99,7 +100,7 @@ overfolio/
 │   │   ├── tests.py
 │   │   └── migrations/
 │   ├── benchmarks/                 # app : cours des ETF de comparaison de la page Performance (voir « Performance »)
-│   │   ├── yahoo.py                # ETF proposés (BENCHMARKS), téléchargement chez Yahoo Finance : tout l'historique ou 3 derniers mois
+│   │   ├── yahoo.py                # ETF proposés (BENCHMARKS), téléchargement chez Yahoo Finance : tout l'historique ou 3 derniers mois ; dernier cours et clôture de la veille d'un symbole (parse_quote, variation du jour)
 │   │   ├── models.py               # BenchmarkPrice (symbole, jour, cours ajusté, devise)
 │   │   ├── views.py, urls.py       # GET /api/benchmarks/ (cours convertis dans la devise d'affichage avec les taux BCE)
 │   │   ├── management/commands/update_benchmarks.py   # cours manquants de tous les ETF (cron facultatif)
@@ -1098,7 +1099,7 @@ La base n'est **jamais mise à jour automatiquement**. Pour une mise à jour ré
 | Méthode | URL | Rôle |
 |---|---|---|
 | GET | `/api/data/` | Liste des tables en base (nom, nombre de lignes, date de synchronisation, `current` : vrai si la table vient du document configuré, feuille ou fichier ; source inconnue comptée comme à jour) : celles du compte connecté. Il en va de même pour toutes les routes `/api/data/` et `/api/sheet-config/` ; sans session : 401 `login_required` |
-| GET | `/api/data/<onglet>/?currency=THB&projection=1` | Colonnes (dans l'ordre) et lignes d'une table, avec ce que le site calcule (voir « Devises et taux de change ») : montants dans la devise demandée (`currency`, EUR par défaut ; 400 `invalid_currency` si le code n'est pas une devise de la BCE), `display_currency` (devise des montants de la réponse), `currency` (devise des montants dans la feuille), `unconverted_rows` (lignes dont les montants sont vidés faute de taux), `computed_columns` (colonnes de devises ajoutées par le site), `currencies_available` (devises proposées par « Patrimoine par devise »), `rates_applied_at`, `previous_day` (pour `portfolio` : `{ date, assets, liabilities }`, le total gardé le jour le plus récent avant celui de sa synchronisation, dans la devise demandée au taux de ce jour-là ; `null` le premier jour ou sans taux ; voir « Snapshot »). `projection=1` (pour `history`, graphiques de Flow et Envelopes) : ajoute le mois prochain tiré de `portfolio` ; `projection` dans la réponse : `{ date, rows, unconverted, source_date }`, ou `null` si rien n'est ajouté (voir « Le mois prochain dans Flow et Envelopes »). Par défaut, lignes lues par `schema.py` (voir « Colonnes reconnues ») ; `values=raw` (page GoogleSheet) : cellules de la feuille (400 `invalid_values` pour une autre valeur que `raw` ou `clean`). |
+| GET | `/api/data/<onglet>/?currency=THB&projection=1` | Colonnes (dans l'ordre) et lignes d'une table, avec ce que le site calcule (voir « Devises et taux de change ») : montants dans la devise demandée (`currency`, EUR par défaut ; 400 `invalid_currency` si le code n'est pas une devise de la BCE), `display_currency` (devise des montants de la réponse), `currency` (devise des montants dans la feuille), `unconverted_rows` (lignes dont les montants sont vidés faute de taux), `computed_columns` (colonnes de devises ajoutées par le site), `currencies_available` (devises proposées par « Patrimoine par devise »), `rates_applied_at`, `previous_day` (pour `portfolio` : `{ date, assets, liabilities }`, le total gardé le jour le plus récent avant celui de sa synchronisation, dans la devise demandée au taux de ce jour-là ; `null` le premier jour ou sans taux ; voir « Snapshot »). `projection=1` (pour `history`, graphiques de Flow et Envelopes) : ajoute le mois prochain tiré de `portfolio` ; `projection` dans la réponse : `{ date, rows, unconverted, source_date }`, ou `null` si rien n'est ajouté (voir « Le mois prochain dans Flow et Envelopes ») ; `day_changes` dans la réponse : variation du jour Yahoo Finance de chaque ligne de `portfolio` qui a un symbole, `{ "instrument|enveloppe|courtier": { symbol, pct, currency, time } }`, ou `null` (voir « Snapshot : variation des prix par sous-type »). Par défaut, lignes lues par `schema.py` (voir « Colonnes reconnues ») ; `values=raw` (page GoogleSheet) : cellules de la feuille (400 `invalid_values` pour une autre valeur que `raw` ou `clean`). |
 | GET | `/api/demo/` | Feuilles de démo (membres compris) : `{ profiles: [{ id, group, highlight, months, tabs, date, assets, liabilities, net, lines, allocation: [{ asset, amount }] }] }`, montants en euros du dernier relevé, types d'actifs du plus gros au plus petit. `highlight` : page de Charts conseillée (`/charts/<highlight>`) |
 | GET | `/api/demo/<profil>/data/<onglet>/?currency=THB&projection=1` | Comme `/api/data/<onglet>/` (mêmes paramètres, même réponse), sur la feuille de démo du profil (membres compris). Les tables du profil sont écrites à la première demande du mois. 404 `demo_not_found` (profil inconnu), 404 `table_not_found` (onglet absent, comme `stock`) |
 | GET | `/api/benchmarks/?ids=sp500,cac40&currency=EUR&from=2025-12-31` | Cours ajustés (dividendes réinvestis) des ETF de comparaison de la page Performance, convertis dans `currency` avec les taux BCE, depuis `from` (10 jours avant, pour le cours du premier relevé) : `{ currency, available: [{ id, symbol, name }], series: [{ id, symbol, name, points: [[jour, cours]] }], error }`. Cours relus chez Yahoo au passage, au plus une fois par heure par ETF ; `error` (`benchmarks_unreachable`, `benchmarks_invalid`) : les cours en base servent. 400 `invalid_benchmark`, `invalid_benchmark_currency`, `invalid_benchmark_date`. Ouverte aux membres (Charts en démo). Communs à tous |
@@ -1296,6 +1297,15 @@ erDiagram
     float close "cours ajusté des dividendes"
     varchar currency "devise de cotation"
   }
+  benchmarks_dayquote {
+    bigint id PK
+    varchar symbol "symbole Yahoo, unique"
+    varchar currency "devise de cotation"
+    float price "dernier cours"
+    float previous_close "clôture de la séance d'avant"
+    timestamptz market_time "heure du dernier cours"
+    timestamptz fetched_at
+  }
   auth_user {
     int id PK
     varchar username
@@ -1303,7 +1313,7 @@ erDiagram
   }
 ```
 
-Le schéma ne montre que les tables du projet ; Django ajoute les siennes (sessions, admin, permissions, migrations). Une ligne sans utilisateur (`user_id` vide) vient de l'ancien mode sans compte : plus personne ne la voit, `delete_site_data` la supprime (voir « Synchronisation »). Pour `auth_user`, seules les colonnes utiles ici sont montrées. `fx_exchangerate`, `benchmarks_benchmarkprice` et `ownerpanel_sitesetting` ne sont liées à aucune table : taux, cours et réglages du site sont communs à tous les comptes.
+Le schéma ne montre que les tables du projet ; Django ajoute les siennes (sessions, admin, permissions, migrations). Une ligne sans utilisateur (`user_id` vide) vient de l'ancien mode sans compte : plus personne ne la voit, `delete_site_data` la supprime (voir « Synchronisation »). Pour `auth_user`, seules les colonnes utiles ici sont montrées. `fx_exchangerate`, `benchmarks_benchmarkprice`, `benchmarks_dayquote` et `ownerpanel_sitesetting` ne sont liées à aucune table : taux, cours et réglages du site sont communs à tous les comptes.
 
 ### Tables
 
@@ -1323,6 +1333,7 @@ Le schéma ne montre que les tables du projet ; Django ajoute les siennes (sessi
 | `funds_fund` | `Fund` | Indice suivi par des ETF (MSCI World, S&P 500…) : ETF iShares lu, date de sa composition, nombre d'actions. Données publiques, communes à tout le site |
 | `funds_fundexposure` | `FundExposure` | Part d'un pays (`area`) ou d'un secteur (`sector`) dans un indice, actions seules, ramenées à 100 % (unique par indice, dimension et nom) |
 | `benchmarks_benchmarkprice` | `BenchmarkPrice` | Cours de clôture ajusté (dividendes réinvestis) des ETF de comparaison de Performance : une ligne par jour de bourse et par symbole (unique), dans la devise de cotation. Communs à tous |
+| `benchmarks_dayquote` | `DayQuote` | Dernier cours et clôture de la séance d'avant d'un symbole Yahoo Finance, relus à chaque synchronisation de `portfolio` pour ses lignes qui ont un symbole (`wealth/day_changes.py`) : variation du jour « 1 jour » de Snapshot. Une ligne par symbole, remplacée à chaque lecture. Commun à tous |
 | `ownerpanel_sitesetting` | `SiteSetting` | Réglage de tout le site choisi par le propriétaire, valeur en JSON : `hidden_charts`, graphiques de Charts masqués pour tous, et ceux de Simulation, Models et Resources (rubrique Visibility) |
 | `fx_exchangerate` | `ExchangeRate` | Taux de référence de l'euro publiés par la BCE : une ligne par jour de cotation et par devise (unique), taux = unités de la devise pour 1 EUR. Communs à tous |
 | `auth_user` | `User` (Django) | Comptes Django : l'administrateur (`createsuperuser`) et un utilisateur par compte Google connecté (`google-<sub>`, sans mot de passe) |
@@ -1699,10 +1710,18 @@ Sous le triangle, le graphique `sub-asset-performance` (`lib/charts/subAssetPerf
 | Groupes | Colonne `Sub Asset` (stock, bitcoin, gold…) ; les **ETF sont séparés par instrument** : ETF msci world (toutes enveloppes), ETF dbmfe. Liquidités, immobilier, biens qui se déprécient et objets écartés (comme Volatility). Rangés du plus gros montant au plus petit |
 | Périodes | En **jours**, 30, 90 et 365 par défaut ; pastilles pour en retirer, champ « jours » pour en ajouter (`WindowsPicker.vue`, `lib/performanceWindows.js` : préférence `performance`, profil `performance_days` si connecté). 8 au plus |
 | Prix | Même calcul que Volatility (`priceChanges()`) : prix actuels de `portfolio` à la date des positions, prix de départ N jours plus tôt estimés entre les deux relevés de `history` de chaque placement qui encadrent ce jour (voir « Volatility : prix actuels et prix estimés ») |
+| 1 jour | **Variation du jour Yahoo Finance**, comme sur TradingView : dernier cours comparé à la clôture de la séance d'avant, dans la devise de cotation (sans l'effet du change), pour chaque ligne qui a un symbole ; prix de la veille = prix actuel ÷ (1 + variation) ; une ligne achetée depuis le dernier relevé de `history` est alors comptée aussi. Les lignes sans symbole gardent l'estimation entre les relevés et sont nommées dans la note. Voir ci-dessous |
 | Variation d'un groupe | À quantités constantes (celles d'aujourd'hui) : somme des montants actuels ÷ somme des montants au prix de départ − 1. Tes achats et tes ventes ne comptent pas. Un placement sans prix de départ (acheté depuis) n'est pas compté pour cette période et est nommé dans la note |
 | Couleurs | Une nuance de bleu par période ; une baisse prend la nuance de rouge du même rang (`blues()`, `reds()` de `lib/palette.js`) |
 
-Ce graphique ne dépend pas du bouton Brut / Net. Comme pour Volatility, une courte période (7 jours) entre deux relevés mensuels est une estimation : elle répartit l'écart entre les deux relevés au prorata des jours.
+Ce graphique ne dépend pas du bouton Brut / Net.
+
+**Variation du jour (Yahoo Finance)** : `history` n'ayant qu'un relevé par mois, le prix de la veille estimé en ligne droite donnait sur « 1 jour » une moyenne (une baisse de 10 % en 15 jours affichait −0,7 %), pas la variation du jour. `wealth/day_changes.py` la lit donc chez Yahoo Finance (même source que les ETF de comparaison de Performance, `benchmarks/yahoo.py` : `parse_quote`, graphique « chart » des 5 derniers jours, cours bruts ; un samedi, c'est la variation du vendredi).
+
+- **Symbole d'une ligne** : colonne facultative **`Yahoo`** (ou `Yahoo Ticker`, `Symbole Yahoo`) si elle est remplie, sinon le `Ticker` traduit du format GOOGLEFINANCE : `EPA:CW8` → `CW8.PA`, `NASDAQ:AAPL` → `AAPL`, `NYSE:BRK.B` → `BRK-B`, `LON:IWDA` → `IWDA.L`, `ETR:SAP` → `SAP.DE`, `CURRENCY:BTCEUR` → `BTC-EUR` (préfixes connus : `EXCHANGE_SUFFIXES`) ; un Ticker sans préfixe (`CW8.PA`) est pris tel quel. Préfixe inconnu : pas de variation Yahoo.
+- **Garde-fou** : si la ligne a une devise de cotation (`Currency Price`) et que Yahoo cote ce symbole dans une autre devise, ce n'est pas le même titre (`MC` seul est Moelis & Co à New York, pas LVMH à Paris) : la ligne garde l'estimation.
+- **Quand** : à chaque synchronisation de `portfolio` (« Actualiser », « Tout actualiser », `sync_sheets`), après le total du jour (`wealth/signals.py`), en parallèle (8 à la fois, 8 secondes au plus chacun), chaque symbole au plus une fois toutes les 5 minutes, tous comptes confondus. Gardé dans `benchmarks_dayquote`. Une erreur (réseau, symbole inconnu) ne fait pas échouer la synchronisation et laisse le cours précédent. Coupé par `BENCHMARKS_FETCH` (faux dans les tests).
+- **Envoyé** avec `GET /api/data/history/?projection=1` (`day_changes`), lu dans la base, sans appel à Yahoo. La note sous le graphique donne l'heure du dernier cours. Feuilles de démo : sans symbole, l'estimation reste. Comme pour Volatility, une courte période (7 jours) entre deux relevés mensuels est une estimation : elle répartit l'écart entre les deux relevés au prorata des jours.
 
 ### Performance
 

@@ -1,0 +1,113 @@
+import datetime
+from unittest import mock
+
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import TestCase, override_settings
+
+from benchmarks.models import DayQuote
+from benchmarks.yahoo import parse_quote
+from googlesheet.models import SheetTable
+
+from .day_changes import day_changes, portfolio_symbols, refresh_day_quotes, yahoo_symbol
+
+UTC = datetime.timezone.utc
+
+
+def chart(currency="EUR", price=101.0, closes=(99.0, 100.0, 101.0), days=(15, 16, 17), offset=3600):
+    """Réponse « chart » de Yahoo : clôtures des jours `days` de décembre 2026, dernier cours le dernier jour à 16 h."""
+    stamps = [int(datetime.datetime(2026, 12, day, 8, tzinfo=UTC).timestamp()) for day in days]
+    market = int(datetime.datetime(2026, 12, days[-1], 15, tzinfo=UTC).timestamp())
+    return {"chart": {"result": [{
+        "meta": {"currency": currency, "regularMarketPrice": price, "regularMarketTime": market, "gmtoffset": offset},
+        "timestamp": stamps,
+        "indicators": {"quote": [{"close": list(closes)}]},
+    }]}}
+
+
+class YahooQuoteTests(TestCase):
+    def test_change_against_the_previous_session_close(self):
+        currency, price, previous, market_time = parse_quote(chart())
+        self.assertEqual((currency, price, previous), ("EUR", 101.0, 100.0))  # clôture du 16, pas celle du 17
+        self.assertEqual(market_time, datetime.datetime(2026, 12, 17, 15, tzinfo=UTC))
+
+    def test_weekend_keeps_fridays_change(self):
+        # samedi : dernier cours = clôture du vendredi 18, comparée au jeudi 17
+        payload = chart(price=102.0, closes=(100.0, 101.0, 102.0), days=(16, 17, 18))
+        self.assertEqual(parse_quote(payload)[1:3], (102.0, 101.0))
+
+    def test_pence_are_pounds(self):
+        self.assertEqual(parse_quote(chart(currency="GBp", price=1000, closes=(900, 950, 1000)))[:3], ("GBP", 10.0, 9.5))
+
+    def test_unexpected_answer_raises(self):
+        with self.assertRaises(Exception):
+            parse_quote({"chart": {"result": None}})
+
+
+class SymbolTests(TestCase):
+    def test_googlefinance_tickers(self):
+        cases = {
+            "EPA:CW8": "CW8.PA", "NASDAQ:AAPL": "AAPL", "NYSE:BRK.B": "BRK-B", "LON:IWDA": "IWDA.L", "ETR:SAP": "SAP.DE",
+            "CURRENCY:BTCEUR": "BTC-EUR", "CURRENCY:EURUSD": "EURUSD=X", "cw8.pa": "CW8.PA", "BTC-EUR": "BTC-EUR",
+            "XYZ:ABC": None, "": None, None: None,
+        }
+        for ticker, expected in cases.items():
+            self.assertEqual(yahoo_symbol(ticker), expected, ticker)
+
+
+@override_settings(BENCHMARKS_FETCH=True)
+class DayChangeTests(TestCase):
+    COLUMNS = ["Instrument", "Envelope", "Broker", "Ticker", "Yahoo", "Currency Price", "Quantity", "Assets Master Currency"]
+
+    def setUp(self):
+        cache.clear()
+        self.user = get_user_model().objects.create(username="bob")
+        portfolio = SheetTable.objects.create(user=self.user, name="portfolio", columns=self.COLUMNS)
+        self.history = SheetTable.objects.create(user=self.user, name="history", columns=self.COLUMNS)
+        rows = [
+            ["MSCI World", "PEA", "Bourso", "EPA:CW8", "", "EUR", 1, 500],
+            ["Or", "CTO", "", "", "GC=F", "", 1, 300],  # colonne Yahoo
+            ["LVMH", "CTO", "", "MC", "", "EUR", 1, 700],  # « MC » seul : Moelis & Co en dollars, écarté
+            ["Livret", "", "", "", "", "", 1, 100],  # sans symbole
+        ]
+        for position, row in enumerate(rows):
+            portfolio.rows.create(position=position, data=dict(zip(self.COLUMNS, row)))
+
+    def fake_fetch(self, symbol):
+        currencies = {"CW8.PA": "EUR", "GC=F": "USD", "MC": "USD"}
+        return chart(currency=currencies[symbol])
+
+    def test_symbols_of_each_line(self):
+        table = SheetTable.objects.get(name="portfolio")
+        self.assertEqual(
+            portfolio_symbols(table),
+            {"msci world|pea|bourso": ("CW8.PA", "EUR"), "or|cto|": ("GC=F", ""), "lvmh|cto|": ("MC", "EUR")},
+        )
+
+    def test_refresh_then_changes_by_line(self):
+        with mock.patch("wealth.day_changes.fetch_quote", side_effect=self.fake_fetch) as fetch:
+            self.assertEqual(refresh_day_quotes(self.user), 3)
+            self.assertEqual(refresh_day_quotes(self.user), 0)  # relus il y a moins de 5 minutes : pas d'appel
+            self.assertEqual(fetch.call_count, 3)
+        changes = day_changes(self.history)
+        self.assertEqual(set(changes), {"msci world|pea|bourso", "or|cto|"})
+        self.assertEqual(changes["msci world|pea|bourso"]["symbol"], "CW8.PA")
+        self.assertAlmostEqual(changes["msci world|pea|bourso"]["pct"], 1.0)
+        self.assertEqual(changes["or|cto|"]["currency"], "USD")
+
+    def test_errors_keep_the_previous_quote(self):
+        DayQuote.objects.create(symbol="CW8.PA", currency="EUR", price=110, previous_close=100,
+                                market_time=datetime.datetime(2026, 12, 16, tzinfo=UTC))
+        with mock.patch("wealth.day_changes.fetch_quote", side_effect=OSError):
+            self.assertEqual(refresh_day_quotes(self.user), 0)
+        self.assertAlmostEqual(day_changes(self.history)["msci world|pea|bourso"]["pct"], 10.0)
+
+    @override_settings(BENCHMARKS_FETCH=False)
+    def test_switched_off(self):
+        with mock.patch("wealth.day_changes.fetch_quote") as fetch:
+            self.assertEqual(refresh_day_quotes(self.user), 0)
+        fetch.assert_not_called()
+
+    def test_only_for_history(self):
+        self.assertIsNone(day_changes(SheetTable.objects.get(name="portfolio")))
+        self.assertIsNone(day_changes(self.history))  # aucun cours en base

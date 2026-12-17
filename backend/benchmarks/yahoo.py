@@ -10,6 +10,8 @@ lève jamais : elle est renvoyée dans le résultat, et les cours déjà en base
 Le téléchargement peut être coupé par le réglage BENCHMARKS_FETCH (False dans les tests : core/test_runner.py).
 
 Yahoo Finance n'est pas une API officielle : si l'adresse change, seule FETCH_URL et parse_chart sont à revoir.
+
+Même source pour la variation du jour des placements de portfolio (fetch_quote, parse_quote : wealth/day_changes.py).
 """
 import datetime
 import logging
@@ -38,6 +40,7 @@ BENCHMARKS = {
 FETCH_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; Overfolio)", "Accept": "application/json"}
 TIMEOUT = 20
+QUOTE_TIMEOUT = 8  # variation du jour : lue pendant la synchronisation, qui ne doit pas trop attendre
 RECENT_DAYS = 60  # au-delà, 3 mois ne suffisent plus : tout l'historique
 CHECK_EVERY = 3600  # secondes
 
@@ -130,3 +133,43 @@ def update_benchmarks(ids=None, force: bool = False, today: datetime.date | None
     for key in ids or BENCHMARKS:
         update_symbol(BENCHMARKS[key]["symbol"], update, force=force, today=today)
     return update
+
+
+def parse_quote(payload: dict):
+    """
+    Réponse « chart » (range=5d, interval=1d) -> (devise, dernier cours, clôture de la séance d'avant, heure du dernier
+    cours en UTC), comme la variation du jour de TradingView. Cours bruts (pas ajustés). Lève si inattendue.
+    """
+    result = payload["chart"]["result"][0]
+    meta = result["meta"]
+    currency = str(meta["currency"])
+    offset = int(meta.get("gmtoffset") or 0)
+    scale = 1.0
+    if currency == "GBp":  # pence : en livres
+        currency, scale = "GBP", 0.01
+    if len(currency) != 3:
+        raise ValueError("devise inattendue")
+    closes = {}
+    for stamp, close in zip(result.get("timestamp") or [], result["indicators"]["quote"][0]["close"]):
+        if close is not None and close > 0:
+            day = datetime.datetime.fromtimestamp(int(stamp) + offset, tz=datetime.timezone.utc).date()
+            closes[day] = float(close)
+    stamp = int(meta.get("regularMarketTime") or 0)
+    price = meta.get("regularMarketPrice")
+    if not stamp or not price or price <= 0:
+        raise ValueError("pas de dernier cours")
+    market_day = datetime.datetime.fromtimestamp(stamp + offset, tz=datetime.timezone.utc).date()
+    earlier = [day for day in closes if day < market_day]
+    previous = closes[max(earlier)] if earlier else meta.get("chartPreviousClose")
+    if not previous or previous <= 0:
+        raise ValueError("pas de clôture de la veille")
+    market_time = datetime.datetime.fromtimestamp(stamp, tz=datetime.timezone.utc)
+    return currency.upper(), float(price) * scale, float(previous) * scale, market_time
+
+
+def fetch_quote(symbol: str) -> dict:
+    """Réponse brute de Yahoo pour la variation du jour (5 derniers jours de bourse). Lève en cas d'erreur réseau."""
+    params = {"interval": "1d", "range": "5d"}
+    response = requests.get(FETCH_URL.format(symbol=symbol), params=params, headers=HEADERS, timeout=QUOTE_TIMEOUT)
+    response.raise_for_status()
+    return response.json()

@@ -690,7 +690,8 @@
     "explain": [
       "One bar per period chosen above the chart, for each investment sub-type (Sub Asset column). ETFs are split by instrument: ETF msci world, ETF dbmfe…",
       "A sub-type’s change is the change in its value at constant quantities: today’s quantities, at the current price and at the start date’s price. Your purchases and sales therefore don’t count.",
-      "The current price comes from the portfolio tab. The start date’s price is estimated between the two history records around it, pro rata by day: over a short period, it is an estimate. Cash, real estate and goods without a market price are not counted."
+      "The current price comes from the portfolio tab. The start date’s price is estimated between the two history records around it, pro rata by day: over a short period, it is an estimate. Cash, real estate and goods without a market price are not counted.",
+      "Over “1 day”, the change comes from Yahoo Finance, as on TradingView: the last price compared with the previous session close, in the trading currency (without the exchange-rate effect). Overfolio reads it again each time your sheet syncs, for every holding with a Ticker (GOOGLEFINANCE format, EPA:CW8, or Yahoo, CW8.PA) or a Yahoo column."
     ],
     "source": "history table with your current positions (portfolio tab), columns Date, Sub Asset, Instrument, Quantity, Assets Master Currency (and Account, Broker if present).",
     "range": "Prices on {date}, compared with {periods} earlier.",
@@ -700,7 +701,9 @@
     "noCommon": "No investment with a price on {date} and a start price.",
     "a11y": "Price change by sub-type on {date}: {groups}.",
     "note": "Current prices: your positions on {date} (portfolio tab); start prices estimated between your history records.",
-    "missing": "No start price over {period}, so not counted: {names}. | No start price over {period}, so not counted: {names}."
+    "missing": "No start price over {period}, so not counted: {names}. | No start price over {period}, so not counted: {names}.",
+    "yahoo": "{period}: Yahoo Finance daily change as of {time} (previous session close → last price, in the trading currency, as on TradingView).",
+    "yahooOthers": "No Yahoo Finance price, so estimated between your records: {names}. Add its Ticker (or a Yahoo column) in portfolio. | No Yahoo Finance price, so estimated between your records: {names}. Add their Ticker (or a Yahoo column) in portfolio."
   },
   "chartPage": {
     "breadcrumb": "Breadcrumb",
