@@ -10,18 +10,9 @@
 import { nextTick, reactive } from 'vue'
 import { allCharts } from './charts/index.js'
 import { visibleSpecs } from './hiddenCharts.js'
-import { hiddenPageTarget } from './hiddenPages.js'
-import { session } from './auth.js'
 
-/**
- * Toutes les pages du site, dans l'ordre des menus ; les pages de chaque graphique à la suite de Charts. Sans les
- * graphiques ni les pages que le propriétaire a masqués (lib/hiddenCharts.js, lib/hiddenPages.js).
- */
+/** Toutes les pages du site, dans l'ordre des menus ; les pages de chaque graphique à la suite de Charts. */
 export function sitePages() {
-  return allSitePages().filter((path) => !hiddenPageTarget(path, session.hiddenPages))
-}
-
-function allSitePages() {
   return [
     '/',
     '/googlesheet',

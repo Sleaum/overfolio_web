@@ -1,14 +1,11 @@
 """
 Page Admin du propriétaire (page /owner du site) : lecture seule. Les droits se changent toujours avec
-`manage.py access`, jamais d'ici. Seules écritures : les graphiques et les pages masqués pour tous (pages « Chart
-visibility » et « Page visibility »).
+`manage.py access`, jamais d'ici. Seule écriture : les graphiques masqués pour tous (page « Chart visibility »).
 
   GET /api/owner/summary/   comptes par accès, abonnements par statut Stripe, sessions ouvertes, comptes actifs
                             (5 dernières minutes, 24 dernières heures), liens de surveillance (GRAFANA_URL, PROMETHEUS_URL).
   PUT /api/owner/charts/    {"hidden": [identifiants]} : graphiques masqués pour tous (frontend/src/lib/chartCatalog.js) ;
                             renvoie {"hidden"}. Tout le site les lit dans GET /api/auth/me/ (hidden_charts).
-  PUT /api/owner/pages/     {"hidden": [identifiants]} : pages de Simulation, Models et Resources masquées pour tous
-                            (frontend/src/lib/hiddenPages.js) ; renvoie {"hidden"}. Lues dans /api/auth/me/ (hidden_pages).
   GET /api/owner/accounts/  comptes, page par page : ?q= (recherche dans l'adresse), ?sort= (email, created, last_seen,
                             précédé de « - » pour l'ordre inverse), ?page=, ?page_size= (1 à 100).
 
@@ -32,7 +29,7 @@ from billing.models import Subscription
 from core.access import OwnerOnly, owner_emails, subscription_required
 from core.errors import error_response
 
-from .models import HIDDEN_CHARTS, HIDDEN_PAGES, set_hidden_ids
+from .models import set_hidden_charts
 
 # Accès d'un compte, dans l'ordre où la page les affiche
 OWNER, FREE, SUBSCRIBER, MEMBER, BLOCKED, DISABLED = "owner", "free", "subscriber", "member", "blocked", "disabled"
@@ -206,25 +203,12 @@ def accounts(request):
     )
 
 
-def _save_hidden(request, key):
-    """Enregistre la liste {"hidden": [...]} sous ce réglage ; 400 invalid_hidden_list si elle ne convient pas."""
-    body = request.data if isinstance(request.data, dict) else {}
-    try:
-        hidden = set_hidden_ids(key, body.get("hidden"))
-    except ValueError:
-        return error_response("Liste invalide.", "invalid_hidden_list", 400)
-    return JsonResponse({"hidden": hidden})
-
-
 @api_view(["PUT"])
 @permission_classes([OwnerOnly])
 def charts(request):
-    """PUT /api/owner/charts/ : graphiques masqués pour tous."""
-    return _save_hidden(request, HIDDEN_CHARTS)
-
-
-@api_view(["PUT"])
-@permission_classes([OwnerOnly])
-def pages(request):
-    """PUT /api/owner/pages/ : pages de Simulation, Models et Resources masquées pour tous."""
-    return _save_hidden(request, HIDDEN_PAGES)
+    """PUT /api/owner/charts/ : graphiques masqués pour tous ; 400 invalid_hidden_charts si la liste ne convient pas."""
+    try:
+        hidden = set_hidden_charts((request.data or {}).get("hidden") if isinstance(request.data, dict) else None)
+    except ValueError:
+        return error_response("Liste de graphiques invalide.", "invalid_hidden_charts", 400)
+    return JsonResponse({"hidden": hidden})

@@ -1,17 +1,17 @@
 <!--
-  Interrupteurs « Affiché / Masqué » des pages Chart visibility (/owner/charts) et Page visibility (/owner/pages),
-  propriétaire seulement. Une carte par groupe (page de Charts, ou rubrique), une ligne par élément, un bouton
-  « Tout afficher ». Chaque changement s'enregistre tout de suite par `save` (PUT /api/owner/charts/ ou /pages/) ; la
-  liste vit dans la session (`session[listKey]`), si bien que tout le site suit sans recharger. En cas d'échec,
-  l'interrupteur revient à sa place et un message l'explique.
+  Interrupteurs « Affiché / Masqué » des pages Chart visibility (/owner/charts), Simulation visibility
+  (/owner/simulation), Models visibility (/owner/models) et Resources visibility (/owner/resources), propriétaire
+  seulement. Une carte par groupe (une page du site), une ligne par élément (graphique, ou rubrique d'une page de
+  Resources), et un bouton « Tout afficher » qui ne touche qu'aux éléments de cette page Admin.
+  Les quatre pages partagent une seule liste, `session.hiddenCharts` (identifiants préfixés par la rubrique :
+  lib/hiddenCharts.js) : chaque changement l'envoie entière, tout de suite (PUT /api/owner/charts/), et tout le site suit
+  sans recharger. En cas d'échec, l'interrupteur revient à sa place et un message l'explique.
 
   Props :
   - title, intro : titre de la page et phrase d'introduction, déjà traduits ;
-  - groups : [{ key, title, items: [{ id, title }] }] ;
-  - listKey : 'hiddenCharts' ou 'hiddenPages' (lib/auth.js) ;
-  - save : (hidden) => Promise<{ hidden }> (lib/api.js) ;
+  - groups : [{ key, title, items: [{ id, title }] }] (lib/chartCatalog.js) ;
   - countKey : clé de traduction du compte (« {hidden} … masqués sur {total} »), countNoneKey : celle de « rien de masqué » ;
-  - testid : préfixe des data-testid (owner-charts, owner-pages).
+  - testid : préfixe des data-testid (owner-charts, owner-simulation…).
 -->
 <template>
   <div class="page-container py-10 sm:py-14">
@@ -29,7 +29,7 @@
         :disabled="busy || !hiddenCount"
         :aria-busy="busy"
         :data-testid="`${testid}-show-all`"
-        @click="store([])"
+        @click="showAll"
       >
         {{ t('chartVisibility.showAll') }}
       </AppButton>
@@ -80,14 +80,13 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from './ui/AppButton.vue'
+import { saveHiddenCharts } from '../lib/api.js'
 import { session } from '../lib/auth.js'
 
 const props = defineProps({
   title: { type: String, required: true },
   intro: { type: String, required: true },
   groups: { type: Array, required: true },
-  listKey: { type: String, required: true },
-  save: { type: Function, required: true },
   countKey: { type: String, required: true },
   countNoneKey: { type: String, required: true },
   testid: { type: String, required: true },
@@ -102,19 +101,19 @@ const busy = ref(false)
 const error = ref('')
 
 const allIds = computed(() => props.groups.flatMap((group) => group.items.map((item) => item.id)))
-const isShown = (id) => !session[props.listKey].includes(id)
+const isShown = (id) => !session.hiddenCharts.includes(id)
 const hiddenCount = computed(() => allIds.value.filter((id) => !isShown(id)).length)
 
 /** Enregistre la liste des masqués ; l'affichage suit tout de suite, et revient en arrière si le serveur refuse. */
 async function store(hidden) {
-  const before = session[props.listKey]
-  session[props.listKey] = hidden
+  const before = session.hiddenCharts
+  session.hiddenCharts = hidden
   busy.value = true
   error.value = ''
   try {
-    session[props.listKey] = (await props.save(hidden)).hidden ?? hidden
+    session.hiddenCharts = (await saveHiddenCharts(hidden)).hidden ?? hidden
   } catch (err) {
-    session[props.listKey] = before
+    session.hiddenCharts = before
     error.value = t('chartVisibility.saveFailed', { reason: err.message })
   } finally {
     busy.value = false
@@ -122,5 +121,8 @@ async function store(hidden) {
 }
 
 const toggle = (id) =>
-  store(isShown(id) ? [...session[props.listKey], id] : session[props.listKey].filter((item) => item !== id))
+  store(isShown(id) ? [...session.hiddenCharts, id] : session.hiddenCharts.filter((item) => item !== id))
+
+/** Tout afficher : seulement les éléments de cette page Admin ; ceux des autres restent masqués. */
+const showAll = () => store(session.hiddenCharts.filter((id) => !allIds.value.includes(id)))
 </script>

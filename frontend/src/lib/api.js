@@ -239,14 +239,6 @@ export const saveHiddenCharts = (hidden) =>
     body: JSON.stringify({ hidden }),
   })
 
-// Pages de Simulation, Models et Resources masquées pour tous (page Page visibility, propriétaire seulement) : { hidden }
-export const saveHiddenPages = (hidden) =>
-  request('/api/owner/pages/', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ hidden }),
-  })
-
 // Enregistre les réglages envoyés sur le profil (celui du compte connecté, sinon celui du site) ; les autres ne
 // changent pas. Renvoie le profil enregistré. Appelé par lib/profileSetting.js, un réglage à la fois.
 export const saveProfile = (partial) =>

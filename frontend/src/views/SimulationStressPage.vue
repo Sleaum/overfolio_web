@@ -43,7 +43,8 @@
       </section>
 
       <!-- Toutes les crises -->
-      <section class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-crises">
+      <!-- Carte masquable pour tous par le propriétaire (page Simulation visibility, lib/hiddenCharts.js) -->
+      <section v-if="isChartVisible('simulation-stress-crises')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-crises">
         <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
           <div class="min-w-0">
             <h2 id="titre-crises" class="text-h3 text-ink">{{ t('stressPage.chart.title') }}</h2>
@@ -223,6 +224,7 @@ import {
 import { stressOption } from '../lib/charts/stress.js'
 import { formatAmount, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
+import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 

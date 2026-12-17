@@ -35,7 +35,7 @@ from billing.models import Subscription
 from core.access import NONE, SignedIn, claim_pending_access, contact_email, is_owner, level_of, sign_in_refusal
 from core.errors import error_response
 from googlesheet import config as sheet_config
-from ownerpanel.models import hidden_charts, hidden_pages
+from ownerpanel.models import hidden_charts
 
 from . import drive, google
 from .models import GoogleAccount
@@ -254,7 +254,6 @@ def me(request):
     body["sheet_template"] = sheet_config.template_copy_url()  # « Copier le modèle » de la page Tutorial, ou None
     body["contact_email"] = contact_email()  # liens « Signaler un bug » et « Nous contacter » du pied de page, ou ''
     body["hidden_charts"] = hidden_charts()  # graphiques masqués pour tous par le propriétaire (ownerpanel)
-    body["hidden_pages"] = hidden_pages()  # pages de Simulation, Models et Resources masquées pour tous (ownerpanel)
     return JsonResponse(body)
 
 

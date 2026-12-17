@@ -1,11 +1,14 @@
-// Catalogue des graphiques de la rubrique Charts, page par page, pour la page « Chart visibility » (/owner/charts) :
-// chaque graphique a un identifiant stable (lib/hiddenCharts.js) et un titre dans la langue active.
+// Catalogues des éléments que le propriétaire peut masquer pour tous, page par page : graphiques de Charts (page
+// « Chart visibility », /owner/charts), de Simulation et de Models (« Simulation visibility », « Models visibility »),
+// rubriques des pages de Resources (« Resources visibility »). Chaque élément a un identifiant stable
+// (lib/hiddenCharts.js) et un titre dans la langue active.
 
 import { MENU_NAMES } from '../i18n/menu.js'
 import { t } from '../i18n/index.js'
 import { ATTRIBUTES } from './strategy.js'
 import { FLOW_CHARTS, SNAPSHOT_CHARTS, ENVELOPE_CHARTS, VOLATILITY_BOTTOM, STATIC_CHARTS } from './charts/index.js'
-import { VOLATILITY_ID } from './hiddenCharts.js'
+import { VOLATILITY_ID, resourceSectionId } from './hiddenCharts.js'
+import { RESOURCE_ASSETS, RESOURCE_FORMATS, resourcesFor } from './resources.js'
 
 const fromSpec = (spec) => ({
   id: spec.slug,
@@ -70,3 +73,46 @@ export const CHART_CATALOG = [
 /** Tous les identifiants connus. */
 export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((chart) => chart.id))
 
+
+// ---- Simulation visibility (/owner/simulation), Models visibility (/owner/models), Resources visibility (/owner/resources)
+// Même liste de masqués que Charts (lib/hiddenCharts.js) ; identifiants préfixés par la rubrique et la page.
+
+/** Graphiques des pages de Simulation, page par page (dans l'ordre du menu). Masqué : toute sa carte disparaît. */
+export const SIMULATION_CATALOG = [
+  { key: 'monteCarlo', charts: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle')] },
+  { key: 'backtest', charts: [own('simulation-backtest-curves', 'chartVisibility.items.backtestCurves')] },
+  { key: 'stress', charts: [own('simulation-stress-crises', 'stressPage.chart.title')] },
+  { key: 'scenarios', charts: [own('simulation-scenarios-curves', 'scenariosPage.chart.title')] },
+  { key: 'parametric', charts: [own('simulation-parametric-frontier', 'parametricPage.frontier.title')] },
+  { key: 'bootstrap', charts: [own('simulation-bootstrap-fan', 'bootstrapPage.chart.title')] },
+  {
+    key: 'regimes',
+    charts: [own('simulation-regimes-history', 'regimesPage.regimes.title'), own('simulation-regimes-fan', 'regimesPage.chart.title')],
+  },
+  {
+    key: 'macro',
+    charts: [own('simulation-macro-factors', 'macroPage.factors.title'), own('simulation-macro-fan', 'macroPage.chart.title')],
+  },
+].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
+
+/** Graphiques des pages de Models. */
+export const MODELS_CATALOG = [
+  {
+    key: 'target',
+    charts: [own('models-target-pies', 'chartVisibility.items.targetPies'), own('models-target-growth', 'chartVisibility.items.targetGrowth')],
+  },
+  { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
+].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
+
+
+/** Rubriques de chaque page de Resources : les formats qu'elle propose (dans l'ordre de RESOURCE_FORMATS). */
+export const RESOURCES_CATALOG = RESOURCE_ASSETS.map((asset) => ({
+  key: asset.key,
+  title: asset.title,
+  charts: RESOURCE_FORMATS.filter((format) => resourcesFor(asset.key, { format }).length).map((format) => ({
+    id: resourceSectionId(asset.key, format),
+    get title() {
+      return t(`resources.formats.${format}`)
+    },
+  })),
+}))

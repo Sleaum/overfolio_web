@@ -36,7 +36,10 @@ export const MENU_NAMES = {
   // Menu du compte, propriétaire seulement (AccountMenu.vue, page /owner)
   owner: 'Admin',
   ownerCharts: 'Chart visibility', // page /owner/charts : graphiques affichés ou masqués pour tous
-  ownerPages: 'Page visibility', // page /owner/pages : pages de Simulation, Models et Resources affichées ou masquées
+  // pages /owner/simulation, /owner/models, /owner/resources : graphiques ou rubriques affichés ou masqués pour tous
+  ownerSimulation: 'Simulation visibility',
+  ownerModels: 'Models visibility',
+  ownerResources: 'Resources visibility',
   // Rubrique Resources (ResourcesLayout.vue, lib/resources.js) : une entrée par actif
   resources: 'Resources',
   res_general: 'General',

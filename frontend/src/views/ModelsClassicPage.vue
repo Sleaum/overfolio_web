@@ -106,7 +106,7 @@
             <col class="w-28" />
             <col class="w-24" />
             <col />
-            <col class="w-56" />
+            <col v-if="showPies" class="w-56" />
             <col v-for="style in STYLES" :key="style" class="w-14" />
           </colgroup>
           <thead>
@@ -116,7 +116,7 @@
               <th scope="col" class="px-2 py-3">{{ t('modelsPage.columns.creator') }}</th>
               <th scope="col" class="px-2 py-3">{{ t('modelsPage.columns.goal') }}</th>
               <th scope="col" class="px-2 py-3">{{ t('modelsPage.columns.detail') }}</th>
-              <th scope="col" class="px-2 py-3 text-center">{{ t('modelsPage.columns.allocation') }}</th>
+              <th v-if="showPies" scope="col" class="px-2 py-3 text-center">{{ t('modelsPage.columns.allocation') }}</th>
               <th
                 v-for="(style, i) in STYLES"
                 :key="style"
@@ -130,7 +130,7 @@
           </thead>
           <tbody v-for="group in groups" :key="group.key">
             <tr>
-              <th :colspan="6 + STYLES.length" scope="colgroup" class="border-b border-line bg-wash px-3 py-2 text-left text-xs font-semibold text-ink-2">
+              <th :colspan="(showPies ? 6 : 5) + STYLES.length" scope="colgroup" class="border-b border-line bg-wash px-3 py-2 text-left text-xs font-semibold text-ink-2">
                 {{ t(`modelsPage.groups.${group.key}`) }}
               </th>
             </tr>
@@ -140,7 +140,7 @@
               <td class="px-2 py-3"><Creator :model="model" /></td>
               <td class="px-2 py-3 text-ink">{{ t(`modelsPage.models.${model.key}.goal`) }}</td>
               <td class="px-2 py-3 text-ink-2">{{ t(`modelsPage.models.${model.key}.detail`) }}</td>
-              <td class="px-1 py-1"><BaseChart :option="pieOptions[model.key]" :height="170" :label="pieLabel(model)" /></td>
+              <td v-if="showPies" class="px-1 py-1"><BaseChart :option="pieOptions[model.key]" :height="170" :label="pieLabel(model)" /></td>
               <td
                 v-for="(style, i) in STYLES"
                 :key="style"
@@ -171,7 +171,7 @@
             </div>
             <p class="mt-3 text-sm font-medium text-ink">{{ t(`modelsPage.models.${model.key}.goal`) }}</p>
             <p class="mt-1 text-sm text-ink-2">{{ t(`modelsPage.models.${model.key}.detail`) }}</p>
-            <BaseChart class="mt-2" :option="pieOptions[model.key]" :height="190" :label="pieLabel(model)" />
+            <BaseChart v-if="showPies" class="mt-2" :option="pieOptions[model.key]" :height="190" :label="pieLabel(model)" />
             <ul class="mt-2 flex flex-wrap gap-1.5" :aria-label="t('modelsPage.columns.styles')">
               <li v-for="style in model.styles" :key="style" class="rounded-md border border-line bg-wash px-2 py-0.5 text-xs text-ink-2">
                 {{ t(`modelsPage.styles.${style}`) }}
@@ -244,6 +244,10 @@ import { capitalize, formatDecimal, percent } from '../lib/format.js'
 import { BRICKS, GROUPS, LEGEND, MODELS, STYLES, closestModels, modelColors, personUrl, userAllocation } from '../lib/models.js'
 import { modelPieOption } from '../lib/charts/modelPie.js'
 import { assignAssetColors } from '../lib/palette.js'
+import { isChartVisible } from '../lib/hiddenCharts.js'
+
+// Camemberts des portefeuilles : masquables pour tous par le propriétaire (page Models visibility)
+const showPies = computed(() => isChartVisible('models-classic-pies'))
 
 const { t, locale } = useI18n()
 

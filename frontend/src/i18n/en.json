@@ -89,7 +89,9 @@
     "sheetDemo": "Try it with a demo sheet",
     "owner": "Site administration",
     "ownerCharts": "Charts shown",
-    "ownerPages": "Pages shown"
+    "ownerSimulation": "Simulation charts",
+    "ownerModels": "Models charts",
+    "ownerResources": "Resources sections"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -186,7 +188,7 @@
     "history_copy_duplicate": "history already has {count} rows with the same date as portfolio: tick “Copy anyway” to copy.",
     "history_copy_changed": "The portfolio tab has changed since the preview: read it again before copying.",
     "history_copy_running": "Copy just done: wait a few seconds before trying again.",
-    "invalid_hidden_list": "Invalid list."
+    "invalid_hidden_charts": "Invalid list of charts."
   },
   "data": {
     "unknown": "Not specified",
@@ -2794,11 +2796,17 @@
     "hidden": "Hidden",
     "saveFailed": "Saving failed: {reason}",
     "snapshotDonut": "Your wealth ring",
-    "volatilityPeriods": "Volatility (all periods)"
-  },
-  "pageVisibility": {
-    "intro": "Choose which Simulation, Models and Resources pages the site shows. A hidden page disappears for everyone, you included: from its menu, and its address leads to the first page of the section still shown. If every page of a section is hidden, the section leaves the header. Each change is saved right away.",
-    "countNone": "All {total} pages are shown.",
-    "count": "{hidden} page hidden out of {total} | {hidden} pages hidden out of {total}"
+    "volatilityPeriods": "Volatility (all periods)",
+    "intro_simulation": "Choose which charts the Simulation pages show. A hidden chart disappears for every account, yours included, along with its card. Each change is saved right away.",
+    "intro_models": "Choose which charts the Models pages show. A hidden chart disappears for every account, yours included; the rest of the page stays the same. Each change is saved right away.",
+    "intro_resources": "Choose which sections (books, videos, platforms, software, websites) each Resources page shows. A hidden section disappears for everyone, visitors included, and also leaves the “Format” filter. Each change is saved right away.",
+    "sectionCountNone": "All {total} sections are shown.",
+    "sectionCount": "{hidden} section hidden out of {total} | {hidden} sections hidden out of {total}",
+    "items": {
+      "backtestCurves": "Backtest curves (value and drawdown)",
+      "targetPies": "Today and target pie charts",
+      "targetGrowth": "Wealth year by year",
+      "classicPies": "Portfolio pie charts"
+    }
   }
 }

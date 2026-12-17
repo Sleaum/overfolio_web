@@ -7,8 +7,8 @@
   - une phrase sur l'endroit où ils sont gardés (sur le compte, ou par ce navigateur) ;
   - connecté : « Mon abonnement » (page /abonnement : état, paiement, portail Stripe) ;
   - propriétaire du site seulement : « Admin » (page /owner : comptes, abonnements, activité) et « Chart visibility »
-    (page /owner/charts : graphiques de Charts affichés ou masqués pour tous) et « Page visibility » (page /owner/pages :
-    pages de Simulation, Models et Resources affichées ou masquées pour tous) ;
+    (page /owner/charts : graphiques de Charts affichés ou masqués pour tous), puis Simulation, Models et Resources
+    visibility (graphiques de Simulation et de Models, rubriques de Resources) ;
   - « Se connecter avec Google » (vers /newpage, retour ensuite sur la page en cours) ou « Se déconnecter ».
   Menu accessible : aria-expanded, Échap et clic à l'extérieur le ferment, le focus revient au bouton.
   variant="mobile" : le même contenu en liste, dans le menu burger des petits écrans (sous 640 px).
@@ -51,15 +51,18 @@
       >
         {{ MENU_NAMES.ownerCharts }}
       </router-link>
-      <router-link
-        v-if="session.owner"
-        :to="OWNER_PAGES_PATH"
-        class="flex h-12 items-center rounded-lg px-3 text-base font-medium text-ink-2 hover:bg-wash hover:text-ink"
-        data-testid="account-owner-pages-mobile"
-        @click="emit('done')"
-      >
-        {{ MENU_NAMES.ownerPages }}
-      </router-link>
+      <template v-if="session.owner">
+        <router-link
+          v-for="link in visibilityLinks"
+          :key="link.to"
+          :to="link.to"
+          class="flex h-12 items-center rounded-lg px-3 text-base font-medium text-ink-2 hover:bg-wash hover:text-ink"
+          :data-testid="`account-owner-${link.kind}-mobile`"
+          @click="emit('done')"
+        >
+          {{ link.label }}
+        </router-link>
+      </template>
       <router-link
         v-if="session.loaded && !session.authenticated"
         :to="loginTarget"
@@ -163,14 +166,17 @@
         >
           {{ MENU_NAMES.ownerCharts }}
         </router-link>
-        <router-link
-          v-if="session.owner"
-          :to="OWNER_PAGES_PATH"
-          class="flex h-10 w-full items-center rounded-lg px-3 text-sm font-medium text-ink-2 hover:bg-wash hover:text-ink"
-          data-testid="account-owner-pages"
-        >
-          {{ MENU_NAMES.ownerPages }}
-        </router-link>
+        <template v-if="session.owner">
+          <router-link
+            v-for="link in visibilityLinks"
+            :key="link.to"
+            :to="link.to"
+            class="flex h-10 w-full items-center rounded-lg px-3 text-sm font-medium text-ink-2 hover:bg-wash hover:text-ink"
+            :data-testid="`account-owner-${link.kind}`"
+          >
+            {{ link.label }}
+          </router-link>
+        </template>
         <router-link
           v-if="session.loaded && !session.authenticated"
           :to="loginTarget"
@@ -201,10 +207,17 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { OWNER_CHARTS_PATH, OWNER_PAGES_PATH, OWNER_PATH, SUBSCRIPTION_PATH } from '../lib/access.js'
+import { OWNER_CHARTS_PATH, OWNER_PATH, OWNER_VISIBILITY_PATHS, SUBSCRIPTION_PATH } from '../lib/access.js'
 import { session, signOut } from '../lib/auth.js'
 import { exportSite } from '../lib/pdfExport.js'
 import AccountSettings from './AccountSettings.vue'
+
+// Propriétaire : Simulation visibility, Models visibility, Resources visibility, sous Chart visibility
+const visibilityLinks = ['simulation', 'models', 'resources'].map((kind) => ({
+  kind,
+  to: OWNER_VISIBILITY_PATHS[kind],
+  label: MENU_NAMES[`owner${kind[0].toUpperCase()}${kind.slice(1)}`],
+}))
 
 defineProps({
   variant: { type: String, default: 'header' }, // 'header' | 'mobile'

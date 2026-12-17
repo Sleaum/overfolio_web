@@ -7,7 +7,7 @@ import { UPCOMING_METHODS } from '../lib/simulationMenu.js'
 import { RESOURCE_ASSETS } from '../lib/resources.js'
 import { LEGACY_PAGES, legacyChartSlug } from './legacyPaths.js'
 import { session, sessionReady } from '../lib/auth.js'
-import { RESOURCES_PATH, SUBSCRIPTION_PATH, guardTarget, isPublicPath } from '../lib/access.js'
+import { SUBSCRIPTION_PATH, guardTarget, isPublicPath } from '../lib/access.js'
 import { demoProfile } from '../lib/demo.js'
 
 // Adresses : le nom anglais du menu, en minuscules, sous sa rubrique (convention et anciennes adresses : legacyPaths.js)
@@ -34,13 +34,6 @@ const routes: RouteRecordRaw[] = [
   },
   // Page Admin : propriétaire du site seulement (garde du routeur, lib/access.js ; le serveur refuse les autres)
   { path: '/owner', name: 'Owner', component: () => import('../views/OwnerPage.vue'), meta: { titleKey: 'pages.owner' } },
-  // Pages de Simulation, Models et Resources affichées ou masquées pour tous (propriétaire seulement, lib/hiddenPages.js)
-  {
-    path: '/owner/pages',
-    name: 'OwnerPages',
-    component: () => import('../views/OwnerPagesPage.vue'),
-    meta: { titleKey: 'pages.ownerPages' },
-  },
   // Graphiques de Charts affichés ou masqués pour tous (propriétaire seulement, lib/hiddenCharts.js)
   {
     path: '/owner/charts',
@@ -48,6 +41,13 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/OwnerChartsPage.vue'),
     meta: { titleKey: 'pages.ownerCharts' },
   },
+  // Graphiques de Simulation et de Models, rubriques de Resources affichés ou masqués pour tous (propriétaire seulement)
+  ...(['simulation', 'models', 'resources'] as const).map((kind) => ({
+    path: `/owner/${kind}`,
+    name: `OwnerVisibility-${kind}`,
+    component: () => import('../views/OwnerVisibilityPage.vue'),
+    meta: { titleKey: `pages.owner${kind[0].toUpperCase()}${kind.slice(1)}`, visibility: kind },
+  })),
   {
     // Rubrique GoogleSheet : menu à gauche (SheetLayout.vue : Connection, Monthly copy, Demo, Tutorial), Connection (/googlesheet, brancher la feuille et
     // Tout actualiser), Tutorial (/googlesheet/tutorial, comment créer et remplir la feuille) et Demo
@@ -189,8 +189,7 @@ const router = createRouter({
 // session) ou abonnement (membre), qui ramènent ensuite sur la page demandée (?next=). Le serveur refuse de toute
 // façon l'API (401, 402).
 router.beforeEach(async (to) => {
-  // Présentation et connexion : sans attendre le serveur. Resources attend la session : pages masquées (lib/hiddenPages.js)
-  if (isPublicPath(to.path) && !to.path.startsWith(RESOURCES_PATH)) return true
+  if (isPublicPath(to.path)) return true
   await sessionReady()
   return guardTarget(to, session, demoProfile.value)
 })

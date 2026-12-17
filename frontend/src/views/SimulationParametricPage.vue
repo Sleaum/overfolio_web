@@ -73,7 +73,8 @@
       </section>
 
       <!-- Frontière efficiente -->
-      <section class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-frontiere">
+      <!-- Carte masquable pour tous par le propriétaire (page Simulation visibility, lib/hiddenCharts.js) -->
+      <section v-if="isChartVisible('simulation-parametric-frontier')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-frontiere">
         <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
           <div class="min-w-0 max-w-3xl">
             <h2 id="titre-frontiere" class="text-h3 text-ink">{{ t('parametricPage.frontier.title') }}</h2>
@@ -174,6 +175,7 @@ import { LEVELS, PARAM_SERIES, frontier, minVariance, portfolioStats, sameReturn
 import { frontierOption } from '../lib/charts/parametric.js'
 import { formatAmount, formatDecimal2, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
+import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 

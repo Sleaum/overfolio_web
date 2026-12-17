@@ -37,7 +37,8 @@
       </section>
 
       <!-- Courbes -->
-      <section class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-courbes">
+      <!-- Carte masquable pour tous par le propriétaire (page Simulation visibility, lib/hiddenCharts.js) -->
+      <section v-if="isChartVisible('simulation-scenarios-curves')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-courbes">
         <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
           <div class="min-w-0">
             <h2 id="titre-courbes" class="text-h3 text-ink">{{ t('scenariosPage.chart.title') }}</h2>
@@ -141,6 +142,7 @@ import { SCENARIOS, defaultReturns, runScenarios, windowYears } from '../lib/sce
 import { scenariosOption } from '../lib/charts/scenarios.js'
 import { formatAmount, formatMonthYear, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
+import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 
