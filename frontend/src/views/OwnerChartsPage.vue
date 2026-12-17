@@ -10,8 +10,6 @@
     :title="t('pages.ownerCharts')"
     :intro="t('chartVisibility.intro')"
     :groups="groups"
-    list-key="hiddenCharts"
-    :save="saveHiddenCharts"
     count-key="chartVisibility.count"
     count-none-key="chartVisibility.countNone"
     testid="owner-charts"
@@ -22,7 +20,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import VisibilityEditor from '../components/VisibilityEditor.vue'
-import { saveHiddenCharts } from '../lib/api.js'
 import { CHART_CATALOG } from '../lib/chartCatalog.js'
 
 const { t } = useI18n()

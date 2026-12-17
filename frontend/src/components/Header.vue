@@ -55,7 +55,7 @@
       <!-- Menu ordinateur -->
       <nav :aria-label="t('nav.main')" class="hidden items-center lg:ml-auto lg:flex">
         <ul class="flex items-center gap-1">
-          <li v-for="link in links" :key="link.to">
+          <li v-for="link in LINKS" :key="link.to">
             <router-link
               :to="link.to"
               :class="[linkClasses, isActive(link) ? '!text-ink after:!bg-accent' : '']"
@@ -99,7 +99,7 @@
       class="border-t border-line bg-paper lg:hidden"
     >
       <ul class="page-container space-y-1 py-3">
-        <li v-for="link in links" :key="link.to">
+        <li v-for="link in LINKS" :key="link.to">
           <router-link
             :to="link.to"
             class="flex h-12 items-center rounded-lg px-3 text-base font-medium text-ink-2 hover:bg-wash hover:text-ink"
@@ -119,11 +119,10 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { isLinkVisible } from '../lib/hiddenPages.js'
 import AccountMenu from './AccountMenu.vue'
 import { formatDateShort } from '../lib/format.js'
 import { loadPortfolioDate, portfolioDate, portfolioStale, refreshError, refreshing, refreshSheet } from '../lib/portfolioDate.js'
@@ -146,9 +145,6 @@ const LINKS = [
   { label: MENU_NAMES.models, to: '/models', under: ['/models'] },
   { label: MENU_NAMES.resources, to: '/resources', under: ['/resources'] },
 ]
-
-// Sans une rubrique dont le propriétaire a masqué toutes les pages (page Page visibility)
-const links = computed(() => LINKS.filter((link) => isLinkVisible(link.to)))
 
 const isActive = (link) => link.under.some((base) => route.path === base || route.path.startsWith(`${base}/`))
 

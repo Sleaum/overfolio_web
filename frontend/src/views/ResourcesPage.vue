@@ -1,6 +1,7 @@
 <!--
   Une page de la rubrique Resources : les ressources d'un actif (route.meta.asset), par format (livres, vidéos,
   plateformes, logiciels, sites), et pour Alternatives par sous-partie (objets de collection, droits d'auteur).
+  Le propriétaire peut masquer une rubrique (format) pour tous : page Resources visibility (lib/chartCatalog.js).
   Filtres : format, niveau, langue de la ressource. Liens externes dans un nouvel onglet, sans lien d'affiliation.
   Données et descriptions : lib/resources.js, rubrique `resources` des fichiers de langue.
 -->
@@ -99,6 +100,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { formatNumber } from '../lib/format.js'
 import { RESOURCE_FORMATS, RESOURCE_LANGS, RESOURCE_LEVELS, resourcesFor, sectionsFor } from '../lib/resources.js'
+import { isChartVisible, resourceSectionId } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -118,8 +120,12 @@ function clearFilters() {
 }
 
 const filters = computed(() => ({ format: format.value, level: level.value, lang: lang.value }))
-const sections = computed(() => sectionsFor(asset.value, filters.value))
-const total = computed(() => resourcesFor(asset.value, filters.value).length)
-// Seuls les formats présents sur la page sont proposés
-const availableFormats = computed(() => RESOURCE_FORMATS.filter((key) => resourcesFor(asset.value, { format: key }).length))
+// Rubriques (formats) masquées pour tous par le propriétaire (page Resources visibility, lib/hiddenCharts.js)
+const shownFormat = (key) => isChartVisible(resourceSectionId(asset.value, key))
+const sections = computed(() => sectionsFor(asset.value, filters.value).filter((section) => shownFormat(section.format)))
+const total = computed(() => resourcesFor(asset.value, filters.value).filter((item) => shownFormat(item.format)).length)
+// Seuls les formats présents et affichés sur la page sont proposés
+const availableFormats = computed(() =>
+  RESOURCE_FORMATS.filter((key) => shownFormat(key) && resourcesFor(asset.value, { format: key }).length),
+)
 </script>

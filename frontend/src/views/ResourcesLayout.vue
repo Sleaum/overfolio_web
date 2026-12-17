@@ -4,17 +4,13 @@
   Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
 <template>
-  <SectionLayout :title="MENU_NAMES.resources" :items="items" :width="WIDTH" />
+  <SectionLayout :title="MENU_NAMES.resources" :items="RESOURCE_ASSETS" :width="WIDTH" />
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import SectionLayout from '../components/SectionLayout.vue'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { visiblePages } from '../lib/hiddenPages.js'
+import { RESOURCE_ASSETS } from '../lib/resources.js'
 
 const WIDTH = { column: 'lg:w-56', content: 'page-container' }
-
-// Actifs de lib/resources.js, sans ceux que le propriétaire a masqués (page Page visibility)
-const items = computed(() => visiblePages('resources'))
 </script>

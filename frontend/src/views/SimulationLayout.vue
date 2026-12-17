@@ -14,13 +14,12 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SectionLayout from '../components/SectionLayout.vue'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { visiblePages } from '../lib/hiddenPages.js'
+import { SIMULATION_MENU } from '../lib/simulationMenu.js'
 
 const WIDTH = { column: 'lg:w-52', content: 'mx-auto w-full max-w-[88rem] px-5 sm:px-8' }
 
 const { t } = useI18n()
 const items = computed(() =>
-  // sans les méthodes masquées par le propriétaire (page Page visibility, lib/hiddenPages.js)
-  visiblePages('simulation').map((item) => ({ ...item, badge: item.ready ? '' : t('simulationLayout.soon') })),
+  SIMULATION_MENU.map((item) => ({ ...item, badge: item.ready ? '' : t('simulationLayout.soon') })),
 )
 </script>

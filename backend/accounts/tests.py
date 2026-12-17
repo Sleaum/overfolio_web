@@ -222,13 +222,13 @@ class GoogleLoginTests(TestCase):
     def test_me_sets_csrf_cookie(self):
         response = self.client.get("/api/auth/me/")
         self.assertIn("csrftoken", response.cookies)
-        self.assertEqual(response.json(), {"configured": True, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": "", "hidden_charts": [], "hidden_pages": []})
+        self.assertEqual(response.json(), {"configured": True, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": "", "hidden_charts": []})
 
 
 @mock.patch.dict("os.environ", NO_GOOGLE, clear=False)
 class GoogleNotConfiguredTests(TestCase):
     def test_site_works_without_google_settings(self):
-        self.assertEqual(self.client.get("/api/auth/me/").json(), {"configured": False, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": "", "hidden_charts": [], "hidden_pages": []})
+        self.assertEqual(self.client.get("/api/auth/me/").json(), {"configured": False, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": "", "hidden_charts": []})
         response = self.client.get("/api/auth/google/start/")
         self.assertEqual(response["Location"], "/newpage?error=google_not_configured")
         response = self.client.get("/api/auth/google/callback/", {"state": "x", "code": "c"})

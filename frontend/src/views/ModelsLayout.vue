@@ -14,12 +14,12 @@
 <script setup>
 import AmountModeToggle from '../components/AmountModeToggle.vue'
 import SectionLayout from '../components/SectionLayout.vue'
-import { computed } from 'vue'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { visiblePages } from '../lib/hiddenPages.js'
 
 const WIDTH = { column: 'lg:w-48', content: 'mx-auto w-full max-w-[88rem] px-5 sm:px-8' }
 
-// Entrées de lib/modelsMenu.js, sans celles que le propriétaire a masquées (page Page visibility)
-const MENU = computed(() => visiblePages('models'))
+const MENU = [
+  { key: 'target', to: '/models/target', title: MENU_NAMES.target },
+  { key: 'classic', to: '/models', title: MENU_NAMES.classic },
+]
 </script>

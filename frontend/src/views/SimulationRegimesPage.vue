@@ -36,7 +36,8 @@
       </section>
 
       <!-- Les deux régimes -->
-      <section class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-regimes">
+      <!-- Carte masquable pour tous par le propriétaire (page Simulation visibility, lib/hiddenCharts.js) -->
+      <section v-if="isChartVisible('simulation-regimes-history')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-regimes">
         <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
           <div class="min-w-0 max-w-3xl">
             <h2 id="titre-regimes" class="text-h3 text-ink">{{ t('regimesPage.regimes.title') }}</h2>
@@ -78,7 +79,8 @@
       </section>
 
       <!-- Éventail -->
-      <section class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
+      <!-- Carte masquable pour tous par le propriétaire (page Simulation visibility, lib/hiddenCharts.js) -->
+      <section v-if="isChartVisible('simulation-regimes-fan')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
         <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
           <div class="min-w-0 max-w-3xl">
             <h2 id="titre-eventail" class="text-h3 text-ink">{{ t('regimesPage.chart.title') }}</h2>
@@ -155,6 +157,7 @@ import { fanOption } from '../lib/charts/simulationFan.js'
 import { regimeYearsOption } from '../lib/charts/regimes.js'
 import { formatAmount, formatDecimal, formatMonthYear, formatMonthYearTiny, formatNumber, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
+import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 

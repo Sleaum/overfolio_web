@@ -29,7 +29,8 @@
       </div>
       <p v-else-if="!current" class="px-4 py-6 text-ink-2 sm:px-6">{{ t('targetPage.compare.noData') }}</p>
       <template v-else>
-        <div class="grid gap-4 p-4 sm:p-6 md:grid-cols-2">
+        <!-- Camemberts masquables pour tous par le propriétaire (page Models visibility, lib/hiddenCharts.js) -->
+        <div v-if="isChartVisible('models-target-pies')" class="grid gap-4 p-4 sm:p-6 md:grid-cols-2">
           <BaseChart :option="todayPie" :height="260" :label="pieLabel(todaySlices)" />
           <BaseChart v-if="sum > 0" :option="targetPie" :height="260" :label="pieLabel(targetSlices)" />
           <p v-else class="flex items-center justify-center rounded-lg bg-wash p-6 text-center text-sm text-ink-2">{{ t('targetPage.compare.emptyTarget') }}</p>
@@ -252,7 +253,7 @@
         </div>
 
         <!-- Année / montant : patrimoine total chaque année jusqu'à l'année visée (aujourd'hui, versements, intérêts) -->
-        <div v-if="finalAmounts" class="mt-6">
+        <div v-if="finalAmounts && isChartVisible('models-target-growth')" class="mt-6">
           <p class="text-sm font-medium text-ink">{{ t('targetPage.growth.title', { year: target.year }) }}</p>
           <BaseChart class="mt-2" :option="growthChart" :height="280" :label="growthSummary" />
         </div>
@@ -395,6 +396,7 @@ import { CONTEXT, NEGATIVE, assignAssetColors, chartInk } from '../lib/palette.j
 import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
 import { BASES, OTHER, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, currentAmounts, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
+import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 const theme = useTheme()

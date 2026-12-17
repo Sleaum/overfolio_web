@@ -89,7 +89,9 @@
     "sheetDemo": "Essayer avec une feuille de démo",
     "owner": "Administration du site",
     "ownerCharts": "Graphiques affichés",
-    "ownerPages": "Pages affichées"
+    "ownerSimulation": "Graphiques de Simulation",
+    "ownerModels": "Graphiques de Models",
+    "ownerResources": "Rubriques de Resources"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -186,7 +188,7 @@
     "history_copy_duplicate": "history a déjà {count} lignes datées comme portfolio : coche « Copier quand même » pour copier.",
     "history_copy_changed": "L’onglet portfolio a changé depuis l’aperçu : relis-le avant de copier.",
     "history_copy_running": "Copie déjà faite à l’instant : attends quelques secondes avant de recommencer.",
-    "invalid_hidden_list": "Liste invalide."
+    "invalid_hidden_charts": "Liste de graphiques invalide."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -2794,11 +2796,17 @@
     "hidden": "Masqué",
     "saveFailed": "L’enregistrement a échoué : {reason}",
     "snapshotDonut": "Anneau de ton patrimoine",
-    "volatilityPeriods": "Volatilité (toutes les périodes)"
-  },
-  "pageVisibility": {
-    "intro": "Choisis les pages de Simulation, Models et Resources que le site affiche. Une page masquée disparaît pour tous, toi compris : de son menu, et son adresse mène à la première page encore affichée de la rubrique. Si toutes les pages d’une rubrique sont masquées, la rubrique sort de l’en-tête. Chaque changement est enregistré tout de suite.",
-    "countNone": "Les {total} pages sont affichées.",
-    "count": "{hidden} page masquée sur {total} | {hidden} pages masquées sur {total}"
+    "volatilityPeriods": "Volatilité (toutes les périodes)",
+    "intro_simulation": "Choisis les graphiques des pages de Simulation que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris, avec sa carte. Chaque changement est enregistré tout de suite.",
+    "intro_models": "Choisis les graphiques des pages de Models que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris ; le reste de la page ne change pas. Chaque changement est enregistré tout de suite.",
+    "intro_resources": "Choisis les rubriques (livres, vidéos, plateformes, logiciels, sites) que chaque page de Resources affiche. Une rubrique masquée disparaît pour tous, visiteurs compris, et sort aussi du filtre « Format ». Chaque changement est enregistré tout de suite.",
+    "sectionCountNone": "Les {total} rubriques sont affichées.",
+    "sectionCount": "{hidden} rubrique masquée sur {total} | {hidden} rubriques masquées sur {total}",
+    "items": {
+      "backtestCurves": "Courbes du backtest (valeur et baisse)",
+      "targetPies": "Camemberts aujourd’hui et cible",
+      "targetGrowth": "Patrimoine année par année",
+      "classicPies": "Camemberts des portefeuilles"
+    }
   }
 }
