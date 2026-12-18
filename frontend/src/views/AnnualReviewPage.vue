@@ -6,8 +6,11 @@
   3. D'où vient la variation de l'année : départ, versements, retraits, impôts, gain, arrivée (components/MonthBridge.vue).
   4. Ta performance de l'année : TWR, IRR, perte maximale, et l'ETF de comparaison choisi sur Performance
      (lib/benchmarks.js, GET /api/benchmarks/).
+  5. Ta répartition face à ta cible (components/TargetGap.vue, comme Snapshot) : aujourd'hui, ce qu'il faudrait déplacer.
+  6. Ton objectif (lib/goal.js) et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
+     (lib/monteCarloSettings.js : mêmes tirages, même graine, donc la même chance), calculée dans un Web Worker.
   Toujours en net, comme Performance (le bouton Brut / Net ne la change pas) ; la ligne « brut » donne tes actifs.
-  Tables : history (positions actuelles comprises) obligatoire, inout facultative mais attendue.
+  Tables : history (positions actuelles comprises) obligatoire ; inout et portfolio facultatives mais attendues.
 -->
 <template>
   <div>
@@ -117,25 +120,48 @@
           {{ t('annualReview.returns.more') }}
           <router-link to="/charts/performance" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.performance }}</router-link>
         </p>
+
+        <!-- 5. Ta répartition d'aujourd'hui face à ta cible (le même bloc que Snapshot) -->
+        <TargetGap v-if="portfolio.data.value" class="mt-10" :portfolio="portfolio.data.value" />
+
+        <!-- 6. Ton objectif et la chance de l'atteindre (Monte Carlo, réglages de sa page) -->
+        <KeyFigures
+          v-if="goalFigures.length"
+          class="mt-10"
+          :title="t('annualReview.goal.title')"
+          :lead="t('annualReview.goal.lead', { runs: formatNumber(RUNS) })"
+          :items="goalFigures"
+          title-id="titre-annee-objectif"
+          testid="annual-goal"
+        >
+          <p class="px-4 pb-4 text-sm text-ink-3 sm:px-6">
+            {{ profileHasGoal ? t('annualReview.goal.fromProfile') : t('annualReview.goal.proposed') }}
+            <router-link to="/simulation" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.monteCarlo }}</router-link>
+          </p>
+        </KeyFigures>
       </template>
     </PageState>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppSelect from '../components/ui/AppSelect.vue'
 import KeyFigures from '../components/KeyFigures.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import PageState from '../components/PageState.vue'
+import TargetGap from '../components/TargetGap.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { annualReview, defaultYear, reviewYears } from '../lib/annualReview.js'
 import { getBenchmarks } from '../lib/api.js'
 import { BENCHMARK_NAMES, alignBenchmark, selectedBenchmarks } from '../lib/benchmarks.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
-import { formatAmount, formatAmountChange, formatChange, formatDateLong } from '../lib/format.js'
+import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatNumber, percent } from '../lib/format.js'
+import { profileGoal } from '../lib/goal.js'
+import { RUNS, loadMonteCarloSettings, monteCarloParams, monteCarloProposed } from '../lib/monteCarloSettings.js'
+import { readPortfolio } from '../lib/simulation.js'
 import { readWealth } from '../lib/returns.js'
 import { usageSubtypes } from '../lib/usageWealth.js'
 
@@ -144,7 +170,7 @@ const { t } = useI18n()
 // history avec les positions actuelles ; inout facultative mais attendue (versements, retraits et impôts)
 const { status, model, error, missingTable, tables, reload } = usePageModel({
   required: [{ name: 'history', projection: true }],
-  optional: ['inout'],
+  optional: ['inout', 'portfolio'],
   waitOptional: true,
   build: ({ history }) => {
     const { points } = readWealth(history)
@@ -152,7 +178,7 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
     return { points }
   },
 })
-const { history, inout } = tables
+const { history, inout, portfolio } = tables
 
 const today = new Date().toISOString().slice(0, 10)
 const years = computed(() => (status.value === 'ready' ? reviewYears(model.value.points) : []))
@@ -281,6 +307,73 @@ const returnFigures = computed(() => {
           ? bench.value.error || t('annualReview.returns.benchmarkNone')
           : t('annualReview.returns.benchmarkHint', { twr: formatChange(r.twr) }),
     },
+  ]
+})
+
+// 6. Ton objectif : la simulation de Monte Carlo avec les réglages de sa page (point de départ : portfolio)
+const simStart = computed(() => {
+  if (status.value !== 'ready' || !portfolio.data.value) return null
+  try {
+    const read = readPortfolio(portfolio.data.value)
+    return read.assets.length ? { ...read, date: read.date || today } : null
+  } catch {
+    return null // positions illisibles : Monte Carlo le dit sur sa page
+  }
+})
+const simSettings = computed(() => {
+  if (!simStart.value) return null
+  const proposed = monteCarloProposed(simStart.value, {
+    history: history.data.value,
+    inout: inout.data.value,
+    goal: profileGoal.value,
+    currency: displayCurrency.value,
+  })
+  return loadMonteCarloSettings(simStart.value, proposed, displayCurrency.value)
+})
+const profileHasGoal = computed(() => Boolean(profileGoal.value?.amount && profileGoal.value?.date))
+const simulation = ref(null)
+let worker = null
+let lastId = 0
+watch(
+  () => (simStart.value && simSettings.value ? monteCarloParams(simStart.value, simSettings.value) : null),
+  (params) => {
+    if (!params?.goal) {
+      simulation.value = null
+      return
+    }
+    const id = ++lastId
+    try {
+      worker ??= new Worker(new URL('../lib/simulation.worker.js', import.meta.url), { type: 'module' })
+      worker.onmessage = (event) => {
+        if (event.data.id === lastId && !event.data.error) simulation.value = event.data.result
+      }
+      worker.postMessage({ id, params: JSON.parse(JSON.stringify(params)) })
+    } catch {
+      simulation.value = null
+    }
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => worker?.terminate())
+
+const goalFigures = computed(() => {
+  const s = simSettings.value
+  const result = simulation.value
+  if (!s || !result || result.goalChance === null) return []
+  const last = result.years[result.years.length - 1]
+  const median = (s.real ? last.real : last.nominal)[2]
+  const date = formatDateLong(s.goalDate)
+  return [
+    {
+      key: 'chance',
+      label: t('annualReview.goal.chance'),
+      value: percent(result.goalChance),
+      negative: result.goalChance < 0.4,
+      hint: t('annualReview.goal.chanceHint', { amount: formatAmount(s.goalAmount), date }),
+    },
+    { key: 'goal', label: t('annualReview.goal.goal'), value: formatAmount(s.goalAmount), hint: date },
+    { key: 'median', label: t('annualReview.goal.median', { date }), value: formatAmount(median), hint: t('annualReview.goal.medianHint') },
+    { key: 'monthly', label: t('annualReview.goal.monthly'), value: formatAmount(s.contribution || 0), hint: t('annualReview.goal.monthlyHint') },
   ]
 })
 </script>

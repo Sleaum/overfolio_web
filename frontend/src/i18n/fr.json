@@ -2331,6 +2331,19 @@
       "benchmarkHint": "Même période, dividendes réinvestis ; toi : {twr}",
       "benchmarkNone": "Cours pas encore disponibles.",
       "more": "Le détail mois par mois et d’autres ETF :"
+    },
+    "goal": {
+      "title": "Ton objectif",
+      "lead": "La simulation de Monte Carlo ({runs} trajectoires) avec les réglages de sa page : la même chance que là-bas.",
+      "chance": "Chance d’atteindre ton objectif",
+      "chanceHint": "{amount} au {date}",
+      "goal": "Objectif",
+      "median": "Patrimoine médian au {date}",
+      "medianHint": "Une trajectoire sur deux fait mieux",
+      "monthly": "Versement mensuel supposé",
+      "monthlyHint": "Celui des réglages de Monte Carlo",
+      "fromProfile": "Ton objectif est gardé sur ton profil ; les hypothèses se règlent dans",
+      "proposed": "Pas encore d’objectif à toi : un objectif est proposé. Règle le tien dans"
     }
   },
   "privacy": {
