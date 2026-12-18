@@ -19,6 +19,7 @@ export function sitePages() {
     '/charts/snapshot',
     '/charts/flow',
     '/charts/performance',
+    '/charts/annual-review',
     '/charts/envelopes',
     '/charts/strategy',
     '/charts/volatility',

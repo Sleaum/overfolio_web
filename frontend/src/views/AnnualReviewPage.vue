@@ -1,0 +1,286 @@
+<!--
+  Page « Annual review » (/charts/annual-review) : le bilan chiffré d'une année civile, sur une page (lib/annualReview.js).
+  1. L'année en chiffres (components/KeyFigures.vue) : patrimoine net à l'arrivée, variation de l'année, versements
+     nets, gain de tes placements.
+  2. Ton patrimoine d'une fin d'année à l'autre : net, brut, financier (sans le patrimoine d'usage), avec l'écart.
+  3. D'où vient la variation de l'année : départ, versements, retraits, impôts, gain, arrivée (components/MonthBridge.vue).
+  4. Ta performance de l'année : TWR, IRR, perte maximale, et l'ETF de comparaison choisi sur Performance
+     (lib/benchmarks.js, GET /api/benchmarks/).
+  Toujours en net, comme Performance (le bouton Brut / Net ne la change pas) ; la ligne « brut » donne tes actifs.
+  Tables : history (positions actuelles comprises) obligatoire, inout facultative mais attendue.
+-->
+<template>
+  <div>
+    <header class="max-w-3xl">
+      <h1 class="text-h2 text-ink">{{ t('pages.annualReview') }}</h1>
+      <p class="mt-3 text-lead text-ink-2">{{ t('annualReview.lead') }}</p>
+    </header>
+
+    <PageState
+      :status="status"
+      :error="error"
+      :missing-table="missingTable"
+      :problem="model?.problem"
+      :empty="model?.empty"
+      :reload="reload"
+      table="history"
+      kind="page"
+      :loading-text="t('annualReview.loading')"
+    >
+      <!-- Année du bilan -->
+      <div class="mt-8 flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div class="w-40">
+          <label for="annee-bilan" class="block text-sm font-medium text-ink">{{ t('annualReview.year') }}</label>
+          <AppSelect id="annee-bilan" v-model="year" size="lg" display="block" class="mt-1.5" data-testid="annual-year">
+            <option v-for="option in years" :key="option" :value="option">{{ option }}</option>
+          </AppSelect>
+        </div>
+        <p v-if="review" class="max-w-2xl text-sm text-ink-3" aria-live="polite">
+          {{ t('annualReview.range', { from: formatDateLong(review.start.iso), to: formatDateLong(review.end.iso) }) }}
+          <template v-if="!review.complete">{{ ' ' + t('annualReview.inProgress') }}</template>
+        </p>
+      </div>
+
+      <p v-if="!review" class="mt-8 rounded-xl border border-line bg-paper p-6 text-ink-2" data-testid="annual-empty">
+        {{ t('annualReview.noStart', { year }) }}
+      </p>
+
+      <template v-else>
+        <!-- 1. L'année en chiffres -->
+        <KeyFigures
+          class="mt-8"
+          :title="t('annualReview.figures.title', { year: review.year })"
+          :lead="t('annualReview.figures.lead')"
+          :items="yearFigures"
+          title-id="titre-annee-chiffres"
+          testid="annual-figures"
+        >
+          <p v-if="!review.flowsKnown" class="px-4 pb-4 text-sm text-ink-2 sm:px-6">{{ t('annualReview.noInout') }}</p>
+        </KeyFigures>
+
+        <!-- 2. Patrimoine d'une fin d'année à l'autre : net, brut, financier -->
+        <section aria-labelledby="titre-annee-patrimoine" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
+          <div class="border-b border-line px-4 py-4 sm:px-6">
+            <h2 id="titre-annee-patrimoine" class="text-h3 text-ink">{{ t('annualReview.wealth.title') }}</h2>
+            <p class="mt-1 text-sm text-ink-2">{{ t('annualReview.wealth.lead') }}</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[34rem] border-collapse text-sm" data-testid="annual-wealth">
+              <caption class="sr-only">{{ t('annualReview.wealth.title') }}</caption>
+              <thead>
+                <tr class="border-b border-line-strong text-left text-xs font-semibold text-ink-3">
+                  <th scope="col" class="px-4 py-3 sm:px-6"></th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ formatDateLong(review.start.iso) }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ formatDateLong(review.end.iso) }}</th>
+                  <th scope="col" class="px-4 py-3 text-right sm:px-6">{{ t('annualReview.wealth.change') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in wealthRows" :key="row.key" class="border-b border-line last:border-b-0">
+                  <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink sm:px-6">
+                    {{ row.label }}
+                    <span class="block text-xs font-normal text-ink-3">{{ row.hint }}</span>
+                  </th>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.start) }}</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.end) }}</td>
+                  <td class="px-4 py-2.5 text-right tabular-nums sm:px-6" :class="row.end - row.start < 0 ? 'text-danger' : 'text-ink'">
+                    <span class="font-semibold">{{ formatAmountChange(row.end - row.start) }}</span>
+                    <span class="block text-xs">{{ row.start > 0 ? formatChange(row.end / row.start - 1) : '–' }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. D'où vient la variation de l'année -->
+        <section aria-labelledby="titre-annee-pont" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
+          <div class="border-b border-line px-4 py-4 sm:px-6">
+            <h2 id="titre-annee-pont" class="text-h3 text-ink">{{ t('annualReview.bridge.title') }}</h2>
+            <p class="mt-1 text-sm text-ink-2">{{ t('annualReview.bridge.lead') }}</p>
+          </div>
+          <div class="px-4 py-2 sm:px-6">
+            <MonthBridge :bridge="review" rubric="annualReview.bridge" />
+          </div>
+        </section>
+
+        <!-- 4. Ta performance de l'année, face à l'ETF de comparaison -->
+        <KeyFigures
+          class="mt-10"
+          :title="t('annualReview.returns.title', { year: review.year })"
+          :lead="t('annualReview.returns.lead')"
+          :items="returnFigures"
+          title-id="titre-annee-performance"
+          testid="annual-returns"
+        />
+        <p class="mt-3 text-sm text-ink-3">
+          {{ t('annualReview.returns.more') }}
+          <router-link to="/charts/performance" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.performance }}</router-link>
+        </p>
+      </template>
+    </PageState>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import AppSelect from '../components/ui/AppSelect.vue'
+import KeyFigures from '../components/KeyFigures.vue'
+import MonthBridge from '../components/MonthBridge.vue'
+import PageState from '../components/PageState.vue'
+import { usePageModel } from '../composables/usePageModel.js'
+import { MENU_NAMES } from '../i18n/menu.js'
+import { annualReview, defaultYear, reviewYears } from '../lib/annualReview.js'
+import { getBenchmarks } from '../lib/api.js'
+import { BENCHMARK_NAMES, alignBenchmark, selectedBenchmarks } from '../lib/benchmarks.js'
+import { displayCurrency } from '../lib/displayCurrency.js'
+import { formatAmount, formatAmountChange, formatChange, formatDateLong } from '../lib/format.js'
+import { readWealth } from '../lib/returns.js'
+import { usageSubtypes } from '../lib/usageWealth.js'
+
+const { t } = useI18n()
+
+// history avec les positions actuelles ; inout facultative mais attendue (versements, retraits et impôts)
+const { status, model, error, missingTable, tables, reload } = usePageModel({
+  required: [{ name: 'history', projection: true }],
+  optional: ['inout'],
+  waitOptional: true,
+  build: ({ history }) => {
+    const { points } = readWealth(history)
+    if (points.length < 2) return { empty: t('annualReview.notEnough') }
+    return { points }
+  },
+})
+const { history, inout } = tables
+
+const today = new Date().toISOString().slice(0, 10)
+const years = computed(() => (status.value === 'ready' ? reviewYears(model.value.points) : []))
+const chosen = ref('')
+const year = computed({
+  get: () => chosen.value || defaultYear(years.value, model.value?.points, today),
+  set: (value) => {
+    chosen.value = value
+  },
+})
+
+const review = computed(() =>
+  status.value === 'ready' ? annualReview(history.data.value, inout.data.value, year.value, usageSubtypes.value) : null,
+)
+
+// 1. L'année en chiffres
+const yearFigures = computed(() => {
+  const r = review.value
+  if (!r) return []
+  const items = [
+    {
+      key: 'end',
+      label: t('annualReview.figures.end', { date: formatDateLong(r.end.iso) }),
+      value: formatAmount(r.end.value),
+      hint: t('annualReview.figures.endHint', { date: formatDateLong(r.start.iso), amount: formatAmount(r.start.value) }),
+    },
+    {
+      key: 'change',
+      label: t('annualReview.figures.change'),
+      value: formatAmountChange(r.change),
+      negative: r.change < 0,
+      hint: r.start.value > 0 ? t('annualReview.figures.changeHint', { pct: formatChange(r.change / r.start.value) }) : '',
+    },
+  ]
+  if (r.flows) {
+    const net = r.flows.inflows - r.flows.outflows - r.flows.taxes
+    items.push(
+      {
+        key: 'flows',
+        label: t('annualReview.figures.flows'),
+        value: formatAmountChange(net),
+        hint: t('annualReview.figures.flowsHint', {
+          inflows: formatAmount(r.flows.inflows),
+          outflows: formatAmount(r.flows.outflows),
+          taxes: formatAmount(r.flows.taxes),
+        }),
+      },
+      {
+        key: 'gain',
+        label: t('annualReview.figures.gain'),
+        value: formatAmountChange(r.gain),
+        negative: r.gain < 0,
+        hint: t('annualReview.figures.gainHint'),
+      },
+    )
+  }
+  return items
+})
+
+// 2. Net, brut, financier
+const wealthRows = computed(() => {
+  const r = review.value
+  if (!r) return []
+  const rows = [
+    { key: 'net', label: t('annualReview.wealth.net'), hint: t('annualReview.wealth.netHint'), start: r.start.value, end: r.end.value },
+    { key: 'gross', label: t('annualReview.wealth.gross'), hint: t('annualReview.wealth.grossHint'), start: r.wealth.start.gross, end: r.wealth.end.gross },
+  ]
+  if (r.wealth.start.financial !== null && r.wealth.end.financial !== null) {
+    rows.push({
+      key: 'financial',
+      label: t('annualReview.wealth.financial'),
+      hint: t('annualReview.wealth.financialHint'),
+      start: r.wealth.start.financial,
+      end: r.wealth.end.financial,
+    })
+  }
+  return rows
+})
+
+// 4. Performance : l'ETF choisi sur Performance (le premier), sur la même période ; une réponse en retard est ignorée
+const benchId = computed(() => selectedBenchmarks.value[0] ?? 'msciWorld')
+const bench = ref({ key: '', points: null, error: '' })
+const benchKey = computed(() => (review.value ? JSON.stringify([benchId.value, displayCurrency.value, review.value.start.iso]) : ''))
+watch(
+  benchKey,
+  async (key) => {
+    if (!key) return
+    const [id, currency, from] = JSON.parse(key)
+    try {
+      const body = await getBenchmarks({ ids: [id], currency, from })
+      if (key === benchKey.value) bench.value = { key, points: body.series?.[0]?.points ?? null, error: body.error ? t(`apiErrors.${body.error}`) : '' }
+    } catch (err) {
+      if (key === benchKey.value) bench.value = { key, points: null, error: err.message }
+    }
+  },
+  { immediate: true },
+)
+const benchPerf = computed(() => {
+  const r = review.value
+  if (!r || bench.value.key !== benchKey.value || !bench.value.points?.length) return null
+  const aligned = alignBenchmark([r.start, r.end], bench.value.points)
+  return aligned.startIso === r.start.iso ? aligned.values[1] : null
+})
+
+const returnFigures = computed(() => {
+  const r = review.value?.returns
+  if (!r) return []
+  const dd = r.maxDrawdown
+  return [
+    { key: 'twr', label: t('annualReview.returns.twr'), value: formatChange(r.twr), negative: r.twr < 0, hint: t('annualReview.returns.twrHint') },
+    { key: 'irr', label: t('annualReview.returns.irr'), value: r.irr === null ? '–' : formatChange(r.irr), negative: r.irr < 0, hint: t('annualReview.returns.irrHint') },
+    {
+      key: 'drawdown',
+      label: t('annualReview.returns.drawdown'),
+      value: formatChange(dd.depth),
+      negative: dd.depth < 0,
+      hint: dd.depth < 0 ? t('annualReview.returns.drawdownHint', { from: formatDateLong(dd.peakIso), to: formatDateLong(dd.troughIso) }) : t('annualReview.returns.noDrawdown'),
+    },
+    {
+      key: 'benchmark',
+      label: t('annualReview.returns.benchmark', { name: BENCHMARK_NAMES[benchId.value] }),
+      value: benchPerf.value === null ? '–' : formatChange(benchPerf.value),
+      negative: benchPerf.value !== null && benchPerf.value < 0,
+      hint:
+        benchPerf.value === null
+          ? bench.value.error || t('annualReview.returns.benchmarkNone')
+          : t('annualReview.returns.benchmarkHint', { twr: formatChange(r.twr) }),
+    },
+  ]
+})
+</script>

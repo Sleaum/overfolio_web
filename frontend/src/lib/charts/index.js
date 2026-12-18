@@ -66,7 +66,8 @@ const groupOf = (slug) =>
 
 /**
  * Entrées du menu de la rubrique Graphiques : d'abord Snapshot, le bilan du jour, où /charts mène (router/index.ts) ;
- * puis l'historique (Flow), ce que tes placements ont rapporté (Performance) et le détail.
+ * puis l'historique (Flow), ce que tes placements ont rapporté (Performance), le bilan de l'année (Annual review) et le
+ * détail.
  */
 export const MENU = [
   {
@@ -84,6 +85,12 @@ export const MENU = [
     key: 'performance',
     to: '/charts/performance',
     title: MENU_NAMES.performance,
+  },
+  {
+    // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
+    key: 'annual-review',
+    to: '/charts/annual-review',
+    title: MENU_NAMES.annualReview,
   },
   {
     key: ENVELOPES.key,
