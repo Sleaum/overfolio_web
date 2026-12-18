@@ -34,6 +34,9 @@
  * @property {string} label
  * @property {string} value valeur déjà formatée
  * @property {boolean} [strong] en gras (total)
+ * @property {boolean} [heading] libellé en gras (titre d'un sous-groupe)
+ * @property {boolean} [indent] décalée, valeur en maigre (détail d'un sous-groupe)
+ * @property {boolean} [gap] espace avant (début d'un sous-groupe)
  */
 
 export {}

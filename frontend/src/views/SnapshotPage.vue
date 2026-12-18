@@ -232,7 +232,7 @@ const subtitle = computed(() =>
     : t('snapshotPage.defaultSubtitle'),
 )
 
-const donut = computed(() => (status.value === 'ready' ? donutOption(model.value.parts, model.value.total, model.value.mode === 'net' ? t('chart.netWorth') : t('chart.totalAssets')) : {}))
+const donut = computed(() => (status.value === 'ready' ? donutOption(model.value.parts, model.value.total, model.value.mode === 'net' ? t('chart.netWorth') : t('chart.totalAssets'), undefined, model.value.details) : {}))
 
 // Triangle rendement, sécurité, liquidité : montants bruts ou nets selon le bouton Brut / Net, comme l'anneau
 const theme = useTheme()

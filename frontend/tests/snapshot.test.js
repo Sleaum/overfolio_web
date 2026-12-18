@@ -229,3 +229,29 @@ describe('dayBreakdown : détail du 24 h', () => {
     expect(dayBreakdown(portfolio, { ...previous, prices: { 'tesla|pea|': 1 } }, { amount: 1 })).toBeNull()
   })
 })
+
+describe('détail des parts de l’anneau (infobulle)', () => {
+  it('donne chaque sous-type avec son sous-total, puis ses positions et leur enveloppe', () => {
+    const { details } = buildSnapshot(portfolioCleanTable(), null, '2000-01-01', 'gross')
+    expect(details['Public equity'].groups).toEqual([
+      { label: 'ETF', amount: 60000, positions: [{ label: 'MSCI World (PEA)', amount: 60000 }] },
+      { label: 'Stock', amount: 15000, positions: [{ label: 'Apple (CTO)', amount: 15000 }] },
+    ])
+    expect(details['Public equity'].more).toBeNull()
+  })
+
+  it('en net, montre la dette retirée du type', () => {
+    const { details } = buildSnapshot(portfolioCleanTable(), null, '2000-01-01', 'net')
+    expect(details['Real estate'].groups.map((group) => [group.label, group.amount])).toEqual([['House', 200000], ['Loan', -150000]])
+  })
+
+  it('au-delà de 12 positions, regroupe le reste en une ligne', () => {
+    const portfolio = portfolioCleanTable()
+    const model = portfolio.rows.find((row) => row.Instrument === 'Apple')
+    for (let i = 0; i < 15; i += 1) portfolio.rows.push({ ...model, Instrument: `Action ${i}`, 'Assets Master Currency': 100 + i })
+    const { details } = buildSnapshot(portfolio, null, '2000-01-01', 'gross')
+    const shown = details['Public equity'].groups.reduce((sum, group) => sum + group.positions.length, 0)
+    expect(shown).toBe(12)
+    expect(details['Public equity'].more.count).toBe(5)
+  })
+})

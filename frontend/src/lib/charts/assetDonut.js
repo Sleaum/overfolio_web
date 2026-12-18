@@ -31,8 +31,27 @@ export function assetParts(entries, total) {
   return parts
 }
 
-/** `format` : écriture des montants (devise d'affichage ; la page de présentation passe `euro`, données fictives). */
-export function donutOption(parts, total, caption = t('chart.totalAssets'), format = formatAmount) {
+/** Lignes de détail de l'infobulle : chaque sous-groupe (titre et sous-total), puis ses positions, décalées. */
+function detailRows(detail, format) {
+  const rows = []
+  for (const group of detail.groups) {
+    if (group.label) rows.push({ label: group.label, value: format(group.amount), heading: true, gap: true })
+    for (const position of group.positions) {
+      rows.push({ label: position.label, value: format(position.amount), indent: Boolean(group.label), gap: !group.label && position === group.positions[0] })
+    }
+  }
+  if (detail.more) {
+    rows.push({ label: t('snapshot.morePositions', { count: detail.more.count }, detail.more.count), value: format(detail.more.amount), gap: true })
+  }
+  return rows
+}
+
+/**
+ * `format` : écriture des montants (devise d'affichage ; la page de présentation passe `euro`, données fictives).
+ * `details` (facultatif) : { [nom du type]: { groups: [{ label, amount, positions: [{ label, amount }] }], more } },
+ * le détail affiché dans l'infobulle sous le montant et la part (lib/snapshot.js, typeDetails).
+ */
+export function donutOption(parts, total, caption = t('chart.totalAssets'), format = formatAmount, details = null) {
   const ring = [...parts].sort((a, b) => a.slot - b.slot)
   return {
     ...baseOption(),
@@ -42,6 +61,7 @@ export function donutOption(parts, total, caption = t('chart.totalAssets'), form
         tooltipHtml(p.name, [
           { color: p.color, label: t('chart.amount'), value: format(p.value), strong: true },
           { label: t('chart.shareOfTotal'), value: percent(p.value / total) },
+          ...(details?.[p.name] ? detailRows(details[p.name], format) : []),
         ]),
     }),
     title: {

@@ -10,6 +10,7 @@ import { amountTable, amountTotals } from './amounts.js'
 import { assetParts } from './charts/assetDonut.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { NOT_QUOTED } from './charts/volatility.js'
+import { envelopeLabel } from './charts/envelopes.js'
 import { capitalize, formatAmount, percent, percentPrecise } from './format.js'
 import { ASSET_ORDER, CONTEXT, assignAssetColors } from './palette.js'
 import { t } from '../i18n/index.js'
@@ -24,6 +25,76 @@ export const DIMENSIONS = [
 ]
 
 const MAX_ITEMS = 6 // au-delà, le reste est regroupé en « Autres »
+const MAX_TOOLTIP_POSITIONS = 12 // positions détaillées dans l'infobulle de l'anneau ; au-delà, une ligne « + N autres »
+
+/**
+ * Détail de chaque part de l'anneau, pour son infobulle : { [nom de la part]: { groups, more } }.
+ * groups : un par sous-type (`Sub Asset` ; un seul, sans titre, sans cette colonne), du plus gros au plus petit,
+ * { label, amount, positions: [{ label, amount }] } ; position = instrument (et son enveloppe), lignes identiques
+ * additionnées. Une position seule qui porte le nom de son sous-type n'est pas répétée. more : { count, amount } des
+ * positions au-delà de MAX_TOOLTIP_POSITIONS, sinon null. La part « Autres » détaille les types qu'elle regroupe.
+ * Montants de `rows` : bruts ou nets selon le bouton, comme l'anneau.
+ */
+function typeDetails(rows, columns, assetColumn, valueColumn, parts) {
+  const sub = findColumn(columns, ['Sub Asset'])
+  const instrument = findColumn(columns, ['Instrument'])
+  const envelope = findColumn(columns, ['Envelope'])
+  // type (minuscules) -> sous-type -> position -> montant
+  const byType = new Map()
+  for (const row of rows) {
+    const amount = Number(row[valueColumn]) || 0
+    if (!amount) continue
+    const type = toLabel(row[assetColumn]).toLowerCase()
+    const group = sub ? toLabel(row[sub], t('data.unknown')) : ''
+    const name = instrument ? toLabel(row[instrument], t('data.unknown')) : group || t('data.unknown')
+    const place = envelope ? toLabel(row[envelope], '') : ''
+    const label = place ? `${name} (${envelopeLabel(place)})` : name
+    const groups = byType.get(type) ?? new Map()
+    const positions = groups.get(group) ?? new Map()
+    positions.set(label, (positions.get(label) ?? 0) + amount)
+    groups.set(group, positions)
+    byType.set(type, groups)
+  }
+  const sorted = (map) => [...map].sort((a, b) => b[1] - a[1])
+  const typeGroups = (type) =>
+    [...(byType.get(type) ?? new Map())].map(([label, positions]) => {
+      const list = sorted(positions).map(([name, amount]) => ({ label: name, amount }))
+      const amount = list.reduce((sum, position) => sum + position.amount, 0)
+      const alone = list.length === 1 && list[0].label.toLowerCase() === label.toLowerCase()
+      return { label, amount, positions: alone ? [] : list }
+    })
+  const known = new Set(parts.map((part) => part.name.toLowerCase()))
+  const details = {}
+  for (const part of parts) {
+    let groups
+    if (known.has(part.name.toLowerCase()) && byType.has(part.name.toLowerCase())) {
+      groups = typeGroups(part.name.toLowerCase())
+    } else {
+      // « Autres » : un groupe par type regroupé, avec ses positions
+      groups = [...byType.keys()]
+        .filter((type) => !known.has(type))
+        .map((type) => {
+          const positions = typeGroups(type).flatMap((group) => (group.positions.length ? group.positions : [{ label: group.label, amount: group.amount }]))
+          return { label: capitalize(type), amount: positions.reduce((sum, p) => sum + p.amount, 0), positions }
+        })
+    }
+    groups.sort((a, b) => b.amount - a.amount)
+    // Au plus MAX_TOOLTIP_POSITIONS positions détaillées ; le reste en une ligne
+    let shown = 0
+    const rest = { count: 0, amount: 0 }
+    for (const group of groups) {
+      const keep = group.positions.slice(0, Math.max(0, MAX_TOOLTIP_POSITIONS - shown))
+      for (const cut of group.positions.slice(keep.length)) {
+        rest.count += 1
+        rest.amount += cut.amount
+      }
+      shown += keep.length
+      group.positions = keep
+    }
+    if (groups.length) details[part.name] = { groups, more: rest.count ? rest : null }
+  }
+  return details
+}
 
 /** 0.1489 -> "+14,89 %" ; le signe est toujours écrit pour ne pas dépendre de la couleur. */
 export function signedPercent2(fraction) {
@@ -197,6 +268,7 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
 
   // Anneau des types d'actifs (mêmes couleurs que partout sur le site)
   const parts = assetParts(entries, total)
+  const details = typeDetails(rows, portfolio.columns, cols.asset, cols.value, parts) // infobulle de l'anneau
   const byValue = [...parts].sort((a, b) => b.value - a.value)
 
   // Un bloc par type d'actif, dans l'ordre fixe des couleurs ; les types hors liste à la suite
@@ -241,6 +313,7 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
     liabilities,
     debts,
     parts,
+    details,
     legend: byValue.map((part) => ({
       name: part.name,
       color: part.color,

@@ -35,6 +35,8 @@ export function swatch(color) {
  * @param {string} title
  * @param {import('./types.js').TooltipRow[]} rows
  */
+// Ligne : { label, value, color?, strong? (valeur en gras), heading? (libellé en gras : titre d'un sous-groupe),
+// indent? (décalée, valeur en maigre : détail d'un sous-groupe), gap? (espace avant : début d'un sous-groupe) }
 export function tooltipHtml(title, rows) {
   const head = title
     ? `<div style="font-weight:600;color:${HTML_INK};margin-bottom:6px">${esc(title)}</div>`
@@ -42,9 +44,11 @@ export function tooltipHtml(title, rows) {
   const body = rows
     .map(
       (row) =>
-        `<div style="display:flex;justify-content:space-between;gap:24px;line-height:1.7">` +
-        `<span style="color:${HTML_INK_2}">${row.color ? swatch(row.color) : ''}${esc(row.label)}</span>` +
-        `<span style="font-weight:${row.strong ? 700 : 600};font-variant-numeric:tabular-nums;color:${HTML_INK}">` +
+        `<div style="display:flex;justify-content:space-between;gap:24px;line-height:1.7` +
+        `${row.gap ? ';margin-top:6px' : ''}${row.indent ? ';padding-left:14px' : ''}">` +
+        `<span style="color:${row.heading ? HTML_INK : HTML_INK_2}${row.heading ? ';font-weight:600' : ''}">` +
+        `${row.color ? swatch(row.color) : ''}${esc(row.label)}</span>` +
+        `<span style="font-weight:${row.strong ? 700 : row.indent ? 400 : 600};font-variant-numeric:tabular-nums;color:${HTML_INK}">` +
         `${esc(row.value)}</span></div>`,
     )
     .join('')
