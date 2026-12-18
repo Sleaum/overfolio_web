@@ -29,3 +29,23 @@ describe('bouton Brut / Net de Charts', () => {
     }
   })
 })
+
+describe('mode des montants par défaut', () => {
+  it('le site s’ouvre en net quand aucun choix n’est gardé', async () => {
+    const { vi } = await import('vitest')
+    vi.resetModules()
+    localStorage.removeItem('overfolio-amounts')
+    const { amountMode, DEFAULT_AMOUNT_MODE } = await import('../src/lib/amounts.js')
+    expect(DEFAULT_AMOUNT_MODE).toBe('net')
+    expect(amountMode.value).toBe('net')
+  })
+
+  it('garde un choix déjà fait', async () => {
+    const { vi } = await import('vitest')
+    vi.resetModules()
+    localStorage.setItem('overfolio-amounts', 'gross')
+    const { amountMode } = await import('../src/lib/amounts.js')
+    expect(amountMode.value).toBe('gross')
+    localStorage.removeItem('overfolio-amounts')
+  })
+})
