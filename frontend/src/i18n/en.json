@@ -736,11 +736,29 @@
   },
   "envelopesPage": {
     "lead": "Your investment envelopes: what each one holds, how they change, and how they split between ETFs, shares and cash, then by area. Accounts holding no shares, ETFs or funds aren’t included.",
-    "footer": "For details of your shares by sector, moat or rating, open {strategy}."
+    "footer": "For details of your shares by sector, moat or rating, open {strategy}.",
+    "figures": {
+      "title": "Key figures",
+      "lead": "Your investment envelopes (those holding stocks, ETFs or funds), gross or net per the toggle, like the charts.",
+      "total": "In your envelopes",
+      "totalHint": "{share} of your wealth",
+      "count": "Envelopes",
+      "biggest": "The largest",
+      "biggestHint": "{share} · {amount}",
+      "year": "Over 12 months",
+      "yearHint": "{pct} since {date}, contributions included",
+      "yearNone": "Not 12 months of records yet."
+    }
   },
   "volatilityPage": {
     "lead": "How much the price of each of your investments has moved. One bubble per investment: what you hold most is on the right, what fell most is at the bottom. Prices are in {currency}, exchange rates included, excluding your purchases and sales.",
-    "footer": "Changes compare your current prices (portfolio tab) with those on the same day 1 month, 3 months or 1 year earlier, or over any other period chosen at the top of the page. As the history table has only one record a month, those earlier prices are estimated between the two records around that date: the more records you keep, the more precise they are."
+    "footer": "Changes compare your current prices (portfolio tab) with those on the same day 1 month, 3 months or 1 year earlier, or over any other period chosen at the top of the page. As the history table has only one record a month, those earlier prices are estimated between the two records around that date: the more records you keep, the more precise they are.",
+    "figures": {
+      "title": "Key figures",
+      "lead": "The price change of your listed investments, weighted by amount, over each chosen period: your purchases, sales and contributions do not count.",
+      "period": "Over {period}",
+      "hint": "{count} investments · best: {best} {bestPct} · worst: {worst} {worstPct}"
+    }
   },
   "notFound": {
     "text": "The address you opened doesn’t exist, or no longer does. You can start again from the home page.",
@@ -848,6 +866,20 @@
       "asOf": "ETF composition as of {date} (iShares).",
       "none": "ETF composition not loaded yet.",
       "help": "An ETF that tracks a known index (MSCI World, S&P 500, ACWI, MSCI Emerging Markets, MSCI Europe, CAC 40) is split by country and sector according to that index’s composition."
+    },
+    "figures": {
+      "title": "Key figures",
+      "lead": "Your stocks, ETFs and funds in “{scope}”: how much, how many lines, where and in which sectors.",
+      "allScopes": "All envelopes",
+      "total": "Your stocks",
+      "lines": "Lines",
+      "linesHint": "Distinct instruments",
+      "country": "Top country",
+      "countryHint": "{share} of stocks · off the map: {unplaced}",
+      "noColumn": "No {column} column in your sheet.",
+      "sector": "Top sector",
+      "sectorHint": "{share} of stocks",
+      "none": "No sector in your sheet."
     }
   },
   "sheetPage": {

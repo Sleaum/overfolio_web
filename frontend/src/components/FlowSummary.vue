@@ -4,30 +4,23 @@
   gain de tes placements (et la performance, versements mis à part). Montants masqués par Privacy (lib/format.js).
 -->
 <template>
-  <section
+  <!-- Même rangée de chiffres que les autres pages (components/KeyFigures.vue) -->
+  <KeyFigures
     v-if="summary"
-    aria-labelledby="titre-chiffres-flow"
-    class="rounded-xl border border-line bg-paper shadow-soft"
-    data-testid="flow-summary"
+    :title="t('flowSummary.title')"
+    :lead="t('flowSummary.lead')"
+    :items="kpis"
+    title-id="titre-chiffres-flow"
+    testid="flow-summary"
   >
-    <div class="border-b border-line px-4 py-4 sm:px-6">
-      <h2 id="titre-chiffres-flow" class="text-h3 text-ink">{{ t('flowSummary.title') }}</h2>
-      <p class="mt-1 text-sm text-ink-2">{{ t('flowSummary.lead') }}</p>
-    </div>
-    <dl class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
-      <div v-for="kpi in kpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4">
-        <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
-        <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
-        <dd class="mt-1 text-sm tabular-nums text-ink-3">{{ kpi.hint }}</dd>
-      </div>
-    </dl>
     <p v-if="!summary.flowsKnown" class="px-4 pb-4 text-sm text-ink-2 sm:px-6">{{ t('flowSummary.noInout') }}</p>
-  </section>
+  </KeyFigures>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import KeyFigures from './KeyFigures.vue'
 import { flowSummary } from '../lib/flowSummary.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong } from '../lib/format.js'
 
