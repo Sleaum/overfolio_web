@@ -1,6 +1,7 @@
 <!--
   Enveloppe d'un graphique ECharts : taille, texte alternatif, animations coupées si demandé, thème du mode actif
-  (clair ou sombre, lib/echartsThemes.js). Redessiné quand on bascule le bouton Privacy (montants masqués).
+  (clair ou sombre, lib/echartsThemes.js) ; en sombre, les couleurs des séries passent à leur jumelle sombre
+  (forMode de lib/palette.js). Redessiné quand on bascule le bouton Privacy (montants masqués).
   `option` vient de lib/charts/*.js ; `label` décrit le graphique pour les lecteurs d'écran
   (la vue « Tableau » donne les mêmes chiffres en texte).
 -->
@@ -34,6 +35,7 @@ import { useReducedMotion } from '../../composables/useReducedMotion.js'
 import { pdfExport } from '../../lib/pdfExport.js'
 import { privacyMode } from '../../lib/privacy.js'
 import { useTheme } from '../../composables/useTheme.js'
+import { forMode } from '../../lib/palette.js'
 
 const { t } = useI18n()
 const chartLabel = computed(() => props.label || t('chartUi.chartDefault'))
@@ -53,7 +55,9 @@ const { isDark } = useTheme()
 // Bouton Privacy : les étiquettes d'axes et les infobulles lisent le mode au moment du dessin ; une nouvelle option
 // (copie) fait redessiner le graphique quand on bascule
 const finalOption = computed(() => {
-  const option = privacyMode.value ? { ...props.option } : props.option
+  // En sombre : couleurs des séries éclaircies (lib/theme.js, SERIES_COLORS) ; une copie dans les deux cas
+  const themed = isDark.value ? forMode(props.option, 'dark') : props.option
+  const option = privacyMode.value && themed === props.option ? { ...themed } : themed
   return reducedMotion.value || pdfExport.running ? { ...option, animation: false } : option
 })
 </script>

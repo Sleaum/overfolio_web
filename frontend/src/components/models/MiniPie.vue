@@ -7,11 +7,11 @@
 -->
 <template>
   <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" role="img" :aria-label="summary">
-    <circle v-if="parts.length === 1" :cx="center" :cy="center" :r="radius" :fill="parts[0].color">
+    <circle v-if="parts.length === 1" :cx="center" :cy="center" :r="radius" :fill="seriesColor(parts[0].color)">
       <title>{{ parts[0].title }}</title>
     </circle>
     <template v-else>
-      <path v-for="part in parts" :key="part.id" :d="part.d" :fill="part.color" class="stroke-paper" stroke-width="1">
+      <path v-for="part in parts" :key="part.id" :d="part.d" :fill="seriesColor(part.color)" class="stroke-paper" stroke-width="1">
         <title>{{ part.title }}</title>
       </path>
     </template>
@@ -36,7 +36,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatDecimal } from '../../lib/format.js'
-import { textOn } from '../../lib/palette.js'
+import { seriesColor, textOn } from '../../lib/palette.js'
 
 const props = defineProps({
   // [{ label, value (en %), color }]

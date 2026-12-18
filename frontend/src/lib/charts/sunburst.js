@@ -6,17 +6,13 @@
 
 import { baseOption, tooltipBox, tooltipHtml } from '../chartTheme.js'
 import { formatAmount, percent } from '../format.js'
+import { BLUE, textOn } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
-// Texte lisible sur une couleur de part : foncé sur une couleur claire (gris « Non renseigné », nuances), blanc sinon
-const LIGHT_TEXT = '#fff' // couleur fixe : texte blanc sur couleur de série
-const DARK_TEXT = '#1f2937' // couleur fixe : texte foncé sur couleur claire
-function textOn(hex) {
-  const value = String(hex ?? '').replace('#', '')
-  if (value.length !== 6) return LIGHT_TEXT
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16) / 255)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6 ? DARK_TEXT : LIGHT_TEXT
-}
+// Texte lisible sur une couleur de part : l'encre ou le blanc, celui qui contraste le plus avec la part telle qu'elle est
+// dessinée dans le mode actif (textOn de lib/palette.js)
+const HEX = /^#[0-9a-f]{6}$/i
+const textFor = (hex) => textOn(HEX.test(String(hex ?? '')) ? hex : BLUE)
 
 /**
  * Écrit les noms sur l'anneau : chaque catégorie à l'intérieur, et chaque détail dont la part est assez large pour être
@@ -26,13 +22,13 @@ export function withLabels(option, total) {
   for (const series of [].concat(option.series ?? [])) {
     for (const node of series.data ?? []) {
       const color = node.itemStyle?.color
-      node.label = { show: true, rotate: 0, color: textOn(color), fontWeight: 600, fontSize: 13, minAngle: 12, overflow: 'truncate', width: 90 }
+      node.label = { show: true, rotate: 0, color: textFor(color), fontWeight: 600, fontSize: 13, minAngle: 12, overflow: 'truncate', width: 90 }
       for (const child of node.children ?? []) {
         const wide = child.value / total >= 0.12
         child.label = {
           show: true,
           rotate: wide ? 'tangential' : 'radial',
-          color: textOn(child.itemStyle?.color),
+          color: textFor(child.itemStyle?.color),
           fontSize: 11,
           minAngle: 7,
           overflow: 'truncate',

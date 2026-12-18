@@ -88,11 +88,11 @@
         </div>
 
         <div class="flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" :aria-label="card.allocationLabel">
-          <span v-for="part in card.allocation" :key="part.asset" class="h-full" :style="{ width: `${part.share * 100}%`, backgroundColor: part.color }" />
+          <span v-for="part in card.allocation" :key="part.asset" class="h-full" :style="{ width: `${part.share * 100}%`, backgroundColor: seriesColor(part.color) }" />
         </div>
         <ul class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2" aria-hidden="true">
           <li v-for="part in card.allocation" :key="part.asset" class="flex items-center gap-1.5">
-            <span class="h-2 w-2 rounded-sm" :style="{ backgroundColor: part.color }" />{{ part.label }} {{ percent(part.share) }}
+            <span class="h-2 w-2 rounded-sm" :style="{ backgroundColor: seriesColor(part.color) }" />{{ part.label }} {{ percent(part.share) }}
           </li>
         </ul>
 
@@ -151,7 +151,7 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import { getDemoTable, listDemoProfiles } from '../lib/api.js'
 import { DEMO_GROUPS, DEMO_IDS, demoProfile, demoStartPath, startDemo, stopDemo } from '../lib/demo.js'
 import { capitalize, money, percent } from '../lib/format.js'
-import { assignAssetColors } from '../lib/palette.js'
+import { assignAssetColors, seriesColor } from '../lib/palette.js'
 
 const { t } = useI18n()
 const router = useRouter()
