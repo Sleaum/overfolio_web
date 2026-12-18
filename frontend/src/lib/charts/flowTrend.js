@@ -10,7 +10,7 @@ import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAx
 import { axisAmountFormatter, currencyLabel, formatAmount, formatDateLong, formatDateNumeric, formatMonthYear } from '../format.js'
 import { BLUE, NAVY, PALE_BLUE } from '../palette.js'
 import { isoToTimestamp } from '../dates.js'
-import { currencyColumn, linearTrend, monthlyRows } from './flowData.js'
+import { currencyColumn, linearTrend, monthlyRows, recordsUntil } from './flowData.js'
 import { t, tList } from '../../i18n/index.js'
 
 const DAY = 86_400_000
@@ -202,7 +202,7 @@ export default {
       : ''
 
     return {
-      subtitle: t('charts.flow.recordsUntil', { date: formatDateLong(last[0]) }),
+      subtitle: recordsUntil(table, new Date(last[0]).toISOString().slice(0, 10)),
       summary:
         t('charts.trend.a11y', {
           currency: currencyLabel(),

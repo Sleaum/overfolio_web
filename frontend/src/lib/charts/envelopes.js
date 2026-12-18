@@ -243,7 +243,7 @@ export const envelopeHistory = {
 
     const model = { months: shownMonths, series, values, totals }
     return {
-      subtitle: monthsSubtitle(shownMonths),
+      subtitle: monthsSubtitle(shownMonths, table),
       summary: t('charts.envelopes.historyA11y', {
         envelopes: t('charts.envelopes.count', { count: series.length }, series.length),
         months: t('charts.envelopes.months', { count: shownMonths.length }, shownMonths.length),

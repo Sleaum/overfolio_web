@@ -40,7 +40,7 @@
     "unconvertedNote": "{count} row without an ECB rate for its date is not counted in {to}; run “Refresh all” on the GoogleSheet page again later. | {count} rows without an ECB rate for their date are not counted in {to}; run “Refresh all” on the GoogleSheet page again later."
   },
   "projection": {
-    "note": "Record of {date}: your current positions (portfolio tab, as of {positions})."
+    "note": "Last point: your current positions (portfolio tab, as of {positions})."
   },
   "footer": {
     "tagline": "Your Google Sheet, turned into charts: the breakdown and growth of your wealth, simulations and model portfolios.",
@@ -245,6 +245,7 @@
     "flow": {
       "skipped": "{count} month far from the other records isn’t shown (a gap of more than 6 months breaks the series). | {count} months far from the other records aren’t shown (a gap of more than 6 months breaks the series).",
       "recordsUntil": "Records up to {date}.",
+      "positionsUntil": "Records up to your positions of {date}.",
       "othersNote": "Asset types beyond the site’s 8 colours are grouped under “{others}”."
     },
     "currency": {
@@ -297,7 +298,7 @@
       "summary": "How much your wealth goes up or down, in %, from one month to the next.",
       "source": "history table, columns Date and Assets Master Currency, added up by date; last record of each month.",
       "explain": [
-        "Each bar compares the total of your wealth (gross or net, depending on the menu button) at the end of a month with the previous month. Blue bars above zero are rises; orange bars below are falls.",
+        "Each bar compares the total of your wealth (gross or net, depending on the menu button) at the end of a month with the previous month. Blue bars above zero are rises; red bars below are falls.",
         "This change mixes two causes: what you put in or took out, and what the market did. Separating them needs the inout tab, which isn’t used here yet."
       ]
     },
@@ -334,7 +335,7 @@
       "source": "history table, Date column and the amount column of the currency chosen in the account menu (EUR by default, otherwise Assets Master Currency), added up by date. Rows without Asset or Instrument are goals.",
       "explain": [
         "Each bar is the total of your wealth in {currency} (gross or net, depending on the menu button) on a record date. The line is the average trend of all records: it shows your past growth rate.",
-        "The orange diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
+        "The diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
         "Goals stretch the time axis: the slider at the bottom lets you zoom in on the records."
       ]
     },

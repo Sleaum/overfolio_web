@@ -146,7 +146,7 @@ export function projectionNote(table) {
   if (!projection?.rows) return ''
   const date = findColumn(table.columns ?? [], ['Date'])
   if (!date || !(table.rows ?? []).some((row) => row[date] === projection.date)) return ''
-  return t('projection.note', { date: formatDateLong(projection.date), positions: formatDateLong(projection.source_date) })
+  return t('projection.note', { positions: formatDateLong(projection.source_date) })
 }
 
 /**

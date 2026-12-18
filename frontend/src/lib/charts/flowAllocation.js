@@ -85,7 +85,7 @@ export default {
       .sort((a, b) => b.value - a.value)[0]
 
     return {
-      subtitle: monthsSubtitle(model.months),
+      subtitle: monthsSubtitle(model.months, table),
       summary:
         t('charts.allocation.a11y', {
           from: formatMonthKey(model.months[0].key),
