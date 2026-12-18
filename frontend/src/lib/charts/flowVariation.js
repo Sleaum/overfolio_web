@@ -100,7 +100,7 @@ export default {
 
     const last = changes[changes.length - 1]
     return {
-      subtitle: monthsSubtitle(ends),
+      subtitle: monthsSubtitle(ends, table),
       summary:
         t('charts.variation.a11y', {
           from: formatMonthKey(changes[0].key),

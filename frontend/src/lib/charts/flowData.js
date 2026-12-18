@@ -241,10 +241,23 @@ export function skippedNote(count) {
   return t('charts.flow.skipped', { count }, count)
 }
 
-/** Sous-titre des graphiques mensuels : date du dernier relevé affiché. */
-export function monthsSubtitle(months) {
+/** Sous-titre des graphiques mensuels : date du dernier relevé affiché (voir recordsUntil). */
+export function monthsSubtitle(months, table = null) {
   const last = months[months.length - 1]
-  return last ? t('charts.flow.recordsUntil', { date: formatDateLong(last.iso) }) : ''
+  return last ? recordsUntil(table, last.iso) : ''
+}
+
+/**
+ * « Relevés jusqu'au 1er novembre 2026. » ; si le dernier point est le mois prochain recopié de portfolio par le
+ * serveur (`projection` de la table, daté du 1er du mois suivant), la date de ses positions à la place : « Relevés
+ * jusqu'à tes positions du 18 décembre 2026. », jamais une date qui n'est pas encore arrivée.
+ */
+export function recordsUntil(table, iso) {
+  const projection = table?.projection
+  if (projection?.date && projection.source_date && iso === projection.date) {
+    return t('charts.flow.positionsUntil', { date: formatDateLong(projection.source_date) })
+  }
+  return t('charts.flow.recordsUntil', { date: formatDateLong(iso) })
 }
 
 /** Années des relevés mensuels d'une table (enchaînement principal, sans les dates isolées), de la plus récente à la plus ancienne. */

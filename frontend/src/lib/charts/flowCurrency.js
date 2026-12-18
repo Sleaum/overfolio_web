@@ -179,7 +179,7 @@ export default {
     const last = months.length - 1
 
     return {
-      subtitle: monthsSubtitle(months),
+      subtitle: monthsSubtitle(months, table),
       summary: t('charts.currency.a11y', {
         codes: series.map((serie) => serie.code).join(', '),
         from: formatMonthKey(months[0].key),

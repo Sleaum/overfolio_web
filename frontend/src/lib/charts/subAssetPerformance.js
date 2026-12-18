@@ -41,7 +41,9 @@ const usable = (quote) => Boolean(quote) && Number.isFinite(quote.pct) && quote.
 /** Groupe d'un placement : son sous-type, et pour un ETF son instrument. */
 function groupOf(line) {
   const sub = line.subAsset || line.asset
-  if (lower(sub) === 'etf') return { key: `etf|${lower(line.instrument)}`, label: `ETF ${line.instrument}` }
+  // « ETF MSCI World » et non « ETF ETF MSCI World » quand le nom de l'instrument commence déjà par ETF
+  const named = /^etf\b/i.test(String(line.instrument).trim())
+  if (lower(sub) === 'etf') return { key: `etf|${lower(line.instrument)}`, label: named ? line.instrument : `ETF ${line.instrument}` }
   return { key: lower(sub), label: capitalize(sub) }
 }
 

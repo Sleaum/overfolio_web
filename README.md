@@ -1622,7 +1622,8 @@ Les graphiques de `history` de la page Flow et « Évolution de chaque enveloppe
 - Colonnes reprises par leur nom (sans tenir compte de la casse ni des accents) ; une colonne de `history` absente de `portfolio` reste vide. Une ligne de `portfolio` sans `Asset` ni `Instrument` n'est pas reprise (dans `history`, ce serait un objectif).
 - Montants en euros, comme le reste de `history` : un `portfolio` dans une autre devise (case M1) est converti au taux du jour des positions. Les colonnes de devise (« Patrimoine par devise », colonnes `EUR`, `USD`… encore présentes dans la feuille) sont calculées comme pour les autres relevés.
 - **Pas de doublon** : si `history` a déjà des relevés ce mois-là (lignes recopiées à la main pas encore effacées, ou vrai relevé), la feuille fait foi et rien n'est ajouté.
-- Sous chaque graphique, une phrase le signale : « Relevé du 1er décembre 2026 : tes positions actuelles (onglet portfolio, au 23 novembre 2026). » Avec le filtre d'une année qui ne contient pas ce mois, elle disparaît.
+- Sous chaque graphique, une phrase le signale : « Dernier point : tes positions actuelles (onglet portfolio, au 23 novembre 2026). » Avec le filtre d'une année qui ne contient pas ce mois, elle disparaît.
+- **Jamais une date pas encore arrivée** : ni cette phrase ni le sous-titre ne citent le 1er du mois suivant. Le sous-titre dit « Relevés jusqu'à tes positions du 23 novembre 2026. » quand le dernier point est ce mois recopié, « Relevés jusqu'au 1er novembre 2026. » sinon (`recordsUntil` de `lib/charts/flowData.js`).
 - Pour l'ajouter à un autre graphique qui lit `history`, sa spécification déclare `projection: true`. Volatility déclare `projection: 'positions'` : elle reçoit les mêmes lignes, mais les compte à la date des positions (voir ci-dessous) et n'affiche pas cette phrase.
 
 #### Volatility : corrélation entre tes placements

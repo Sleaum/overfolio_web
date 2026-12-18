@@ -40,7 +40,7 @@
     "unconvertedNote": "{count} ligne sans taux de la BCE pour son jour n’est pas comptée en {to} ; relance « Tout actualiser » sur la page GoogleSheet plus tard. | {count} lignes sans taux de la BCE pour leur jour ne sont pas comptées en {to} ; relance « Tout actualiser » sur la page GoogleSheet plus tard."
   },
   "projection": {
-    "note": "Relevé du {date} : tes positions actuelles (onglet portfolio, au {positions})."
+    "note": "Dernier point : tes positions actuelles (onglet portfolio, au {positions})."
   },
   "footer": {
     "tagline": "Ton Google Sheet, mis en graphiques : la répartition et l’évolution de ton patrimoine, des simulations et des portefeuilles modèles.",
@@ -245,6 +245,7 @@
     "flow": {
       "skipped": "{count} mois très éloigné des autres relevés n’est pas affiché (une pause de plus de 6 mois coupe la série). | {count} mois très éloignés des autres relevés ne sont pas affichés (une pause de plus de 6 mois coupe la série).",
       "recordsUntil": "Relevés jusqu’au {date}.",
+      "positionsUntil": "Relevés jusqu’à tes positions du {date}.",
       "othersNote": "Les types d’actifs au-delà des 8 couleurs du site sont regroupés dans « {others} »."
     },
     "currency": {
@@ -297,7 +298,7 @@
       "summary": "De combien ton patrimoine monte ou baisse, en %, d’un mois à l’autre.",
       "source": "Table history, colonnes Date et Assets Master Currency, additionnées par date ; dernier relevé de chaque mois.",
       "explain": [
-        "Chaque barre compare le total de ton patrimoine (brut ou net, selon le bouton du menu) à la fin d’un mois avec celui du mois précédent. Les barres bleues au-dessus du zéro sont des hausses, les barres orange en dessous sont des baisses.",
+        "Chaque barre compare le total de ton patrimoine (brut ou net, selon le bouton du menu) à la fin d’un mois avec celui du mois précédent. Les barres bleues au-dessus du zéro sont des hausses, les barres rouges en dessous sont des baisses.",
         "Cette variation mélange deux causes : ce que tu as versé ou retiré, et ce que le marché a fait. Pour les séparer, il faut l’onglet inout, qui n’est pas encore utilisé ici."
       ]
     },
@@ -334,7 +335,7 @@
       "source": "Table history, colonne Date et colonne de montants de la devise choisie dans le menu du compte (EUR par défaut, sinon Assets Master Currency), additionnées par date. Les lignes sans Asset ni Instrument sont des objectifs.",
       "explain": [
         "Chaque barre est le total de ton patrimoine en {currency} (brut ou net, selon le bouton du menu) à la date d’un relevé. La droite est la tendance moyenne de tous les relevés : elle montre le rythme de croissance passé.",
-        "Les losanges orange sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
+        "Les losanges sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
         "Les objectifs étirent l’axe du temps : le curseur du bas permet de zoomer sur les relevés."
       ]
     },

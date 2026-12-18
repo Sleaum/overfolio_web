@@ -74,7 +74,7 @@ export default {
 
     const last = model.months.length - 1
     return {
-      subtitle: monthsSubtitle(model.months),
+      subtitle: monthsSubtitle(model.months, table),
       summary:
         t('charts.assets.a11y', {
           count: model.series.length,
