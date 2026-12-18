@@ -747,6 +747,17 @@
     "notSyncedYet": "It hasn’t been synced from Google Sheets yet.",
     "tableMissing": "The {table} table isn’t in the database yet"
   },
+  "monthAlerts": {
+    "title": "This month’s alerts",
+    "checks": "Checked: target within {points} points, cash for {months} months, lines over {line}, synced within {days} days, unreadable cells.",
+    "none": "Nothing to report this month.",
+    "gap": "More than {points} points from your target: {items}.",
+    "seeGap": "See the gap",
+    "cash": "Your cash covers {months} months of spending, under {limit}: your emergency fund is short.",
+    "line": "Line over {limit} of your financial wealth: {lines}. A single line weighs heavily if it falls.",
+    "sync": "Your portfolio tab hasn’t been synced for {days} days: the figures on this page are dated.",
+    "invalid": "Unreadable cells, counted as empty: {tables}."
+  },
   "snapshotPage": {
     "loading": "Loading your wealth…",
     "yourWealth": "Your wealth",
