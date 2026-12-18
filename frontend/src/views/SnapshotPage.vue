@@ -4,7 +4,7 @@
   depuis une date choisie (en % et en montant) ; puis d'où vient la variation du mois (versements, retraits et impôts,
   gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis l'écart à ta cible de Models > Target
   (components/TargetGap.vue) ; puis la variation par sous-type sur les périodes choisies
-  (lib/charts/subAssetPerformance.js) ; puis le triangle rendement, sécurité, liquidité (lib/charts/triangle.js).
+  (lib/charts/subAssetPerformance.js). Le triangle rendement, sécurité, liquidité est dans Models > Target (TriangleCard.vue).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
   Calculs dans lib/snapshot.js. Les deux variations vont du dernier relevé de history avant le 1er janvier / le 1er du mois
   (de la date des positions) jusqu'à portfolio ; si history manque, la page s'affiche quand même. La variation sur 24 h
@@ -117,27 +117,6 @@
       <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
       <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
-      <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre pondéré par les montants (aucun montant affiché) -->
-      <section
-        v-if="triangle && isChartVisible('snapshot-triangle')"
-        aria-labelledby="titre-triangle"
-        class="mt-10 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6"
-        data-testid="snapshot-triangle"
-      >
-        <h2 id="titre-triangle" class="text-h3 text-ink">{{ t('snapshotPage.triangle.title') }}</h2>
-        <p class="mt-1 max-w-3xl text-sm text-ink-2">{{ t('snapshotPage.triangle.lead') }}</p>
-        <BaseChart class="mt-4" :option="triangleChart" :height="480" :min-width="740" :label="triangleSummary" />
-        <p class="mt-2 font-semibold text-ink">
-          {{ t('snapshotPage.triangle.barycenterLine', { parts: barycenterText(triangle.barycenter) }) }}
-        </p>
-        <div class="mt-2 space-y-1 text-sm text-ink-2">
-          <p v-if="triangle.excluded.length">{{ t('snapshotPage.triangle.excluded', { types: triangle.excluded.join(', ') }) }}</p>
-          <p v-if="triangle.unknown.length">{{ t('snapshotPage.triangle.unknown', { types: triangle.unknown.join(', ') }) }}</p>
-          <p v-if="triangle.dropped.length">{{ t('snapshotPage.triangle.dropped', { families: triangle.dropped.join(', ') }) }}</p>
-          <p>{{ triangleNote }}</p>
-        </div>
-      </section>
-
       <!-- Tes dettes (mode Brut) : par instrument, en positif -->
       <section
         v-if="model.debts.length"
@@ -222,13 +201,11 @@ import { monthBridge } from '../lib/monthBridge.js'
 import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'
 import { collectDropped } from '../lib/aggregate.js'
 import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
-import { NEGATIVE, chartInk } from '../lib/palette.js'
+import { NEGATIVE } from '../lib/palette.js'
 import { donutOption } from '../lib/charts/assetDonut.js'
 import { formatAmount, formatDateLong, percent } from '../lib/format.js'
 import { buildSnapshot, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
 import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
-import { barycenterText, buildTriangle, triangleOption } from '../lib/charts/triangle.js'
-import { useTheme } from '../composables/useTheme.js'
 
 const { t } = useI18n()
 
@@ -258,27 +235,6 @@ const subtitle = computed(() =>
 )
 
 const donut = computed(() => (status.value === 'ready' ? donutOption(model.value.parts, model.value.total, model.value.mode === 'net' ? t('chart.netWorth') : t('chart.totalAssets'), undefined, model.value.details) : {}))
-
-// Triangle rendement, sécurité, liquidité : montants bruts ou nets selon le bouton Brut / Net, comme l'anneau
-const theme = useTheme()
-const triangle = computed(() => {
-  if (status.value !== 'ready' || !portfolio.data.value) return null
-  const result = buildTriangle(portfolio.data.value, amountMode.value)
-  return result.empty ? null : result
-})
-// Couleurs du triangle et du barycentre : suivent le mode clair / sombre
-const triangleChart = computed(() => (triangle.value ? triangleOption(triangle.value, chartInk(theme.isDark.value ? 'dark' : 'light')) : {}))
-const triangleNote = computed(() =>
-  amountMode.value === 'net' ? t('snapshotPage.triangle.noteNet') : t('snapshotPage.triangle.noteGross'),
-)
-const triangleSummary = computed(() =>
-  triangle.value
-    ? t('snapshotPage.triangle.a11y', {
-        count: triangle.value.points.filter((point) => point.held).length,
-        parts: barycenterText(triangle.value.barycenter),
-      })
-    : '',
-)
 
 // « Montants bruts : … » ou « Montants nets : … », et les types écartés parce que négatifs en net
 const amountsLine = computed(() =>
