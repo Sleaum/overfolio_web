@@ -2,7 +2,8 @@
   Page « Portfolio Flow » (/charts/flow) : l'historique du patrimoine mois par mois. En tête, les chiffres clés de la
   période (components/FlowSummary.vue), puis les graphiques de lib/charts (FLOW_CHARTS), « Patrimoine et tendance »
   d'abord. Réglages de toute la page, sous le titre :
-  - devises de « Patrimoine par devise » (la devise d'affichage de l'en-tête en est la principale) ;
+  - devises de « Patrimoine par devise » (la devise d'affichage de l'en-tête en est la principale) ; ce graphique est
+    en bas de page, et seulement avec deux devises ou plus ;
   - année (?annee=2026) : ne garde que les relevés et les mouvements de cette année-là, comme les pages 2024, 2025 et
     2026 de l'ancien rapport Data Studio ;
   - mois de début et de fin (?de=2026-03&a=2026-09), dans l'année choisie ou sur toute la période, sauf pour
@@ -31,6 +32,10 @@
         :more="currencies.more"
         @changed="reloadHistory"
       />
+      <!-- Une seule devise : « Patrimoine par devise » n'est pas affiché (il répéterait « Patrimoine et tendance ») -->
+      <p v-if="currencies && singleCurrency()" class="text-sm text-ink-3" data-testid="flow-single-currency">
+        {{ t('flowPage.singleCurrency') }}
+      </p>
       <div v-if="years.length > 1 || months.length > 1" :class="{ 'border-t border-line pt-4': currencies }">
         <PeriodPicker id="annee" :years="years" :year="year" :months="months" :range="range" @year="setYear" @months="setMonths" />
       </div>
@@ -64,6 +69,7 @@ import { usePeriod } from '../composables/usePeriod.js'
 import { availableCurrencies, selectedCurrencies } from '../lib/currencies.js'
 import { filterByMonths, filterByYear, monthsOf, yearsOf } from '../lib/charts/flowData.js'
 import { FLOW_CHARTS } from '../lib/charts/index.js'
+import { singleCurrency } from '../lib/charts/flowCurrency.js'
 import { formatMonthKey } from '../lib/format.js'
 
 const { t } = useI18n()

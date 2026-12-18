@@ -714,7 +714,8 @@
     "wholeYear": "Toute l’année",
     "wholePeriod": "Toute la période",
     "monthsNote": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute la période.",
-    "monthsNoteYear": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute l’année {year}."
+    "monthsNoteYear": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute l’année {year}.",
+    "singleCurrency": "Avec une seule devise, « Patrimoine par devise » n’est pas affiché : il répéterait « Patrimoine et tendance ». Coche une deuxième devise pour le voir en bas de la page."
   },
   "flowSummary": {
     "title": "Chiffres clés de la période",

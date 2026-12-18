@@ -10,7 +10,7 @@ import { DataError, columnNames, requireColumns, rowsOf } from '../aggregate.js'
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis, zoomSlider } from '../chartTheme.js'
 import { axisAmountFormatter, formatMonthKey, formatMonthKeyTiny } from '../format.js'
 import { blues } from '../palette.js'
-import { availableCurrencies, selectedCurrencies } from '../currencies.js'
+import { availableCurrencies, chartCurrencies, selectedCurrencies } from '../currencies.js'
 import { displayCurrency } from '../displayCurrency.js'
 import { CURRENCY_AXIS_STARTS, currencyAxisStart, setCurrencyAxisStart } from '../currencyAxis.js'
 import { money, monthEnds, monthsSubtitle, signedPercent, skippedNote, totalsByDate, monthlyRows } from './flowData.js'
@@ -120,8 +120,16 @@ export function currencyOption(months, series, principal = displayCurrency.value
   }
 }
 
+/**
+ * Vrai si tu n'as gardé qu'une devise (celle d'affichage) : le graphique répéterait « Patrimoine et tendance », il n'est
+ * pas affiché sur Flow (ChartGroup.vue, `hidden`). Sans choix (liste vide), toutes les devises connues : affiché.
+ */
+export const singleCurrency = () =>
+  chartCurrencies.value.length > 0 && new Set([...chartCurrencies.value, displayCurrency.value]).size < 2
+
 export default {
   slug: 'wealth-by-currency',
+  hidden: singleCurrency, // en une seule devise, il répète « Patrimoine et tendance »
   amounts: true, // suit le bouton Brut / Net (lib/amounts.js)
   get title() {
     return t('charts.currency.title')
