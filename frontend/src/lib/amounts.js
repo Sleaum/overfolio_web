@@ -28,6 +28,14 @@ const saved = readPreference('amounts')
 /** Mode choisi : 'gross' (brut, par défaut) ou 'net'. Réactif : les graphiques se recalculent quand il change. */
 export const amountMode = ref(AMOUNT_MODES.includes(saved) ? saved : 'gross')
 
+/**
+ * Pages de Charts que le bouton ne change pas (clé de menu de lib/charts/index.js) -> pourquoi. À leur place, le bouton
+ * laisse une phrase (AmountModeToggle.vue) : un bouton visible qui ne change rien fait croire que les chiffres le suivent.
+ * Performance est toujours en net (lib/returns.js) ; Strategy ne compte que les actions ; Volatility compare des prix ;
+ * Budget est fait de flux.
+ */
+export const FIXED_AMOUNT_PAGES = { performance: 'net', strategy: 'stocks', volatility: 'prices', budget: 'flows' }
+
 export function setAmountMode(mode) {
   if (!AMOUNT_MODES.includes(mode)) return
   amountMode.value = mode

@@ -1674,6 +1674,12 @@
       "gross": "Gross: your assets, without debts. Applies to Flow, Snapshot, Envelopes and Models.",
       "net": "Net: your assets minus your debts. Applies to Flow, Snapshot, Envelopes and Models."
     },
+    "fixed": {
+      "net": "Always net on this page: your assets minus your debts. The Gross / Net button doesn’t change it.",
+      "stocks": "This page only counts your stocks: the Gross / Net button doesn’t change it.",
+      "prices": "This page compares prices: the Gross / Net button doesn’t change it.",
+      "flows": "The budget is made of flows: the Gross / Net button doesn’t change it."
+    },
     "note": {
       "gross": "Gross amounts: your assets, without debts.",
       "net": "Net amounts: each debt is taken off its asset type, its envelope…",

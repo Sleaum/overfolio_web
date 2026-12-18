@@ -162,7 +162,7 @@ overfolio/
 │       │   ├── DemoBanner.vue      # bandeau du mode démo en haut de Charts : profil affiché, Quitter la démo
 │       │   ├── PageState.vue       # états d'une page ou d'un graphique : chargement, table illisible, données inadaptées, rien à afficher
 │       │   ├── SectionLayout.vue   # rubriques à menu (Charts, Models, Simulation) : menu à gauche, onglets défilants sur mobile
-│       │   ├── AmountModeToggle.vue # bouton Brut / Net et sa phrase d'aide, en haut du menu de Charts et Models
+│       │   ├── AmountModeToggle.vue # bouton Brut / Net et sa phrase d'aide, en haut du menu de Charts et Models ; sur une page qu'il ne change pas, une phrase à sa place
 │       │   ├── AssetColorSettings.vue # « Couleurs des actifs », sous le menu de GoogleSheet : une teinte par type d'actif, pour tous les graphiques
 │       │   ├── AccountMenu.vue     # bouton du compte (Connexion, ou photo) et son menu : e-mail, réglages, Mon abonnement, Admin et Visibility (propriétaire), Se connecter / Se déconnecter
 │       │   ├── AccountSettings.vue # réglages du menu du compte : devise, langue, mode sombre, Privacy, PDF de tout le site
@@ -1662,7 +1662,7 @@ Les totaux utilisent uniquement `Assets Master Currency` (et `Liabilities Master
 
 ### Brut ou net
 
-En haut du menu de Charts, le bouton **Brut / Net** choisit les montants des pages Flow, Snapshot et Envelopes, ainsi que des pages Classic (comparaison avec les modèles) et Target de la rubrique Models, qui a le même bouton en haut de son menu (le même choix : changer l'un change l'autre). Le choix est gardé par le navigateur (préférence `amounts` de `lib/preferences.js`). Volatility (prix), Budget et « Entrées, sorties et impôts » (flux), Strategy (actions seulement) et Performance (toujours en net) ne changent pas. Tout est dans `frontend/src/lib/amounts.js`.
+En haut du menu de Charts, le bouton **Brut / Net** choisit les montants des pages Flow, Snapshot et Envelopes, ainsi que des pages Classic (comparaison avec les modèles) et Target de la rubrique Models, qui a le même bouton en haut de son menu (le même choix : changer l'un change l'autre). Le choix est gardé par le navigateur (préférence `amounts` de `lib/preferences.js`). Volatility (prix), Budget et « Entrées, sorties et impôts » (flux), Strategy (actions seulement) et Performance (toujours en net) ne changent pas. Tout est dans `frontend/src/lib/amounts.js`. Sur Performance, Strategy, Volatility et Budget, le bouton laisse la place à une phrase qui dit pourquoi la page ne le suit pas (« Toujours en net sur cette page », « Cette page ne compte que tes actions »…) : un bouton visible qui ne change rien ferait croire que les chiffres le suivent (`FIXED_AMOUNT_PAGES` de `lib/amounts.js`, `components/AmountModeToggle.vue`, prop `page` donnée par `GraphiquesLayout.vue`).
 
 | Mode | Montants |
 |---|---|
