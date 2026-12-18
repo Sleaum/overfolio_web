@@ -81,7 +81,6 @@ export default {
     return t('charts.inout.summary')
   },
   table: 'inout',
-  minWidth: 720,
   get explain() {
     return tList('charts.inout.explain')
   },

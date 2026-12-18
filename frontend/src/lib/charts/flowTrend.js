@@ -163,7 +163,6 @@ export default {
   projection: true, // + le mois prochain, tiré de portfolio (wealth/projection.py)
   // Page Flow : une tendance sur quelques mois ne dirait rien, le curseur des mois ne s'applique pas (l'année, si)
   allMonths: true,
-  minWidth: 720,
   get explain() {
     return tList('charts.trend.explain', { currency: currencyLabel() })
   },

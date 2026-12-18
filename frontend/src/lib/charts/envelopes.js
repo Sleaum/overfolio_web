@@ -196,7 +196,6 @@ export const envelopeHistory = {
   },
   table: 'history',
   projection: true, // + le mois prochain, tiré de portfolio (wealth/projection.py)
-  minWidth: 720,
   get explain() {
     return tList('charts.envelopeHistory.explain')
   },

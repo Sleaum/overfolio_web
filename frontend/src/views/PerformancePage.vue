@@ -489,7 +489,7 @@ const panels = computed(() => {
       }),
       chart: wealthChart(r),
       height: 360,
-      minWidth: 560,
+      minWidth: 0,
     },
     {
       id: 'growth',
@@ -498,7 +498,7 @@ const panels = computed(() => {
       summary: t('performancePage.growthA11y', { twr: pct(r.twr) }),
       chart: growthChart(r),
       height: 300,
-      minWidth: 560,
+      minWidth: 0,
     },
     {
       id: 'drawdown',
@@ -507,7 +507,7 @@ const panels = computed(() => {
       summary: t('performancePage.drawdownA11y', { depth: pct(r.maxDrawdown.depth) }),
       chart: drawdownChart(r),
       height: 240,
-      minWidth: 560,
+      minWidth: 0,
     },
     ...(years.length
       ? [
@@ -535,7 +535,7 @@ const panels = computed(() => {
             }),
             chart: monthsChart(r),
             height: 160,
-            minWidth: 640,
+            minWidth: 640, // carte de chaleur : une grille de cases, comme un tableau ; défile sur téléphone
           },
         ]
       : []),

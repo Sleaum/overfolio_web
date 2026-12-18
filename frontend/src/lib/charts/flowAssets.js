@@ -4,11 +4,12 @@
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis, zoomSlider } from '../chartTheme.js'
 import { axisAmountFormatter, formatAmount, formatMonthKey, formatMonthKeyTiny, percent } from '../format.js'
 import { chartInk } from '../palette.js'
+import { PANELS } from '../phoneLayout.js'
 import { assetMonthlyNote, assetMonthlyTable, historyAssetMonthly, monthsSubtitle } from './flowData.js'
 import { t, tList } from '../../i18n/index.js'
 
 // Petits graphiques : un par type d'actif, chacun avec sa propre échelle, pour que l'immobilier n'écrase plus les
-// autres types. Deux colonnes, du type le plus gros au dernier mois au plus petit.
+// autres types. Deux colonnes (une sur téléphone), du type le plus gros au dernier mois au plus petit.
 const COLUMNS = 2
 const PANEL = 130 // hauteur de la courbe d'un type
 const TITLE = 30 // place du nom du type, au-dessus de sa courbe
@@ -39,6 +40,8 @@ export function assetsPanelsOption(model) {
 
   return {
     ...baseOption(),
+    // Sur téléphone, les petits graphiques s'empilent sur une colonne (lib/phoneLayout.js)
+    [PANELS]: { title: TITLE, panel: PANEL, gap: GAP },
     title: panels.map((panel, i) => ({
       text: `${panel.serie.label} · ${formatAmount(panel.last)}`,
       left: place(i).left,
@@ -142,7 +145,6 @@ export default {
   },
   table: 'history',
   projection: true, // + le mois prochain, tiré de portfolio (wealth/projection.py)
-  minWidth: 720,
   get explain() {
     return tList('charts.assets.explain')
   },

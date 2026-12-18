@@ -88,6 +88,7 @@
                   :option="model.option"
                   :height="model.height"
                   :min-width="spec.minWidth || 0"
+                  :phone="spec.phone || null"
                   :label="model.summary"
                 />
                 <ul v-if="model.legend" class="divide-y divide-line" :aria-label="t('chartUi.amountsByPart')">

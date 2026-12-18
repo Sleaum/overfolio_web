@@ -319,7 +319,6 @@ function volatilitySpec(months) {
     },
     table: 'history',
     projection: 'positions', // + positions actuelles (mois prochain du serveur), comptées à leur date : point d'arrivée
-    minWidth: 640,
     get explain() {
       return [
         t('charts.volatility.explain1', { period: period() }),

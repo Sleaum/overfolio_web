@@ -139,7 +139,6 @@ export default {
   },
   table: 'history',
   projection: true, // + le mois prochain, tiré de portfolio (wealth/projection.py)
-  minWidth: 720,
   // Début de l'axe des montants, au-dessus du graphique (ChartCard.vue, ChartView.vue) : depuis 0 ou depuis le minimum
   toggle: {
     get label() {

@@ -220,6 +220,7 @@ overfolio/
 │           ├── privacy.js          # bouton Privacy : montants masqués (réglage du profil et du navigateur ; le masquage est dans format.js)
 │           ├── portfolioDate.js    # date des positions (table portfolio) affichée dans l'en-tête, à droite du titre ; portfolioStale : plus ancienne que le jour (local) ; refreshSheet : bouton Actualiser de l'en-tête (relecture de la feuille, puis dataVersion recharge les tables)
 │           ├── palette.js, chartTheme.js, echartsSetup.js   # couleurs et briques communes des graphiques
+│           ├── phoneLayout.js      # graphiques sur téléphone (moins de 560 px) : légende dessous, petits graphiques empilés, barres couchées, triangle et flux resserrés
 │           ├── echartsThemes.js    # thèmes ECharts clair et sombre, faits de theme.js
 │           ├── simulation.js, simulation.worker.js         # calculs de Simulation > Monte Carlo
 │           ├── backtest.js         # calculs de Simulation > Backtesting : portefeuille testé (aujourd'hui, cible, modèle), rendements, repères
@@ -1563,7 +1564,8 @@ Spécification du graphique                  lib/charts/<nom>.js : build(table)
   │  { option ECharts, tableau, textes }    couleurs des séries prises dans lib/palette.js
   ▼
 BaseChart.vue ──► thème ECharts du mode actif (lib/echartsThemes.js) : encres, filets, axes, infobulles ;
-  │               en sombre, couleurs des séries passées à leur jumelle sombre (forMode de lib/palette.js)
+  │               en sombre, couleurs des séries passées à leur jumelle sombre (forMode de lib/palette.js) ;
+  │               sous 560 px, mise en page « téléphone » (forWidth de lib/phoneLayout.js)
   │
   ▼
 ECharts (canvas)          + vue Tableau (DataTableView.vue) avec les mêmes chiffres
@@ -2072,6 +2074,19 @@ Toutes dans `frontend/src/lib/palette.js`, dans l'esprit des couleurs Google :
 - **ETF de comparaison** (Performance) : gris, en pointillés, un tracé par ETF (`BENCHMARK_COLOR`, `BENCHMARK_DASHES`).
 - « Autres » reste gris (`CONTEXT`), « Non renseigné » gris clair.
 
+### Graphiques sur téléphone
+
+Sous **560 px** de large, `BaseChart.vue` remet chaque graphique en page pour qu'il tienne dans l'écran, sans défilement horizontal (`forWidth` de `lib/phoneLayout.js`, d'après la largeur réelle du graphique, suivie au redimensionnement). Les options de `lib/charts/` restent écrites pour un écran large :
+
+- la **légende du haut** passe sous le graphique, sur une ligne qui défile (flèches), au-dessus du curseur de zoom ; la grille récupère sa place en haut ;
+- les **petits graphiques** (Flow : évolution par type d'actif, Tes crédits) s'empilent sur une colonne ;
+- un graphique qui le demande (`phone: { horizontal: true, rowHeight }` dans sa spécification) passe en **barres horizontales**, plus haut d'autant de lignes : « Variation par sous-type » de Snapshot ;
+- une **grille de taille fixe** est ramenée à la largeur de l'écran : le triangle de Models > Target, qui n'écrit alors que le nom des familles détenues (`trianglePhone`, `phone.option`) ;
+- le **diagramme de flux** de Budget resserre sa marge et ses noms ;
+- des **barres trop fines** pour leur filet de séparation le perdent (sinon le filet de la couleur du fond les effacerait : 48 mois sur un téléphone).
+
+Plus aucune largeur minimale (`minWidth`), sauf pour les **cartes de chaleur** (corrélations de Volatility, performance mois par mois), des grilles de cases lues comme un tableau : elles défilent sur téléphone, comme les tableaux.
+
 ### Apparence
 
 | Où | Quoi |
@@ -2198,6 +2213,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `aggregate.test.js` | `lib/aggregate.js` | Montant vide ou illisible compté pour 0, colonnes cherchées sous leur nom canonique, message des colonnes manquantes, groupes négatifs écartés |
 | `dates.test.js` | `lib/dates.js` | Dates ISO, numéros de série Google Sheets (page GoogleSheet), dates impossibles |
 | `flowAssets.test.js` | `lib/charts/flowAssets.js` | Évolution par type d'actif : un petit graphique par type, sa propre échelle, du plus gros au plus petit, hauteur selon le nombre de types |
+| `phoneLayout.test.js` | `lib/phoneLayout.js` (`forWidth`) | Graphiques sur téléphone : rien ne change sur un écran large, légende sous le graphique (et au-dessus du zoom), petits graphiques empilés, barres couchées et arrondis tournés, triangle ramené à la largeur, flux resserré, filet retiré des barres trop fines ; seule la carte de chaleur des corrélations garde une largeur minimale |
 | `seriesModes.test.js` | `lib/theme.js` (`SERIES_COLORS`), `lib/palette.js` (`forMode`, `seriesColor`, `seriesText`, `textOn`) | Couleurs des séries par mode : une jumelle sombre par couleur claire, 3:1 au moins sur le fond de chaque mode, plus de bleu à 1,7:1 ni à 2,2:1 ; conversion vers le sombre partout (séries, données, échelles, aplats en rgba, HTML des infobulles), rien en clair, option d'origine intacte, autres couleurs laissées ; texte sur une couleur : le plus contrasté des deux |
 | `senseColors.test.js` | `lib/palette.js`, `lib/charts/returns.js` (`comparisonChart`) | Couleurs du sens et des catégories : aucun type habituel ni inconnu ne prend d'office le rouge ou l'orange, couleurs par défaut toutes différentes et parmi les teintes proposées, une couleur choisie reste (même rouge), ETF en gris avec un tracé chacun, légende qui dessine le trait |
 | `benchmarks.test.js` | `lib/benchmarks.js` | ETF de comparaison : choix enregistré (inconnus et doublons écartés, MSCI World par défaut), dernier cours connu à chaque relevé, ETF plus récent que la période, aucun cours |

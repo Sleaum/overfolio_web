@@ -50,7 +50,6 @@ export default {
     return t('charts.budget.summary')
   },
   table: 'budget',
-  minWidth: 560,
   get explain() {
     return tList('charts.budget.explain')
   },

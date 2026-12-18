@@ -57,6 +57,7 @@
           :option="model.option"
           :height="model.height"
           :min-width="spec.minWidth || 0"
+          :phone="spec.phone || null"
           :label="model.summary"
         />
         <!-- Liste sous le graphique (spec.build → bars : { title, items, color }), par exemple le capital restant dû -->
