@@ -1,6 +1,7 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
-  Haut : variation de l'année, du mois et sur 24 h, anneau des types d'actifs ; puis le triangle rendement, sécurité, liquidité
+  Haut : anneau des types d'actifs, puis sous un séparateur la variation de l'année, du mois, sur 24 h et depuis une date
+  choisie (en % et en montant) ; puis le triangle rendement, sécurité, liquidité
   (lib/charts/triangle.js) ; puis la variation des prix
   par sous-type sur les périodes choisies (lib/charts/subAssetPerformance.js).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
@@ -35,33 +36,47 @@
           <p class="mt-1 text-sm text-ink-2">{{ amountsLine }}</p>
         </div>
 
-        <div class="grid grid-cols-12 gap-y-8 p-4 sm:p-6 lg:gap-x-8">
-          <dl class="col-span-12 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-3 lg:grid-cols-1 lg:content-center">
-            <div v-for="kpi in kpis" :key="kpi.label" class="rounded-lg border border-line bg-wash p-4">
-              <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
-              <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
-              <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
-            </div>
-          </dl>
-
-          <div
-            class="col-span-12 grid items-center gap-8 lg:col-span-9"
-            :class="{ 'md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]': showDonut }"
-          >
-            <!-- Anneau masquable pour tous par le propriétaire (rubrique Visibility) : la liste reste -->
-            <BaseChart v-if="showDonut" :option="donut" :height="300" :label="donutSummary" />
-            <ul class="divide-y divide-line" :aria-label="t('snapshotPage.amountsByType')">
-              <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">
-                <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
-                <span class="min-w-0 flex-1 text-ink">{{ item.name }}</span>
-                <span class="shrink-0 text-right">
-                  <span class="block whitespace-nowrap font-semibold tabular-nums text-ink">{{ item.amount }}</span>
-                  <span class="block whitespace-nowrap text-sm tabular-nums text-ink-2">{{ item.share }}</span>
-                </span>
-              </li>
-            </ul>
-          </div>
+        <!-- Anneau et montants par type, sur toute la largeur -->
+        <div class="grid items-center gap-8 p-4 sm:p-6" :class="{ 'md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]': showDonut }">
+          <!-- Anneau masquable pour tous par le propriétaire (rubrique Visibility) : la liste reste -->
+          <BaseChart v-if="showDonut" :option="donut" :height="340" :label="donutSummary" />
+          <ul class="divide-y divide-line" :aria-label="t('snapshotPage.amountsByType')">
+            <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">
+              <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
+              <span class="min-w-0 flex-1 text-ink">{{ item.name }}</span>
+              <span class="shrink-0 text-right">
+                <span class="block whitespace-nowrap font-semibold tabular-nums text-ink">{{ item.amount }}</span>
+                <span class="block whitespace-nowrap text-sm tabular-nums text-ink-2">{{ item.share }}</span>
+              </span>
+            </li>
+          </ul>
         </div>
+
+        <!-- Variations, sous un séparateur : l'année, le mois, 24 h et depuis une date choisie ; en % et en montant -->
+        <dl class="grid grid-cols-1 gap-4 border-t border-line p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-4" data-testid="snapshot-changes">
+          <div v-for="kpi in kpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4">
+            <dt class="text-sm text-ink-2">
+              <label v-if="kpi.key === 'custom'" for="snapshot-since">{{ kpi.label }}</label>
+              <template v-else>{{ kpi.label }}</template>
+            </dt>
+            <dd v-if="kpi.key === 'custom'" class="mt-1">
+              <input
+                id="snapshot-since"
+                :value="snapshotSince"
+                type="date"
+                :max="model.asOf"
+                class="w-full rounded-lg border border-line-strong bg-paper px-2 py-1 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                @change="snapshotSinceSetting.set($event.target.value)"
+              />
+            </dd>
+            <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
+            <dd v-if="kpi.amount" class="text-sm font-semibold tabular-nums text-ink-2">{{ kpi.amount }}</dd>
+            <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
+          </div>
+        </dl>
+        <p v-if="snapshotSinceSetting.error.value" class="px-4 pb-4 text-sm text-danger sm:px-6" role="alert">
+          {{ snapshotSinceSetting.error.value }}
+        </p>
       </section>
 
       <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre pondéré par les montants (aucun montant affiché) -->
@@ -172,7 +187,8 @@ import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
 import { NEGATIVE, chartInk } from '../lib/palette.js'
 import { donutOption } from '../lib/charts/assetDonut.js'
 import { formatAmount, formatDateLong, percent } from '../lib/format.js'
-import { buildSnapshot, signedPercent2 } from '../lib/snapshot.js'
+import { buildSnapshot, signedAmount, signedPercent2 } from '../lib/snapshot.js'
+import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
 import { barycenterText, buildTriangle, triangleOption } from '../lib/charts/triangle.js'
 import { useTheme } from '../composables/useTheme.js'
 
@@ -188,7 +204,9 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
   required: ['portfolio'],
   optional: ['history'],
   build: ({ portfolio, history }) => {
-    const [result, dropped] = collectDropped(() => buildSnapshot(portfolio, history, undefined, amountMode.value))
+    const [result, dropped] = collectDropped(() =>
+      buildSnapshot(portfolio, history, undefined, amountMode.value, snapshotSince.value),
+    )
     return { ...result, dropped }
   },
 })
@@ -238,31 +256,53 @@ const donutSummary = computed(() =>
     : '',
 )
 
-// Trois repères : variation depuis le début de l'année, du mois, et sur 24 h, jusqu'aux positions de portfolio
+// Quatre repères jusqu'aux positions de portfolio : depuis le début de l'année, du mois, sur 24 h et depuis la date
+// choisie (lib/snapshotSince.js) ; chacun en pourcentage et en montant
 const kpis = computed(() => {
   if (status.value !== 'ready') return []
   const m = model.value
   const since = (change) => t('snapshotPage.since', { date: formatDateLong(change.since) })
+  // Pourcentage et écart en montant (devise d'affichage), ou « – »
+  const figures = (change) => ({
+    value: change ? signedPercent2(change.fraction) : '–',
+    amount: change ? signedAmount(change.amount) : '',
+  })
   const missing = history.data.value
     ? t('snapshotPage.notEnough')
     : history.loading.value
       ? t('snapshotPage.loadingShort')
       : t('snapshotPage.noHistory')
+  // Date choisie : pas encore choisie, pas avant les positions, ou sans relevé utilisable
+  const customHint = () => {
+    if (m.changes.custom) return since(m.changes.custom)
+    if (!snapshotSince.value) return t('snapshotPage.pickDate')
+    if (snapshotSince.value >= m.asOf) return t('snapshotPage.dateTooLate', { date: formatDateLong(m.asOf) })
+    return missing
+  }
   return [
     {
+      key: 'year',
       label: t('snapshotPage.thisYear'),
-      value: m.changes.year ? signedPercent2(m.changes.year.fraction) : '–',
+      ...figures(m.changes.year),
       hint: m.changes.year ? since(m.changes.year) : missing,
     },
     {
+      key: 'month',
       label: t('snapshotPage.thisMonth'),
-      value: m.changes.month ? signedPercent2(m.changes.month.fraction) : '–',
+      ...figures(m.changes.month),
       hint: m.changes.month ? since(m.changes.month) : missing,
     },
     {
+      key: 'day',
       label: t('snapshotPage.last24h'),
-      value: m.changes.day ? signedPercent2(m.changes.day.fraction) : '–',
+      ...figures(m.changes.day),
       hint: m.changes.day ? since(m.changes.day) : t('snapshotPage.noPreviousDay'),
+    },
+    {
+      key: 'custom',
+      label: t('snapshotPage.sinceDate'),
+      ...figures(m.changes.custom),
+      hint: customHint(),
     },
   ]
 })

@@ -11,6 +11,7 @@ import { modelTargetSetting } from './modelTarget.js'
 import { assetColorsSetting } from './palette.js'
 import { performanceWindows } from './performanceWindows.js'
 import { privacySetting } from './privacy.js'
+import { snapshotSinceSetting } from './snapshotSince.js'
 import { volatilityWindows } from './volatilityWindows.js'
 import { themeSetting } from '../composables/useTheme.js'
 
@@ -24,6 +25,7 @@ export const SETTINGS = [
   languageSetting, // langue du site (compte connecté)
   volatilityWindows, // périodes de Volatility (compte connecté)
   performanceWindows, // périodes de Snapshot (compte connecté)
+  snapshotSinceSetting, // date de « Depuis une date » de Snapshot (compte connecté)
   modelTargetSetting, // cible de Models > Target
 ]
 

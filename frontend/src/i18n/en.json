@@ -188,7 +188,8 @@
     "history_copy_duplicate": "history already has {count} rows with the same date as portfolio: tick “Copy anyway” to copy.",
     "history_copy_changed": "The portfolio tab has changed since the preview: read it again before copying.",
     "history_copy_running": "Copy just done: wait a few seconds before trying again.",
-    "invalid_hidden_charts": "Invalid list of charts."
+    "invalid_hidden_charts": "Invalid list of charts.",
+    "invalid_snapshot_since": "Invalid Snapshot start date."
   },
   "data": {
     "unknown": "Not specified",
@@ -761,7 +762,7 @@
     "noData": "No data: {types}.",
     "columnsRead": "Columns read for the detail: {columns}.",
     "noColumnFor": "No column for: {dims}.",
-    "footer": "The year and month changes compare your wealth today (positions in the portfolio table, gross or net depending on the Charts menu button) with the last record in the history table before January 1st or the 1st of the month; they include your contributions and withdrawals. The 24h change compares with the portfolio total the site saves at each sync, from the previous day. To update the data, use the Refresh all button on the {sheet} page.",
+    "footer": "The changes compare your wealth today (positions in the portfolio table, gross or net depending on the button in the Charts menu) with a starting point, as a percentage and as an amount. For the year and the month: the last record in the history table before 1 January or the 1st of the month. For the date you pick: the last history record on or before that day (the box says which one). These changes include your deposits and withdrawals. The 24 h change compares with the portfolio total the site saves at each sync, the one from the previous day. To update the data, use the Refresh all button on the {sheet} page.",
     "defaultSubtitle": "Your wealth today, asset type by asset type.",
     "donutA11y": "Ring of {count} asset types totalling {total}. The largest: {biggest}, {share}.",
     "since": "Since {date}",
@@ -772,6 +773,9 @@
     "thisMonth": "This month",
     "last24h": "24h",
     "noPreviousDay": "Available after tomorrow’s sync",
+    "sinceDate": "Since a date",
+    "pickDate": "Pick a start date",
+    "dateTooLate": "Pick a date before {date}",
     "yourDebts": "Your debts",
     "debtsTotal": "{amount} in total, by instrument.",
     "typeDebts": "After {amount} of debts; the breakdown shows its assets.",

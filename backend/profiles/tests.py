@@ -218,3 +218,24 @@ class LanguageTests(SignedInTestCase):
         for value in ("de", "FR", None, 1):
             response = self.put({"language": value})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_language"), value)
+
+
+class SnapshotSinceTests(SignedInTestCase):
+    """Date de « Depuis une date » de Snapshot : PUT /api/profile/ {"snapshot_since": "2026-03-01"}."""
+
+    url = "/api/profile/"
+
+    def put(self, body):
+        return self.client.put(self.url, json.dumps(body), content_type="application/json")
+
+    def test_date_is_saved_without_touching_theme(self):
+        self.assertEqual(self.client.get(self.url).json()["snapshot_since"], "")
+        self.put({"theme": "dark"})
+        body = self.put({"snapshot_since": "2026-03-01"}).json()
+        self.assertEqual((body["snapshot_since"], body["theme"]), ("2026-03-01", "dark"))
+        self.assertEqual(self.put({"snapshot_since": ""}).json()["snapshot_since"], "")
+
+    def test_invalid_date(self):
+        for value in ("2026-02-30", "01/03/2026", "1800-01-01", None, 20260301):
+            response = self.put({"snapshot_since": value})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_snapshot_since"), value)
