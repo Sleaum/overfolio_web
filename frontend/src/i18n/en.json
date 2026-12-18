@@ -824,6 +824,19 @@
       "noteGross": "Positions are indicative, not investment advice. Gross amounts: the assets of the portfolio tab, without debts.",
       "noteNet": "Positions are indicative, not investment advice. Net amounts: the assets of the portfolio tab minus their debts (a mortgage reduces the weight of real estate).",
       "dropped": "Left out in net mode because their debts exceed their assets: {families}."
+    },
+    "bridge": {
+      "title": "Where this month’s change comes from",
+      "lead": "Net, as on Performance: your contributions, withdrawals and taxes (inout tab) are set apart; the rest is the gain on your investments.",
+      "leadGross": "“This month”, above, is gross: it may differ.",
+      "valueAt": "Net worth on {date}",
+      "in": "Contributions",
+      "out": "Withdrawals and taxes",
+      "gain": "Gain on your investments",
+      "gainHint": "Prices, interest, dividends, rent: everything that is not a line of inout",
+      "change": "Change this month",
+      "noInout": "Without the inout tab, your contributions can’t be separated from the gain on your investments.",
+      "a11y": "Change this month, step by step"
     }
   },
   "strategyPage": {

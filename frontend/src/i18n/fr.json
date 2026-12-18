@@ -824,6 +824,19 @@
       "noteGross": "Places indicatives, pas un conseil en investissement. Montants bruts : les actifs de l’onglet portfolio, sans les dettes.",
       "noteNet": "Places indicatives, pas un conseil en investissement. Montants nets : les actifs de l’onglet portfolio moins leurs dettes (un prêt immobilier réduit le poids de l’immobilier).",
       "dropped": "Écartées en net, parce que leurs dettes dépassent leurs actifs : {families}."
+    },
+    "bridge": {
+      "title": "D’où vient la variation du mois",
+      "lead": "En net, comme sur Performance : tes versements, retraits et impôts (onglet inout) sont mis à part ; le reste est le gain de tes placements.",
+      "leadGross": "« Ce mois-ci », plus haut, est en brut : il peut différer.",
+      "valueAt": "Patrimoine net au {date}",
+      "in": "Versements",
+      "out": "Retraits et impôts",
+      "gain": "Gain de tes placements",
+      "gainHint": "Prix, intérêts, dividendes, loyers : tout ce qui n’est pas une ligne de inout",
+      "change": "Variation du mois",
+      "noInout": "Sans l’onglet inout, tes versements ne peuvent pas être séparés du gain de tes placements.",
+      "a11y": "Variation du mois, étape par étape"
     }
   },
   "strategyPage": {
