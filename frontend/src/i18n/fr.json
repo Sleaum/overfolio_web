@@ -424,13 +424,15 @@
       "estimated": "Prix du {date} estimé entre ceux du {before} et du {after}, au prorata des jours."
     },
     "debts": {
-      "title": "Tes dettes",
-      "summary": "Le montant de tes dettes, par type d’actif, mois après mois.",
-      "source": "Table history, colonnes Date, Asset et Liabilities Master Currency (pour les anciens relevés sans cette colonne : la colonne EUR quand elle est négative).",
-      "none": "Aucune dette dans la table history.",
+      "title": "Tes crédits",
+      "summary": "Le capital restant dû de chaque prêt, mois après mois, en brut comme en net.",
+      "source": "Table history, colonnes Date, Instrument (un prêt par ligne ; sans elle, le type d’actif) et Liabilities Master Currency (pour les anciens relevés sans cette colonne : la colonne EUR quand elle est négative). Le dernier mois vient de tes positions actuelles (onglet portfolio).",
+      "none": "Aucun crédit dans la table history.",
+      "a11y": "Capital restant dû de {count} prêts, mois par mois. Au {date} : {total}.",
+      "barsTitle": "Capital restant dû au {date} : {total}",
       "explain": [
-        "Chaque courbe suit les dettes d’un type d’actif : le prêt de la maison dans l’immobilier, le crédit de la voiture dans les biens qui se déprécient… Elle baisse à mesure que tu rembourses.",
-        "Ce graphique n’apparaît qu’en mode Brut : en mode Net, les dettes sont déjà retirées des autres graphiques."
+        "Un petit graphique par prêt, chacun à son échelle : le prêt de la maison, le crédit de la voiture… La courbe baisse à mesure que tu rembourses.",
+        "Sous les graphiques, le capital restant dû de chaque prêt au dernier mois, et sa part du total de tes crédits. Affiché en brut comme en net : en net, les crédits sont déjà retirés des autres graphiques, mais leur capital restant dû reste bon à suivre."
       ]
     },
     "returns": {
@@ -785,8 +787,6 @@
     "sinceDate": "Depuis une date",
     "pickDate": "Choisis une date de départ",
     "dateTooLate": "Choisis une date avant le {date}",
-    "yourDebts": "Tes dettes",
-    "debtsTotal": "{amount} au total, par instrument.",
     "bridge": {
       "title": "D’où vient la variation du mois",
       "lead": "En net, comme sur Performance : tes versements, retraits et impôts (onglet inout) sont mis à part ; le reste est le gain de tes placements.",
@@ -825,7 +825,8 @@
       "position": "Position",
       "share": "Part du total",
       "typeTotal": "Total du type"
-    }
+    },
+    "creditsLine": "Capital restant dû sur tes crédits : {amount}. Le détail par prêt est dans"
   },
   "strategyPage": {
     "loading": "Chargement de tes actions…",

@@ -59,6 +59,11 @@
           :min-width="spec.minWidth || 0"
           :label="model.summary"
         />
+        <!-- Liste sous le graphique (spec.build → bars : { title, items, color }), par exemple le capital restant dû -->
+        <div v-if="model.bars?.items.length && view !== 'table'" class="mt-6" data-testid="chart-bars">
+          <h3 class="text-sm font-semibold text-ink">{{ model.bars.title }}</h3>
+          <ShareBars class="mt-2.5 max-w-2xl" :items="model.bars.items" :color="model.bars.color" :label="model.bars.title" />
+        </div>
         <p v-if="model.note" class="mt-4 text-sm text-ink-2">{{ model.note }}</p>
       </PageState>
     </div>
@@ -84,6 +89,7 @@ import { buildChart } from '../../lib/amounts.js'
 import PageState from '../PageState.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
+import ShareBars from './ShareBars.vue'
 import DataTableView from './DataTableView.vue'
 import TableSyncLabel from './TableSyncLabel.vue'
 

@@ -38,13 +38,6 @@ describe('buildSnapshot en brut', () => {
     expect(snapshot.parts.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1)
   })
 
-  it('liste les dettes par instrument, en positif, avec leur part du total des dettes', () => {
-    expect(snapshot.debts).toEqual([
-      { name: 'Prêt maison', value: 150000, share: 150000 / 162000 },
-      { name: 'Prêt auto', value: 12000, share: 12000 / 162000 },
-    ])
-  })
-
   it('vue Tableau : toutes les positions, type par type, avec leur part du total', () => {
     const table = detailTable(snapshot)
     expect(table.columns).toEqual(['Type d’actif', 'Sous-type', 'Position', 'Montant', 'Part du total'])
@@ -83,10 +76,6 @@ describe('buildSnapshot en net', () => {
     const table = detailTable(snapshot)
     const realEstate = table.rows.filter((row) => row[0] === 'Real estate')
     expect(realEstate.some((row) => row[3].includes('−') || row[3].includes('-'))).toBe(true)
-  })
-
-  it('n’affiche pas la liste des dettes', () => {
-    expect(snapshot.debts).toEqual([])
   })
 
   it('calcule les variations à partir du patrimoine net', () => {

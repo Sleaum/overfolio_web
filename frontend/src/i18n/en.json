@@ -424,13 +424,15 @@
       "estimated": "Price on {date} estimated between those of {before} and {after}, pro rata to the days."
     },
     "debts": {
-      "title": "Your debts",
-      "summary": "The amount of your debts, by asset type, month after month.",
-      "source": "history table, Date, Asset and Liabilities Master Currency columns (for old records without that column: the EUR column when it is negative).",
-      "none": "No debts in the history table.",
+      "title": "Your loans",
+      "summary": "The outstanding balance of each loan, month after month, gross or net.",
+      "source": "Table history, columns Date, Instrument (one loan per line; without it, the asset type) and Liabilities Master Currency (for older records without this column: the EUR column when negative). The last month comes from your current positions (portfolio tab).",
+      "none": "No loans in the history table.",
+      "a11y": "Outstanding balance of {count} loans, month by month. On {date}: {total}.",
+      "barsTitle": "Outstanding balance on {date}: {total}",
       "explain": [
-        "Each line follows the debts of one asset type: the home loan under real estate, the car loan under depreciating assets… It falls as you repay.",
-        "This chart only appears in Gross mode: in Net mode, debts are already taken off the other charts."
+        "One small chart per loan, each on its own scale: the mortgage, the car loan… The line goes down as you repay.",
+        "Below the charts, the outstanding balance of each loan in the last month, and its share of all your loans. Shown gross or net: in net, loans are already taken out of the other charts, but their outstanding balance is still worth tracking."
       ]
     },
     "returns": {
@@ -785,8 +787,6 @@
     "sinceDate": "Since a date",
     "pickDate": "Pick a start date",
     "dateTooLate": "Pick a date before {date}",
-    "yourDebts": "Your debts",
-    "debtsTotal": "{amount} in total, by instrument.",
     "bridge": {
       "title": "Where this month’s change comes from",
       "lead": "Net, as on Performance: your contributions, withdrawals and taxes (inout tab) are set apart; the rest is the gain on your investments.",
@@ -825,7 +825,8 @@
       "position": "Position",
       "share": "Share of total",
       "typeTotal": "Type total"
-    }
+    },
+    "creditsLine": "Outstanding balance on your loans: {amount}. The detail by loan is in"
   },
   "strategyPage": {
     "loading": "Loading your shares…",

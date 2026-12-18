@@ -199,21 +199,6 @@ export function sinceYesterday(day, asOfIso) {
   return day.since === before
 }
 
-const MAX_ITEMS = 6 // au-delà, le reste est regroupé en « Autres »
-
-/** Montants d'un découpage (Tes dettes, par instrument) : les 6 plus gros, le reste en « Autres », avec la part de chacun dans `total`. */
-function topItems(rows, column, valueColumn, total) {
-  const { entries } = splitBy(rows, column, valueColumn)
-  const shown = entries.slice(0, MAX_ITEMS)
-  const rest = entries.slice(MAX_ITEMS)
-  const items = shown.map((entry) => ({ name: entry.name, value: entry.value, share: entry.value / total }))
-  if (rest.length) {
-    const value = rest.reduce((sum, entry) => sum + entry.value, 0)
-    items.push({ name: t('data.othersCount', { count: rest.length }), value, share: value / total })
-  }
-  return items
-}
-
 /**
  * Vue Tableau de « Ton patrimoine » : type par type (du plus gros au plus petit, comme la liste à côté de l'anneau),
  * une ligne « Total du type » (son montant et sa part, ceux de la liste), puis chaque position par sous-type, avec son
@@ -263,10 +248,6 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
   const { assets: gross, debts: liabilities } = amountTotals(portfolio)
   const net = gross + liabilities
 
-  // Tes dettes (mode Brut) : par instrument, en positif, avec leur part du total des dettes
-  const debtColumn = findColumn(portfolio.columns, ['Instrument']) ?? cols.asset
-  const debts = mode === 'gross' && liabilities < 0 ? topItems(rowsOf(amountTable(portfolio, 'debt')), debtColumn, cols.value, -liabilities) : []
-
   const dateColumn = findColumn(portfolio.columns, ['Date'])
   const asOf = (dateColumn && latestDate(rows, dateColumn)) || today
 
@@ -285,7 +266,6 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
     gross,
     net,
     liabilities,
-    debts,
     parts,
     details,
     legend: byValue.map((part) => ({
