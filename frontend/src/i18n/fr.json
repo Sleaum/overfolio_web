@@ -2363,7 +2363,7 @@
       "portfolio": "Ce que tu possèdes aujourd’hui : une ligne par placement, compte ou bien, avec sa valeur actuelle. C’est la photo du jour de ton patrimoine.",
       "history": "Tes relevés passés : chaque mois, une copie des lignes de portfolio, datée du mois. C’est ce qui trace les courbes dans le temps.",
       "inout": "L’argent que tu ajoutes à ton patrimoine ou que tu en retires, mois par mois. Sans lui, Performance compte tes versements comme des gains.",
-      "budget": "Ton budget du mois en flux : d’où vient l’argent (Source) et où il va (Destination).",
+      "budget": "Ton budget du mois en flux : d’où vient l’argent (Source) et où il va (Destination). Appelle « Savings » ou « Épargne » la destination de ce que tu mets de côté : la page Budget en tire ton taux d’épargne et tes mois de dépenses couverts.",
       "stock": "Des informations sur tes actions, rattachées à portfolio par Instrument ou Ticker, pour les anneaux de Strategy."
     },
     "columns": {
@@ -2837,5 +2837,21 @@
       "targetGrowth": "Patrimoine année par année",
       "classicPies": "Camemberts des portefeuilles"
     }
+  },
+  "budgetSavings": {
+    "title": "Ton épargne du mois",
+    "lead": "D’après ton onglet budget : ce que tu mets de côté chaque mois, et combien de mois de dépenses tes liquidités couvriraient.",
+    "rate": "Taux d’épargne",
+    "rateHint": "{savings} épargnés sur {income} de revenus",
+    "noSavings": "Aucune destination nommée Savings ou Épargne dans budget : nomme-la ainsi pour voir ton taux d’épargne.",
+    "expenses": "Dépenses du mois",
+    "expensesHint": "Revenus moins épargne",
+    "expensesNoSavings": "Tous tes revenus du mois : aucune épargne repérée",
+    "covered": "Épargne de précaution",
+    "months": "{n} mois",
+    "coveredHint": "{amount} de liquidités (livrets, comptes, fonds euros…) divisés par tes dépenses du mois",
+    "noPortfolio": "Onglet portfolio indisponible : tes liquidités ne sont pas connues.",
+    "noExpenses": "Pas de dépenses positives dans budget.",
+    "loading": "Chargement…"
   }
 }

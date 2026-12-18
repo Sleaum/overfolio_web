@@ -2,6 +2,8 @@
   Page complète d'un graphique, pilotée par sa spécification (lib/charts/*.js) :
   titre, sous-titre avec la date des données, graphique (ou son tableau), explication et source des chiffres.
   Gère les quatre états : chargement, erreur, données inadaptées, aucune donnée.
+  Emplacement `intro` (GraphiquePage.vue) : un cadre propre à la page, entre le titre et le graphique, qui reçoit la table
+  du graphique (`data`) ; il prend toute la largeur avec la classe col-span-12 (Budget : components/BudgetSavings.vue).
 -->
 <template>
   <article>
@@ -11,6 +13,7 @@
     </header>
 
     <div class="mt-10 grid grid-cols-12 gap-y-10 lg:gap-x-8">
+      <slot name="intro" :data="data" />
       <section class="col-span-12" :aria-label="spec.title">
         <div class="rounded-xl border border-line bg-paper shadow-soft">
           <!-- Réglages du graphique et bascule graphique / tableau -->

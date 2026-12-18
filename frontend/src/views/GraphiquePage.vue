@@ -1,6 +1,7 @@
 <!--
   Page d'un graphique : /charts/<slug>. Le contenu vient de la spécification du graphique (lib/charts/*.js),
   le composant ChartView s'occupe de l'affichage, des états (chargement, erreur, aucune donnée) et des explications.
+  Certains graphiques ont un cadre à eux au-dessus (INTROS) : Budget, ton épargne du mois (components/BudgetSavings.vue).
 -->
 <template>
   <div>
@@ -16,7 +17,11 @@
     </nav>
 
     <div>
-      <ChartView v-if="spec && visible" :key="spec.slug" :spec="spec" />
+      <ChartView v-if="spec && visible" :key="spec.slug" :spec="spec">
+        <template #intro="{ data }">
+          <component :is="intro" v-if="intro" class="col-span-12" :budget="data" />
+        </template>
+      </ChartView>
 
       <!-- Graphique masqué pour tous par le propriétaire (rubrique Visibility) -->
       <div v-else-if="spec" class="max-w-2xl" data-testid="chart-hidden">
@@ -58,6 +63,7 @@ import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import AppButton from '../components/ui/AppButton.vue'
 import ChartView from '../components/charts/ChartView.vue'
+import BudgetSavings from '../components/BudgetSavings.vue'
 import { getChart, neighbours, parentPage } from '../lib/charts/index.js'
 import { isSlugVisible } from '../lib/hiddenCharts.js'
 
@@ -70,6 +76,10 @@ const spec = computed(() => getChart(slug.value))
 const visible = computed(() => isSlugVisible(slug.value))
 const parent = computed(() => (spec.value ? parentPage(spec.value.slug) : null))
 const around = computed(() => (spec.value ? neighbours(spec.value.slug) : { previous: null, next: null }))
+
+// Cadre au-dessus du graphique, selon le graphique : il reçoit la table du graphique
+const INTROS = { budget: BudgetSavings }
+const intro = computed(() => (spec.value ? INTROS[spec.value.slug] ?? null : null))
 
 const linkTo = (chart) => ({ name: 'ChartPage', params: { slug: chart.slug } })
 
