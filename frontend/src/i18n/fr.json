@@ -715,6 +715,19 @@
     "monthsNote": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute la période.",
     "monthsNoteYear": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute l’année {year}."
   },
+  "flowSummary": {
+    "title": "Chiffres clés de la période",
+    "lead": "En net, comme sur Performance : d’où tu pars, où tu arrives, ce que tu as versé et ce que tes placements ont rapporté.",
+    "valueAt": "Patrimoine net au {date}",
+    "startHint": "Début de la période",
+    "change": "{amount} sur la période",
+    "netFlows": "Versements nets",
+    "flowsHint": "Versements {in}, retraits et impôts {out}",
+    "flowsUnknown": "Inconnus sans l’onglet inout",
+    "gain": "Gain de tes placements",
+    "performance": "Performance {rate}, versements mis à part",
+    "noInout": "Sans l’onglet inout, tes versements ne peuvent pas être séparés du gain de tes placements."
+  },
   "envelopesPage": {
     "lead": "Tes enveloppes de placement : ce que chacune contient, comment elles évoluent, et leur répartition entre ETF, actions et liquidités, puis par zone. Les comptes qui ne contiennent ni actions, ni ETF, ni fonds n’y figurent pas.",
     "footer": "Pour le détail de tes actions par secteur, moat ou note, ouvre {strategy}."

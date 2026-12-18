@@ -1,6 +1,7 @@
 <!--
-  Page « Portfolio Flow » (/charts/flow) : l'historique du patrimoine mois par mois, en sept graphiques sur une seule page.
-  Les graphiques viennent de lib/charts (FLOW_CHARTS). Réglages de toute la page, sous le titre :
+  Page « Portfolio Flow » (/charts/flow) : l'historique du patrimoine mois par mois. En tête, les chiffres clés de la
+  période (components/FlowSummary.vue), puis les graphiques de lib/charts (FLOW_CHARTS), « Patrimoine et tendance »
+  d'abord. Réglages de toute la page, sous le titre :
   - devises de « Patrimoine par devise » (la devise d'affichage de l'en-tête en est la principale) ;
   - année (?annee=2026) : ne garde que les relevés et les mouvements de cette année-là, comme les pages 2024, 2025 et
     2026 de l'ancien rapport Data Studio ;
@@ -37,6 +38,8 @@
     <p v-if="periodNote" class="mt-4 max-w-3xl text-sm text-ink-2" aria-live="polite">
       {{ periodNote }}
     </p>
+    <!-- Chiffres clés de la période choisie, en net comme Performance (lib/flowSummary.js) -->
+    <FlowSummary class="mt-10" :history="history" :inout="inout" :period="summaryPeriod" />
     <ChartGroup ref="group" class="mt-10" :charts="FLOW_CHARTS" :transform="year || range.limited ? onlyPeriod : null" />
 
     <i18n-t keypath="flowPage.footer" tag="p" scope="global" class="mt-12 max-w-2xl border-t border-line pt-6 text-ink-2">
@@ -54,6 +57,7 @@
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
+import FlowSummary from '../components/FlowSummary.vue'
 import CurrencyPicker from '../components/charts/CurrencyPicker.vue'
 import PeriodPicker from '../components/PeriodPicker.vue'
 import { usePeriod } from '../composables/usePeriod.js'
@@ -68,6 +72,8 @@ const group = ref(null)
 // La table history est déjà chargée par les graphiques (mois prochain compris) : années, mois et devises en viennent
 const history = computed(() => group.value?.tableOf('history')?.data?.value)
 const years = computed(() => yearsOf(history.value))
+// inout, lue par « Entrées, sorties et impôts » : versements des chiffres clés
+const inout = computed(() => group.value?.tableOf('inout')?.data?.value ?? null)
 const { year, months, range, setYear, setMonths } = usePeriod({
   years: () => years.value,
   monthsOf: (chosen) => monthsOf(history.value, chosen),
@@ -78,6 +84,11 @@ const onlyPeriod = (table, spec) => {
   const byYear = filterByYear(table, year.value)
   return spec.allMonths || !range.value.limited ? byYear : filterByMonths(byYear, range.value.from, range.value.to)
 }
+
+// Période des chiffres clés : les mois choisis, sinon l'année, sinon tout
+const summaryPeriod = computed(() =>
+  range.value.limited ? { from: range.value.from, to: range.value.to } : year.value ? { year: year.value } : {},
+)
 
 const periodNote = computed(() => {
   if (range.value.limited) {

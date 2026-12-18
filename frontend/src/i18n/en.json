@@ -715,6 +715,19 @@
     "monthsNote": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole period.",
     "monthsNoteYear": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole of {year}."
   },
+  "flowSummary": {
+    "title": "Key figures for the period",
+    "lead": "Net, as on Performance: where you start, where you end, what you contributed and what your investments earned.",
+    "valueAt": "Net worth on {date}",
+    "startHint": "Start of the period",
+    "change": "{amount} over the period",
+    "netFlows": "Net contributions",
+    "flowsHint": "Contributions {in}, withdrawals and taxes {out}",
+    "flowsUnknown": "Unknown without the inout tab",
+    "gain": "Gain on your investments",
+    "performance": "Performance {rate}, contributions set apart",
+    "noInout": "Without the inout tab, your contributions can’t be separated from the gain on your investments."
+  },
   "envelopesPage": {
     "lead": "Your investment envelopes: what each one holds, how they change, and how they split between ETFs, shares and cash, then by area. Accounts holding no shares, ETFs or funds aren’t included.",
     "footer": "For details of your shares by sector, moat or rating, open {strategy}."
