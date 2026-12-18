@@ -262,3 +262,28 @@ class UsageSubtypesTests(SignedInTestCase):
             response = self.put({"usage_subtypes": value})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_usage_subtypes"), value)
 
+
+class GoalTests(SignedInTestCase):
+    """Objectif : PUT /api/profile/ {"goal": {"amount": 500000, "date": "2040-01-01", "monthly": 800, "rate": 5}}."""
+
+    url = "/api/profile/"
+
+    def put(self, body):
+        return self.client.put(self.url, json.dumps(body), content_type="application/json")
+
+    def test_goal_is_saved_without_touching_theme(self):
+        self.assertEqual(self.client.get(self.url).json()["goal"], {})
+        self.put({"theme": "dark"})
+        goal = {"amount": 500000, "date": "2040-01-01", "monthly": 800, "rate": 5, "currency": "eur"}
+        body = self.put({"goal": goal}).json()
+        self.assertEqual(body["goal"], {**goal, "currency": "EUR"})
+        self.assertEqual(body["theme"], "dark")
+        self.assertEqual(self.put({"goal": {"amount": None, "date": "2041-06-30"}}).json()["goal"], {"amount": None, "date": "2041-06-30"})
+        self.assertEqual(self.put({"goal": {}}).json()["goal"], {})
+
+    def test_invalid_goal(self):
+        for value in ([], {"amount": -1}, {"amount": "500000"}, {"date": "2040-02-30"}, {"rate": 80}, {"monthly": True},
+                      {"currency": "XXX"}, {"other": 1}, None):
+            response = self.put({"goal": value})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_goal"), value)
+

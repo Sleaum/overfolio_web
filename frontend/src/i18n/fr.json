@@ -190,7 +190,8 @@
     "history_copy_running": "Copie déjà faite à l’instant : attends quelques secondes avant de recommencer.",
     "invalid_hidden_charts": "Liste de graphiques invalide.",
     "invalid_snapshot_since": "Date de départ de Snapshot non valable.",
-    "invalid_usage_subtypes": "Sous-types de patrimoine d’usage non valables."
+    "invalid_usage_subtypes": "Sous-types de patrimoine d’usage non valables.",
+    "invalid_goal": "Objectif non valable."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -1054,7 +1055,9 @@
       "noDebt": "Aucune dette dans la table portfolio.",
       "goalFromHistory": "Lu dans history (ligne sans type d’actif). {unit}",
       "real": "Compté en {currency} d’aujourd’hui.",
-      "nominal": "Compté en {currency} courants."
+      "nominal": "Compté en {currency} courants.",
+      "goalFromProfile": "Ton objectif, gardé sur ton compte. {unit}",
+      "contributionProfile": "Le versement de ton objectif, gardé sur ton compte."
     }
   },
   "simulationLayout": {
@@ -1129,6 +1132,11 @@
     "proxyHelp": "Approchée : faute de série propre sur toute la période, la série la plus proche la remplace (par exemple, les actions internationales suivent les actions américaines).",
     "excluded": "{share} de la répartition n’a pas de série historique (cryptos, autres placements) : le reste est ramené à 100 %."
   },
+  "goal": {
+    "save": "Garder comme ton objectif",
+    "saved": "Gardé sur ton compte : proposé sur toutes les pages de Simulation.",
+    "saveHint": "Montant, date et versement mensuel, proposés ensuite sur toutes les pages de Simulation et tous tes appareils."
+  },
   "projectionInputs": {
     "legend": "Départ, versement et objectif",
     "start": "Départ",
@@ -1145,7 +1153,9 @@
       "contribution": "Moyenne de tes 12 derniers mois (entrées - sorties - impôts de l’onglet inout).",
       "contributionManual": "Pas d’onglet inout lisible : règle ton versement.",
       "goal": "Ton prochain objectif de l’onglet history.",
-      "goalManual": "Pas d’objectif dans l’onglet history : le double du départ dans 15 ans, à régler."
+      "goalManual": "Pas d’objectif dans l’onglet history : le double du départ dans 15 ans, à régler.",
+      "goalProfile": "Ton objectif, gardé sur ton compte.",
+      "contributionProfile": "Le versement de ton objectif, gardé sur ton compte."
     }
   },
   "backtestPage": {

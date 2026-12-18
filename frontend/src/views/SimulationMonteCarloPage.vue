@@ -102,6 +102,8 @@
             />
             <p class="mt-1 text-sm text-ink-3">{{ t('simulationPage.goalDateHint') }}</p>
           </div>
+          <!-- Objectif, date et versement gardés sur ton compte, proposés partout (lib/goal.js) -->
+          <GoalSaveButton class="sm:col-span-2 lg:col-span-3" :amount="settings.goalAmount" :date="settings.goalDate" :monthly="settings.contribution" />
           <NumberField id="sim-frais" v-model="settings.fees" :label="t('simulationPage.fees')" suffix="%" :step="0.05" :hint="t('simulationPage.feesHint')" />
           <NumberField id="sim-inflation" v-model="settings.inflation" :label="t('simulationPage.inflation')" :suffix="t('simulationPage.perYear')" :step="0.1" :hint="t('simulationPage.inflationHint', { currency: currencyLabel() })" />
           <div class="flex items-start gap-3 sm:col-span-2 lg:col-span-2">
@@ -181,6 +183,8 @@ import { fanOption } from '../lib/charts/simulationFan.js'
 import { capitalize, currencyLabel, currencySymbol, formatAmount, formatDateLong, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { convertLatest, displayCurrency } from '../lib/displayCurrency.js'
 import ConversionNote from '../components/ConversionNote.vue'
+import GoalSaveButton from '../components/simulation/GoalSaveButton.vue'
+import { profileGoal, proposedGoal } from '../lib/goal.js'
 import { assumptionFor, averageContribution, monthsBetween, readGoals, readPortfolio } from '../lib/simulation.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
@@ -269,12 +273,26 @@ const averageIn = computed(() => {
 })
 const goals = computed(() => (start.value?.date ? readGoals(history.data.value, start.value.date) : []))
 
+// Objectif et versement proposés : ton objectif (profil), sinon la ligne d'objectif de history, sinon le double de tes
+// actifs dans 15 ans ; versement : celui de ton objectif, sinon la moyenne de inout (proposedGoal de lib/goal.js)
+const proposed = computed(() => {
+  if (!start.value?.date) return null
+  const [y, m, d] = start.value.date.split('-').map(Number)
+  return proposedGoal({
+    goal: profileGoal.value,
+    currency: displayCurrency.value,
+    historyGoal: goals.value[0] ?? null,
+    average: averageIn.value,
+    start: sumAssets(),
+    from: start.value.date,
+    fallbackDate: `${y + 15}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+  })
+})
+
 function defaults() {
-  const goal = goals.value[0]
-  const startDate = start.value.date
-  const [y, m, d] = startDate.split('-').map(Number)
+  const { goalAmount, goalDate, contribution } = proposed.value
   return {
-    contribution: Math.round(averageIn.value ?? 0),
+    contribution,
     contributionGrowth: 0,
     debtPayment: 0,
     fees: 0.3,
@@ -282,8 +300,8 @@ function defaults() {
     fatTails: true,
     real: false, // les objectifs de la feuille sont en monnaie courante
     currency: displayCurrency.value, // devise des montants ci-dessous
-    goalAmount: goal?.amount ?? Math.round(sumAssets() * 2),
-    goalDate: goal?.iso ?? `${y + 15}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+    goalAmount,
+    goalDate,
     assets: Object.fromEntries(
       start.value.assets.map((asset) => {
         const a = assumptionFor(asset.name)
@@ -499,19 +517,21 @@ const table = computed(() => ({
   rows: points.value.map((point) => [point.label, ...point.values.map((value) => formatAmount(value))]),
 }))
 
-const contributionHint = computed(() =>
-  averageIn.value === null
+const contributionHint = computed(() => {
+  if (proposed.value?.source.contribution === 'profile') return t('simulationPage.hint.contributionProfile')
+  return averageIn.value === null
     ? t('simulationPage.hint.contributionDefault')
-    : t('simulationPage.hint.contributionAverage', { amount: formatAmount(averageIn.value) }),
-)
+    : t('simulationPage.hint.contributionAverage', { amount: formatAmount(averageIn.value) })
+})
 const debtHint = computed(() =>
   start.value?.debt > 0
     ? t('simulationPage.hint.debt', { amount: formatAmount(start.value.debt) })
     : t('simulationPage.hint.noDebt'),
 )
-const goalHint = computed(() =>
-  goals.value.length
-    ? t('simulationPage.hint.goalFromHistory', { unit: t(settings.real ? 'simulationPage.hint.real' : 'simulationPage.hint.nominal', { currency: currencyLabel() }) })
-    : t(settings.real ? 'simulationPage.hint.real' : 'simulationPage.hint.nominal', { currency: currencyLabel() }),
-)
+const goalHint = computed(() => {
+  const unit = t(settings.real ? 'simulationPage.hint.real' : 'simulationPage.hint.nominal', { currency: currencyLabel() })
+  const source = proposed.value?.source.goal
+  if (source === 'profile') return t('simulationPage.hint.goalFromProfile', { unit })
+  return source === 'history' ? t('simulationPage.hint.goalFromHistory', { unit }) : unit
+})
 </script>

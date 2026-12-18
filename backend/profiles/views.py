@@ -27,6 +27,7 @@ def _serialize(profile):
         "snapshot_since": profile.snapshot_since or "",
         "model_target": profile.model_target or {},
         "usage_subtypes": profile.usage_subtypes,
+        "goal": profile.goal or {},
         "privacy": profile.privacy,
         "language": profile.language or "",
         "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
@@ -104,6 +105,35 @@ def _clean_usage(value):
             seen.add(name.strip().lower())
             names.append(name.strip())
     return names
+
+
+# Objectif : bornes des montants et du rendement
+GOAL_AMOUNT = 1e11
+GOAL_MONTHLY = 1e9
+GOAL_RATE = (-20, 50)
+
+
+def _clean_goal(value):
+    """Objectif reçu -> {amount, date, monthly, rate, currency} (clés présentes seulement) ; {} l'efface ; None si non
+    valable."""
+    if not isinstance(value, dict) or not value.keys() <= {"amount", "date", "monthly", "rate", "currency"}:
+        return None
+    goal = {}
+    for key, low, high in (("amount", 0, GOAL_AMOUNT), ("monthly", -GOAL_MONTHLY, GOAL_MONTHLY), ("rate", *GOAL_RATE)):
+        if key in value:
+            if value[key] is not None and not _number(value[key], low, high):
+                return None
+            goal[key] = value[key]
+    if "date" in value:
+        if value["date"] is not None and not _clean_since(value["date"]):
+            return None
+        goal["date"] = value["date"]
+    if "currency" in value:
+        code = value["currency"]
+        if not isinstance(code, str) or (code and code.strip().upper() not in ISO_CODES):
+            return None
+        goal["currency"] = code.strip().upper()
+    return goal
 
 
 # Cible de Models > Target : années possibles, nombre de lignes au plus par répartition
@@ -197,6 +227,7 @@ def profile_detail(request):
       {"model_target": {…}}               cible de Models > Target (voir _clean_target ; {} = effacée) ;
       {"usage_subtypes": ["Residence"]}   sous-types de patrimoine d'usage (Snapshot, Target ; [] = aucun ;
                                           null = liste par défaut du site) ;
+      {"goal": {"amount": 500000, …}}     ton objectif (voir _clean_goal ; {} = effacé) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).
@@ -205,7 +236,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -255,6 +286,12 @@ def profile_detail(request):
                 return error_response("Sous-types d'usage non valables", "invalid_usage_subtypes", 400)
             profile.usage_subtypes = None if body.get("usage_subtypes") is None else names
             fields.append("usage_subtypes")
+        if "goal" in body:
+            goal = _clean_goal(body.get("goal"))
+            if goal is None:
+                return error_response("Objectif non valable", "invalid_goal", 400)
+            profile.goal = goal
+            fields.append("goal")
         if "privacy" in body:
             if not isinstance(body.get("privacy"), bool):
                 return error_response("Choix Privacy non valable", "invalid_privacy", 400)
