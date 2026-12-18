@@ -2376,7 +2376,7 @@
       "portfolio": "What you own today: one row per investment, account or asset, with its current value. It is today’s snapshot of your wealth.",
       "history": "Your past records: every month, a copy of the portfolio rows, dated with the month. This is what draws the curves over time.",
       "inout": "The money you add to or take out of your wealth, month by month. Without it, Performance counts your contributions as gains.",
-      "budget": "Your monthly budget as flows: where the money comes from (Source) and where it goes (Destination).",
+      "budget": "Your monthly budget as flows: where the money comes from (Source) and where it goes (Destination). Call the destination of what you set aside “Savings” or “Épargne”: the Budget page uses it for your savings rate and the months of spending your cash covers.",
       "stock": "Information about your stocks, linked to portfolio by Instrument or Ticker, for the Strategy rings."
     },
     "columns": {
@@ -2850,5 +2850,21 @@
       "targetGrowth": "Wealth year by year",
       "classicPies": "Portfolio pie charts"
     }
+  },
+  "budgetSavings": {
+    "title": "Your savings this month",
+    "lead": "From your budget tab: what you set aside each month, and how many months of spending your cash would cover.",
+    "rate": "Savings rate",
+    "rateHint": "{savings} saved out of {income} of income",
+    "noSavings": "No destination called Savings or Épargne in budget: name it that way to see your savings rate.",
+    "expenses": "Spending this month",
+    "expensesHint": "Income minus savings",
+    "expensesNoSavings": "All your income this month: no savings found",
+    "covered": "Emergency fund",
+    "months": "{n} months",
+    "coveredHint": "{amount} of cash (savings accounts, current accounts, euro funds…) divided by your monthly spending",
+    "noPortfolio": "portfolio tab unavailable: your cash is unknown.",
+    "noExpenses": "No positive spending in budget.",
+    "loading": "Loading…"
   }
 }

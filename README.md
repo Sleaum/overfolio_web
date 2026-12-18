@@ -159,6 +159,7 @@ overfolio/
 │       ├── components/
 │       │   ├── Header.vue, Footer.vue   # en-tête : titre, date des positions (et bouton « Actualiser » si elle date d'avant aujourd'hui), menus, bouton du compte tout à droite (Connexion ou photo) ; pied de page : nom, accroche et trois garanties (la feuille lue, écrite seulement sur demande avec Monthly copy, taux de la BCE, connexion Google sans mot de passe), colonnes Produit (rubriques), Démarrer (Tutorial, Connection, Demo, Resources) et Compte (se connecter ; ou mon abonnement, « Résilier mon abonnement » tant qu'un abonnement court, Admin et Visibility pour le propriétaire, se déconnecter), et Contact (« Signaler un bug », prérempli avec l'adresse de la page, et « Nous contacter » : e-mails à `CONTACT_EMAIL`, sinon au propriétaire ; cachée sans adresse), puis copyright, avertissement et « Haut de page »
 │       │   ├── ConversionNote.vue  # phrase « montants convertis de … en … » sous le titre d'une page
+│       │   ├── BudgetSavings.vue   # Budget : taux d'épargne, dépenses du mois et mois de dépenses couverts par tes liquidités, au-dessus du diagramme de flux
 │       │   ├── DemoBanner.vue      # bandeau du mode démo en haut de Charts : profil affiché, Quitter la démo
 │       │   ├── PageState.vue       # états d'une page ou d'un graphique : chargement, table illisible, données inadaptées, rien à afficher
 │       │   ├── SectionLayout.vue   # rubriques à menu (Charts, Models, Simulation) : menu à gauche, onglets défilants sur mobile
@@ -233,6 +234,7 @@ overfolio/
 │           ├── monthBridge.js      # Snapshot : pont du mois, en net (départ de « Ce mois-ci », versements de inout lus comme sur Performance, gain)
 │           ├── benchmarks.js       # ETF de comparaison de Performance : liste, choix gardé par le navigateur, performance aux dates des relevés
 │           ├── returns.js          # calculs de la page Performance : patrimoine net, versements, TWR, IRR, perte maximale, volatilité, Sharpe
+│           ├── budgetSavings.js    # Budget : revenus, épargne (blocs Savings ou Épargne), dépenses, liquidités de portfolio, mois couverts
 │           ├── strategy.js         # calculs de la page Strategy
 │           ├── models.js           # Models > Classic : portefeuilles, répartitions, couleurs, comparaison avec ton patrimoine
 │           ├── target.js           # Models > Target : catégories, répartition actuelle, plan « versements puis ventes »
@@ -551,7 +553,7 @@ Onglets utilisés :
 | `portfolio` | Positions actuelles (en-tête en ligne 2, la ligne 1 est une synthèse) | Snapshot, Strategy (anneaux et carte du monde), Envelopes, point de départ de Simulation, mois prochain de Flow et Envelopes |
 | `history` | Historique des relevés (et tes objectifs : lignes avec seulement une date et un montant). Les lignes du mois prochain, recopiées de `portfolio`, ne sont plus nécessaires : le site les tire de `portfolio` (voir « Le mois prochain dans Flow et Envelopes »). S'appelait `_history` avant : voir la note sous ce tableau | Flow, Envelopes, Volatility, variations de Snapshot, objectif de Simulation |
 | `inout` | Entrées et sorties d'argent (colonnes date, in, out, tax) | Graphique Entrées, sorties et impôts de Flow, versement proposé par Simulation |
-| `budget` | Budget : de quelle source vers quelle destination | Flux du budget |
+| `budget` | Budget : de quelle source vers quelle destination (la destination de ton épargne s'appelle `Savings` ou `Épargne`) | Flux du budget, ton épargne du mois |
 | `stock` | Valeurs suivies | Strategy (secteur, moat, note…), page GoogleSheet |
 
 > **Ancien nom `_history`** : l'onglet d'historique s'appelle désormais `history`. Renomme l'onglet `_history` en `history` dans ta feuille Google. À la mise à jour, la base suit seule (migration `googlesheet 0005`) : les tables `_history` déjà synchronisées deviennent `history`, et `_history` est remplacé par `history` dans les listes d'onglets à synchroniser enregistrées. Seule la feuille est à renommer. Si tu as `SHEET_SYNC_TABS` dans `.env`, remplace-y aussi `_history` par `history`.
@@ -1599,11 +1601,19 @@ La classe `dark` sur `<html>` décide de tout : les composants n'utilisent que d
 
 Chaque graphique a sa propre page `/charts/<nom>` : Budget et ceux de Flow, Envelopes et Volatility (un par période choisie ; l'adresse d'une autre période, `volatility-6-months`, s'ouvre aussi). Chacun est un fichier de `frontend/src/lib/charts/`. Il cherche les colonnes sous leur nom canonique (`Envelope`, `Sub Asset`…), celui que leur donne le serveur ; les autres noms acceptés sont dans `googlesheet/schema.py` (voir « Colonnes reconnues »).
 
+**Budget : ton épargne du mois** (`components/BudgetSavings.vue`, calculs dans `lib/budgetSavings.js`, posé au-dessus du graphique par `GraphiquePage.vue` grâce à l'emplacement `intro` de `ChartView.vue`). Trois cases :
+
+| Case | Calcul |
+|---|---|
+| Taux d'épargne | Épargne / revenus du mois. **Revenus** : les flux qui partent d'un bloc sans flux entrant (Salary, Dividends…), comme le total du diagramme. **Épargne** : les flux vers un bloc dont le nom contient le mot `Savings`, `Saving` ou `Épargne` (sans majuscules ni accents ; « ออม » en thaï) ; un flux d'un bloc d'épargne vers un autre n'est pas compté deux fois. Sans bloc d'épargne, la case dit « – » et explique comment nommer la destination (règle rappelée dans Tutorial, onglet `budget`) |
+| Dépenses du mois | Revenus − épargne |
+| Épargne de précaution | Liquidités / dépenses du mois, en mois. **Liquidités** : les lignes de `portfolio` de la famille « liquidités » du triangle (`familyOf` de `lib/charts/triangle.js` : fiat, cash, livrets, fonds euros…), actifs bruts. Sans `portfolio`, « – » |
+
 **Notes d'une page de plusieurs graphiques** (Flow, Envelopes, Volatility ; `components/charts/ChartGroup.vue`) : la nature des montants (« Montants nets… »), le mois recopié de `portfolio` (« Dernier point… »), la conversion des montants et la date de synchronisation de chaque table sont écrits **une seule fois**, au-dessus des cartes (`sharedNotes` de `lib/amounts.js`, `buildChart(…, { shared: true })`). Chaque carte ne garde que sa propre note (groupes écartés, « Tes dettes » en valeur positive…). Sur la page d'un graphique seul (`/charts/<nom>`) et sur Snapshot (un seul graphique), la carte garde tout.
 
 | `<nom>` dans l'adresse | Table | Colonnes lues |
 |---|---|---|
-| `budget` | `budget` | `Source`, `Destination`, `Valeur`. Lignes supérieures à 0, doublons additionnés |
+| `budget` | `budget` (et `portfolio` pour les liquidités) | `Source`, `Destination`, `Valeur`. Lignes supérieures à 0, doublons additionnés. Au-dessus du diagramme, le cadre « Ton épargne du mois » (voir ci-dessous) |
 | `wealth-by-currency` | `history` | `Date` et une colonne de montants par devise : celles que le site calcule avec les taux BCE (voir « Devises et taux de change »), ou une colonne de la feuille dont le nom contient le code (par exemple `EUR` ou `Assets CHF`). Les colonnes de prix, de quantité et de dettes sont ignorées. Les devises affichées se cochent en haut de la page Flow, ou au-dessus du graphique sur sa page (au moins une ; la devise d'affichage est toujours cochée), « Ajouter une devise » en propose d'autres ; le choix est gardé sur le profil (`chart_currencies`, voir `lib/currencies.js`). **Une échelle par devise** (`currencyScales`) : chaque devise a son axe, réglé pour que le premier mois de la période choisie (son premier montant positif) ait la même hauteur dans toutes les devises. **Axe des montants** (bascule « Depuis 0 / Depuis le minimum » sans libellé visible, juste à gauche de Graphique / Tableau, en haut à droite : dans sa carte de Flow et sur sa page ; `spec.toggle`, `lib/currencyAxis.js`) : « Depuis 0 » (par défaut) ou « Depuis le minimum », où chaque axe part juste sous le plus petit montant de la période rapporté au premier mois (la devise et le mois les plus bas), sur une borne ronde, avec au moins une demi-graduation sous la barre la plus basse ; les écarts entre devises prennent alors toute la hauteur. **Seul l'axe de la devise principale** (devise d'affichage de l'en-tête) est affiché, à gauche, et finit sur un nombre rond ; ceux des autres devises restent invisibles (les montants sont dans l'infobulle et le tableau). L'infobulle donne aussi la variation depuis ce premier mois. Brut ou net selon le bouton Brut / Net |
 | `monthly-allocation` | `history` | `Date`, `Asset`, `Assets Master Currency`. Barres à 100 % par mois |
 | `assets-over-time` | `history` | `Date`, `Asset`, `Assets Master Currency`. Une courbe par type d'actif |
@@ -2165,6 +2175,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `benchmarks.test.js` | `lib/benchmarks.js` | ETF de comparaison : choix enregistré (inconnus et doublons écartés, MSCI World par défaut), dernier cours connu à chaque relevé, ETF plus récent que la période, aucun cours |
 | `funds.test.js` | `lib/funds.js`, `lib/strategy.js` | ETF de Strategy : indice reconnu par le nom (pas une variante), le ticker ou la colonne Index ; secteurs et pays dans la langue du site, regroupés avec ceux de la feuille ; MSCI World réparti par pays, secteur et sur la carte ; « ETF indiciel » sur Moat ; composition pas encore chargée signalée |
 | `returns.test.js` | `lib/returns.js` | Page Performance : patrimoine net de `history` (objectifs écartés, dernier relevé du mois, positions actuelles à leur date, paires type - sous-type et paire écartée), versements de `inout`, mensualité de prêt (intérêts = coût), début de période, XIRR, TWR indépendant des versements, Dietz modifiée, perte maximale et retour au sommet, volatilité et Sharpe à partir de 6 rendements, années incomplètes |
+| `budgetSavings.test.js` | `lib/budgetSavings.js` | Budget : blocs d'épargne reconnus par leur nom, revenus, épargne sans double compte, liquidités de portfolio, mois couverts |
 | `memberPages.test.js` | `App.vue`, routeur, rubrique GoogleSheet | **Contrat des droits** : le site entier est monté (happy-dom, `@vue/test-utils`) avec un compte membre et un faux serveur ; GoogleSheet (Connection, Tutorial, Demo) et `/abonnement` s'ouvrent sans renvoi, et chaque requête est une route « member » de `backend/core/member_routes.json`. Sauté dans l'image Docker du frontend (fichier hors contexte) |
 | `language.test.js` | `lib/language.js` | Langue du profil d'un compte connecté appliquée, vide = langue du navigateur, profil du site ignoré pour un visiteur, langue inconnue refusée |
 | `formatChange.test.js` | `lib/format.js` | Écriture des variations : une décimale, deux sous 1 %, signe moins, zéro sans signe, écart en montant masqué par Privacy |
