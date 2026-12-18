@@ -16,13 +16,19 @@ export const signedLog = (value) => Math.sign(value) * Math.log10(1 + Math.abs(v
 export function inoutOption(months, { hasTax }) {
   const max = Math.max(...months.map((month) => Math.max(month.inflow, month.outflow, hasTax ? month.tax : 0)))
   const zoom = months.length > 24
-  // Bornes de l'axe en décades entières : jusqu'à la plus grosse entrée en haut, la plus grosse sortie en bas
-  const top = Math.max(1, Math.ceil(signedLog(Math.max(0, ...months.map((month) => month.inflow)))))
-  const down = Math.max(...months.map((month) => Math.max(month.outflow, hasTax ? month.tax : 0)), 0)
-  const bottom = down > 0 ? -Math.max(1, Math.ceil(signedLog(down))) : 0
+  // Bornes de l'axe : la plus grosse entrée du mois en haut, la plus grosse sortie (ou impôt) en bas, pas la décade
+  // suivante ; graduations sur les décades entières entre les deux (ECharts écrit aussi les deux bornes)
+  const up = Math.max(0, ...months.map((month) => month.inflow))
+  const down = Math.max(0, ...months.map((month) => Math.max(month.outflow, hasTax ? month.tax : 0)))
+  const top = up > 0 ? signedLog(up) : 1
+  const bottom = down > 0 ? -signedLog(down) : 0
   const amountLabel = axisAmountFormatter(max)
-  // Graduation n (décade) -> montant 10^n, avec le signe : « 1 k€ », « -10 k€ »
-  const axisLabel = (value) => (value === 0 ? amountLabel(0) : amountLabel(Math.sign(value) * 10 ** Math.abs(value)))
+  // Hauteur -> montant : 10^n sur une graduation entière (« 1 k€ »), sinon l'inverse exact (borne : « 23,2 k€ »)
+  const amountAt = (value) => {
+    const abs = Math.abs(value)
+    return Math.sign(value) * (Number.isInteger(abs) ? 10 ** abs : Math.round(10 ** abs - 1))
+  }
+  const axisLabel = (value) => amountLabel(amountAt(value))
   // `down` : barre vers le bas (sorties, impôts), coins arrondis en bas
   const bar = (name, color, values, below = false) => ({
     name,
