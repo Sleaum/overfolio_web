@@ -1,11 +1,11 @@
 <!--
   Page « Target » de la rubrique Models (/models/target, menu à gauche : ModelsLayout.vue).
-  1. Aujourd'hui et ta cible : deux camemberts (lib/charts/targetPie.js) et le tableau des écarts. Brut ou net selon
+  1. Aujourd'hui et ta cible : deux anneaux (celui de Snapshot, components/AssetRing.vue) et le tableau des écarts. Brut ou net selon
      le bouton du menu de gauche. Puis le triangle rendement, sécurité, liquidité de ce que tu détiens
      (components/TriangleCard.vue, lib/charts/triangle.js).
   2. Ta cible, en deux blocs. Projection : année visée, versement mensuel (par défaut la moyenne des 12 derniers mois
      de inout), intérêt composé moyen ; carte du montant visé (aujourd'hui + versements + intérêts composés, aussi le
-     montant de chaque part du camembert Cible) ; graphique année / montant. Répartition visée : base (tes types
+     montant de chaque part de l'anneau Cible) ; graphique année / montant. Répartition visée : base (tes types
      d'actifs ou les classes des modèles), points de départ, un pourcentage par catégorie (curseur et champ), total à
      100 %. Gardée sur le profil (lib/modelTarget.js, PUT /api/profile/ {"model_target"}), retrouvée sur tous tes appareils.
   3. Plan d'actions, année par année : où placer tes versements, et ce qu'il faudrait vendre la dernière année si
@@ -34,10 +34,12 @@
       </div>
       <p v-else-if="!current" class="px-4 py-6 text-ink-2 sm:px-6">{{ t('targetPage.compare.noData') }}</p>
       <template v-else>
-        <!-- Camemberts masquables pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
-        <div v-if="isChartVisible('models-target-pies')" class="grid gap-4 p-4 sm:p-6 md:grid-cols-2">
-          <BaseChart :option="todayPie" :height="260" :label="pieLabel(todaySlices)" />
-          <BaseChart v-if="sum > 0" :option="targetPie" :height="260" :label="pieLabel(targetSlices)" />
+        <!-- Aujourd'hui et ta cible : l'anneau de Snapshot (components/AssetRing.vue), par catégorie, dans le même
+             ordre et aux mêmes couleurs que le tableau dessous (sa légende). Masquables pour tous par le propriétaire
+             (rubrique Visibility, lib/hiddenCharts.js) -->
+        <div v-if="isChartVisible('models-target-pies')" class="grid gap-4 p-4 sm:p-6 md:grid-cols-2" data-testid="target-rings">
+          <AssetRing :parts="todayParts" :total="current.total" :caption="t('targetPage.today')" :height="280" :list="false" />
+          <AssetRing v-if="sum > 0 && finalAmounts" :parts="targetParts" :total="finalAmounts.finalTotal" :caption="t('targetPage.compare.target', { year: target.year })" :height="280" :list="false" />
           <p v-else class="flex items-center justify-center rounded-lg bg-wash p-6 text-center text-sm text-ink-2">{{ t('targetPage.compare.emptyTarget') }}</p>
         </div>
         <div class="overflow-x-auto border-t border-line">
@@ -398,17 +400,17 @@ import AppButton from '../components/ui/AppButton.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import TriangleCard from '../components/TriangleCard.vue'
+import AssetRing from '../components/AssetRing.vue'
 import { useTable } from '../composables/useTable.js'
 import { amountMode, amountNote } from '../lib/amounts.js'
 import { targetGrowthOption } from '../lib/charts/targetGrowth.js'
-import { targetPieOption } from '../lib/charts/targetPie.js'
 import { currencyLabel, formatAmount, formatDecimal } from '../lib/format.js'
 import { MODELS } from '../lib/models.js'
 import { clearTarget, fromGoal, targetError, targetView, updateTarget } from '../lib/modelTarget.js'
 import { CONTEXT, NEGATIVE, chartInk } from '../lib/palette.js'
 import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
-import { BASES, OTHER, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
+import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 
@@ -447,10 +449,6 @@ const keys = computed(() => {
 const colors = computed(() => categoryColors(keys.value, basis.value))
 
 const labelOf = (key) => categoryLabel(key, basis.value, current.value?.names)
-function shortOf(key) {
-  if (basis.value === 'classes') return key === OTHER ? t('targetPage.other') : t(`modelsPage.short.${key}`)
-  return labelOf(key)
-}
 
 const todayShare = (key) => (current.value ? ((current.value.amounts[key] ?? 0) / current.value.total) * 100 : 0)
 
@@ -549,27 +547,18 @@ const withdrawalHint = computed(() => {
   return t('targetPage.settings.withdrawalHint', { first: formatAmount(amount), start, growth: formatDecimal(growth), last: formatAmount(last), year: target.value.year })
 })
 
-// 2. Camemberts et écarts
-const todaySlices = computed(() =>
-  keys.value.map((key) => ({ name: labelOf(key), short: shortOf(key), value: todayShare(key), amount: current.value?.amounts[key] ?? 0, color: colors.value[key] })),
+// 2. Anneaux et écarts : une part par catégorie, dans l'ordre des catégories (le même sur les deux anneaux)
+/** Parts d'un anneau : `amountOf(key)` montant de la catégorie, `total` base des parts ; les parts nulles sont ignorées. */
+function ringParts(amountOf, total) {
+  return keys.value
+    .map((key, slot) => ({ name: labelOf(key), value: amountOf(key), share: total > 0 ? amountOf(key) / total : 0, color: colors.value[key], slot }))
+    .filter((part) => part.value > 0)
+}
+const todayParts = computed(() => (current.value ? ringParts((key) => current.value.amounts[key] ?? 0, current.value.total) : []))
+// Cible : montant visé de chaque part (part visée × somme finale à l'année visée), comme la colonne « Montant cible »
+const targetParts = computed(() =>
+  finalAmounts.value ? ringParts((key) => finalAmounts.value.rows[key]?.wanted ?? 0, finalAmounts.value.finalTotal) : [],
 )
-const targetSlices = computed(() =>
-  // Montant de chaque part : part visée × montant visé à l'année visée (comme le camembert d'aujourd'hui)
-  keys.value.map((key) => ({
-    name: labelOf(key),
-    short: shortOf(key),
-    value: Number(shares.value[key] ?? 0),
-    amount: finalAmounts.value?.rows[key]?.wanted,
-    color: colors.value[key],
-  })),
-)
-const todayPie = computed(() => targetPieOption(todaySlices.value, t('targetPage.today')))
-const targetPie = computed(() => targetPieOption(targetSlices.value, t('targetPage.compare.target', { year: target.value.year })))
-const pieLabel = (slices) =>
-  slices
-    .filter((s) => s.value > 0)
-    .map((s) => t('modelsPage.sliceTitle', { label: s.name, value: formatDecimal(Math.round(s.value * 10) / 10) }))
-    .join(', ')
 
 // Somme finale à la date cible (aujourd'hui + versements, sans rendement) et montant visé par catégorie :
 // cible % × somme finale ; « À investir ou vendre » = montant visé − montant d'aujourd'hui (lib/target.js)

@@ -771,10 +771,8 @@
       "gross": "Your assets today (gross) compared with a start date, as a percentage and as an amount. Your deposits and withdrawals count.",
       "net": "Your net wealth today compared with a start date, as a percentage and as an amount. Your deposits and withdrawals count."
     },
-    "amountsByType": "Amounts by asset type",
     "footer": "The changes compare your wealth today (positions in the portfolio table, gross or net depending on the button in the Charts menu) with a starting point, as a percentage and as an amount. For the year and the month: the last record in the history table before 1 January or the 1st of the month. For the date you pick: the last history record on or before that day (the box says which one). These changes include your deposits and withdrawals. The 24 h change compares with the portfolio total the site saves at each sync, the one from the previous day. Below it, the part due to listed investment prices (today’s quantities, at today’s price and at the price kept the day before, exchange rate included: the same measure as Change by sub-type) and the rest: cash, real estate, depreciating goods, debts, purchases, sales, deposits and withdrawals. To update the data, use the Refresh all button on the {sheet} page.",
     "defaultSubtitle": "Your wealth today, asset type by asset type.",
-    "donutA11y": "Ring of {count} asset types totalling {total}. The largest: {biggest}, {share}.",
     "since": "Since {date}",
     "notEnough": "Not enough records in history",
     "loadingShort": "Loading…",
@@ -829,6 +827,10 @@
       "typeTotal": "Type total"
     },
     "creditsLine": "Outstanding balance on your loans: {amount}. The detail by loan is in"
+  },
+  "assetRing": {
+    "amountsByType": "Amounts by asset type",
+    "a11y": "{caption}: {total} in {count} parts. The largest: {biggest}, {share}."
   },
   "strategyPage": {
     "loading": "Loading your shares…",
@@ -2051,8 +2053,6 @@
     "lead": "Choose the allocation you're aiming for in a given year, compare it with your wealth today, and see year by year where to put your contributions to get there.",
     "today": "Today",
     "other": "Others (crypto, collectibles…)",
-    "share": "Share",
-    "amount": "Amount",
     "points": "{points} pts",
     "total": "Total: {sum}%",
     "missing": "{points}% missing",
@@ -2848,7 +2848,7 @@
     "sectionCount": "{hidden} section hidden out of {total} | {hidden} sections hidden out of {total}",
     "items": {
       "backtestCurves": "Backtest curves (value and drawdown)",
-      "targetPies": "Today and target pie charts",
+      "targetPies": "Today and target rings",
       "targetGrowth": "Wealth year by year",
       "classicPies": "Portfolio pie charts"
     }

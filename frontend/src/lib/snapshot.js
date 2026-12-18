@@ -7,7 +7,7 @@
 
 import { findColumn, latestDate, requireColumns, rowsOf, splitBy, toLabel } from './aggregate.js'
 import { amountTable, amountTotals } from './amounts.js'
-import { assetParts } from './charts/assetDonut.js'
+import { assetParts, ringLegend } from './charts/assetDonut.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { NOT_QUOTED } from './charts/volatility.js'
 import { envelopeLabel } from './charts/envelopes.js'
@@ -225,6 +225,28 @@ export function detailTable(model) {
   }
 }
 
+/** Parts de l'anneau, détail de leur infobulle et liste à côté, pour des lignes déjà en brut ou en net. */
+function ringOf(entries, total, rows, columns, assetColumn, valueColumn) {
+  const parts = assetParts(entries, total)
+  return { total, parts, details: typeDetails(rows, columns, assetColumn, valueColumn, parts), legend: ringLegend(parts) }
+}
+
+/**
+ * Anneau des types d'actifs de `portfolio`, brut ou net (`mode`) : celui de Snapshot, repris par Models > Classic
+ * (components/AssetRing.vue). Renvoie { total, parts, details, legend }, ou null sans colonne Asset ou
+ * Assets Master Currency, ou sans aucun type positif. En net, un type négatif est écarté (relevé par collectDropped).
+ */
+export function assetRing(portfolio, mode = 'gross') {
+  if (!portfolio) return null
+  const asset = findColumn(portfolio.columns, ['Asset'])
+  const value = findColumn(portfolio.columns, ['Assets Master Currency'])
+  if (!asset || !value) return null
+  const rows = rowsOf(amountTable(portfolio, mode))
+  const { entries, total } = splitBy(rows, asset, value)
+  if (!entries.length || !(total > 0)) return null
+  return ringOf(entries, total, rows, portfolio.columns, asset, value)
+}
+
 /**
  * Construit tout ce qu'affiche la page.
  * @param portfolio table `portfolio` de l'API
@@ -254,10 +276,8 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
   const current = mode === 'net' ? net : gross // point d'arrivée des variations
   const day = dayChange(portfolio.previous_day, mode, current)
 
-  // Anneau des types d'actifs (mêmes couleurs que partout sur le site)
-  const parts = assetParts(entries, total)
-  const details = typeDetails(rows, portfolio.columns, cols.asset, cols.value, parts) // infobulle de l'anneau
-  const byValue = [...parts].sort((a, b) => b.value - a.value)
+  // Anneau des types d'actifs (mêmes couleurs que partout sur le site), le même que sur Models > Classic
+  const { parts, details, legend } = ringOf(entries, total, rows, portfolio.columns, cols.asset, cols.value)
 
   return {
     asOf,
@@ -268,12 +288,7 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
     liabilities,
     parts,
     details,
-    legend: byValue.map((part) => ({
-      name: part.name,
-      color: part.color,
-      amount: formatAmount(part.value),
-      share: percent(part.share),
-    })),
+    legend,
     changes: {
       ...(history ? periodChanges(amountTable(history, mode), asOf, current) : { year: null, month: null }),
       day,
