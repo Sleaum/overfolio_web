@@ -2352,6 +2352,11 @@
       "placeholder": "For example: contribute €300 more per month to the PEA, reduce real estate, open a PER.",
       "saving": "Saving…",
       "saved": "Saved to your profile."
+    },
+    "pdf": {
+      "button": "Download the review as PDF",
+      "running": "Preparing the PDF…",
+      "file": "Overfolio annual review {year}"
     }
   },
   "privacy": {
