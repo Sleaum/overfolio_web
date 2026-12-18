@@ -185,6 +185,107 @@ export const envelopeInstruments = {
 
 /* ---------- 2. Évolution de chaque enveloppe ---------- */
 
+/**
+ * Montant de chaque enveloppe de placement à chaque fin de mois de `table` (history, mois prochain compris) :
+ * { months, shownMonths, series, values, totals }, ou { empty } s'il n'y en a pas. Évolution de chaque enveloppe et
+ * chiffres clés d'Envelopes (envelopeFigures).
+ */
+export function envelopeMonthly(table) {
+  const cols = columnsOf(table, { date: ['Date'] })
+  const rows = monthlyRows(rowsOf(table), cols.date)
+  const months = monthEnds(rows, cols.date)
+  if (!months.length) return { empty: t('charts.envelopes.noRecord') }
+
+  const lastRows = rows.filter((row) => row[cols.date] === months[months.length - 1].iso)
+  const keep = investedEnvelopes(lastRows.length ? lastRows : rows, cols.envelope, cols.asset)
+  if (!keep.size) return noEnvelope(table)
+
+  // Montant de chaque enveloppe à chaque date de relevé
+  const byDate = new Map()
+  const labels = new Map()
+  for (const row of rows) {
+    const key = lower(row[cols.envelope])
+    const value = toNumber(row[cols.value])
+    if (!keep.has(key) || !value) continue
+    const iso = row[cols.date]
+    if (!iso) continue
+    if (!labels.has(key)) labels.set(key, envelopeLabel(row[cols.envelope]))
+    const day = byDate.get(iso) ?? new Map()
+    day.set(key, (day.get(key) ?? 0) + value)
+    byDate.set(iso, day)
+  }
+  // Total négatif d'une enveloppe à une date (montants nets) : écarté et relevé
+  for (const day of byDate.values()) {
+    for (const [key, value] of day) {
+      if (value > 0) continue
+      if (value < 0) noteDropped(labels.get(key))
+      day.delete(key)
+    }
+  }
+
+  const last = byDate.get(months[months.length - 1].iso) ?? new Map()
+  const keys = [...labels.keys()].sort((a, b) => (last.get(b) ?? 0) - (last.get(a) ?? 0))
+  const shades = blues(keys.length)
+  const series = keys.map((key, s) => ({ label: labels.get(key), color: s < BLUES.length ? shades[s] : CONTEXT, slot: s, members: [key] }))
+  const shownMonths = months.filter((month) => keys.some((key) => (byDate.get(month.iso)?.get(key) ?? 0) > 0))
+  const values = series.map((serie) => shownMonths.map((month) => byDate.get(month.iso)?.get(serie.members[0]) ?? 0))
+  const totals = shownMonths.map((_, m) => values.reduce((sum, row) => sum + row[m], 0))
+  if (!shownMonths.length) return noEnvelope(table)
+  return { months, shownMonths, series, values, totals }
+}
+
+/* ---------- Chiffres clés de la page ---------- */
+
+/**
+ * Chiffres clés d'Envelopes (components/KeyFigures.vue), sur les mêmes montants que les graphiques (brut ou net) :
+ * `portfolio` et `history` déjà passés par amountTable. Renvoie null sans enveloppe de placement, sinon
+ * { total, share (du patrimoine), count, names, biggest: { name, total, share }, year: { change, pct, fromIso } | null } ;
+ * `year` : l'écart du total des enveloppes sur 12 mois, versements compris (dernier relevé, 12 mois avant).
+ */
+export function envelopeFigures(portfolio, history = null) {
+  if (!portfolio?.rows) return null
+  const cols = columnsOf(portfolio)
+  const groups = envelopeBreakdown(rowsOf(portfolio), cols, null)
+  if (!groups.length) return null
+  const total = groups.reduce((sum, group) => sum + group.total, 0)
+  const all = splitTotal(portfolio, cols)
+  let year = null
+  if (history?.rows) {
+    try {
+      const monthly = envelopeMonthly(history)
+      if (!monthly.empty) {
+        const { shownMonths, totals } = monthly
+        const last = shownMonths.length - 1
+        const target = shownMonths[last].iso.replace(/^(\d{4})/, (y) => String(Number(y) - 1))
+        const start = [...shownMonths.keys()].filter((m) => shownMonths[m].iso <= target).pop()
+        if (start !== undefined && totals[start] > 0) {
+          year = { change: totals[last] - totals[start], pct: totals[last] / totals[start] - 1, fromIso: shownMonths[start].iso }
+        }
+      }
+    } catch {
+      year = null // colonnes manquantes : le graphique d'évolution dit déjà ce qui ne va pas
+    }
+  }
+  return {
+    total,
+    share: all > 0 ? total / all : null,
+    count: groups.length,
+    names: groups.map((group) => group.name),
+    biggest: { name: groups[0].name, total: groups[0].total, share: groups[0].total / total },
+    year,
+  }
+}
+
+/** Total positif de `table` (tous les types), base de la part des enveloppes dans le patrimoine. */
+function splitTotal(table, cols) {
+  const byAsset = new Map()
+  for (const row of rowsOf(table)) {
+    const key = cols.asset ? lower(row[cols.asset]) : ''
+    byAsset.set(key, (byAsset.get(key) ?? 0) + toNumber(row[cols.value]))
+  }
+  return [...byAsset.values()].filter((value) => value > 0).reduce((sum, value) => sum + value, 0)
+}
+
 export const envelopeHistory = {
   slug: 'envelope-history',
   amounts: true, // suit le bouton Brut / Net (lib/amounts.js)
@@ -204,47 +305,9 @@ export const envelopeHistory = {
   },
 
   build(table) {
-    const cols = columnsOf(table, { date: ['Date'] })
-    const rows = monthlyRows(rowsOf(table), cols.date)
-    const months = monthEnds(rows, cols.date)
-    if (!months.length) return { empty: t('charts.envelopes.noRecord') }
-
-    const lastRows = rows.filter((row) => row[cols.date] === months[months.length - 1].iso)
-    const keep = investedEnvelopes(lastRows.length ? lastRows : rows, cols.envelope, cols.asset)
-    if (!keep.size) return noEnvelope(table)
-
-    // Montant de chaque enveloppe à chaque date de relevé
-    const byDate = new Map()
-    const labels = new Map()
-    for (const row of rows) {
-      const key = lower(row[cols.envelope])
-      const value = toNumber(row[cols.value])
-      if (!keep.has(key) || !value) continue
-      const iso = row[cols.date]
-      if (!iso) continue
-      if (!labels.has(key)) labels.set(key, envelopeLabel(row[cols.envelope]))
-      const day = byDate.get(iso) ?? new Map()
-      day.set(key, (day.get(key) ?? 0) + value)
-      byDate.set(iso, day)
-    }
-    // Total négatif d'une enveloppe à une date (montants nets) : écarté et relevé
-    for (const day of byDate.values()) {
-      for (const [key, value] of day) {
-        if (value > 0) continue
-        if (value < 0) noteDropped(labels.get(key))
-        day.delete(key)
-      }
-    }
-
-    const last = byDate.get(months[months.length - 1].iso) ?? new Map()
-    const keys = [...labels.keys()].sort((a, b) => (last.get(b) ?? 0) - (last.get(a) ?? 0))
-    const shades = blues(keys.length)
-    const series = keys.map((key, s) => ({ label: labels.get(key), color: s < BLUES.length ? shades[s] : CONTEXT, slot: s, members: [key] }))
-    const shownMonths = months.filter((month) => keys.some((key) => (byDate.get(month.iso)?.get(key) ?? 0) > 0))
-    const values = series.map((serie) => shownMonths.map((month) => byDate.get(month.iso)?.get(serie.members[0]) ?? 0))
-    const totals = shownMonths.map((_, m) => values.reduce((sum, row) => sum + row[m], 0))
-    if (!shownMonths.length) return noEnvelope(table)
-
+    const monthly = envelopeMonthly(table)
+    if (monthly.empty) return monthly
+    const { months, shownMonths, series, values, totals } = monthly
     const model = { months: shownMonths, series, values, totals }
     return {
       subtitle: monthsSubtitle(shownMonths, table),

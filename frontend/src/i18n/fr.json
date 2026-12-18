@@ -736,11 +736,29 @@
   },
   "envelopesPage": {
     "lead": "Tes enveloppes de placement : ce que chacune contient, comment elles évoluent, et leur répartition entre ETF, actions et liquidités, puis par zone. Les comptes qui ne contiennent ni actions, ni ETF, ni fonds n’y figurent pas.",
-    "footer": "Pour le détail de tes actions par secteur, moat ou note, ouvre {strategy}."
+    "footer": "Pour le détail de tes actions par secteur, moat ou note, ouvre {strategy}.",
+    "figures": {
+      "title": "Chiffres clés",
+      "lead": "Tes enveloppes de placement (celles qui contiennent des actions, des ETF ou des fonds), brutes ou nettes selon le bouton, comme les graphiques.",
+      "total": "Dans tes enveloppes",
+      "totalHint": "{share} de ton patrimoine",
+      "count": "Enveloppes",
+      "biggest": "La plus grosse",
+      "biggestHint": "{share} · {amount}",
+      "year": "Sur 12 mois",
+      "yearHint": "{pct} depuis le {date}, versements compris",
+      "yearNone": "Pas encore 12 mois de relevés."
+    }
   },
   "volatilityPage": {
     "lead": "De combien le prix de chacun de tes placements a bougé. Une bulle par placement : à droite ce que tu détiens le plus, en bas ce qui a le plus baissé. Le prix est calculé en {currency}, change compris, sans tes achats ni tes ventes.",
-    "footer": "Les variations comparent tes prix actuels (onglet portfolio) à ceux du même jour il y a 1 mois, 3 mois, 1 an ou toute autre période choisie en haut de la page. La table history n’ayant qu’un relevé par mois, ces prix-là sont estimés entre les deux relevés qui encadrent la date : plus tu fais de relevés, plus ils sont précis."
+    "footer": "Les variations comparent tes prix actuels (onglet portfolio) à ceux du même jour il y a 1 mois, 3 mois, 1 an ou toute autre période choisie en haut de la page. La table history n’ayant qu’un relevé par mois, ces prix-là sont estimés entre les deux relevés qui encadrent la date : plus tu fais de relevés, plus ils sont précis.",
+    "figures": {
+      "title": "Chiffres clés",
+      "lead": "La variation du prix de tes placements cotés, pondérée par leur montant, sur chaque période choisie : tes achats, ventes et versements ne comptent pas.",
+      "period": "Sur {period}",
+      "hint": "{count} placements · meilleur : {best} {bestPct} · moins bon : {worst} {worstPct}"
+    }
   },
   "notFound": {
     "text": "L’adresse que tu as ouverte n’existe pas, ou plus. Tu peux repartir de l’accueil.",
@@ -848,6 +866,20 @@
       "asOf": "Composition des ETF au {date} (iShares).",
       "none": "Composition des ETF pas encore chargée.",
       "help": "Un ETF qui suit un indice connu (MSCI World, S&P 500, ACWI, MSCI Emerging Markets, MSCI Europe, CAC 40) est réparti par pays et par secteur selon la composition de cet indice."
+    },
+    "figures": {
+      "title": "Chiffres clés",
+      "lead": "Tes actions, ETF et fonds dans « {scope} » : combien, combien de lignes, où et dans quels secteurs.",
+      "allScopes": "Toutes les enveloppes",
+      "total": "Tes actions",
+      "lines": "Lignes",
+      "linesHint": "Instruments différents",
+      "country": "Premier pays",
+      "countryHint": "{share} des actions · hors carte : {unplaced}",
+      "noColumn": "Pas de colonne {column} dans ta feuille.",
+      "sector": "Premier secteur",
+      "sectorHint": "{share} des actions",
+      "none": "Pas de secteur dans ta feuille."
     }
   },
   "sheetPage": {
