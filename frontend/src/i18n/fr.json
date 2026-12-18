@@ -837,6 +837,25 @@
       "change": "Variation du mois",
       "noInout": "Sans l’onglet inout, tes versements ne peuvent pas être séparés du gain de tes placements.",
       "a11y": "Variation du mois, étape par étape"
+    },
+    "target": {
+      "title": "Écart à ta cible",
+      "lead": "Ta répartition d’aujourd’hui {by}, en montants {mode}, comparée à la cible réglée dans Target. Écart : part visée moins part d’aujourd’hui.",
+      "by": {
+        "types": "par type d’actif",
+        "classes": "par classe des modèles"
+      },
+      "modes": {
+        "gross": "bruts",
+        "net": "nets"
+      },
+      "toMove": "Pour rejoindre ta cible aujourd’hui, il faudrait déplacer {amount} ({share} de ton patrimoine).",
+      "reached": "Ta répartition est sur ta cible, à {points} point près.",
+      "shares": "{today} % aujourd’hui · {target} % visé",
+      "a11y": "Écart à ta cible, par catégorie",
+      "hint": "Montant : ce qu’il faudrait renforcer (+) ou alléger (−) aujourd’hui pour avoir pile ta cible. Pour y arriver d’ici {year} avec tes versements, sans rien vendre si possible, ouvre",
+      "none": "Tu n’as pas encore de cible. Règle ta répartition visée pour voir ici l’écart avec ta répartition d’aujourd’hui :",
+      "incomplete": "Ta cible fait {sum} % au lieu de 100 %. Termine-la pour voir ici l’écart :"
     }
   },
   "strategyPage": {

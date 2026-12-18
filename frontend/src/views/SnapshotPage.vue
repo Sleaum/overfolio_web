@@ -2,7 +2,8 @@
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
   Haut : « Ton patrimoine », anneau des types d'actifs ; puis « Variation du patrimoine » : l'année, le mois, 24 h et
   depuis une date choisie (en % et en montant) ; puis d'où vient la variation du mois (versements, retraits et impôts,
-  gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis la variation par sous-type sur les périodes choisies
+  gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis l'écart à ta cible de Models > Target
+  (components/TargetGap.vue) ; puis la variation par sous-type sur les périodes choisies
   (lib/charts/subAssetPerformance.js) ; puis le triangle rendement, sécurité, liquidité (lib/charts/triangle.js).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
   Calculs dans lib/snapshot.js. Les deux variations vont du dernier relevé de history avant le 1er janvier / le 1er du mois
@@ -110,6 +111,9 @@
         </div>
       </section>
 
+      <!-- Écart à ta cible (Models > Target) et montant à déplacer pour la rejoindre aujourd'hui -->
+      <TargetGap v-if="isChartVisible('snapshot-target')" class="mt-10" :portfolio="portfolio.data.value" />
+
       <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
       <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
@@ -213,6 +217,7 @@ import { usePageModel } from '../composables/usePageModel.js'
 import ConversionNote from '../components/ConversionNote.vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
 import MonthBridge from '../components/MonthBridge.vue'
+import TargetGap from '../components/TargetGap.vue'
 import { monthBridge } from '../lib/monthBridge.js'
 import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'
 import { collectDropped } from '../lib/aggregate.js'
