@@ -48,4 +48,15 @@ describe('« estimé » selon la période', () => {
     expect(estimated[0]).not.toBeNull() // départ le 27 novembre, entre le 1er novembre et le 1er décembre
     expect(estimated[1]).toBeNull() // départ le 17 décembre 2025 : même écart, mais sur un an
   })
+
+  it('le total additionne les groupes, pondéré par les montants', () => {
+    const data = table({ keys: ['or|cto|'], days: [{ date: '2026-12-16', prices: [1810] }] })
+    data.rows = [...data.rows, { ...data.rows[0], 'Sub Asset': 'silver', Instrument: 'Argent', 'Assets Master Currency': 100 }, { ...data.rows[1], 'Sub Asset': 'silver', Instrument: 'Argent', 'Assets Master Currency': 120 }]
+    data.price_days = { keys: ['or|cto|', 'argent|cto|'], days: [{ date: '2026-12-16', prices: [1810, 110] }] }
+    const { groups, total } = performanceByGroup(data, [1])
+    expect(groups.map((group) => group.gains[0])).toEqual([-10, 10])
+    expect(total.gains[0]).toBeCloseTo(0, 9)
+    expect(total.changes[0]).toBeCloseTo(((1800 + 120) / (1810 + 110) - 1) * 100, 9)
+  })
 })
+

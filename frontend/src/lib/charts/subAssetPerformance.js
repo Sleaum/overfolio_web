@@ -10,6 +10,9 @@
 // - Variation d'un groupe = variation de sa valeur à quantités constantes (celles d'aujourd'hui) :
 //   somme des montants actuels ÷ somme des montants au prix de départ − 1. Les achats et ventes ne comptent pas.
 // - Un placement sans prix de départ (acheté depuis) ne compte pas pour cette période ; il est nommé dans la note.
+// - Montant : ce que la variation a fait gagner ou perdre (montant actuel − montant au prix de départ), écrit sous le
+//   nom de chaque groupe, une ligne par période, dans la couleur de sa barre. Le « Total » (dernière colonne) additionne
+//   tous les groupes : sa variation est celle de l'ensemble des placements cotés, pondérée par les montants.
 // - Période « 1 jour » : la variation du jour lue chez Yahoo Finance quand la ligne a un symbole (`day_changes` de la
 //   réponse, backend/wealth/day_changes.py), comme sur TradingView : dernier cours comparé à la clôture de la séance
 //   d'avant, dans la devise de cotation. Les autres lignes gardent le calcul ci-dessus ; la note dit lesquelles.
@@ -42,8 +45,20 @@ function groupOf(line) {
   return { key: lower(sub), label: capitalize(sub) }
 }
 
+/** Variation en % et en montant (gain ou perte) de chaque période : { changes: [pct | null], gains: [montant | null] }. */
+function changesOf(sums) {
+  return {
+    changes: sums.map((sum) => (sum.then > 0 ? (sum.now / sum.then - 1) * 100 : null)),
+    gains: sums.map((sum) => (sum.then > 0 ? sum.now - sum.then : null)),
+  }
+}
+
+/** Gain ou perte avec son signe : "+1 234 €", "-567 €" (masqué par Privacy, comme tout montant). */
+const signedAmount = (value) => (value > 0 ? `+${formatAmount(value)}` : formatAmount(value))
+
 /**
- * Variation par groupe et par période : { latest, groups: [{ key, label, amount, changes: [pct | null] }],
+ * Variation par groupe et par période : { latest, groups: [{ key, label, amount, changes: [pct | null],
+ * gains: [montant | null] }], total: { amount, changes, gains } | null (tous les groupes additionnés),
  * missing: [[période, noms]], estimated: [{ before, after } | null] (une entrée par période : prix connus qui encadrent
  * un départ estimé), yahoo: { time, count, others: [noms] } | null (période « 1 jour » : variation du jour de Yahoo
  * Finance) }. Groupes rangés du plus gros montant actuel au plus petit.
@@ -95,22 +110,41 @@ export function performanceByGroup(table, periods) {
   })
   // Montant actuel d'un groupe : celui de la période qui compare le plus de ses placements
   const list = [...groups.values()].map((group) => {
-    const changes = group.sums.map((sum) => (sum.then > 0 ? (sum.now / sum.then - 1) * 100 : null))
     const amount = Math.max(...group.sums.map((sum) => sum.now))
-    return { key: group.key, label: group.label, amount, changes }
+    return { key: group.key, label: group.label, amount, ...changesOf(group.sums) }
   })
   list.sort((a, b) => b.amount - a.amount)
-  return { latest, groups: list, missing, estimated, yahoo: yahoo?.count ? yahoo : null }
+  // Total de chaque période : tous les groupes additionnés
+  const sums = periods.map((_, index) =>
+    [...groups.values()].reduce(
+      (total, group) => ({ now: total.now + group.sums[index].now, then: total.then + group.sums[index].then }),
+      { now: 0, then: 0 },
+    ),
+  )
+  const total = list.length ? { ...changesOf(sums), amount: Math.max(0, ...sums.map((sum) => sum.now)) } : null
+  return { latest, groups: list, total, missing, estimated, yahoo: yahoo?.count ? yahoo : null }
 }
 
 /** Nom d'une période dans la légende : « 1 jour », ou « 1 jour (estimé) » si son départ est estimé. */
 export const periodName = (days, estimate) =>
   estimate ? t('subAssetPerformance.estimatedName', { period: daysLabel(days) }) : daysLabel(days)
 
-export function performanceOption(groups, periods, estimated = []) {
+/**
+ * `total` (facultatif) : colonne « Total » ajoutée après les groupes. Sous le nom de chaque colonne, le gain ou la
+ * perte de chaque période, dans la couleur de sa barre.
+ */
+export function performanceOption(groups, periods, estimated = [], total = null) {
   const up = blues(periods.length)
   const down = reds(periods.length)
   const names = periods.map((days, i) => periodName(days, estimated[i]))
+  const columns = total ? [...groups, { key: '__total', label: t('subAssetPerformance.total'), ...total }] : groups
+  // Styles du texte sous le nom : un par période et par sens (hausse, baisse)
+  const rich = { name: {} }
+  periods.forEach((_, i) => {
+    rich[`up${i}`] = { color: up[i], fontSize: 11, lineHeight: 15 }
+    rich[`down${i}`] = { color: down[i], fontSize: 11, lineHeight: 15 }
+  })
+  rich.total = { fontWeight: 'bold' }
   return {
     ...baseOption(),
     grid: { left: 4, right: 8, top: 40, bottom: 8, containLabel: true },
@@ -119,19 +153,38 @@ export function performanceOption(groups, periods, estimated = []) {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
       formatter: (params) => {
-        const group = groups[[].concat(params)[0]?.dataIndex]
+        const group = columns[[].concat(params)[0]?.dataIndex]
         if (!group) return ''
         return tooltipHtml(
           group.label,
           group.changes.map((pct, i) => ({
             color: pct !== null && pct < 0 ? down[i] : up[i],
             label: names[i],
-            value: pct === null ? t('subAssetPerformance.noPrice') : signedPercent(pct),
+            value: pct === null ? t('subAssetPerformance.noPrice') : `${signedPercent(pct)} · ${signedAmount(group.gains[i])}`,
           })),
         )
       },
     }),
-    xAxis: categoryAxis(groups.map((group) => group.label)),
+    xAxis: categoryAxis(
+      columns.map((group) => group.key),
+      {
+        axisLabel: {
+          ...categoryAxis([]).axisLabel,
+          hideOverlap: false,
+          interval: 0,
+          lineHeight: 16,
+          rich,
+          // Nom, puis une ligne par période : « +1 234 € » dans la couleur de la barre
+          formatter: (key) => {
+            const group = columns.find((column) => column.key === key)
+            if (!group) return ''
+            const name = group.key === '__total' ? `{total|${group.label}}` : group.label
+            const lines = group.gains.map((gain, i) => (gain === null ? `{up${i}|–}` : `{${gain < 0 ? 'down' : 'up'}${i}|${signedAmount(gain)}}`))
+            return [name, ...lines].join('\n')
+          },
+        },
+      },
+    ),
     yAxis: valueAxis(axisPercent),
     series: periods.map((days, i) => ({
       name: names[i],
@@ -140,7 +193,7 @@ export function performanceOption(groups, periods, estimated = []) {
       barMaxWidth: 18,
       barGap: '12%',
       barCategoryGap: '30%',
-      data: groups.map((group) => {
+      data: columns.map((group) => {
         const pct = group.changes[i]
         if (pct === null) return null
         return { value: Number(pct.toFixed(2)), itemStyle: { color: pct < 0 ? down[i] : up[i], borderRadius: pct < 0 ? [0, 0, 3, 3] : [3, 3, 0, 0] } }
@@ -170,7 +223,7 @@ export default {
 
   build(table) {
     const periods = performanceDays.value
-    const { latest, groups, missing, estimated, yahoo } = performanceByGroup(table, periods)
+    const { latest, groups, total, missing, estimated, yahoo } = performanceByGroup(table, periods)
     if (!latest) return { empty: t('charts.envelopes.noRecord') }
     if (!groups.length) {
       throw new DataError(t('subAssetPerformance.noCommon', { date: formatDateLong(latest) }))
@@ -181,19 +234,31 @@ export default {
       subtitle: t('subAssetPerformance.range', { date: formatDateLong(latest), periods: ranges.join(', ') }),
       summary: t('subAssetPerformance.a11y', {
         date: formatDateLong(latest),
-        groups: groups
-          .map((group) => `${group.label} ${group.changes.map((pct, i) => `${names[i]} ${pct === null ? '–' : signedPercent(pct)}`).join(', ')}`)
+        groups: [...groups, { label: t('subAssetPerformance.total'), ...total }]
+          .map(
+            (group) =>
+              `${group.label} ${group.changes
+                .map((pct, i) => `${names[i]} ${pct === null ? '–' : `${signedPercent(pct)} (${signedAmount(group.gains[i])})`}`)
+                .join(', ')}`,
+          )
           .join(' ; '),
       }),
-      option: performanceOption(groups, periods, estimated),
-      height: 380,
+      option: performanceOption(groups, periods, estimated, total),
+      // Plus haut avec plusieurs périodes : une ligne de montant par période sous chaque nom
+      height: 380 + 16 * periods.length,
       table: {
-        columns: [t('subAssetPerformance.group'), t('chart.amount'), ...names],
-        numeric: [false, true, ...names.map(() => true)],
-        rows: groups.map((group) => [
+        columns: [
+          t('subAssetPerformance.group'),
+          t('chart.amount'),
+          ...names.flatMap((name) => [name, t('subAssetPerformance.gainColumn', { period: name })]),
+        ],
+        numeric: [false, true, ...names.flatMap(() => [true, true])],
+        rows: [...groups, { label: t('subAssetPerformance.total'), ...total }].map((group) => [
           group.label,
           formatAmount(group.amount),
-          ...group.changes.map((pct) => (pct === null ? '–' : signedPercent(pct))),
+          ...group.changes.flatMap((pct, i) =>
+            pct === null ? ['–', '–'] : [signedPercent(pct), signedAmount(group.gains[i])],
+          ),
         ]),
       },
       note: [
