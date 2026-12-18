@@ -5,7 +5,8 @@
 
   Props :
   - title : nom du menu (MENU_NAMES, toujours en anglais), affiché au-dessus des entrées et lu par les lecteurs d'écran ;
-  - items : [{ key, to, title, badge? }] ; badge : petite mention à droite du titre (« bientôt ») ;
+  - items : [{ key, to, title, badge?, section? }] ; badge : petite mention à droite du titre (« bientôt ») ;
+    section : titre d'un groupe d'entrées, posé avant celle-ci (Simulation : « Advanced ») ; sur mobile, un trait ;
   - activeKey : clé de l'entrée active, si la rubrique la calcule elle-même ; sans elle, l'entrée dont `to` est
     l'adresse de la page ;
   - width : { column, content } : classes de largeur de la colonne (« lg:w-56 ») et du conteneur
@@ -24,24 +25,30 @@
         <p class="hidden px-3 text-xs font-semibold uppercase tracking-wide text-ink-3 lg:block">{{ title }}</p>
         <!-- relative : offsetLeft des onglets mesuré depuis la rangée, pour les ramener au milieu -->
         <ul ref="list" class="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-3 lg:flex-col lg:gap-1 lg:overflow-visible lg:p-0">
-          <li v-for="item in items" :key="item.key" class="shrink-0">
-            <router-link
-              :to="item.to"
-              :aria-current="isActive(item) ? 'page' : undefined"
-              class="flex items-center gap-3 whitespace-nowrap rounded-lg border px-3 py-2 text-[0.9375rem] font-medium transition-colors lg:border-transparent"
-              :class="
-                isActive(item)
-                  ? 'border-line-strong bg-wash text-ink lg:border-transparent'
-                  : 'border-line text-ink-2 hover:bg-wash hover:text-ink'
-              "
-            >
-              <span class="hidden h-5 w-1 rounded-full lg:block" :class="isActive(item) ? 'bg-accent' : 'bg-transparent'" aria-hidden="true" />
-              <span class="flex-1">{{ item.title }}</span>
-              <span v-if="item.badge" class="rounded-md border border-line bg-wash px-1.5 py-px text-xs font-normal text-ink-3">
-                {{ item.badge }}
-              </span>
-            </router-link>
-          </li>
+          <template v-for="item in items" :key="item.key">
+            <li v-if="item.section" class="flex shrink-0 items-center lg:mt-4" data-testid="menu-section">
+              <span class="h-6 w-px bg-line-strong lg:hidden" aria-hidden="true"></span>
+              <span class="sr-only lg:not-sr-only lg:block lg:px-3 lg:text-xs lg:font-semibold lg:uppercase lg:tracking-wide lg:text-ink-3">{{ item.section }}</span>
+            </li>
+            <li class="shrink-0">
+              <router-link
+                :to="item.to"
+                :aria-current="isActive(item) ? 'page' : undefined"
+                class="flex items-center gap-3 whitespace-nowrap rounded-lg border px-3 py-2 text-[0.9375rem] font-medium transition-colors lg:border-transparent"
+                :class="
+                  isActive(item)
+                    ? 'border-line-strong bg-wash text-ink lg:border-transparent'
+                    : 'border-line text-ink-2 hover:bg-wash hover:text-ink'
+                "
+              >
+                <span class="hidden h-5 w-1 rounded-full lg:block" :class="isActive(item) ? 'bg-accent' : 'bg-transparent'" aria-hidden="true" />
+                <span class="flex-1">{{ item.title }}</span>
+                <span v-if="item.badge" class="rounded-md border border-line bg-wash px-1.5 py-px text-xs font-normal text-ink-3">
+                  {{ item.badge }}
+                </span>
+              </router-link>
+            </li>
+          </template>
         </ul>
       </nav>
       <slot name="below-menu" />
