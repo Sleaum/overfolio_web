@@ -29,13 +29,13 @@
           v-if="editing === item.name"
           role="group"
           :aria-label="t('assetColors.choose', { name: item.label })"
-          class="mb-2 mt-1 grid w-max grid-cols-8 gap-1.5 px-2 py-1"
+          class="mb-2 mt-1 grid w-max grid-cols-10 gap-1 px-2 py-1"
         >
           <button
             v-for="swatch in ASSET_SWATCHES"
             :key="swatch.color"
             type="button"
-            class="h-5 w-5 rounded-full transition-transform hover:scale-110"
+            class="h-4 w-4 rounded-full transition-transform hover:scale-110"
             :class="swatch.color === item.color ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : ''"
             :style="{ backgroundColor: swatch.color }"
             :aria-label="swatchName(swatch)"

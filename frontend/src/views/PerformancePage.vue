@@ -246,7 +246,7 @@ import { DataError } from '../lib/aggregate.js'
 import { getBenchmarks } from '../lib/api.js'
 import { BENCHMARK_NAMES, alignBenchmark, selectedBenchmarks } from '../lib/benchmarks.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
-import { BENCHMARK_COLORS } from '../lib/palette.js'
+import { BENCHMARK_COLOR, BENCHMARK_DASHES } from '../lib/palette.js'
 import { currencyLabel, formatAmount, formatAmountChange, formatDateLong, formatDecimal, formatMonthKey, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { MIN_RETURNS, assetPairs, computeReturns, monthKeys, periodPoints, readFlows, readWealth } from '../lib/returns.js'
@@ -573,7 +573,7 @@ const compare = computed(() => {
   const r = result.value
   if (!r || bench.value.key !== benchKey.value) return { chart: null, empty: t('benchmarkPicker.loading'), summary: '' }
   const lines = bench.value.series
-    .map((item) => ({ id: item.id, name: BENCHMARK_NAMES[item.id], color: BENCHMARK_COLORS[item.id], ...alignBenchmark(r.series, item.points) }))
+    .map((item) => ({ id: item.id, name: BENCHMARK_NAMES[item.id], color: BENCHMARK_COLOR, dash: BENCHMARK_DASHES[item.id] ?? 'dashed', ...alignBenchmark(r.series, item.points) }))
     .filter((line) => line.startIso)
   if (!lines.length) return { chart: null, empty: bench.value.error || t('performancePage.compareEmpty'), summary: '' }
   const chart = comparisonChart(r, lines)

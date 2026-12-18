@@ -9,6 +9,9 @@ import { createProfileSetting } from './profileSetting.js'
 // - types d'actifs : une teinte vive par type (ASSET_SWATCHES), choisie type par type sous le menu de GoogleSheet ;
 // - tout le reste : des nuances de bleu (BLUES), du plus foncé au plus clair ;
 // - montants négatifs (baisses, sorties, dettes) : des couleurs chaudes de la même famille (NEGATIVE, NEGATIVE_2).
+// Deux familles qui ne se croisent pas : le sens (hausse en bleu, baisse en rouge, second montant négatif en orange)
+// et les catégories (types d'actifs, enveloppes, ETF). Aucun type d'actif ne prend d'office le rouge ou l'orange
+// (SENSE_HUES) ; les ETF de comparaison sont en gris, en pointillés (BENCHMARK_COLOR, BENCHMARK_DASHES).
 
 /** Nuances de bleu, de la plus foncée à la plus claire. */
 export const BLUES = [
@@ -34,15 +37,16 @@ export const NEGATIVE = '#d93025'
 export const NEGATIVE_2 = '#e8710a'
 
 /**
- * ETF de comparaison de la page Performance (lib/benchmarks.js) : une teinte par ETF, toujours la même, distincte du
- * bleu de ta performance et du rouge des baisses.
+ * ETF de comparaison de la page Performance (lib/benchmarks.js) : tous en gris (la série de contexte, CONTEXT), en
+ * pointillés, pour ne reprendre ni une couleur de type d'actif ni celle du sens ; ta performance reste en bleu plein.
+ * Chaque ETF a son tracé, toujours le même (lineStyle.type d'ECharts), que la légende reprend.
  */
-export const BENCHMARK_COLORS = {
-  sp500: '#1e8e3e', // vert
-  msciWorld: '#9334e6', // violet
-  nasdaq100: '#e8710a', // orange
-  acwi: '#12b5cb', // cyan
-  cac40: '#e52592', // rose
+export const BENCHMARK_DASHES = {
+  msciWorld: 'dashed',
+  sp500: 'dotted',
+  nasdaq100: [10, 4, 2, 4],
+  acwi: [16, 5],
+  cac40: [3, 7],
 }
 
 /** Nuances de rouge, de la plus foncée à la plus claire : montants négatifs de plusieurs séries (une par série). */
@@ -74,8 +78,9 @@ export function blues(count) {
   return Array.from({ length: n }, (_, i) => BLUES[Math.round((i * (BLUES.length - 1)) / (n - 1))])
 }
 
-// Série de contexte (courbes secondaires, « Autres »)
+// Série de contexte (courbes secondaires, « Autres », ETF de comparaison)
 export const CONTEXT = '#898781'
+export const BENCHMARK_COLOR = CONTEXT
 
 /**
  * Surfaces, encres et ombres des graphiques dans un mode ('light' ou 'dark'), tirées de lib/theme.js (seule source).
@@ -110,7 +115,10 @@ export const ASSET_ORDER = [
   'depreciating',
 ]
 
-/** Teintes proposées pour les types d'actifs : 8 teintes Google, en vif puis en clair. */
+/**
+ * Teintes proposées pour les types d'actifs : 8 teintes Google, plus brun et ardoise (bleu-gris), en vif puis en clair.
+ * Le rouge et l'orange restent au choix, mais aucun type ne les prend d'office : ce sont les couleurs du sens.
+ */
 export const ASSET_SWATCHES = [
   { hue: 'blue', light: false, color: '#1a73e8' },
   { hue: 'red', light: false, color: '#d93025' },
@@ -120,6 +128,8 @@ export const ASSET_SWATCHES = [
   { hue: 'pink', light: false, color: '#e52592' },
   { hue: 'purple', light: false, color: '#9334e6' },
   { hue: 'cyan', light: false, color: '#12b5cb' },
+  { hue: 'brown', light: false, color: '#8d6e63' },
+  { hue: 'slate', light: false, color: '#607d8b' },
   { hue: 'blue', light: true, color: '#8ab4f8' },
   { hue: 'red', light: true, color: '#f28b82' },
   { hue: 'yellow', light: true, color: '#fdd663' },
@@ -128,20 +138,28 @@ export const ASSET_SWATCHES = [
   { hue: 'pink', light: true, color: '#ff8bcb' },
   { hue: 'purple', light: true, color: '#c58af9' },
   { hue: 'cyan', light: true, color: '#78d9ec' },
+  { hue: 'brown', light: true, color: '#bcaaa4' },
+  { hue: 'slate', light: true, color: '#b0bec5' },
 ]
+
+/** Teintes du sens (baisse en rouge, second montant négatif en orange) : jamais données d'office à un type d'actif. */
+export const SENSE_HUES = new Set(['red', 'orange'])
 
 const swatch = (hue) => ASSET_SWATCHES.find((s) => s.hue === hue && !s.light).color
 
-/** Couleur par défaut des types habituels. */
-const ASSET_DEFAULTS = {
+/**
+ * Couleur par défaut des types habituels, hors teintes du sens : real estate en brun (autrefois l'orange des impôts),
+ * depreciating en ardoise (autrefois le rouge des baisses). Une couleur choisie sous GoogleSheet passe avant.
+ */
+export const ASSET_DEFAULTS = {
   'public equity': swatch('blue'),
-  'real estate': swatch('orange'),
+  'real estate': swatch('brown'),
   fiat: swatch('green'),
   crypto: swatch('yellow'),
   commodity: swatch('cyan'),
   'managed futures': swatch('purple'),
   exotic: swatch('pink'),
-  depreciating: swatch('red'),
+  depreciating: swatch('slate'),
 }
 
 const keyOf = (name) => String(name ?? '').trim().toLowerCase()
@@ -218,7 +236,7 @@ export function resetAssetColors() {
 /**
  * Attribue une couleur à chaque type d'actif présent.
  * Couleur choisie dans le menu, sinon couleur par défaut du type ; un type inconnu prend une teinte restée libre
- * (ni choisie, ni réservée à un type habituel) ; s'il n'en reste plus, il est signalé dans `overflow`
+ * (ni choisie, ni réservée à un type habituel, ni rouge ni orange : les couleurs du sens) ; s'il n'en reste plus, il est signalé dans `overflow`
  * (à regrouper en « Autres », gris). `slot` donne l'ordre d'affichage.
  */
 export function assignAssetColors(names) {
@@ -236,7 +254,10 @@ export function assignAssetColors(names) {
     else unknown.push(name)
   }
 
-  const free = ASSET_SWATCHES.map((s) => s.color).filter((color) => !taken.has(color))
+  // Teintes libres pour un type inconnu : ni prises, ni du sens (rouge, orange)
+  const free = ASSET_SWATCHES.filter((s) => !SENSE_HUES.has(s.hue))
+    .map((s) => s.color)
+    .filter((color) => !taken.has(color))
   const overflow = []
   const sorted = [...new Set(unknown)].sort((a, b) => a.localeCompare(b, 'fr'))
   sorted.forEach((name, index) => {

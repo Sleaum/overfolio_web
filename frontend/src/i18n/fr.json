@@ -1715,7 +1715,9 @@
       "orange": "Orange",
       "pink": "Rose",
       "purple": "Violet",
-      "cyan": "Cyan"
+      "cyan": "Cyan",
+      "brown": "Brun",
+      "slate": "Ardoise"
     }
   },
   "strategyMap": {
