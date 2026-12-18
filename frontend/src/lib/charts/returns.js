@@ -269,8 +269,9 @@ export function monthsChart(result) {
 /* ---------- Ta performance face aux ETF de comparaison ---------- */
 
 /**
- * `lines` : [{ id, name, color, values: [fraction | null] }] (lib/benchmarks.js alignBenchmark), une valeur par relevé
- * de result.series. Ta performance cumulée (TWR) en bleu, chaque ETF dans sa couleur (BENCHMARK_COLORS).
+ * `lines` : [{ id, name, color, dash, values: [fraction | null] }] (lib/benchmarks.js alignBenchmark), une valeur par
+ * relevé de result.series. Ta performance cumulée (TWR) en bleu plein ; les ETF en gris, chacun avec son tracé
+ * (BENCHMARK_COLOR, BENCHMARK_DASHES de lib/palette.js). La légende dessine le trait de chaque courbe (pointillés compris).
  */
 export function comparisonChart(result, lines) {
   const { series } = result
@@ -281,7 +282,8 @@ export function comparisonChart(result, lines) {
     option: {
       ...baseOption(),
       grid: { left: 4, right: 12, top: 40, bottom: zoom ? 44 : 8, containLabel: true },
-      legend: legendTop(all.map((line) => line.name), { line: true }),
+      // Légende : le trait de chaque courbe, tel qu'il est dessiné (ECharts reprend le style de la série, sans point)
+      legend: { ...legendTop(all.map((line) => line.name), { line: true }), icon: undefined, itemWidth: 28, itemHeight: 10, itemStyle: { opacity: 0 } },
       tooltip: tooltipBox({
         trigger: 'axis',
         formatter: (params) => {
@@ -305,7 +307,7 @@ export function comparisonChart(result, lines) {
         showSymbol: series.length <= 24,
         symbolSize: 5,
         z: lineIndex === 0 ? 3 : 2,
-        lineStyle: { width: lineIndex === 0 ? 2.5 : 1.75, color: line.color, type: lineIndex === 0 ? 'solid' : 'dashed' },
+        lineStyle: { width: lineIndex === 0 ? 2.5 : 1.75, color: line.color, type: lineIndex === 0 ? 'solid' : (line.dash ?? 'dashed') },
         itemStyle: { color: line.color },
         markLine:
           lineIndex === 0
