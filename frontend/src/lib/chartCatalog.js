@@ -25,7 +25,6 @@ const own = (id, key) => ({
 
 /** Graphiques de la rubrique Charts, page par page, dans l'ordre des pages et du menu. */
 export const CHART_CATALOG = [
-  { key: 'flow', title: MENU_NAMES.flow, charts: FLOW_CHARTS.map(fromSpec) },
   {
     key: 'snapshot',
     title: MENU_NAMES.snapshot,
@@ -37,6 +36,7 @@ export const CHART_CATALOG = [
       ...SNAPSHOT_CHARTS.map(fromSpec),
     ],
   },
+  { key: 'flow', title: MENU_NAMES.flow, charts: FLOW_CHARTS.map(fromSpec) },
   {
     key: 'performance',
     title: MENU_NAMES.performance,

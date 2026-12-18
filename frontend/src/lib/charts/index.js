@@ -61,17 +61,20 @@ export const allCharts = () => [...STATIC_CHARTS, ...GROUPS.flatMap((group) => g
 const groupOf = (slug) =>
   GROUPS.find((group) => group.has?.(slug) || group.charts.some((chart) => chart.slug === slug)) ?? null
 
-/** Entrées du menu de la rubrique Graphiques, dans l'ordre de l'ancien rapport Data Studio. */
+/**
+ * Entrées du menu de la rubrique Graphiques : d'abord Snapshot, le bilan du jour, où /charts mène (router/index.ts) ;
+ * puis l'historique (Flow), ce que tes placements ont rapporté (Performance) et le détail.
+ */
 export const MENU = [
-  {
-    key: PORTFOLIO_FLOW.key,
-    to: PORTFOLIO_FLOW.to,
-    title: MENU_NAMES.flow,
-  },
   {
     key: 'snapshot',
     to: '/charts/snapshot',
     title: MENU_NAMES.snapshot,
+  },
+  {
+    key: PORTFOLIO_FLOW.key,
+    to: PORTFOLIO_FLOW.to,
+    title: MENU_NAMES.flow,
   },
   {
     // Ce que tes placements ont rapporté, versements mis à part (views/PerformancePage.vue, lib/returns.js)
