@@ -2,10 +2,18 @@
   Liste de cartes de graphiques pour une page qui en réunit plusieurs (Portfolio Flow, Enveloppes, Volatilité).
   Chaque table n'est chargée qu'une fois pour toute la page. `transform` (facultatif) modifie une table avant qu'elle
   n'arrive aux graphiques, par exemple pour ne garder qu'une année.
+  Avec plusieurs graphiques, les notes communes (nature des montants, mois recopié, conversion) et la date de
+  synchronisation de chaque table sont écrites une seule fois, au-dessus des cartes, au lieu de se répéter sous chacune.
   Expose `tables` (les tables chargées) et `tableOf(nom)` pour la page qui l'utilise.
 -->
 <template>
   <div class="space-y-8">
+    <div v-if="shared && (pageNotes.length || syncedTables.length)" class="space-y-1 text-sm" data-testid="group-notes">
+      <p v-if="pageNotes.length" class="text-ink-2">{{ pageNotes.join(' ') }}</p>
+      <p class="flex flex-wrap gap-x-3 gap-y-1">
+        <TableSyncLabel v-for="item in syncedTables" :key="item.name" :table="item.name" :data="item.data" />
+      </p>
+    </div>
     <ChartCard
       v-for="card in cards"
       :key="card.spec.slug"
@@ -13,6 +21,7 @@
       :data="card.data"
       :error="card.error"
       :reload="card.reload"
+      :shared="shared"
     />
   </div>
 </template>
@@ -21,6 +30,8 @@
 import { computed } from 'vue'
 import { useTable } from '../../composables/useTable.js'
 import ChartCard from './ChartCard.vue'
+import TableSyncLabel from './TableSyncLabel.vue'
+import { sharedNotes } from '../../lib/amounts.js'
 import { isSlugVisible } from '../../lib/hiddenCharts.js'
 
 const props = defineProps({
@@ -55,6 +66,16 @@ const cards = computed(() =>
       }
     }),
 )
+
+// Notes une fois pour la page, seulement s'il y a plusieurs graphiques (un seul : la carte les garde)
+const shared = computed(() => cards.value.length > 1)
+const pageNotes = computed(() => (shared.value ? sharedNotes(cards.value) : []))
+// Une date de synchronisation par table lue (history et inout sur Flow), dans l'ordre des graphiques
+const syncedTables = computed(() => {
+  const seen = new Map()
+  for (const card of cards.value) if (card.data && !seen.has(card.spec.table)) seen.set(card.spec.table, card.data)
+  return [...seen].map(([name, data]) => ({ name, data }))
+})
 
 defineExpose({ tables, tableOf })
 </script>
