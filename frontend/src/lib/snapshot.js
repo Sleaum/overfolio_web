@@ -11,7 +11,7 @@ import { assetParts } from './charts/assetDonut.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { NOT_QUOTED } from './charts/volatility.js'
 import { envelopeLabel } from './charts/envelopes.js'
-import { capitalize, formatAmount, percent, percentPrecise } from './format.js'
+import { capitalize, formatAmount, formatAmountChange, formatChange, percent } from './format.js'
 import { ASSET_ORDER, CONTEXT, assignAssetColors } from './palette.js'
 import { t } from '../i18n/index.js'
 
@@ -83,12 +83,8 @@ function typeDetails(rows, columns, assetColumn, valueColumn, parts) {
   return details
 }
 
-/** 0.1489 -> "+14,89 %" ; le signe est toujours écrit pour ne pas dépendre de la couleur. */
-export function signedPercent2(fraction) {
-  const text = percentPrecise(Math.abs(fraction))
-  if (fraction > 0) return `+${text}`
-  return fraction < 0 ? `-${text}` : text
-}
+/** Variation signée en % : formatChange de format.js (une décimale, deux sous 1 %, vrai signe moins). */
+export const signedPercent2 = formatChange
 
 /** Totaux de `history` par date de relevé (objectifs écartés), avant la date des positions ; null si inutilisable. */
 function recordTotals(history, asOfIso) {
@@ -109,10 +105,8 @@ function changeSince(base, since, currentTotal) {
   return { fraction: (currentTotal - base) / base, amount: currentTotal - base, since }
 }
 
-/** Écart d'une variation dans la devise d'affichage, signé : "+1 234 €", "-567 €" (masqué par Privacy, comme tout montant). */
-export function signedAmount(amount) {
-  return amount > 0 ? `+${formatAmount(amount)}` : formatAmount(amount)
-}
+/** Écart d'une variation dans la devise d'affichage, signé : formatAmountChange de format.js (masqué par Privacy). */
+export const signedAmount = formatAmountChange
 
 /**
  * Variation du patrimoine depuis le début de l'année et du mois.

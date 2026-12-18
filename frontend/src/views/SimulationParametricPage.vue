@@ -173,7 +173,7 @@ import { SOURCE } from '../lib/backtestData.js'
 import { PRESETS } from '../lib/backtest.js'
 import { LEVELS, PARAM_SERIES, frontier, minVariance, portfolioStats, sameReturn, sameRisk, seriesStats, toVector, valueAtRisk } from '../lib/parametric.js'
 import { frontierOption } from '../lib/charts/parametric.js'
-import { formatAmount, formatDecimal2, percent } from '../lib/format.js'
+import { formatAmount, formatAmountChange, formatChange, formatDecimal2, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 
@@ -219,8 +219,9 @@ const gmv = computed(() => {
   return { ...portfolioStats(w, stats.value), w }
 })
 
-const loss = (x) => (x > 0 ? `-${percent(x)}` : percent(0))
-const money = (x) => (amount.value === null ? '–' : x > 0 ? formatAmount(-x * amount.value) : formatAmount(0))
+// Pertes écrites comme toute variation du site : vrai signe moins, une décimale (formatChange, formatAmountChange)
+const loss = (x) => (x > 0 ? formatChange(-x) : formatChange(0))
+const money = (x) => (amount.value === null ? '–' : x > 0 ? formatAmountChange(-x * amount.value) : formatAmount(0))
 
 const varRows = computed(() =>
   [

@@ -4,7 +4,7 @@
 import { findColumn, noteDropped, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
 import { isoToTimestamp, monthKey } from '../dates.js'
 import { t } from '../../i18n/index.js'
-import { capitalize, formatAmount, formatDateLong, formatMonthKey, percent } from '../format.js'
+import { capitalize, formatAmount, formatChange, formatDateLong, formatMonthKey } from '../format.js'
 import { CONTEXT, assignAssetColors } from '../palette.js'
 
 const monthIndex = (key) => {
@@ -161,11 +161,9 @@ export function linearTrend(points) {
 // Montant dans une devise et étiquette d'axe compacte : définis dans format.js (langue active)
 export { compactNumber, money } from '../format.js'
 
-/** 3.2 -> "+3,2 %" ; -1.5 -> "-1,5 %" (le signe est toujours écrit). */
+/** Variation déjà en points de pourcentage : 3.2 -> "+3,2 %" ; -1.5 -> "−1,5 %" (formatChange de format.js). */
 export function signedPercent(points) {
-  const text = percent(Math.abs(points) / 100)
-  if (points > 0) return `+${text}`
-  return points < 0 ? `-${text}` : text
+  return formatChange(Number(points) / 100)
 }
 
 /**

@@ -247,7 +247,7 @@ import { getBenchmarks } from '../lib/api.js'
 import { BENCHMARK_NAMES, alignBenchmark, selectedBenchmarks } from '../lib/benchmarks.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
 import { BENCHMARK_COLORS } from '../lib/palette.js'
-import { currencyLabel, formatAmount, formatDateLong, formatDecimal, formatMonthKey, percent } from '../lib/format.js'
+import { currencyLabel, formatAmount, formatAmountChange, formatDateLong, formatDecimal, formatMonthKey, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { MIN_RETURNS, assetPairs, computeReturns, monthKeys, periodPoints, readFlows, readWealth } from '../lib/returns.js'
 import { comparisonChart, drawdownChart, growthChart, monthsChart, wealthChart, yearsChart } from '../lib/charts/returns.js'
@@ -397,9 +397,10 @@ const breakdown = computed(() => {
   if (!r) return []
   return [
     { key: 'start', label: t('performancePage.valueAt', { date: formatDateLong(r.start.iso) }), value: formatAmount(r.start.value), strong: true },
-    { key: 'in', label: t('performancePage.deposits'), value: `+ ${formatAmount(r.inflows)}` },
-    { key: 'out', label: t('performancePage.withdrawals'), value: `− ${formatAmount(r.outflows)}` },
-    { key: 'gain', label: t('performancePage.gainLine'), value: `${r.gain < 0 ? '−' : '+'} ${formatAmount(Math.abs(r.gain))}` },
+    // Écarts écrits comme toute variation du site (formatAmountChange) : « +74 396 € », « −1 200 € », « 0 € »
+    { key: 'in', label: t('performancePage.deposits'), value: formatAmountChange(r.inflows) },
+    { key: 'out', label: t('performancePage.withdrawals'), value: formatAmountChange(-r.outflows) },
+    { key: 'gain', label: t('performancePage.gainLine'), value: formatAmountChange(r.gain) },
     { key: 'end', label: t('performancePage.valueAt', { date: formatDateLong(r.end.iso) }), value: formatAmount(r.end.value), strong: true },
   ]
 })
