@@ -432,7 +432,7 @@
       "type": "Type",
       "missing": "Not yet held on {date}, so no change to show: {names}. | Not yet held on {date}, so no change to show: {names}.",
       "current": "Prices on {date}: your current positions (portfolio tab).",
-      "estimated": "Prices on {date} estimated between the known prices of {before} and {after} (history records or prices kept at sync), pro rata by day."
+      "estimated": "Price on {date} estimated between those of {before} and {after}, pro rata to the days."
     },
     "debts": {
       "title": "Your debts",
@@ -694,7 +694,7 @@
       "One bar per period chosen above the chart, for each investment sub-type (Sub Asset column). ETFs are split by instrument: ETF msci world, ETF dbmfe…",
       "A sub-type’s change is the change in its value at constant quantities: today’s quantities, at the current price and at the start date’s price. Your purchases and sales therefore don’t count.",
       "Under each name, what the change made you gain or lose, one line per period, in the colour of its bar (today’s quantities, at the current price minus the start price). The last column, Total, adds up all sub-types: its change is that of all your listed investments together.",
-      "The current price comes from the portfolio tab. The starting price is the one Overfolio kept that day when syncing your sheet (last 62 days); otherwise it is estimated between the two known prices around it (history records, kept prices), pro rata to the days; if those two prices are far apart compared with the period, it is marked “(estimated)”. Cash, real estate and assets without a market price are not counted.",
+      "The current price comes from the portfolio tab. The starting price is the one Overfolio kept that day when syncing your sheet (last 62 days); otherwise it is estimated between the two known prices around it (history records, kept prices), pro rata to the days; if those two prices are far apart compared with the period, it is marked “(estimated)”. Cash, real estate and assets without a market price are not counted. It is then an average over the interval, not the actual change: Overfolio keeps each holding’s price at every sync, so short periods become exact as days go by.",
       "Over “1 day”, the change comes from Yahoo Finance, as on TradingView: the last price compared with the previous session close, in the trading currency (without the exchange-rate effect). Overfolio reads it again in the background each time your sheet syncs (at most once every quarter of an hour; new prices show on the next page load), for every holding with a Ticker (GOOGLEFINANCE format, EPA:CW8, or Yahoo, CW8.PA) or a Yahoo column."
     ],
     "source": "history table with your current positions (portfolio tab), columns Date, Sub Asset, Instrument, Quantity, Assets Master Currency (and Account, Broker if present).",
@@ -710,8 +710,7 @@
     "note": "Current prices: your positions on {date} (portfolio tab).",
     "missing": "No start price over {period}, so not counted: {names}. | No start price over {period}, so not counted: {names}.",
     "estimatedName": "{period} (estimated)",
-    "estimatedNote": "{period}: no price kept that day, starting price estimated between {before} and {after} (average over the interval, not the actual change).",
-    "dailyHint": "Overfolio keeps each holding’s price every time your sheet syncs: short periods become exact as days go by.",
+    "estimatedNote": "{period} (estimated): start between the prices of {before} and {after}.",
     "yahoo": "{period}: Yahoo Finance daily change as of {time} (previous session close → last price, in the trading currency, as on TradingView).",
     "yahooOthers": "No Yahoo Finance price, so kept or estimated price: {names}. Add its Ticker (or a Yahoo column) in portfolio. | No Yahoo Finance price, so kept or estimated prices: {names}. Add their Ticker (or a Yahoo column) in portfolio."
   },
@@ -782,7 +781,8 @@
     "noHistory": "History unavailable",
     "thisYear": "This year",
     "thisMonth": "This month",
-    "last24h": "24h",
+    "sinceYesterday": "Since yesterday",
+    "sinceLastSync": "Since your last update",
     "noPreviousDay": "Available after tomorrow’s sync",
     "dayPrices": "Listed investment prices",
     "dayRest": "Cash, real estate, purchases and sales",

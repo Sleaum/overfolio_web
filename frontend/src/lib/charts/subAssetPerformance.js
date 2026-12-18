@@ -285,7 +285,7 @@ export default {
                 : []),
             ]
           : []),
-        // Départ estimé : entre quels prix connus, et pourquoi ça s'améliore avec le temps
+        // Départ estimé : entre quels prix connus (le pourquoi est dans l'explication du graphique, « Comment lire »)
         ...periods.flatMap((days, i) =>
           estimated[i]
             ? [
@@ -297,7 +297,6 @@ export default {
               ]
             : [],
         ),
-        ...(estimated.some(Boolean) ? [t('subAssetPerformance.dailyHint')] : []),
         ...missing.map(([days, list]) => t('subAssetPerformance.missing', { period: daysLabel(days), names: list.join(', ') }, list.length)),
       ].join(' '),
     }

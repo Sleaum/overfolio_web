@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DataError, collectDropped } from '../src/lib/aggregate.js'
-import { buildSnapshot, customChange, dayBreakdown, dayChange, periodChanges } from '../src/lib/snapshot.js'
+import { buildSnapshot, customChange, dayBreakdown, dayChange, periodChanges, sinceYesterday } from '../src/lib/snapshot.js'
 import { cleanSince } from '../src/lib/snapshotSince.js'
 import { historyCleanTable, portfolioCleanTable } from './fixtures/index.js'
 
@@ -251,5 +251,17 @@ describe('détail des parts de l’anneau (infobulle)', () => {
     const { details } = buildSnapshot(portfolio, null, '2000-01-01', 'gross')
     const shown = details['Public equity'].groups.reduce((sum, group) => sum + group.positions.length, 0)
     expect(shown).toBe(42)
+  })
+})
+
+describe('sinceYesterday : libellé de la variation sur un jour', () => {
+  it('« Depuis hier » si le relevé gardé est celui de la veille des positions', () => {
+    expect(sinceYesterday({ since: '2026-12-17' }, '2026-12-18')).toBe(true)
+    expect(sinceYesterday({ since: '2026-12-31' }, '2027-01-01')).toBe(true)
+  })
+
+  it('sinon, après une synchronisation sautée', () => {
+    expect(sinceYesterday({ since: '2026-12-15' }, '2026-12-18')).toBe(false)
+    expect(sinceYesterday(null, '2026-12-18')).toBe(false)
   })
 })
