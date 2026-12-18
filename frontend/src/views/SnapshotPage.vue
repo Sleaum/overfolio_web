@@ -35,10 +35,10 @@
           <p class="mt-1 text-sm text-ink-2">{{ amountsLine }}</p>
         </div>
 
-        <!-- Anneau et montants par type, sur toute la largeur -->
-        <div class="grid items-center gap-8 p-4 sm:p-6" :class="{ 'md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]': showDonut }">
+        <!-- Anneau (la place qui reste) et montants par type (colonne étroite : libellé près de son montant) -->
+        <div class="grid items-center gap-8 p-4 sm:p-6" :class="{ 'md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]': showDonut }">
           <!-- Anneau masquable pour tous par le propriétaire (rubrique Visibility) : la liste reste -->
-          <BaseChart v-if="showDonut" :option="donut" :height="340" :label="donutSummary" />
+          <BaseChart v-if="showDonut" :option="donut" :height="420" :label="donutSummary" />
           <ul class="divide-y divide-line" :aria-label="t('snapshotPage.amountsByType')">
             <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">
               <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
