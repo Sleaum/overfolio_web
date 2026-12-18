@@ -69,6 +69,12 @@
           </ul>
         </div>
 
+        <!-- Tes crédits : leur total ici, le détail par prêt dans Flow (lib/charts/flowDebts.js) -->
+        <p v-if="wealthView === 'chart' && model.liabilities < 0" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="snapshot-credits">
+          {{ t('snapshotPage.creditsLine', { amount: formatAmount(-model.liabilities) }) }}
+          <router-link to="/charts/flow#carte-debts-by-asset" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.flow }}</router-link>
+        </p>
+
         <!-- Patrimoine financier et patrimoine d'usage (résidence, voiture…), sous-types d'usage au choix -->
         <UsageSplit v-if="wealthView === 'chart'" :portfolio="portfolio.data.value" :mode="model.mode" />
       </section>
@@ -135,18 +141,6 @@
       <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
       <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
-      <!-- Tes dettes (mode Brut) : par instrument, en positif -->
-      <section
-        v-if="model.debts.length"
-        aria-labelledby="titre-dettes"
-        class="mt-10 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6"
-      >
-        <h2 id="titre-dettes" class="text-h3 text-ink">{{ t('snapshotPage.yourDebts') }}</h2>
-        <p class="mt-1 tabular-nums text-ink-2">
-          {{ t('snapshotPage.debtsTotal', { amount: formatAmount(Math.abs(model.liabilities)) }) }}
-        </p>
-        <ShareBars class="mt-4 max-w-2xl" :items="model.debts" :color="DEBT_COLOR" :label="t('snapshotPage.yourDebts')" />
-      </section>
 
       <div class="mt-12 max-w-3xl space-y-1 border-t border-line pt-6 text-sm text-ink-2">
         <i18n-t keypath="snapshotPage.footer" tag="p" scope="global">
@@ -165,7 +159,6 @@ import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import PageState from '../components/PageState.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
-import ShareBars from '../components/charts/ShareBars.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { usePageModel } from '../composables/usePageModel.js'
@@ -179,7 +172,7 @@ import { monthBridge } from '../lib/monthBridge.js'
 import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'
 import { collectDropped } from '../lib/aggregate.js'
 import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
-import { NEGATIVE } from '../lib/palette.js'
+import { MENU_NAMES } from '../i18n/menu.js'
 import { donutOption } from '../lib/charts/assetDonut.js'
 import { formatAmount, formatDateLong } from '../lib/format.js'
 import { buildSnapshot, detailTable, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
@@ -198,7 +191,6 @@ const wealthView = ref('chart')
 const wealthTable = computed(() => (status.value === 'ready' ? detailTable(model.value) : { columns: [], rows: [], numeric: [] }))
 
 // Dettes : la couleur des baisses du site
-const DEBT_COLOR = NEGATIVE
 
 // history est facultative (point de départ des variations de l'année et du mois) : la page ne l'attend pas ;
 // inout aussi (versements et retraits du pont du mois), et budget (liquidités des alertes du mois).
