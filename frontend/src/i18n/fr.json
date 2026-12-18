@@ -289,19 +289,6 @@
         "Passe la souris sur un mois : l’infobulle classe les types d’actifs du plus gros au plus petit. Cliquer sur un nom de la légende masque ou affiche sa courbe."
       ]
     },
-    "variation": {
-      "change": "Variation",
-      "gap": "Écart",
-      "a11y": "Variation mensuelle du patrimoine entre {from} et {to}. Dernier mois : {last}.",
-      "average": "Moyenne mensuelle : {value}.",
-      "title": "Variation mensuelle",
-      "summary": "De combien ton patrimoine monte ou baisse, en %, d’un mois à l’autre.",
-      "source": "Table history, colonnes Date et Assets Master Currency, additionnées par date ; dernier relevé de chaque mois.",
-      "explain": [
-        "Chaque barre compare le total de ton patrimoine (brut ou net, selon le bouton du menu) à la fin d’un mois avec celui du mois précédent. Les barres bleues au-dessus du zéro sont des hausses, les barres rouges en dessous sont des baisses.",
-        "Cette variation mélange deux causes : ce que tu as versé ou retiré, et ce que le marché a fait. Pour les séparer, il faut l’onglet inout, qui n’est pas encore utilisé ici."
-      ]
-    },
     "inout": {
       "in": "Entrées",
       "out": "Sorties",
