@@ -6,10 +6,12 @@
 //   aussi avec l'euro/dollar) mais pas tes achats ni tes ventes ;
 // - point d'arrivée : tes positions actuelles (lignes tirées de portfolio par le serveur), à la date des positions ;
 //   sans elles (mois déjà relevé dans la feuille), le dernier relevé de history ;
-// - point de départ : le même jour, 1, 3 ou 12 mois plus tôt (23 novembre -> 23 octobre). history n'ayant en général
-//   qu'un relevé par mois, le prix de ce jour-là est estimé entre les deux relevés de la ligne qui l'encadrent, au
-//   prorata des jours (le relevé lui-même s'il tombe ce jour-là). Chaque ligne a ses propres dates : une ligne datée du
-//   3 septembre dans un relevé du 6 septembre n'empêche pas les autres d'être estimées ;
+// - point de départ : le même jour, 1, 3 ou 12 mois plus tôt (23 novembre -> 23 octobre). Prix connus d'une ligne : ses
+//   relevés de history (en général un par mois) et les prix que le serveur garde à chaque synchronisation de portfolio
+//   (`price_days` de la réponse, backend/wealth/daily.py : les 62 derniers jours). Le prix du jour de départ est celui
+//   de ce jour-là s'il est connu, sinon il est estimé entre les deux prix connus qui l'encadrent, au prorata des jours.
+//   Chaque ligne a ses propres dates : une ligne datée du 3 septembre dans un relevé du 6 septembre n'empêche pas les
+//   autres d'être estimées. Encadrement de plus de EXACT_GAP_DAYS jours : le départ est dit « estimé » (`estimated`) ;
 // - une ligne = même Instrument, même enveloppe et même courtier aux deux dates ;
 // - les liquidités, l'immobilier, les biens qui se déprécient et les objets (fiat, real estate, depreciating, exotic)
 //   n'ont pas de cours : ils sont écartés ;
@@ -33,6 +35,8 @@ export const NOT_QUOTED = new Set(['fiat', 'real estate', 'depreciating', 'exoti
 const lower = (text) => String(text ?? '').trim().toLowerCase()
 const DAY = 86_400_000
 const MAX_GAP_DAYS = 45 // relevés mensuels : au-delà, la ligne n'était pas détenue au point de départ
+// Prix encadrant le départ à 3 jours au plus (un week-end) : le départ compte comme connu, pas comme estimé
+export const EXACT_GAP_DAYS = 3
 
 /** "AAAA-MM-JJ" décalée de `months` mois en arrière, le même jour (ramené à la fin du mois : 31 mars -> 28 février). */
 export function monthsBefore(iso, months) {
@@ -50,6 +54,25 @@ export function monthsBefore(iso, months) {
  * current (prix d'arrivée = positions actuelles), estimated: { before, after } | null (relevés qui encadrent le départ) } ;
  * reference = '' si l'historique ne remonte pas assez loin.
  */
+/**
+ * Prix gardés chaque jour par le serveur (`price_days` de la réponse : { keys, days: [{ date, prices }] }), avant
+ * `latest` : Map ligne -> [[date, prix]]. Vide sans eux (feuilles de démo, premier jour).
+ */
+function dailyPrices(table, latest) {
+  const found = new Map()
+  const data = table?.price_days
+  if (!data?.keys || !Array.isArray(data.days)) return found
+  for (const day of data.days) {
+    if (!(day?.date < latest)) continue
+    day.prices.forEach((value, i) => {
+      if (!(value > 0)) return
+      const key = data.keys[i]
+      found.set(key, [...(found.get(key) ?? []), [day.date, value]])
+    })
+  }
+  return found
+}
+
 /** "AAAA-MM-JJ" décalée de `days` jours en arrière. */
 export function daysBefore(iso, days) {
   return new Date(isoToTimestamp(iso) - days * DAY).toISOString().slice(0, 10)
@@ -105,17 +128,23 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   if (!dates.some((iso) => iso <= reference)) return { ...empty, latest, current: useCurrent }
   const price = (entry) => entry.amount / entry.quantity
   const before = dates.filter((iso) => iso < latest)
+  const daily = dailyPrices(table, latest)
   const pairs = new Map() // relevés utilisés pour l'estimation -> nombre de lignes (pour la phrase sous le graphique)
   const priceAtReference = (key, now) => {
-    const series = [...before.filter((iso) => records.get(iso).has(key)).map((iso) => [iso, price(records.get(iso).get(key))]), [latest, price(now)]]
+    // Relevés de history de la ligne, puis prix gardés chaque jour (un relevé de history l'emporte le même jour)
+    const known = new Map(daily.get(key) ?? [])
+    for (const iso of before) if (records.get(iso).has(key)) known.set(iso, price(records.get(iso).get(key)))
+    const series = [...[...known].sort(([a], [b]) => (a < b ? -1 : 1)), [latest, price(now)]]
     const exact = series.find(([iso]) => iso === reference)
     if (exact) return exact[1]
     const previous = series.filter(([iso]) => iso < reference).pop()
     const next = series.find(([iso]) => iso > reference)
     // Pas encore détenu ce jour-là, ou dernier relevé de la ligne trop ancien (vendue puis rachetée)
     if (!previous || isoToTimestamp(reference) - isoToTimestamp(previous[0]) > MAX_GAP_DAYS * DAY) return null
-    const pair = `${previous[0]}|${next[0]}`
-    pairs.set(pair, (pairs.get(pair) ?? 0) + 1)
+    if (isoToTimestamp(next[0]) - isoToTimestamp(previous[0]) > EXACT_GAP_DAYS * DAY) {
+      const pair = `${previous[0]}|${next[0]}`
+      pairs.set(pair, (pairs.get(pair) ?? 0) + 1)
+    }
     const weight = (isoToTimestamp(reference) - isoToTimestamp(previous[0])) / (isoToTimestamp(next[0]) - isoToTimestamp(previous[0]))
     return previous[1] + (next[1] - previous[1]) * weight
   }

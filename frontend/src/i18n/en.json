@@ -429,7 +429,7 @@
       "type": "Type",
       "missing": "Not yet held on {date}, so no change to show: {names}. | Not yet held on {date}, so no change to show: {names}.",
       "current": "Prices on {date}: your current positions (portfolio tab).",
-      "estimated": "Prices on {date} estimated between your records of {before} and {after}, pro rata by day."
+      "estimated": "Prices on {date} estimated between the known prices of {before} and {after} (history records or prices kept at sync), pro rata by day."
     },
     "debts": {
       "title": "Your debts",
@@ -690,7 +690,7 @@
     "explain": [
       "One bar per period chosen above the chart, for each investment sub-type (Sub Asset column). ETFs are split by instrument: ETF msci world, ETF dbmfe…",
       "A sub-type’s change is the change in its value at constant quantities: today’s quantities, at the current price and at the start date’s price. Your purchases and sales therefore don’t count.",
-      "The current price comes from the portfolio tab. The start date’s price is estimated between the two history records around it, pro rata by day: over a short period, it is an estimate. Cash, real estate and goods without a market price are not counted."
+      "The current price comes from the portfolio tab. The starting price is the one Overfolio kept that day when syncing your sheet (last 62 days); otherwise it is estimated between the two known prices around it (history records, kept prices), pro rata to the days; if those two prices are far apart compared with the period, it is marked “(estimated)”. Cash, real estate and assets without a market price are not counted."
     ],
     "source": "history table with your current positions (portfolio tab), columns Date, Sub Asset, Instrument, Quantity, Assets Master Currency (and Account, Broker if present).",
     "range": "Prices on {date}, compared with {periods} earlier.",
@@ -699,8 +699,11 @@
     "noPrice": "no start price",
     "noCommon": "No investment with a price on {date} and a start price.",
     "a11y": "Price change by sub-type on {date}: {groups}.",
-    "note": "Current prices: your positions on {date} (portfolio tab); start prices estimated between your history records.",
-    "missing": "No start price over {period}, so not counted: {names}. | No start price over {period}, so not counted: {names}."
+    "note": "Current prices: your positions on {date} (portfolio tab).",
+    "missing": "No start price over {period}, so not counted: {names}. | No start price over {period}, so not counted: {names}.",
+    "estimatedName": "{period} (estimated)",
+    "estimatedNote": "{period}: no price kept that day, starting price estimated between {before} and {after} (average over the interval, not the actual change).",
+    "dailyHint": "Overfolio keeps each holding’s price every time your sheet syncs: short periods become exact as days go by."
   },
   "chartPage": {
     "breadcrumb": "Breadcrumb",

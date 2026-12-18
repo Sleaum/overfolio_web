@@ -2,14 +2,17 @@
 // en jours (lib/performanceWindows.js : 30, 90 et 365 par défaut).
 //
 // - Même calcul que Volatility (priceChanges de volatility.js) : prix actuels (positions de portfolio, à leur date)
-//   comparés à ceux du même placement N jours plus tôt, estimés entre ses deux relevés de history qui encadrent ce jour ;
-//   les placements sans cours (liquidités, immobilier, biens, objets) sont écartés.
+//   comparés à ceux du même placement N jours plus tôt : le prix gardé ce jour-là par le serveur à la synchronisation
+//   (backend/wealth/daily.py), sinon une estimation entre les deux prix connus qui encadrent ce jour (relevés de history,
+//   prix gardés). Une période dont le départ est estimé entre deux prix distants de plus de la moitié de la période
+//   porte « (estimé) » dans la légende, et la note dit entre quels jours ; les placements sans cours (liquidités, immobilier, biens, objets) sont écartés.
 // - Regroupement par « Sub Asset » ; les ETF sont séparés par instrument (ETF msci world, ETF dbmfe…).
 // - Variation d'un groupe = variation de sa valeur à quantités constantes (celles d'aujourd'hui) :
 //   somme des montants actuels ÷ somme des montants au prix de départ − 1. Les achats et ventes ne comptent pas.
 // - Un placement sans prix de départ (acheté depuis) ne compte pas pour cette période ; il est nommé dans la note.
 
 import { DataError } from '../aggregate.js'
+import { isoToTimestamp } from '../dates.js'
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisPercent, capitalize, formatAmount, formatDateLong } from '../format.js'
 import { blues, reds } from '../palette.js'
@@ -19,6 +22,9 @@ import { performanceDays, performanceWindows } from '../performanceWindows.js'
 import { t, tList } from '../../i18n/index.js'
 
 const lower = (text) => String(text ?? '').trim().toLowerCase()
+
+/** Jours entre les deux prix connus qui encadrent un départ estimé. */
+const gapDays = (pair) => Math.round((isoToTimestamp(pair.after) - isoToTimestamp(pair.before)) / 86_400_000)
 
 /** Durée lisible : « 1 jour », « 30 jours ». */
 export const daysLabel = (days) => t('subAssetPerformance.days', { count: days }, days)
@@ -32,15 +38,21 @@ function groupOf(line) {
 
 /**
  * Variation par groupe et par période : { latest, groups: [{ key, label, amount, changes: [pct | null] }],
- * missing: [[période, noms]] }. Groupes rangés du plus gros montant actuel au plus petit.
+ * missing: [[période, noms]], estimated: [{ before, after } | null] (une entrée par période : prix connus qui encadrent
+ * un départ estimé) }. Groupes rangés du plus gros montant actuel au plus petit.
  */
 export function performanceByGroup(table, periods) {
   const groups = new Map()
   const missing = []
+  const estimated = []
   let latest = ''
   periods.forEach((days, index) => {
     const result = priceChanges(table, null, (end) => daysBefore(end, days))
     latest = result.latest || latest
+    // « Estimé » seulement si les prix connus qui encadrent le départ sont loin l'un de l'autre par rapport à la
+    // période : sur 365 jours, un mois d'écart entre deux relevés ne change presque rien ; sur 1 jour, tout
+    const pair = result.lines.length ? result.estimated : null
+    estimated.push(pair && gapDays(pair) * 2 > days ? pair : null)
     if (result.missing.length) missing.push([days, result.missing])
     for (const line of result.lines) {
       const { key, label } = groupOf(line)
@@ -58,13 +70,17 @@ export function performanceByGroup(table, periods) {
     return { key: group.key, label: group.label, amount, changes }
   })
   list.sort((a, b) => b.amount - a.amount)
-  return { latest, groups: list, missing }
+  return { latest, groups: list, missing, estimated }
 }
 
-export function performanceOption(groups, periods) {
+/** Nom d'une période dans la légende : « 1 jour », ou « 1 jour (estimé) » si son départ est estimé. */
+export const periodName = (days, estimate) =>
+  estimate ? t('subAssetPerformance.estimatedName', { period: daysLabel(days) }) : daysLabel(days)
+
+export function performanceOption(groups, periods, estimated = []) {
   const up = blues(periods.length)
   const down = reds(periods.length)
-  const names = periods.map(daysLabel)
+  const names = periods.map((days, i) => periodName(days, estimated[i]))
   return {
     ...baseOption(),
     grid: { left: 4, right: 8, top: 40, bottom: 8, containLabel: true },
@@ -124,21 +140,22 @@ export default {
 
   build(table) {
     const periods = performanceDays.value
-    const { latest, groups, missing } = performanceByGroup(table, periods)
+    const { latest, groups, missing, estimated } = performanceByGroup(table, periods)
     if (!latest) return { empty: t('charts.envelopes.noRecord') }
     if (!groups.length) {
       throw new DataError(t('subAssetPerformance.noCommon', { date: formatDateLong(latest) }))
     }
-    const names = periods.map(daysLabel)
+    const names = periods.map((days, i) => periodName(days, estimated[i]))
+    const ranges = periods.map(daysLabel)
     return {
-      subtitle: t('subAssetPerformance.range', { date: formatDateLong(latest), periods: names.join(', ') }),
+      subtitle: t('subAssetPerformance.range', { date: formatDateLong(latest), periods: ranges.join(', ') }),
       summary: t('subAssetPerformance.a11y', {
         date: formatDateLong(latest),
         groups: groups
           .map((group) => `${group.label} ${group.changes.map((pct, i) => `${names[i]} ${pct === null ? '–' : signedPercent(pct)}`).join(', ')}`)
           .join(' ; '),
       }),
-      option: performanceOption(groups, periods),
+      option: performanceOption(groups, periods, estimated),
       height: 380,
       table: {
         columns: [t('subAssetPerformance.group'), t('chart.amount'), ...names],
@@ -151,6 +168,19 @@ export default {
       },
       note: [
         t('subAssetPerformance.note', { date: formatDateLong(latest) }),
+        // Départ estimé : entre quels prix connus, et pourquoi ça s'améliore avec le temps
+        ...periods.flatMap((days, i) =>
+          estimated[i]
+            ? [
+                t('subAssetPerformance.estimatedNote', {
+                  period: daysLabel(days),
+                  before: formatDateLong(estimated[i].before),
+                  after: formatDateLong(estimated[i].after),
+                }),
+              ]
+            : [],
+        ),
+        ...(estimated.some(Boolean) ? [t('subAssetPerformance.dailyHint')] : []),
         ...missing.map(([days, list]) => t('subAssetPerformance.missing', { period: daysLabel(days), names: list.join(', ') }, list.length)),
       ].join(' '),
     }

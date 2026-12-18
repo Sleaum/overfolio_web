@@ -15,7 +15,7 @@ from googlesheet.schema import normalize_rows
 from profiles.services import current_profile
 
 from .currencies import HISTORY_TABLE, merged_rows
-from .daily import previous_day
+from .daily import previous_day, price_days
 from .projection import projected_rows
 
 
@@ -94,6 +94,9 @@ def table_response(request, owner, name):
             # portfolio : total du jour gardé le plus récent avant cette synchronisation (variation « 24h » de Snapshot) :
             # {date, assets, liabilities} dans la devise d'affichage, sinon null
             "previous_day": previous_day(table, display),
+            # history avec ?projection=1 : prix gardés de chaque ligne, jour par jour (daily.py), pour les variations
+            # sur quelques jours : {keys, days: [{date, prices}]} dans la devise d'affichage, sinon null
+            "price_days": price_days(table, display) if request.GET.get("projection") == "1" else None,
             **clean,
         }
     )
