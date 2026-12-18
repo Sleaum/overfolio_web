@@ -1597,6 +1597,8 @@ La classe `dark` sur `<html>` décide de tout : les composants n'utilisent que d
 
 Chaque graphique a sa propre page `/charts/<nom>` : Budget et ceux de Flow, Envelopes et Volatility (un par période choisie ; l'adresse d'une autre période, `volatility-6-months`, s'ouvre aussi). Chacun est un fichier de `frontend/src/lib/charts/`. Il cherche les colonnes sous leur nom canonique (`Envelope`, `Sub Asset`…), celui que leur donne le serveur ; les autres noms acceptés sont dans `googlesheet/schema.py` (voir « Colonnes reconnues »).
 
+**Notes d'une page de plusieurs graphiques** (Flow, Envelopes, Volatility ; `components/charts/ChartGroup.vue`) : la nature des montants (« Montants nets… »), le mois recopié de `portfolio` (« Dernier point… »), la conversion des montants et la date de synchronisation de chaque table sont écrits **une seule fois**, au-dessus des cartes (`sharedNotes` de `lib/amounts.js`, `buildChart(…, { shared: true })`). Chaque carte ne garde que sa propre note (groupes écartés, « Tes dettes » en valeur positive…). Sur la page d'un graphique seul (`/charts/<nom>`) et sur Snapshot (un seul graphique), la carte garde tout.
+
 | `<nom>` dans l'adresse | Table | Colonnes lues |
 |---|---|---|
 | `budget` | `budget` | `Source`, `Destination`, `Valeur`. Lignes supérieures à 0, doublons additionnés |
@@ -2163,6 +2165,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `memberPages.test.js` | `App.vue`, routeur, rubrique GoogleSheet | **Contrat des droits** : le site entier est monté (happy-dom, `@vue/test-utils`) avec un compte membre et un faux serveur ; GoogleSheet (Connection, Tutorial, Demo) et `/abonnement` s'ouvrent sans renvoi, et chaque requête est une route « member » de `backend/core/member_routes.json`. Sauté dans l'image Docker du frontend (fichier hors contexte) |
 | `language.test.js` | `lib/language.js` | Langue du profil d'un compte connecté appliquée, vide = langue du navigateur, profil du site ignoré pour un visiteur, langue inconnue refusée |
 | `formatChange.test.js` | `lib/format.js` | Écriture des variations : une décimale, deux sous 1 %, signe moins, zéro sans signe, écart en montant masqué par Privacy |
+| `notesPage.test.js` | `lib/amounts.js` | Notes d'une page de plusieurs graphiques : écrites une fois par la page, la carte garde les siennes (dettes) |
 | `privacy.test.js` | `lib/privacy.js`, `lib/format.js` | Bouton Privacy : montants et axes masqués (symbole gardé, signe retiré, zéro visible), pourcentages et données fictives intacts, retour aux montants ; profil d'un compte connecté suivi, pas celui du site pour un visiteur |
 | `triangle.test.js` | `lib/charts/triangle.js` | Familles dans le triangle (parts qui font 1), rangement des lignes (PER, SCPI, obligations court et long terme, or, véhicules écartés), barycentre pondéré par les montants, brut et net (dettes déduites par famille, famille négative écartée), aucun montant dans le modèle |
 | `snapshot.test.js` | `lib/snapshot.js`, `lib/snapshotSince.js` | Page Snapshot en brut et en net : totaux, parts, dettes, détail par type, variations sur l'année, le mois, 24 h (et son détail : prix des placements cotés, le reste) et depuis une date choisie (pourcentage et montant), `history` absente, dates acceptées |

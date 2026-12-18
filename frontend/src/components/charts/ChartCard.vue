@@ -64,7 +64,7 @@
     </div>
 
     <footer class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-sm sm:px-6">
-      <span class="flex flex-col gap-y-1"><TableSyncLabel :table="spec.table" :data="data" /></span>
+      <span class="flex flex-col gap-y-1"><TableSyncLabel v-if="!shared" :table="spec.table" :data="data" /></span>
       <router-link
         :to="{ name: 'ChartPage', params: { slug: spec.slug } }"
         class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover"
@@ -94,6 +94,7 @@ const props = defineProps({
   data: { type: Object, default: null }, // table de l'API, null tant qu'elle n'est pas chargée
   error: { type: Object, default: null }, // { message, status }
   reload: { type: Function, default: () => {} },
+  shared: { type: Boolean, default: false }, // page de plusieurs graphiques : notes communes et synchronisation écrites par la page
 })
 
 const VIEWS = [
@@ -109,7 +110,7 @@ const table = { data: toRef(props, 'data'), error: toRef(props, 'error'), reload
 const { status, model, error, missingTable } = usePageModel({
   required: [{ name: 'chart', table }],
   failedKey: 'chartUi.buildFailed',
-  build: ({ chart }) => buildChart(props.spec, chart),
+  build: ({ chart }) => buildChart(props.spec, chart, {}, { shared: props.shared }),
 })
 const subtitle = computed(() => model.value?.subtitle || props.spec.summary)
 </script>

@@ -133,16 +133,36 @@ export function droppedNote(names) {
 /**
  * Construit un graphique avec les montants du mode choisi (si la spécification suit le bouton) et ajoute à sa note
  * la nature des montants et les groupes écartés. Utilisé par ChartView (page d'un graphique) et ChartCard (pages groupées).
+ * `shared` (page de plusieurs graphiques, ChartGroup.vue) : la nature des montants, le mois recopié et la conversion
+ * sont écrits une fois pour la page (sharedNotes) ; la carte ne garde que ce qui lui est propre (dettes, groupes
+ * écartés, sa propre note).
  */
-export function buildChart(spec, table, values = {}) {
+export function buildChart(spec, table, values = {}, { shared = false } = {}) {
   const mode = modeOf(spec)
   const [model, dropped] = collectDropped(() => spec.build(mode ? amountTable(table, mode) : table, values))
   if (!model || model.problem || model.empty) return model
-  const notes = mode ? [amountNote(mode), droppedNote(dropped)] : []
+  const ownMode = mode && !(shared && mode !== 'debt') // « Tes dettes » garde sa phrase : elle diffère de la page
+  const notes = mode ? [ownMode ? amountNote(mode) : '', droppedNote(dropped)] : []
   // projection: 'positions' (Volatility) : le graphique dit lui-même ce qu'il fait des positions actuelles
-  const projected = spec.projection === true ? projectionNote(table) : ''
-  const note = [...notes, projected, conversionNote(table), model.note].filter(Boolean).join(' ')
+  const projected = spec.projection === true && !shared ? projectionNote(table) : ''
+  const note = [...notes, projected, shared ? '' : conversionNote(table), model.note].filter(Boolean).join(' ')
   return note === (model.note ?? '') ? model : { ...model, note }
+}
+
+/**
+ * Notes communes à une page de plusieurs graphiques (ChartGroup.vue), écrites une seule fois : nature des montants
+ * (si un graphique suit le bouton Brut / Net), mois recopié de portfolio, conversion des montants.
+ * `cards` : [{ spec, data }] des graphiques affichés. Renvoie des phrases sans doublon.
+ */
+export function sharedNotes(cards) {
+  const notes = []
+  if (cards.some(({ spec }) => spec.amounts === true)) notes.push(amountNote(amountMode.value))
+  for (const { spec, data } of cards) {
+    if (!data) continue
+    if (spec.projection === true) notes.push(projectionNote(data))
+    notes.push(conversionNote(data))
+  }
+  return [...new Set(notes.filter(Boolean))]
 }
 
 /**
