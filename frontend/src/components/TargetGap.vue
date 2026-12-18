@@ -73,7 +73,7 @@ import { useI18n } from 'vue-i18n'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { amountMode } from '../lib/amounts.js'
 import { formatAmount, formatAmountChange, formatDecimal, percent } from '../lib/format.js'
-import { modelTarget } from '../lib/modelTarget.js'
+import { targetView } from '../lib/modelTarget.js'
 import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 import { TOLERANCE, categoryColors, categoryLabel, currentAmounts, formatPoints, gapToday, targetSum } from '../lib/target.js'
 
@@ -83,7 +83,8 @@ const props = defineProps({
   portfolio: { type: Object, required: true }, // table portfolio, déjà lue par la page
 })
 
-const target = computed(() => modelTarget.value)
+// Année de ton objectif (lib/goal.js), comme Target
+const target = computed(() => targetView.value)
 const basis = computed(() => target.value.basis)
 const shares = computed(() => target.value[basis.value] ?? {})
 const sum = computed(() => Math.round(targetSum(shares.value) * 100) / 100)

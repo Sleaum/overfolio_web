@@ -76,6 +76,24 @@ export function proposedGoal({ goal = {}, currency = 'EUR', historyGoal = null, 
   }
 }
 
+/**
+ * Change une partie de ton objectif (`patch` : amount, date, monthly, rate), par exemple depuis Models > Target.
+ * Un montant ou un versement donné dans une autre devise que celle de l'objectif remplace la devise, et l'autre
+ * montant, gardé dans l'ancienne devise, est retiré (pas de mélange de devises).
+ */
+export function updateGoal(patch, currency) {
+  const current = { ...profileGoal.value }
+  const money = 'amount' in patch || 'monthly' in patch
+  if (money && current.currency && current.currency !== currency) {
+    if (!('amount' in patch)) delete current.amount
+    if (!('monthly' in patch)) delete current.monthly
+  }
+  const next = { ...current, ...patch }
+  if (money) next.currency = currency
+  for (const key of Object.keys(next)) if (next[key] === null) delete next[key]
+  return goalSetting.set(next)
+}
+
 /** Garde `values` ({ amount, date, monthly } dans la devise `currency`) comme ton objectif ; le rendement reste. */
 export const saveGoal = ({ amount, date, monthly }, currency) =>
   goalSetting.set({ ...profileGoal.value, amount: Number(amount) || 0, date, monthly: Number(monthly) || 0, currency })

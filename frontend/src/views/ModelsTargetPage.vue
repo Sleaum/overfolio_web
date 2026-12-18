@@ -98,6 +98,10 @@
       <div class="border-b border-line px-4 py-4 sm:px-6">
         <h2 id="titre-cible" class="text-h3 text-ink">{{ t('targetPage.settings.title') }}</h2>
         <p class="mt-1 text-sm text-ink-2">{{ t('targetPage.settings.lead') }}</p>
+        <!-- Année, versement et rendement : ceux de ton objectif (lib/goal.js), partagés avec Simulation -->
+        <p class="mt-1 text-sm text-ink-3" data-testid="target-goal-shared">
+          {{ fromGoal.year || fromGoal.monthly || fromGoal.rate ? t('targetPage.settings.goalShared') : t('targetPage.settings.goalNew') }}
+        </p>
       </div>
 
       <!-- A. Projection : année visée, versement mensuel, intérêt composé moyen ; à droite le montant visé et son
@@ -400,7 +404,7 @@ import { targetGrowthOption } from '../lib/charts/targetGrowth.js'
 import { targetPieOption } from '../lib/charts/targetPie.js'
 import { currencyLabel, formatAmount, formatDecimal } from '../lib/format.js'
 import { MODELS } from '../lib/models.js'
-import { clearTarget, modelTarget, targetError, updateTarget } from '../lib/modelTarget.js'
+import { clearTarget, fromGoal, targetError, targetView, updateTarget } from '../lib/modelTarget.js'
 import { CONTEXT, NEGATIVE, chartInk } from '../lib/palette.js'
 import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
@@ -418,7 +422,8 @@ const thisYear = new Date().getFullYear()
 const portfolio = useTable('portfolio')
 const inout = useTable('inout') // facultative : versement mensuel proposé
 
-const target = computed(() => modelTarget.value)
+// Cible du profil, avec l'année, le versement et le rendement de ton objectif (partagé avec Simulation)
+const target = computed(() => targetView.value)
 const basis = computed(() => target.value.basis)
 const shares = computed(() => target.value[basis.value] ?? {})
 const sum = computed(() => Math.round(targetSum(shares.value) * 100) / 100)
