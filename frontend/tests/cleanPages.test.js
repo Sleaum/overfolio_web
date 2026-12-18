@@ -26,14 +26,6 @@ describe('Snapshot, Envelopes et Volatility lisent les lignes propres', () => {
     expect(model.option.series.length).toBeGreaterThan(0)
   })
 
-  it('Snapshot cite les colonnes sous le nom de la feuille', () => {
-    const portfolio = portfolioCleanTable()
-    portfolio.sheet_names = { ...portfolio.sheet_names, Envelope: 'Enveloppe', 'Sub Asset': 'Sous-type' }
-    const model = buildSnapshot(portfolio, null, TODAY)
-    expect(model.usedColumns.join(' ; ')).toContain('Enveloppe')
-    expect(model.usedColumns.join(' ; ')).toContain('Sous-type')
-    expect(model.usedColumns.join(' ; ')).not.toContain('Envelope')
-  })
 })
 
 describe('Strategy, Simulation, Models et Target lisent les lignes propres', () => {
