@@ -59,10 +59,14 @@ class PortfolioDayTests(SignedInTestCase):
         self.sync()
         PortfolioDay.objects.all().delete()
         self.assertIsNone(self.previous())  # premier jour : rien à comparer
-        PortfolioDay.objects.create(user=self.user, day=NOV_20, assets=30000, liabilities=-3750, currency="THB", source="id-site")
+        PortfolioDay.objects.create(
+            user=self.user, day=NOV_20, assets=30000, liabilities=-3750, currency="THB", source="id-site", prices={"or|cto|": 3750}
+        )
         PortfolioDay.objects.create(user=self.user, day=NOV_20 - datetime.timedelta(days=1), assets=1, currency="THB", source="id-site")
-        self.assertEqual(self.previous(), {"date": "2026-11-20", "assets": 800, "liabilities": -100})
-        self.assertEqual(self.previous("THB"), {"date": "2026-11-20", "assets": 30000, "liabilities": -3750})
+        self.assertEqual(self.previous(), {"date": "2026-11-20", "assets": 800, "liabilities": -100, "prices": {"or|cto|": 100}})
+        self.assertEqual(
+            self.previous("THB"), {"date": "2026-11-20", "assets": 30000, "liabilities": -3750, "prices": {"or|cto|": 3750}}
+        )
         self.assertEqual(self.previous("USD")["assets"], 928)
 
     def test_same_day_other_document_and_other_owner_are_ignored(self):

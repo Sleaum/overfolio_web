@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DataError, collectDropped } from '../src/lib/aggregate.js'
-import { buildSnapshot, customChange, dayChange, periodChanges } from '../src/lib/snapshot.js'
+import { buildSnapshot, customChange, dayBreakdown, dayChange, periodChanges } from '../src/lib/snapshot.js'
 import { cleanSince } from '../src/lib/snapshotSince.js'
 import { historyCleanTable, portfolioCleanTable } from './fixtures/index.js'
 
@@ -103,7 +103,7 @@ describe('buildSnapshot sans history', () => {
   it('sans previous_day, la variation sur 24 h est vide aussi', () => {
     const portfolio = portfolioCleanTable()
     portfolio.previous_day = null
-    expect(buildSnapshot(portfolio, null).changes).toEqual({ year: null, month: null, day: null, custom: null })
+    expect(buildSnapshot(portfolio, null).changes).toEqual({ year: null, month: null, day: null, dayDetail: null, custom: null })
   })
 })
 
@@ -197,5 +197,35 @@ describe('cleanSince : date gardée pour « Depuis une date »', () => {
     expect(cleanSince(null)).toBe('')
     expect(cleanSince('')).toBe('')
     for (const raw of ['2026-02-30', '01/03/2026', '1800-01-01', 20260301]) expect(cleanSince(raw)).toBeNull()
+  })
+})
+
+describe('dayBreakdown : détail du 24 h', () => {
+  const COLUMNS = ['Date', 'Asset', 'Instrument', 'Envelope', 'Quantity', 'Assets Master Currency']
+  const portfolio = {
+    columns: COLUMNS,
+    rows: [
+      { Date: '2026-12-18', Asset: 'public equity', Instrument: 'Apple', Envelope: 'CTO', Quantity: 10, 'Assets Master Currency': 2100 },
+      { Date: '2026-12-18', Asset: 'public equity', Instrument: 'Apple', Envelope: 'CTO', Quantity: 5, 'Assets Master Currency': 1050 },
+      { Date: '2026-12-18', Asset: 'crypto', Instrument: 'Bitcoin', Envelope: '', Quantity: 0.1, 'Assets Master Currency': 9000 },
+      { Date: '2026-12-18', Asset: 'fiat', Instrument: 'Compte courant', Envelope: '', Quantity: 1, 'Assets Master Currency': 4000 },
+      { Date: '2026-12-18', Asset: 'public equity', Instrument: 'Tesla', Envelope: 'CTO', Quantity: 2, 'Assets Master Currency': 800 },
+    ],
+  }
+  // La veille : Apple 200, Bitcoin 92 000, compte courant 6 000 (écarté : pas de cours), Tesla pas encore détenu
+  const previous = { date: '2026-12-17', assets: 0, liabilities: 0, prices: { 'apple|cto|': 200, 'bitcoin||': 92000, 'compte courant||': 6000 } }
+
+  it('sépare la part des prix des placements cotés et le reste', () => {
+    const detail = dayBreakdown(portfolio, previous, { amount: -1500 })
+    // Apple : 15 × (210 − 200) = +150 ; Bitcoin : 0,1 × (90 000 − 92 000) = −200
+    expect(detail.prices).toBeCloseTo(-50, 6)
+    expect(detail.rest).toBeCloseTo(-1450, 6)
+    expect(detail.lines).toBe(2)
+  })
+
+  it('renvoie null sans 24 h ou sans prix de la veille', () => {
+    expect(dayBreakdown(portfolio, previous, null)).toBeNull()
+    expect(dayBreakdown(portfolio, { ...previous, prices: {} }, { amount: 1 })).toBeNull()
+    expect(dayBreakdown(portfolio, { ...previous, prices: { 'tesla|pea|': 1 } }, { amount: 1 })).toBeNull()
   })
 })

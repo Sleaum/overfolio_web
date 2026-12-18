@@ -79,6 +79,13 @@
             <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
             <dd v-if="kpi.amount" class="text-sm font-semibold tabular-nums text-ink-2">{{ kpi.amount }}</dd>
             <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
+            <!-- 24 h : d'où vient la variation (prix des placements cotés, le reste) -->
+            <dd v-if="kpi.details?.length" class="mt-2 space-y-1 border-t border-line pt-2 text-xs text-ink-2">
+              <p v-for="line in kpi.details" :key="line.label" class="flex items-baseline justify-between gap-2">
+                <span>{{ line.label }}</span>
+                <span class="shrink-0 whitespace-nowrap font-semibold tabular-nums text-ink">{{ line.amount }}</span>
+              </p>
+            </dd>
           </div>
         </dl>
         <p v-if="snapshotSinceSetting.error.value" class="px-4 pb-4 text-sm text-danger sm:px-6" role="alert">
@@ -308,6 +315,12 @@ const kpis = computed(() => {
       label: t('snapshotPage.last24h'),
       ...figures(m.changes.day),
       hint: m.changes.day ? since(m.changes.day) : t('snapshotPage.noPreviousDay'),
+      details: m.changes.dayDetail
+        ? [
+            { label: t('snapshotPage.dayPrices'), amount: signedAmount(m.changes.dayDetail.prices) },
+            { label: t('snapshotPage.dayRest'), amount: signedAmount(m.changes.dayDetail.rest) },
+          ]
+        : [],
     },
     {
       key: 'custom',

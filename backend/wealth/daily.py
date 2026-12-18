@@ -3,8 +3,8 @@ Total de portfolio gardé chaque jour (modèle PortfolioDay), pour la variation 
 
 - record_portfolio_day : après une synchronisation qui a enregistré portfolio (signals.py), garde son total du
   jour (le dernier de la journée remplace le précédent).
-- previous_day : le relevé du jour le plus récent avant celui de la dernière synchronisation de portfolio, converti
-  dans la devise d'affichage au taux de son jour ; envoyé avec GET /api/data/portfolio/ (champ `previous_day`).
+- previous_day : le relevé du jour le plus récent avant celui de la dernière synchronisation de portfolio (total et
+  prix de chaque ligne), converti dans la devise d'affichage au taux de son jour ; envoyé avec GET /api/data/portfolio/ (champ `previous_day`).
 - price_days : le prix de chaque ligne de portfolio, jour par jour, sur les PRICE_DAYS derniers jours, dans la devise
   d'affichage ; envoyé avec GET /api/data/history/?projection=1 (champ `price_days`). Les variations sur quelques jours
   (Snapshot « Variation par sous-type », Volatility : lib/charts/volatility.js) partent de ces prix gardés
@@ -89,8 +89,8 @@ def record_portfolio_day(owner=None, day: Optional[datetime.date] = None) -> Opt
 
 def previous_day(table: SheetTable, display: str = "EUR") -> Optional[dict]:
     """
-    {date, assets, liabilities} du dernier jour gardé avant celui de la synchronisation de portfolio, dans la devise
-    `display` ; None s'il n'y en a pas (le premier jour) ou s'il manque le taux de change de ce jour-là.
+    {date, assets, liabilities, prices} du dernier jour gardé avant celui de la synchronisation de portfolio, dans la
+    devise `display` (prices : {ligne: prix unitaire}, vide pour un relevé d'avant les prix gardés) ; None s'il n'y en a pas (le premier jour) ou s'il manque le taux de change de ce jour-là.
     """
     if table.name != PORTFOLIO_TABLE or table.synced_at is None:
         return None
@@ -114,6 +114,8 @@ def previous_day(table: SheetTable, display: str = "EUR") -> Optional[dict]:
         "date": record.day.isoformat(),
         "assets": _round(record.assets * factor),
         "liabilities": _round(record.liabilities * factor),
+        # Prix de chaque ligne ce jour-là (détail du 24 h de Snapshot : part due aux prix des placements cotés)
+        "prices": {key: round(price * factor, 6) for key, price in (record.prices or {}).items()},
     }
 
 

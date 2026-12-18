@@ -9,6 +9,7 @@ import { findColumn, latestDate, requireColumns, rowsOf, splitBy, toLabel } from
 import { amountTable, amountTotals } from './amounts.js'
 import { assetParts } from './charts/assetDonut.js'
 import { splitGoals } from './charts/flowTrend.js'
+import { NOT_QUOTED } from './charts/volatility.js'
 import { capitalize, formatAmount, percent, percentPrecise } from './format.js'
 import { ASSET_ORDER, CONTEXT, assignAssetColors } from './palette.js'
 import { t } from '../i18n/index.js'
@@ -104,6 +105,50 @@ export function dayChange(previous, mode, currentTotal) {
   return changeSince(base, previous.date, currentTotal)
 }
 
+/**
+ * Détail de la variation sur 24 h (`day` : { amount }) : part due aux prix des placements cotés, et le reste.
+ * Prix d'une ligne la veille : `previous.prices` (prix gardés par le serveur à la synchronisation, déjà dans la devise
+ * d'affichage, change compris) ; ligne = « instrument|enveloppe|courtier » en minuscules, comme côté serveur. Part des
+ * prix = somme, sur les lignes cotées (hors liquidités, immobilier, biens qui se déprécient, objets : NOT_QUOTED) qui
+ * avaient un prix la veille, de quantité d'aujourd'hui × (prix d'aujourd'hui − prix de la veille) : la même mesure que
+ * « Variation par sous-type », à quantités constantes. Le reste : liquidités, immobilier, dettes, achats et ventes,
+ * placements nouveaux. Renvoie { prices, rest, lines } ou null (pas de 24 h, ou relevé de la veille sans prix).
+ */
+export function dayBreakdown(portfolio, previous, day) {
+  const prices = previous?.prices
+  if (!day || !prices || !Object.keys(prices).length) return null
+  const instrument = findColumn(portfolio.columns, ['Instrument'])
+  const quantity = findColumn(portfolio.columns, ['Quantity'])
+  const value = findColumn(portfolio.columns, ['Assets Master Currency'])
+  if (!instrument || !quantity || !value) return null
+  const asset = findColumn(portfolio.columns, ['Asset'])
+  const envelope = findColumn(portfolio.columns, ['Envelope'])
+  const broker = findColumn(portfolio.columns, ['Broker'])
+  const lower = (text) => String(text ?? '').trim().toLowerCase()
+  // Lignes identiques (achats successifs) additionnées, comme line_prices côté serveur
+  const lines = new Map()
+  for (const row of rowsOf(portfolio)) {
+    const amount = Number(row[value])
+    const units = Number(row[quantity])
+    if (!lower(row[instrument]) || !(amount > 0) || !(units > 0)) continue
+    if (asset && NOT_QUOTED.has(lower(row[asset]))) continue
+    const key = [row[instrument], envelope ? row[envelope] : '', broker ? row[broker] : ''].map(lower).join('|')
+    const line = lines.get(key) ?? { amount: 0, units: 0 }
+    line.amount += amount
+    line.units += units
+    lines.set(key, line)
+  }
+  let effect = 0
+  let count = 0
+  for (const [key, line] of lines) {
+    if (!(prices[key] > 0)) continue // placement nouveau : dans le reste
+    effect += line.amount - line.units * prices[key]
+    count += 1
+  }
+  if (!count) return null
+  return { prices: effect, rest: day.amount - effect, lines: count }
+}
+
 /** Montants d'un découpage : les 6 plus gros, le reste en « Autres », avec la part de chacun dans `total`. */
 function topItems(rows, column, valueColumn, total) {
   const { entries } = splitBy(rows, column, valueColumn)
@@ -148,6 +193,7 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
   const asOf = (dateColumn && latestDate(rows, dateColumn)) || today
 
   const current = mode === 'net' ? net : gross // point d'arrivée des variations
+  const day = dayChange(portfolio.previous_day, mode, current)
 
   // Anneau des types d'actifs (mêmes couleurs que partout sur le site)
   const parts = assetParts(entries, total)
@@ -203,7 +249,8 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
     })),
     changes: {
       ...(history ? periodChanges(amountTable(history, mode), asOf, current) : { year: null, month: null }),
-      day: dayChange(portfolio.previous_day, mode, current),
+      day,
+      dayDetail: dayBreakdown(portfolio, portfolio.previous_day, day), // détail du 24 h : prix des placements cotés et le reste
       custom: history ? customChange(amountTable(history, mode), asOf, current, since) : null,
     },
     types,
