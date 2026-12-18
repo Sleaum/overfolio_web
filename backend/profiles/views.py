@@ -28,6 +28,7 @@ def _serialize(profile):
         "model_target": profile.model_target or {},
         "usage_subtypes": profile.usage_subtypes,
         "goal": profile.goal or {},
+        "annual_notes": profile.annual_notes or {},
         "privacy": profile.privacy,
         "language": profile.language or "",
         "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
@@ -136,6 +137,27 @@ def _clean_goal(value):
     return goal
 
 
+# Notes de Annual review : au plus 100 années, 5 000 caractères par note
+NOTES_YEARS = (1900, 2200)
+MAX_NOTES = 100
+MAX_NOTE_LENGTH = 5000
+
+
+def _clean_annual_notes(value):
+    """Notes reçues -> {"2025": "texte"} (notes vides retirées), ou None si elles ne sont pas valables."""
+    if not isinstance(value, dict) or len(value) > MAX_NOTES:
+        return None
+    notes = {}
+    for year, text in value.items():
+        if not isinstance(year, str) or not re.fullmatch(r"\d{4}", year) or not NOTES_YEARS[0] <= int(year) <= NOTES_YEARS[1]:
+            return None
+        if not isinstance(text, str) or len(text) > MAX_NOTE_LENGTH:
+            return None
+        if text.strip():
+            notes[year] = text
+    return notes
+
+
 # Cible de Models > Target : années possibles, nombre de lignes au plus par répartition
 TARGET_YEARS = (2000, 2200)
 TARGET_BASES = {"types", "classes"}
@@ -228,6 +250,8 @@ def profile_detail(request):
       {"usage_subtypes": ["Residence"]}   sous-types de patrimoine d'usage (Snapshot, Target ; [] = aucun ;
                                           null = liste par défaut du site) ;
       {"goal": {"amount": 500000, …}}     ton objectif (voir _clean_goal ; {} = effacé) ;
+      {"annual_notes": {"2025": "…"}}     tes décisions pour l'année suivante, une note par année (Annual review ;
+                                          remplacées en entier, une note vide est retirée) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).
@@ -236,7 +260,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -292,6 +316,12 @@ def profile_detail(request):
                 return error_response("Objectif non valable", "invalid_goal", 400)
             profile.goal = goal
             fields.append("goal")
+        if "annual_notes" in body:
+            notes = _clean_annual_notes(body.get("annual_notes"))
+            if notes is None:
+                return error_response("Notes non valables", "invalid_annual_notes", 400)
+            profile.annual_notes = notes
+            fields.append("annual_notes")
         if "privacy" in body:
             if not isinstance(body.get("privacy"), bool):
                 return error_response("Choix Privacy non valable", "invalid_privacy", 400)

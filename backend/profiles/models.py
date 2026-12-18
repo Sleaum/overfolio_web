@@ -50,6 +50,9 @@ class Profile(models.Model):
     # null) ; vide = pas d'objectif. Proposé par Monte Carlo, Scenarios, Bootstrap, Regimes et Macro factors
     # (lib/goal.js). Validé par _clean_goal (views.py).
     goal = models.JSONField(default=dict, blank=True)
+    # Tes décisions pour l'année suivante, notées sur la page Annual review : {"2025": "texte"} (une note par année du
+    # bilan) ; vide = aucune. Validées par _clean_annual_notes (views.py).
+    annual_notes = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le
     # garde dans son navigateur (lib/preferences.js)
     privacy = models.BooleanField(default=False)
