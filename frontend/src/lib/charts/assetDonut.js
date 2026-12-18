@@ -55,8 +55,12 @@ export function donutOption(parts, total, caption = t('chart.totalAssets'), form
   const ring = [...parts].sort((a, b) => a.slot - b.slot)
   return {
     ...baseOption(),
+    // Infobulle attachée à la page, pas au cadre du graphique : avec le détail des positions, elle est souvent plus
+    // haute que l'anneau, et le cadre (420 px, défilement horizontal de BaseChart) la couperait
     tooltip: tooltipBox({
       trigger: 'item',
+      confine: false,
+      appendTo: 'body',
       formatter: (p) =>
         tooltipHtml(p.name, [
           { color: p.color, label: t('chart.amount'), value: format(p.value), strong: true },
