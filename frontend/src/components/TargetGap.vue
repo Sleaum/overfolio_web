@@ -1,13 +1,17 @@
 <!--
   Snapshot : écart entre ta répartition d'aujourd'hui et ta cible de Models > Target (lib/modelTarget.js, sur le
   profil), et ce qu'il faudrait déplacer aujourd'hui pour la rejoindre (gapToday de lib/target.js). Brut ou net selon le
-  bouton Brut / Net, comme l'anneau et la page Target. Sans cible complète (100 %), une phrase renvoie vers Target.
+  bouton Brut / Net, comme l'anneau et la page Target ; sans le patrimoine d'usage (résidence, voiture… :
+  lib/usageWealth.js), comme Target. Sans cible complète (100 %), une phrase renvoie vers Target.
 -->
 <template>
   <section aria-labelledby="titre-cible" class="rounded-xl border border-line bg-paper shadow-soft" data-testid="snapshot-target">
     <div class="border-b border-line px-4 py-4 sm:px-6">
       <h2 id="titre-cible" class="text-h3 text-ink">{{ t('snapshotPage.target.title') }}</h2>
       <p class="mt-1 text-sm text-ink-2">{{ lead }}</p>
+      <p v-if="usageExcluded.length" class="mt-1 text-sm text-ink-3" data-testid="snapshot-target-usage">
+        {{ t('usageWealth.excluded', { subtypes: usageExcluded.join(', ') }) }}
+      </p>
     </div>
 
     <!-- Pas de cible, ou une cible qui ne fait pas 100 % -->
@@ -70,6 +74,7 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import { amountMode } from '../lib/amounts.js'
 import { formatAmount, formatAmountChange, formatDecimal, percent } from '../lib/format.js'
 import { modelTarget } from '../lib/modelTarget.js'
+import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 import { TOLERANCE, categoryColors, categoryLabel, currentAmounts, formatPoints, gapToday, targetSum } from '../lib/target.js'
 
 const { t } = useI18n()
@@ -83,7 +88,9 @@ const basis = computed(() => target.value.basis)
 const shares = computed(() => target.value[basis.value] ?? {})
 const sum = computed(() => Math.round(targetSum(shares.value) * 100) / 100)
 
-const current = computed(() => currentAmounts(props.portfolio, basis.value, amountMode.value))
+// Sans le patrimoine d'usage (résidence, voiture… : lib/usageWealth.js), comme Target
+const current = computed(() => currentAmounts(withoutUsage(props.portfolio, usageSubtypes.value), basis.value, amountMode.value))
+const usageExcluded = computed(() => splitUsage(props.portfolio, usageSubtypes.value, amountMode.value)?.subtypes ?? [])
 const gap = computed(() => (current.value && Math.abs(sum.value - 100) < 0.01 ? gapToday(current.value, shares.value) : null))
 
 const rows = computed(() => {

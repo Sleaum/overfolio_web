@@ -12,6 +12,7 @@ import { assetColorsSetting } from './palette.js'
 import { performanceWindows } from './performanceWindows.js'
 import { privacySetting } from './privacy.js'
 import { snapshotSinceSetting } from './snapshotSince.js'
+import { usageSetting } from './usageWealth.js'
 import { volatilityWindows } from './volatilityWindows.js'
 import { themeSetting } from '../composables/useTheme.js'
 
@@ -27,6 +28,7 @@ export const SETTINGS = [
   performanceWindows, // périodes de Snapshot (compte connecté)
   snapshotSinceSetting, // date de « Depuis une date » de Snapshot (compte connecté)
   modelTargetSetting, // cible de Models > Target
+  usageSetting, // sous-types de patrimoine d'usage (Snapshot, écart à la cible, Target)
 ]
 
 export async function loadProfile() {

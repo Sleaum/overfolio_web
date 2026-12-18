@@ -24,6 +24,10 @@
       <div class="border-b border-line px-4 py-4 sm:px-6">
         <h2 id="titre-ecarts" class="text-h3 text-ink">{{ t('targetPage.compare.title') }}</h2>
         <p v-if="current" class="mt-1 text-sm text-ink-3">{{ amountNote(amountMode) }}</p>
+        <!-- Patrimoine d'usage (résidence, voiture…) laissé hors de la cible : lib/usageWealth.js, choix sur Snapshot -->
+        <p v-if="current && usageExcluded.length" class="mt-1 text-sm text-ink-3" data-testid="target-usage-excluded">
+          {{ t('usageWealth.excluded', { subtypes: usageExcluded.join(', ') }) }}
+        </p>
       </div>
       <div v-if="!portfolio.data.value && !portfolio.error.value" role="status" class="m-4 h-40 rounded-lg bg-wash motion-safe:animate-pulse sm:m-6">
         <span class="sr-only">{{ t('modelsPage.compare.loading') }}</span>
@@ -402,6 +406,7 @@ import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
 import { BASES, OTHER, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
+import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 
 const { t } = useI18n()
 const theme = useTheme()
@@ -421,8 +426,11 @@ const balanced = computed(() => Math.abs(sum.value - 100) < 0.01)
 
 const basisOptions = computed(() => BASES.map((value) => ({ value, label: t(`targetPage.settings.bases.${value}`) })))
 
-// Aujourd'hui : montants par catégorie (brut ou net selon le menu de gauche)
-const current = computed(() => currentAmounts(portfolio.data.value, basis.value, amountMode.value))
+// Aujourd'hui : montants par catégorie (brut ou net selon le menu de gauche), sans le patrimoine d'usage (résidence,
+// voiture… : on ne les rééquilibre pas ; lib/usageWealth.js), comme l'écart à ta cible de Snapshot
+const invested = computed(() => withoutUsage(portfolio.data.value, usageSubtypes.value))
+const current = computed(() => currentAmounts(invested.value, basis.value, amountMode.value))
+const usageExcluded = computed(() => (splitUsage(portfolio.data.value, usageSubtypes.value, amountMode.value)?.subtypes ?? []))
 const keys = computed(() => {
   const held = Object.keys(current.value?.amounts ?? {}).filter((key) => current.value.amounts[key] > 0)
   const list = categories(basis.value, held)

@@ -189,7 +189,8 @@
     "history_copy_changed": "L’onglet portfolio a changé depuis l’aperçu : relis-le avant de copier.",
     "history_copy_running": "Copie déjà faite à l’instant : attends quelques secondes avant de recommencer.",
     "invalid_hidden_charts": "Liste de graphiques invalide.",
-    "invalid_snapshot_since": "Date de départ de Snapshot non valable."
+    "invalid_snapshot_since": "Date de départ de Snapshot non valable.",
+    "invalid_usage_subtypes": "Sous-types de patrimoine d’usage non valables."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -785,7 +786,7 @@
         "gross": "bruts",
         "net": "nets"
       },
-      "toMove": "Pour rejoindre ta cible aujourd’hui, il faudrait déplacer {amount} ({share} de ton patrimoine).",
+      "toMove": "Pour rejoindre ta cible aujourd’hui, il faudrait déplacer {amount} ({share} de ton patrimoine financier).",
       "reached": "Ta répartition est sur ta cible, à {points} point près.",
       "shares": "{today} % aujourd’hui · {target} % visé",
       "a11y": "Écart à ta cible, par catégorie",
@@ -2861,5 +2862,15 @@
     "noteGross": "Places indicatives, pas un conseil en investissement. Montants bruts : les actifs de l’onglet portfolio, sans les dettes.",
     "noteNet": "Places indicatives, pas un conseil en investissement. Montants nets : les actifs de l’onglet portfolio moins leurs dettes (un prêt immobilier réduit le poids de l’immobilier).",
     "dropped": "Écartées en net, parce que leurs dettes dépassent leurs actifs : {families}."
+  },
+  "usageWealth": {
+    "financial": "Patrimoine financier",
+    "financialHint": "Tes placements et tes liquidités : ce qui travaille pour toi.",
+    "usage": "Patrimoine d’usage",
+    "usageOf": "Sous-types {subtypes} : des biens que tu utilises plutôt que des placements.",
+    "none": "Aucun sous-type d’usage trouvé dans portfolio.",
+    "choose": "Choisir les sous-types d’usage",
+    "chooseLead": "Coche les sous-types de ta résidence, de ta voiture… Ils restent dans ton patrimoine, mais sont mis à part ici, et laissés hors de l’écart à ta cible et de Target. Ton choix est gardé sur ton compte.",
+    "excluded": "Hors patrimoine d’usage ({subtypes}) : on ne rééquilibre pas sa résidence. Réglable sur Snapshot."
   }
 }

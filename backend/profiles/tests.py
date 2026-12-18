@@ -239,3 +239,26 @@ class SnapshotSinceTests(SignedInTestCase):
         for value in ("2026-02-30", "01/03/2026", "1800-01-01", None, 20260301):
             response = self.put({"snapshot_since": value})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_snapshot_since"), value)
+
+
+class UsageSubtypesTests(SignedInTestCase):
+    """Sous-types de patrimoine d'usage : PUT /api/profile/ {"usage_subtypes": ["Residence", "Vehicle"]}."""
+
+    url = "/api/profile/"
+
+    def put(self, body):
+        return self.client.put(self.url, json.dumps(body), content_type="application/json")
+
+    def test_list_is_saved_cleaned_without_touching_theme(self):
+        self.assertIsNone(self.client.get(self.url).json()["usage_subtypes"])  # liste par défaut du site
+        self.put({"theme": "dark"})
+        body = self.put({"usage_subtypes": [" Residence ", "Vehicle", "residence"]}).json()
+        self.assertEqual((body["usage_subtypes"], body["theme"]), (["Residence", "Vehicle"], "dark"))
+        self.assertEqual(self.put({"usage_subtypes": []}).json()["usage_subtypes"], [])  # aucun
+        self.assertIsNone(self.put({"usage_subtypes": None}).json()["usage_subtypes"])  # retour au défaut
+
+    def test_invalid_list(self):
+        for value in ("Residence", [""], [3], ["x" * 101], ["a"] * 51, {"Residence": True}):
+            response = self.put({"usage_subtypes": value})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_usage_subtypes"), value)
+
