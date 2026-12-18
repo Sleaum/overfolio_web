@@ -1,6 +1,6 @@
 """
 Variation du jour de chaque placement de portfolio, lue chez Yahoo Finance, comme sur TradingView : dernier cours
-comparé à la clôture de la séance d'avant, dans la devise de cotation (graphique « Variation des prix par sous-type »
+comparé à la clôture de la séance d'avant, dans la devise de cotation (graphique « Variation par sous-type »
 de Snapshot, période « 1 jour »).
 
 - Symbole d'une ligne : la colonne Yahoo si elle est remplie, sinon le Ticker traduit du format GOOGLEFINANCE

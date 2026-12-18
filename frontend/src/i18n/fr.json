@@ -686,7 +686,7 @@
     }
   },
   "subAssetPerformance": {
-    "title": "Variation des prix par sous-type",
+    "title": "Variation par sous-type",
     "summary": "De combien le prix de tes actions, ETF, bitcoin, or… a bougé sur les périodes choisies, en jours.",
     "explain": [
       "Une barre par période choisie au-dessus du graphique, pour chaque sous-type de placement (colonne Sub Asset). Les ETF sont séparés par instrument : ETF msci world, ETF dbmfe…",
@@ -700,7 +700,7 @@
     "group": "Sous-type",
     "noPrice": "pas de prix de départ",
     "noCommon": "Aucun placement avec un prix au {date} et un prix de départ.",
-    "a11y": "Variation des prix par sous-type au {date} : {groups}.",
+    "a11y": "Variation par sous-type au {date} : {groups}.",
     "note": "Prix actuels : tes positions au {date} (onglet portfolio).",
     "missing": "Sans prix de départ sur {period}, donc pas compté : {names}. | Sans prix de départ sur {period}, donc pas comptés : {names}.",
     "estimatedName": "{period} (estimé)",
@@ -753,6 +753,11 @@
   "snapshotPage": {
     "loading": "Chargement de ton patrimoine…",
     "yourWealth": "Ton patrimoine",
+    "wealthChanges": "Variation du patrimoine",
+    "wealthChangesLead": {
+      "gross": "Tes actifs d’aujourd’hui (brut) comparés à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent.",
+      "net": "Ton patrimoine net d’aujourd’hui comparé à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent."
+    },
     "amountsByType": "Montants par type d’actif",
     "detailTitle": "Détail par type d’actif",
     "detailLead": "Pour chaque type : ce qu’il contient, du plus gros au plus petit. Les parts sont celles du type, pas du patrimoine entier.",
