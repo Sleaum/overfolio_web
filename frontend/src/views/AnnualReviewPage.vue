@@ -11,6 +11,7 @@
      (lib/monteCarloSettings.js : mêmes tirages, même graine, donc la même chance), calculée dans un Web Worker.
   7. Tes décisions pour l'année suivante : une note par année, gardée sur ton profil (lib/annualNotes.js), enregistrée
      peu après la frappe et en quittant le champ.
+  En haut, « Télécharger le bilan en PDF » : cette page seule, telle qu'elle s'affiche (exportPage de lib/pdfExport.js).
   Toujours en net, comme Performance (le bouton Brut / Net ne la change pas) ; la ligne « brut » donne tes actifs.
   Tables : history (positions actuelles comprises) obligatoire ; inout et portfolio facultatives mais attendues.
 -->
@@ -40,7 +41,19 @@
             <option v-for="option in years" :key="option" :value="option">{{ option }}</option>
           </AppSelect>
         </div>
-        <p v-if="review" class="max-w-2xl text-sm text-ink-3" aria-live="polite">
+        <!-- PDF de cette page seule, telle qu'elle s'affiche (le bouton n'y figure pas) -->
+        <AppButton
+          v-if="review"
+          variant="secondary"
+          data-pdf-ignore
+          data-testid="annual-pdf"
+          :disabled="pdfExport.running"
+          :aria-busy="pdfExport.running"
+          @click="downloadPdf"
+        >
+          {{ pdfExport.running ? t('annualReview.pdf.running') : t('annualReview.pdf.button') }}
+        </AppButton>
+        <p v-if="review" class="w-full max-w-2xl text-sm text-ink-3" aria-live="polite">
           {{ t('annualReview.range', { from: formatDateLong(review.start.iso), to: formatDateLong(review.end.iso) }) }}
           <template v-if="!review.complete">{{ ' ' + t('annualReview.inProgress') }}</template>
         </p>
@@ -174,6 +187,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppSelect from '../components/ui/AppSelect.vue'
+import AppButton from '../components/ui/AppButton.vue'
 import KeyFigures from '../components/KeyFigures.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import PageState from '../components/PageState.vue'
@@ -190,9 +204,12 @@ import { RUNS, loadMonteCarloSettings, monteCarloParams, monteCarloProposed } fr
 import { MAX_NOTE_LENGTH, annualNotes, annualNotesError, saveNote } from '../lib/annualNotes.js'
 import { readPortfolio } from '../lib/simulation.js'
 import { readWealth } from '../lib/returns.js'
+import { exportPage, pdfExport } from '../lib/pdfExport.js'
+import { useRouter } from 'vue-router'
 import { usageSubtypes } from '../lib/usageWealth.js'
 
 const { t } = useI18n()
+const router = useRouter()
 
 // history avec les positions actuelles ; inout facultative mais attendue (versements, retraits et impôts)
 const { status, model, error, missingTable, tables, reload } = usePageModel({
@@ -432,4 +449,10 @@ onBeforeUnmount(() => {
   clearTimeout(noteTimer)
   saveNow()
 })
+
+// PDF de cette page seule : « Overfolio bilan 2025 » (nom traduit), photographiée telle qu'elle s'affiche
+async function downloadPdf() {
+  await saveNow() // la note en cours de frappe est enregistrée et figure dans le PDF
+  await exportPage(router, t('annualReview.pdf.file', { year: year.value }))
+}
 </script>

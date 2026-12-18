@@ -1810,6 +1810,7 @@ La page `/charts/annual-review` (`views/AnnualReviewPage.vue`, calculs dans `lib
 
 | Bloc | Contenu |
 |---|---|
+| PDF | « Télécharger le bilan en PDF », à côté du choix de l'année : cette page seule, telle qu'elle s'affiche (voir « Le PDF ») |
 | Période | Du dernier relevé de `history` avant le 1er janvier (le départ) au dernier relevé de l'année (l'arrivée ; pour l'année en cours, les positions actuelles à leur date). Sans relevé avant le 1er janvier, la page le dit et invite à choisir une autre année |
 | L'année en chiffres | `components/KeyFigures.vue` : patrimoine net à l'arrivée (et au départ), variation de l'année (en % aussi), versements nets (versements, retraits, impôts), gain de tes placements |
 | D'une fin d'année à l'autre | Net, brut (tes actifs, dettes non déduites) et financier (net, sans le patrimoine d'usage : sous-types choisis sur Snapshot, `lib/usageWealth.js`), au départ et à l'arrivée, avec l'écart en montant et en %. Les objectifs de `history` ne comptent pas |
@@ -1868,6 +1869,8 @@ Un ETF n'a ni secteur, ni pays, ni moat à lui : sans rien de plus, il tombait e
 Avec le bouton Privacy activé, le PDF montre les montants masqués : de quoi partager tes pourcentages sans tes montants.
 
 Le PDF est fait d'images : le texte n'y est pas sélectionnable. Compter une quarantaine de secondes et quelques Mo pour tout le site.
+
+**Une page seule** : Annual review a son propre bouton, « Télécharger le bilan en PDF » (`exportPage` de `lib/pdfExport.js`, le même code que tout le site). Il photographie la page telle qu'elle s'affiche, sans la recharger (année choisie, note en cours enregistrée d'abord), en un PDF d'une page nommé `Overfolio bilan 2025.pdf` (nom traduit). Le bouton lui-même n'y figure pas (`data-pdf-ignore`).
 
 ### Privacy
 
@@ -2251,6 +2254,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `formatChange.test.js` | `lib/format.js` | Écriture des variations : une décimale, deux sous 1 %, signe moins, zéro sans signe, écart en montant masqué par Privacy |
 | `annualReview.test.js` | `lib/annualReview.js`, menu de Charts, `lib/pdfExport.js` | Annual review : années proposées, départ et arrivée de l'année, net, brut et financier (résidence et prêt écartés, objectif ignoré), versements, retraits et impôts séparés, gain, barres du pont, performance ; sans `inout`, sans départ, année en cours (positions actuelles) ; entrée de menu après Performance et page dans le PDF |
 | `annualNotes.test.js` | `lib/annualNotes.js` | Décisions pour l'année suivante : une note par année sans note vide, notes non valables refusées, enregistrement sur le profil (ajout, autre année, note vidée retirée), réglage du profil |
+| `pagePdf.test.js` | `lib/pdfExport.js` (`exportPage`) | PDF d'une page seule : la page affichée est photographiée sans être rechargée, un PDF d'une page au nom donné, état de l'export remis à zéro |
 | `monteCarloSettings.test.js` | `lib/monteCarloSettings.js` | Réglages de Monte Carlo : hypothèses proposées par type d'actif, réglages retenus par le navigateur repris, mêmes paramètres et même chance d'une page à l'autre, objectif du profil proposé d'abord |
 | `monthBridge.test.js` | `lib/monthBridge.js` | Pont du mois : même départ que « Ce mois-ci », versements et gain séparés, lignes de `inout` jusqu'à la date des positions, sans `inout`, position des barres |
 | `usageWealth.test.js` | `lib/usageWealth.js` | Patrimoine d'usage : liste par défaut, noms sans doublon, financier et usage en brut et en net (prêt de la résidence), portfolio sans l'usage, sous-types de portfolio, cocher et décocher |

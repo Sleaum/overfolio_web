@@ -1,4 +1,5 @@
 // Bouton PDF du menu du compte (en haut à droite) : tout le site en un seul PDF, une page web = une page PDF, à sa taille réelle.
+// Bouton « Télécharger le bilan en PDF » d'Annual review : cette page seule, telle qu'elle s'affiche (exportPage).
 //
 // Le site parcourt lui-même chaque page (SITE_PAGES), attend qu'elle soit chargée, la photographie en entier telle
 // qu'elle s'affiche (html2canvas : mise en page, couleurs et mode sombre gardés, largeur de la fenêtre), puis l'ajoute
@@ -89,11 +90,13 @@ async function capture(html2canvas) {
   })
 }
 
-/** Lance l'export ; `router` : le routeur de l'application. */
-export async function exportSite(router) {
+/**
+ * Photographie les pages `pages` (adresses) une à une dans un PDF nommé `fileName`, puis revient à la page de départ.
+ * Une page déjà affichée n'est pas rechargée : elle est photographiée telle quelle (année choisie, champs remplis).
+ */
+async function exportPages(router, pages, fileName) {
   if (pdfExport.running) return
   const back = router.currentRoute.value.fullPath
-  const pages = sitePages()
   Object.assign(pdfExport, { running: true, done: 0, total: pages.length, page: '', error: '', cancelled: false })
   try {
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')])
@@ -101,7 +104,7 @@ export async function exportSite(router) {
     for (const path of pages) {
       if (pdfExport.cancelled) break
       pdfExport.page = path
-      await router.push(path)
+      if (router.currentRoute.value.path !== path) await router.push(path)
       await pageReady()
       const canvas = await capture(html2canvas)
       const width = (canvas.width / SCALE) * PT
@@ -112,12 +115,25 @@ export async function exportSite(router) {
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, width, height, undefined, 'FAST')
       pdfExport.done += 1
     }
-    if (pdf && !pdfExport.cancelled) pdf.save(`Overfolio ${new Date().toISOString().slice(0, 10)}.pdf`)
+    if (pdf && !pdfExport.cancelled) pdf.save(`${fileName}.pdf`)
   } catch (err) {
     console.error(err)
     pdfExport.error = err?.message || String(err)
   } finally {
     pdfExport.running = false
-    await router.push(back).catch(() => {})
+    if (router.currentRoute.value.fullPath !== back) await router.push(back).catch(() => {})
   }
+}
+
+/** Lance l'export de tout le site ; `router` : le routeur de l'application. */
+export function exportSite(router) {
+  return exportPages(router, sitePages(), `Overfolio ${new Date().toISOString().slice(0, 10)}`)
+}
+
+/**
+ * Exporte la page affichée seule (Annual review) : un PDF d'une page, nommé `fileName` (sans .pdf). La page reste telle
+ * qu'elle est (rien n'est rechargé) ; le bandeau de progression et les boutons marqués data-pdf-ignore n'y sont pas.
+ */
+export function exportPage(router, fileName) {
+  return exportPages(router, [router.currentRoute.value.path], fileName)
 }
