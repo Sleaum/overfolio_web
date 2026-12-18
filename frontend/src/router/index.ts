@@ -65,12 +65,13 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    // Rubrique Charts : menu à gauche, page choisie à droite (GraphiquesLayout.vue) ; /charts ouvre Flow.
+    // Rubrique Charts : menu à gauche, page choisie à droite (GraphiquesLayout.vue) ; /charts ouvre Snapshot, le bilan
+    // du jour (ton patrimoine, sa variation, d'où elle vient, l'écart à ta cible).
     // Pages qui réunissent plusieurs graphiques, puis la page d'un graphique seul (/charts/<slug>).
     path: '/charts',
     component: () => import('../views/GraphiquesLayout.vue'),
     children: [
-      { path: '', name: 'EchartPage', redirect: '/charts/flow' },
+      { path: '', name: 'EchartPage', redirect: '/charts/snapshot' },
       { path: 'flow', name: 'PortfolioFlow', component: () => import('../views/PortfolioFlowPage.vue'), meta: { titleKey: 'pages.flow' } },
       { path: 'snapshot', name: 'PortfolioSnapshot', component: () => import('../views/SnapshotPage.vue'), meta: { titleKey: 'pages.snapshot' } },
       { path: 'performance', name: 'Performance', component: () => import('../views/PerformancePage.vue'), meta: { titleKey: 'pages.performance' } },
