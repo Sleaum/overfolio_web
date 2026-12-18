@@ -7,7 +7,7 @@ Total de portfolio gardé chaque jour (modèle PortfolioDay), pour la variation 
   dans la devise d'affichage au taux de son jour ; envoyé avec GET /api/data/portfolio/ (champ `previous_day`).
 - price_days : le prix de chaque ligne de portfolio, jour par jour, sur les PRICE_DAYS derniers jours, dans la devise
   d'affichage ; envoyé avec GET /api/data/history/?projection=1 (champ `price_days`). Les variations sur quelques jours
-  (Snapshot « Variation des prix par sous-type », Volatility : lib/charts/volatility.js) partent de ces prix gardés
+  (Snapshot « Variation par sous-type », Volatility : lib/charts/volatility.js) partent de ces prix gardés
   plutôt que d'une estimation entre deux relevés mensuels de history.
 """
 import datetime

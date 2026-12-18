@@ -170,7 +170,7 @@ def profile_detail(request):
       {"chart_currencies": ["EUR", "THB"]} devises de « Patrimoine par devise » ([] = toutes) ;
       {"display_currency": "THB"}         devise des pages Charts et Simulation ("" = euro) ;
       {"volatility_months": [1, 3, 6]}    périodes de Volatility, en mois ([] = 1, 3 et 12) ;
-      {"performance_days": [30, 90]}      périodes de « Variation des prix par sous-type » (Snapshot), en jours ;
+      {"performance_days": [30, 90]}      périodes de « Variation par sous-type » (Snapshot), en jours ;
       {"snapshot_since": "2026-03-01"}    date de départ de « Depuis une date » (Snapshot ; "" = aucune) ;
       {"model_target": {…}}               cible de Models > Target (voir _clean_target ; {} = effacée) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;

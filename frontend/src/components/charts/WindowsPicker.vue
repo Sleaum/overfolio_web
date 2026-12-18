@@ -3,7 +3,7 @@
   ajouter une (un nombre de mois ou de jours). Choix gardé par le navigateur, et sur le compte si l'on est connecté
   (lib/windows.js). Props : `store` (createWindows()), `format` (période -> texte : « 3 mois », « 30 jours »),
   `unit` (« months » ou « days » : textes du champ), `testid`. Utilisé par la page Volatility (mois) et le graphique
-  « Variation des prix par sous-type » de Snapshot (jours).
+  « Variation par sous-type » de Snapshot (jours).
 -->
 <template>
   <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="t('windowsPicker.label')" :data-testid="testid">

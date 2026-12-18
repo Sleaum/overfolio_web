@@ -1,4 +1,4 @@
-// Périodes du graphique « Variation des prix par sous-type » de Snapshot, en jours (30, 90 et 365 par défaut).
+// Périodes du graphique « Variation par sous-type » de Snapshot, en jours (30, 90 et 365 par défaut).
 // Choix gardé par le navigateur (préférence « performance ») et, connecté, sur le profil (performance_days) :
 // voir lib/windows.js. Le graphique : lib/charts/subAssetPerformance.js.
 

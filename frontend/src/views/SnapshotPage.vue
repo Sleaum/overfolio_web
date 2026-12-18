@@ -1,9 +1,8 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
-  Haut : anneau des types d'actifs, puis sous un séparateur la variation de l'année, du mois, sur 24 h et depuis une date
-  choisie (en % et en montant) ; puis le triangle rendement, sécurité, liquidité
-  (lib/charts/triangle.js) ; puis la variation des prix
-  par sous-type sur les périodes choisies (lib/charts/subAssetPerformance.js).
+  Haut : « Ton patrimoine », anneau des types d'actifs ; puis « Variation du patrimoine » : l'année, le mois, 24 h et
+  depuis une date choisie (en % et en montant) ; puis la variation par sous-type sur les périodes choisies
+  (lib/charts/subAssetPerformance.js) ; puis le triangle rendement, sécurité, liquidité (lib/charts/triangle.js).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
   Calculs dans lib/snapshot.js. Les deux variations vont du dernier relevé de history avant le 1er janvier / le 1er du mois
   (de la date des positions) jusqu'à portfolio ; si history manque, la page s'affiche quand même. La variation sur 24 h
@@ -52,8 +51,16 @@
           </ul>
         </div>
 
-        <!-- Variations, sous un séparateur : l'année, le mois, 24 h et depuis une date choisie ; en % et en montant -->
-        <dl class="grid grid-cols-1 gap-4 border-t border-line p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-4" data-testid="snapshot-changes">
+      </section>
+
+      <!-- Variation du patrimoine : l'année, le mois, 24 h et depuis une date choisie ; en % et en montant -->
+      <section aria-labelledby="titre-variations" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
+        <div class="border-b border-line px-4 py-4 sm:px-6">
+          <h2 id="titre-variations" class="text-h3 text-ink">{{ t('snapshotPage.wealthChanges') }}</h2>
+          <!-- Brut ou net, selon le bouton du menu de Charts -->
+          <p class="mt-1 text-sm text-ink-2">{{ changesLead }}</p>
+        </div>
+        <dl class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-4" data-testid="snapshot-changes">
           <div v-for="kpi in kpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4">
             <dt class="text-sm text-ink-2">
               <label v-if="kpi.key === 'custom'" for="snapshot-since">{{ kpi.label }}</label>
@@ -79,6 +86,9 @@
         </p>
       </section>
 
+      <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
+      <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
+
       <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre pondéré par les montants (aucun montant affiché) -->
       <section
         v-if="triangle && isChartVisible('snapshot-triangle')"
@@ -99,9 +109,6 @@
           <p>{{ triangleNote }}</p>
         </div>
       </section>
-
-      <!-- Variation des prix par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
-      <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
       <!-- Tes dettes (mode Brut) : par instrument, en positif -->
       <section
@@ -244,6 +251,10 @@ const triangleSummary = computed(() =>
 // « Montants bruts : … » ou « Montants nets : … », et les types écartés parce que négatifs en net
 const amountsLine = computed(() =>
   status.value === 'ready' ? [amountNote(model.value.mode), droppedNote(model.value.dropped)].filter(Boolean).join(' ') : '',
+)
+// Phrase sous « Variation du patrimoine » : brut ou net, selon le bouton du menu de Charts
+const changesLead = computed(() =>
+  amountMode.value === 'net' ? t('snapshotPage.wealthChangesLead.net') : t('snapshotPage.wealthChangesLead.gross'),
 )
 const donutSummary = computed(() =>
   status.value === 'ready'

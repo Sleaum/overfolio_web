@@ -31,7 +31,7 @@ import { isSlugVisible, visibleSpecs } from '../hiddenCharts.js'
 // (« Tes dettes » ne s'y affiche qu'en mode Brut du bouton Brut / Net)
 export const FLOW_CHARTS = [flowCurrency, flowAllocation, flowAssets, flowDebts, flowVariation, inout, flowTrend]
 export { ENVELOPE_CHARTS }
-// Graphique de la page Snapshot (sous « Ton patrimoine net ») : variation des prix par sous-type
+// Graphique de la page Snapshot (sous « Variation du patrimoine ») : variation par sous-type
 export const SNAPSHOT_CHARTS = [subAssetPerformance]
 
 /** Graphiques de Volatility des périodes choisies (réactif : à lire dans un computed). */
