@@ -313,7 +313,8 @@
       "summary": "L’argent que tu verses, que tu retires et les impôts payés, mois par mois.",
       "source": "Table inout, colonnes date, in, out et tax. Les sorties et les impôts saisis en négatif sont comptés en valeur absolue.",
       "explain": [
-        "Pour chaque mois, la barre bleue totalise l’argent versé sur tes placements (in), la barre orange l’argent retiré (out) et la barre jaune les impôts (tax). Les mois sans mouvement apparaissent à zéro.",
+        "Pour chaque mois, la barre bleue totalise l’argent versé sur tes placements (in), vers le haut ; la barre rouge l’argent retiré (out) et la barre orange les impôts (tax), vers le bas. Les mois sans mouvement apparaissent à zéro.",
+        "L’échelle est logarithmique : chaque graduation vaut dix fois la précédente (100 €, 1 k€, 10 k€…). Un gros versement n’écrase donc pas les mois ordinaires, mais deux barres qui semblent proches peuvent différer du simple au double : l’infobulle et la vue en tableau donnent les vrais montants.",
         "Le solde du mois (entrées moins sorties et impôts) se lit dans l’infobulle et dans la vue en tableau. Il explique la part de la variation mensuelle qui ne vient pas du marché."
       ]
     },

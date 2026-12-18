@@ -1605,7 +1605,7 @@ Chaque graphique a sa propre page `/charts/<nom>` : Budget et ceux de Flow, Enve
 | `assets-over-time` | `history` | `Date`, `Asset`, `Assets Master Currency`. Une courbe par type d'actif |
 | `debts-by-asset` | `history` | `Date`, `Asset`, `Liabilities Master Currency` (ou `EUR` négatif). Tes dettes en positif, une courbe par type d'actif. Sur la page Flow, seulement en mode Brut |
 | `monthly-change` | `history` | `Date`, `Assets Master Currency`. Variation en % du total d'un mois à l'autre |
-| `inflows-outflows` | `inout` | `date`, `in`, `out`, `tax` (facultative). Barres par mois ; sorties et impôts saisis en négatif comptés en valeur absolue |
+| `inflows-outflows` | `inout` | `date`, `in`, `out`, `tax` (facultative). Barres par mois, **échelle logarithmique symétrique** (hauteur log10(1 + montant), graduations 10, 100, 1 000… : `signedLog` de `lib/charts/inout.js`) : entrées vers le haut, sorties et impôts vers le bas. Sorties et impôts saisis en négatif comptés en valeur absolue ; l'infobulle et la vue Tableau donnent les vrais montants |
 | `wealth-trend` | `history` | `Date` et la colonne en euros (`EUR`, sinon `Assets Master Currency`). Barres par relevé, droite de tendance prolongée jusqu'au dernier objectif, et objectifs (lignes sans `Asset` ni `Instrument`) |
 | `envelope-instruments` | `portfolio` | `Envelope` (ou `Account`), `Instrument`, `Assets Master Currency`, `Asset` |
 | `envelope-history` | `history` | `Date`, `Envelope`, `Asset`, `Assets Master Currency` |

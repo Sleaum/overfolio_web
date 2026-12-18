@@ -1,4 +1,7 @@
 // Portfolio Flow : entrées, sorties et impôts mois par mois. Table `inout`, colonnes date, in, out et tax (facultative).
+// Échelle logarithmique symétrique : une barre mesure log10(1 + montant), vers le haut pour les entrées, vers le bas pour
+// les sorties et les impôts. Un gros versement n'écrase plus les mois ordinaires ; les graduations tombent sur 10, 100,
+// 1 000, 10 000… L'infobulle et la vue Tableau donnent les vrais montants.
 
 import { buildInOut, findColumn, requireColumns, rowsOf } from '../aggregate.js'
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis, zoomSlider } from '../chartTheme.js'
@@ -7,17 +10,28 @@ import { BLUE, NEGATIVE, NEGATIVE_2 } from '../palette.js'
 import { dataSubtitle } from './common.js'
 import { t, tList } from '../../i18n/index.js'
 
+/** Montant -> hauteur de barre : log10(1 + |montant|), avec le signe (0 reste 0). */
+export const signedLog = (value) => Math.sign(value) * Math.log10(1 + Math.abs(value))
+
 export function inoutOption(months, { hasTax }) {
   const max = Math.max(...months.map((month) => Math.max(month.inflow, month.outflow, hasTax ? month.tax : 0)))
   const zoom = months.length > 24
-  const bar = (name, color, data) => ({
+  // Bornes de l'axe en décades entières : jusqu'à la plus grosse entrée en haut, la plus grosse sortie en bas
+  const top = Math.max(1, Math.ceil(signedLog(Math.max(0, ...months.map((month) => month.inflow)))))
+  const down = Math.max(...months.map((month) => Math.max(month.outflow, hasTax ? month.tax : 0)), 0)
+  const bottom = down > 0 ? -Math.max(1, Math.ceil(signedLog(down))) : 0
+  const amountLabel = axisAmountFormatter(max)
+  // Graduation n (décade) -> montant 10^n, avec le signe : « 1 k€ », « -10 k€ »
+  const axisLabel = (value) => (value === 0 ? amountLabel(0) : amountLabel(Math.sign(value) * 10 ** Math.abs(value)))
+  // `down` : barre vers le bas (sorties, impôts), coins arrondis en bas
+  const bar = (name, color, values, below = false) => ({
     name,
     type: 'bar',
-    data,
+    data: values.map((value) => (value > 0 ? (below ? -1 : 1) * signedLog(value) : 0)),
     barMaxWidth: 18,
     barGap: '15%',
     barCategoryGap: '40%',
-    itemStyle: { color, borderRadius: [4, 4, 0, 0] },
+    itemStyle: { color, borderRadius: below ? [0, 0, 4, 4] : [4, 4, 0, 0] },
   })
 
   return {
@@ -42,12 +56,12 @@ export function inoutOption(months, { hasTax }) {
       },
     }),
     xAxis: categoryAxis(months.map((month) => formatMonthKey(month.key))),
-    yAxis: valueAxis(axisAmountFormatter(max)),
+    yAxis: valueAxis(axisLabel, { min: bottom, max: top, interval: 1 }),
     dataZoom: zoom ? [zoomSlider()] : undefined,
     series: [
-      bar(t('charts.inout.in'), BLUE, months.map((month) => Math.round(month.inflow))),
-      bar(t('charts.inout.out'), NEGATIVE, months.map((month) => Math.round(month.outflow))),
-      ...(hasTax ? [bar(t('charts.inout.tax'), NEGATIVE_2, months.map((month) => Math.round(month.tax)))] : []),
+      bar(t('charts.inout.in'), BLUE, months.map((month) => month.inflow)),
+      bar(t('charts.inout.out'), NEGATIVE, months.map((month) => month.outflow), true),
+      ...(hasTax ? [bar(t('charts.inout.tax'), NEGATIVE_2, months.map((month) => month.tax), true)] : []),
     ],
   }
 }
