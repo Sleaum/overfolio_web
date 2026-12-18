@@ -3,7 +3,8 @@
   /charts ouvre la première entrée. Adresses : /charts/flow, /charts/snapshot, /charts/strategy… et /charts/<slug> pour
   un graphique seul. L'entrée active est calculée par menuKeyFor : un graphique ouvert seul allume
   l'entrée de son groupe (Flow, Envelopes…).
-  En haut du menu, le bouton Brut / Net choisit les montants des graphiques de Flow, Snapshot et Envelopes.
+  En haut du menu, le bouton Brut / Net choisit les montants des graphiques de Flow, Snapshot et Envelopes ; sur les
+  autres pages, il laisse la place à une phrase qui dit pourquoi elles ne le suivent pas (AmountModeToggle.vue).
   Mode démo (lib/demo.js) : la rubrique fournit le profil de démo à ses pages (provide DEMO_KEY), qui lisent alors sa
   feuille de démo (composables/useTable.js), et un bandeau le rappelle au-dessus (DemoBanner.vue).
   Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
@@ -13,7 +14,7 @@
     <DemoBanner :profile="demoProfile" />
   </div>
   <SectionLayout :title="MENU_NAMES.charts" :items="menu" :active-key="activeKey" :width="WIDTH">
-    <template #above-menu><AmountModeToggle /></template>
+    <template #above-menu><AmountModeToggle :page="activeKey ?? ''" /></template>
   </SectionLayout>
 </template>
 

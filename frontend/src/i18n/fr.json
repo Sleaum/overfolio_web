@@ -1674,6 +1674,12 @@
       "gross": "Brut : tes actifs, sans les dettes. S’applique à Flow, Snapshot, Envelopes et Models.",
       "net": "Net : tes actifs moins tes dettes. S’applique à Flow, Snapshot, Envelopes et Models."
     },
+    "fixed": {
+      "net": "Toujours en net sur cette page : tes actifs moins tes dettes. Le bouton Brut / Net ne la change pas.",
+      "stocks": "Cette page ne compte que tes actions : le bouton Brut / Net ne la change pas.",
+      "prices": "Cette page compare des prix : le bouton Brut / Net ne la change pas.",
+      "flows": "Le budget est fait de flux : le bouton Brut / Net ne le change pas."
+    },
     "note": {
       "gross": "Montants bruts : tes actifs, sans les dettes.",
       "net": "Montants nets : chaque dette est retirée de son type d’actif, de son enveloppe…",
