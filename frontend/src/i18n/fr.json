@@ -282,12 +282,13 @@
     "assets": {
       "a11y": "Courbes de {count} types d’actifs entre {from} et {to}. Total au dernier mois : {total}.",
       "title": "Évolution par type d’actif",
-      "summary": "Le montant de chaque type d’actif, mois après mois.",
+      "summary": "Le montant de chaque type d’actif, mois après mois, chacun à sa propre échelle.",
       "source": "Table history, colonnes Date, Asset et Assets Master Currency (montants supérieurs à 0), dernier relevé de chaque mois.",
       "explain": [
-        "Chaque courbe suit un type d’actif, avec la même couleur que dans les autres graphiques. Elle monte quand tu verses ou quand le marché progresse, et baisse quand il recule ou que tu retires.",
-        "Passe la souris sur un mois : l’infobulle classe les types d’actifs du plus gros au plus petit. Cliquer sur un nom de la légende masque ou affiche sa courbe."
-      ]
+        "Un petit graphique par type d’actif, avec la même couleur que dans les autres graphiques, du plus gros au plus petit au dernier mois. Chacun a sa propre échelle : un petit type se lit aussi bien que l’immobilier. Compare les formes, pas les hauteurs, d’un graphique à l’autre.",
+        "La courbe monte quand tu verses ou quand le marché progresse, et baisse quand il recule ou que tu retires. Passe la souris sur un mois : l’infobulle donne le montant du type, sa part du total et le total."
+      ],
+      "shareOfTotal": "Part du total"
     },
     "inout": {
       "in": "Entrées",
