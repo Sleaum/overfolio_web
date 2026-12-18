@@ -1,7 +1,8 @@
 <!--
-  Frontière avec un actif diversifiant (page Charts > Volatility, tout en bas de views/VolatilityPage.vue) : les actifs de ton
-  portefeuille, chacun séparément (ta répartition d'aujourd'hui par défaut, brute ou nette selon le bouton Brut / Net du
-  menu, ou ta cible, ou un portefeuille modèle : composables/useTestedPortfolio.js), et un actif ajouté, choisi par
+  Frontière avec un actif diversifiant (Simulation > Parametric, sous la frontière efficiente :
+  views/SimulationParametricPage.vue) : les actifs de ton
+  portefeuille, chacun séparément (ta répartition d'aujourd'hui par défaut, en actifs bruts comme le reste de
+  Simulation, ou ta cible, ou un portefeuille modèle : composables/useTestedPortfolio.js), et un actif ajouté, choisi par
   onglet. Les paramètres de l'actif (rendement, volatilité, corrélation avec chacun des actifs) sont préremplis (historique de la période choisie, ou hypothèses de départ) et se règlent au curseur ;
   le levier emprunte au taux sans risque + spread. En tête de la carte, le résultat (meilleur ratio de Sharpe du
   portefeuille tel quel et avec l'actif) ; le titre et l'explication du graphique sont juste au-dessus du graphique.
@@ -145,7 +146,6 @@ import PortfolioUnavailable from '../simulation/PortfolioUnavailable.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import { FALLBACK_SOURCE, PORTFOLIO_SOURCES, useTestedPortfolio } from '../../composables/useTestedPortfolio.js'
 import { useTheme } from '../../composables/useTheme.js'
-import { amountMode } from '../../lib/amounts.js'
 import { DIVERSIFIERS, DIVERSIFIER_PERIODS, defaultRiskFree, diversifierDefaults, diversifierModel, periodStats, portfolioWeights } from '../../lib/diversifier.js'
 import { diversifierOption } from '../../lib/charts/diversifier.js'
 import { formatDecimal2, percent } from '../../lib/format.js'
@@ -189,13 +189,14 @@ const stats = computed(() => periodStats(range.value[0], range.value[1]))
 
 // Portefeuille : ses classes d'actifs en séries historiques (la part sans historique est mise de côté)
 // Ta répartition d'aujourd'hui suit le bouton Brut / Net du menu de Models (dettes déduites en net)
-const { state, hint, name: portfolioName, portfolio } = useTestedPortfolio(() => prefs.source, () => amountMode.value)
+// Actifs bruts, comme les autres méthodes de Simulation (pas de bouton Brut / Net dans cette rubrique)
+const { state, hint, name: portfolioName, portfolio } = useTestedPortfolio(() => prefs.source, () => 'gross')
 const ready = computed(() => state.value.status === 'ready')
 // Part de tes cryptos dans ta répartition d'aujourd'hui (type d'actif « crypto ») : comptée comme du bitcoin quand la
 // période a son historique, sinon mise de côté avec le reste de ce qui n'a pas de série
 const cryptoShare = computed(() => {
   if (prefs.source !== 'today') return 0
-  const types = currentAmounts(portfolio.data.value, 'types', amountMode.value)
+  const types = currentAmounts(portfolio.data.value, 'types', 'gross')
   return types ? (types.amounts.crypto ?? 0) / types.total : 0
 })
 const held = computed(() => (ready.value ? portfolioWeights(stats.value, state.value.testable, cryptoShare.value) : null))

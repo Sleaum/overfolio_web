@@ -20,7 +20,7 @@ export const LEGACY_PAGES = {
   '/volatilite': '/charts/volatility',
   '/modeles': '/models',
   '/modeles/target': '/models/target',
-  '/models/diversifier': '/models/target', // menu Diversifier retiré : sa frontière est sur la page Target
+  '/models/diversifier': '/simulation/parametric', // menu Diversifier retiré : sa frontière est sur la page Parametric
   // Variation mensuelle retirée de Flow : la performance par mois, versements mis à part, est sur Performance
   '/charts/monthly-change': '/charts/performance',
   '/simulation/backtest': '/simulation/backtesting',
