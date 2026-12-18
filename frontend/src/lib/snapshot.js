@@ -25,14 +25,13 @@ export const DIMENSIONS = [
 ]
 
 const MAX_ITEMS = 6 // au-delà, le reste est regroupé en « Autres »
-const MAX_TOOLTIP_POSITIONS = 12 // positions détaillées dans l'infobulle de l'anneau ; au-delà, une ligne « + N autres »
 
 /**
- * Détail de chaque part de l'anneau, pour son infobulle : { [nom de la part]: { groups, more } }.
+ * Détail de chaque part de l'anneau, pour son infobulle : { [nom de la part]: { groups } }.
  * groups : un par sous-type (`Sub Asset` ; un seul, sans titre, sans cette colonne), du plus gros au plus petit,
  * { label, amount, positions: [{ label, amount }] } ; position = instrument (et son enveloppe), lignes identiques
- * additionnées. Une position seule qui porte le nom de son sous-type n'est pas répétée. more : { count, amount } des
- * positions au-delà de MAX_TOOLTIP_POSITIONS, sinon null. La part « Autres » détaille les types qu'elle regroupe.
+ * additionnées ; toutes, sans limite. Une position seule qui porte le nom de son sous-type n'est pas répétée. La part
+ * « Autres » détaille les types qu'elle regroupe.
  * Montants de `rows` : bruts ou nets selon le bouton, comme l'anneau.
  */
 function typeDetails(rows, columns, assetColumn, valueColumn, parts) {
@@ -79,19 +78,7 @@ function typeDetails(rows, columns, assetColumn, valueColumn, parts) {
         })
     }
     groups.sort((a, b) => b.amount - a.amount)
-    // Au plus MAX_TOOLTIP_POSITIONS positions détaillées ; le reste en une ligne
-    let shown = 0
-    const rest = { count: 0, amount: 0 }
-    for (const group of groups) {
-      const keep = group.positions.slice(0, Math.max(0, MAX_TOOLTIP_POSITIONS - shown))
-      for (const cut of group.positions.slice(keep.length)) {
-        rest.count += 1
-        rest.amount += cut.amount
-      }
-      shown += keep.length
-      group.positions = keep
-    }
-    if (groups.length) details[part.name] = { groups, more: rest.count ? rest : null }
+    if (groups.length) details[part.name] = { groups }
   }
   return details
 }

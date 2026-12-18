@@ -541,8 +541,7 @@
       "broker": "Courtier",
       "area": "Zone"
     },
-    "usedColumn": "{label} : {column}",
-    "morePositions": "+ {count} autre position | + {count} autres positions"
+    "usedColumn": "{label} : {column}"
   },
   "home": {
     "title": "L’allocation avant la sélection",
