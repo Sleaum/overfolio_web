@@ -39,6 +39,18 @@ describe('Flow lit les lignes propres', () => {
     expect(text(model.table.rows.at(-2))).toBe('août 2026 | 4 000 € | 2 500 € | 300 € | 1 200 €')
     expect(text(model.table.rows.at(-1))).toBe('Total | 21 200 € | 7 800 € | 700 € | 12 700 €')
   })
+
+  it('entrées, sorties et impôts : échelle log, entrées vers le haut, sorties et impôts vers le bas', () => {
+    const model = buildChart(chart('inflows-outflows'), inoutCleanTable())
+    const [inflow, outflow, tax] = model.option.series
+    const august = 0 // premier mois de la table : août 2026
+    expect(inflow.data[august]).toBeCloseTo(Math.log10(4001), 9)
+    expect(outflow.data[august]).toBeCloseTo(-Math.log10(2501), 9)
+    expect(tax.data[august]).toBeCloseTo(-Math.log10(301), 9)
+    expect(model.option.yAxis).toMatchObject({ min: -4, max: 4, interval: 1 })
+    expect(model.option.yAxis.axisLabel.formatter(3).replace(/\s/g, ' ')).toBe('1 000 €')
+    expect(model.option.yAxis.axisLabel.formatter(-2).replace(/\s/g, ' ')).toBe('-100 €')
+  })
 })
 
 describe('Colonnes de devise lues par le serveur', () => {

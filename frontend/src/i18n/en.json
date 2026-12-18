@@ -313,7 +313,8 @@
       "summary": "The money you put in, take out and pay in taxes, month by month.",
       "source": "inout table, columns date, in, out and tax. Outflows and taxes entered as negative numbers are counted as absolute values.",
       "explain": [
-        "For each month, the blue bar totals the money put into your investments (in), the orange bar the money taken out (out) and the yellow bar the taxes (tax). Months without movement show as zero.",
+        "For each month, the blue bar totals the money paid into your investments (in), pointing up; the red bar the money withdrawn (out) and the orange bar the taxes (tax), pointing down. Months without movements show as zero.",
+        "The scale is logarithmic: each gridline is ten times the previous one (€100, €1K, €10K…). A large deposit therefore doesn’t flatten ordinary months, but two bars that look close can differ by a factor of two: the tooltip and the table view give the actual amounts.",
         "The month’s net (inflows minus outflows and taxes) is shown in the tooltip and in the table view. It explains the part of the monthly change that doesn’t come from the market."
       ]
     },
