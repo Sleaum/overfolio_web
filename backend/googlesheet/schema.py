@@ -45,6 +45,8 @@ POSITIONS = (
     Column("Sub Asset", TEXT, ("Sub-Asset", "SubAsset", "Sous-type", "Sous type")),
     Column("Instrument", TEXT, ("Instruments",)),
     Column("Ticker", TEXT, ("Symbol", "Symbole")),
+    # Symbole Yahoo Finance, s'il n'est pas déduit du Ticker (wealth/day_changes.py) : variation du jour de Snapshot
+    Column("Yahoo", TEXT, ("Yahoo Ticker", "Ticker Yahoo", "Symbole Yahoo", "Yahoo Symbol")),
     Column("Name", TEXT, ("Nom",)),
     Column("Envelope", TEXT, ("Enveloppe", "Account", "Compte", "Wrapper")),
     Column("Broker", TEXT, ("Courtier",)),

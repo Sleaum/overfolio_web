@@ -690,7 +690,8 @@
     "explain": [
       "Une barre par période choisie au-dessus du graphique, pour chaque sous-type de placement (colonne Sub Asset). Les ETF sont séparés par instrument : ETF msci world, ETF dbmfe…",
       "La variation d’un sous-type est celle de sa valeur à quantités constantes : tes quantités d’aujourd’hui, au prix actuel et au prix du jour de départ. Tes achats et tes ventes ne comptent donc pas.",
-      "Le prix actuel vient de l’onglet portfolio. Le prix du jour de départ est celui qu’Overfolio a gardé ce jour-là en synchronisant ta feuille (les 62 derniers jours) ; sinon, il est estimé entre les deux prix connus qui l’encadrent (relevés de history, prix gardés), au prorata des jours ; si ces deux prix sont éloignés par rapport à la période, elle porte « (estimé) ». Les liquidités, l’immobilier et les biens sans cours de marché ne sont pas comptés."
+      "Le prix actuel vient de l’onglet portfolio. Le prix du jour de départ est celui qu’Overfolio a gardé ce jour-là en synchronisant ta feuille (les 62 derniers jours) ; sinon, il est estimé entre les deux prix connus qui l’encadrent (relevés de history, prix gardés), au prorata des jours ; si ces deux prix sont éloignés par rapport à la période, elle porte « (estimé) ». Les liquidités, l’immobilier et les biens sans cours de marché ne sont pas comptés.",
+      "Sur « 1 jour », la variation vient de Yahoo Finance, comme sur TradingView : le dernier cours comparé à la clôture de la séance d’avant, dans la devise de cotation (sans l’effet du change). Overfolio la relit en arrière-plan à chaque synchronisation de ta feuille (au plus une fois par quart d’heure ; les nouveaux cours apparaissent au chargement suivant de la page), pour chaque placement qui a un Ticker (format GOOGLEFINANCE, EPA:CW8, ou Yahoo, CW8.PA) ou une colonne Yahoo."
     ],
     "source": "Table history avec tes positions actuelles (onglet portfolio), colonnes Date, Sub Asset, Instrument, Quantity, Assets Master Currency (et Account, Broker si présentes).",
     "range": "Prix au {date}, comparés à {periods} plus tôt.",
@@ -703,7 +704,9 @@
     "missing": "Sans prix de départ sur {period}, donc pas compté : {names}. | Sans prix de départ sur {period}, donc pas comptés : {names}.",
     "estimatedName": "{period} (estimé)",
     "estimatedNote": "{period} : pas de prix gardé ce jour-là, prix de départ estimé entre le {before} et le {after} (moyenne sur l’intervalle, pas la vraie variation).",
-    "dailyHint": "Overfolio garde le prix de chaque placement à chaque synchronisation de ta feuille : les périodes courtes deviennent exactes au fil des jours."
+    "dailyHint": "Overfolio garde le prix de chaque placement à chaque synchronisation de ta feuille : les périodes courtes deviennent exactes au fil des jours.",
+    "yahoo": "{period} : variation du jour Yahoo Finance au {time} (clôture de la séance d’avant → dernier cours, dans la devise de cotation, comme sur TradingView).",
+    "yahooOthers": "Sans cours Yahoo Finance, donc prix gardé ou estimé : {names}. Ajoute leur Ticker (ou une colonne Yahoo) dans portfolio. | Sans cours Yahoo Finance, donc prix gardés ou estimés : {names}. Ajoute leur Ticker (ou une colonne Yahoo) dans portfolio."
   },
   "chartPage": {
     "breadcrumb": "Fil d’Ariane",
