@@ -29,6 +29,9 @@
       kind="page"
       :loading-text="t('snapshotPage.loading')"
     >
+      <!-- Alertes du mois : écart à la cible, liquidités, concentration, synchronisation, cellules illisibles -->
+      <MonthAlerts v-if="isChartVisible('snapshot-alerts')" class="mt-10" :tables="alertTables" />
+
       <!-- Vue d'ensemble -->
       <section aria-labelledby="titre-actifs" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
@@ -169,6 +172,7 @@ import { usePageModel } from '../composables/usePageModel.js'
 import ConversionNote from '../components/ConversionNote.vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
 import MonthBridge from '../components/MonthBridge.vue'
+import MonthAlerts from '../components/MonthAlerts.vue'
 import TargetGap from '../components/TargetGap.vue'
 import UsageSplit from '../components/UsageSplit.vue'
 import { monthBridge } from '../lib/monthBridge.js'
@@ -197,10 +201,10 @@ const wealthTable = computed(() => (status.value === 'ready' ? detailTable(model
 const DEBT_COLOR = NEGATIVE
 
 // history est facultative (point de départ des variations de l'année et du mois) : la page ne l'attend pas ;
-// inout aussi (versements et retraits du pont du mois).
+// inout aussi (versements et retraits du pont du mois), et budget (liquidités des alertes du mois).
 const { status, model, error, missingTable, tables, reload } = usePageModel({
   required: ['portfolio'],
-  optional: ['history', 'inout'],
+  optional: ['history', 'inout', 'budget'],
   build: ({ portfolio, history }) => {
     const [result, dropped] = collectDropped(() =>
       buildSnapshot(portfolio, history, undefined, amountMode.value, snapshotSince.value),
@@ -208,7 +212,15 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
     return { ...result, dropped }
   },
 })
-const { portfolio, history, inout } = tables
+const { portfolio, history, inout, budget } = tables
+
+// Tables lues par la page, pour les alertes du mois (cellules illisibles, liquidités, synchronisation)
+const alertTables = computed(() => ({
+  portfolio: portfolio.data.value,
+  history: history.data.value,
+  inout: inout.data.value,
+  budget: budget.data.value,
+}))
 
 const subtitle = computed(() =>
   model.value?.asOf

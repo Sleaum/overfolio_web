@@ -747,6 +747,17 @@
     "notSyncedYet": "Elle n’a pas encore été synchronisée depuis Google Sheets.",
     "tableMissing": "La table {table} n’est pas encore dans la base"
   },
+  "monthAlerts": {
+    "title": "Alertes du mois",
+    "checks": "Vérifié : cible à {points} points, liquidités sur {months} mois, lignes de plus de {line}, synchronisation de moins de {days} jours, cellules illisibles.",
+    "none": "Rien à signaler ce mois-ci.",
+    "gap": "Écart à ta cible de plus de {points} points : {items}.",
+    "seeGap": "Voir l’écart",
+    "cash": "Tes liquidités couvrent {months} mois de dépenses, moins de {limit} : ton épargne de précaution est courte.",
+    "line": "Ligne de plus de {limit} de ton patrimoine financier : {lines}. Une seule ligne pèse lourd si elle chute.",
+    "sync": "Ton onglet portfolio n’a pas été synchronisé depuis {days} jours : les chiffres de la page datent.",
+    "invalid": "Cellules illisibles, comptées comme vides : {tables}."
+  },
   "snapshotPage": {
     "loading": "Chargement de ton patrimoine…",
     "yourWealth": "Ton patrimoine",
