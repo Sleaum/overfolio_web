@@ -701,6 +701,7 @@
     "group": "Sub-type",
     "noPrice": "no start price",
     "total": "Total",
+    "totalLine": "Total: {pct} · {amount}",
     "gainColumn": "{period}: amount",
     "noCommon": "No investment with a price on {date} and a start price.",
     "a11y": "Change by sub-type on {date}: {groups}.",
