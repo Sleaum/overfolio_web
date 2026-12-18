@@ -192,7 +192,8 @@
     "invalid_hidden_charts": "Liste de graphiques invalide.",
     "invalid_snapshot_since": "Date de départ de Snapshot non valable.",
     "invalid_usage_subtypes": "Sous-types de patrimoine d’usage non valables.",
-    "invalid_goal": "Objectif non valable."
+    "invalid_goal": "Objectif non valable.",
+    "invalid_annual_notes": "Notes non valables."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -2344,6 +2345,13 @@
       "monthlyHint": "Celui des réglages de Monte Carlo",
       "fromProfile": "Ton objectif est gardé sur ton profil ; les hypothèses se règlent dans",
       "proposed": "Pas encore d’objectif à toi : un objectif est proposé. Règle le tien dans"
+    },
+    "notes": {
+      "title": "Tes décisions pour {year}",
+      "lead": "Ce que tu retiens de l’année et ce que tu feras l’an prochain : versements, rééquilibrage, enveloppes… Gardé sur ton profil, une note par année.",
+      "placeholder": "Par exemple : verser 300 € de plus par mois sur le PEA, alléger l’immobilier, ouvrir un PER.",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré sur ton profil."
     }
   },
   "privacy": {

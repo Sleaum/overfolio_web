@@ -14,6 +14,7 @@ import { privacySetting } from './privacy.js'
 import { snapshotSinceSetting } from './snapshotSince.js'
 import { usageSetting } from './usageWealth.js'
 import { goalSetting } from './goal.js'
+import { annualNotesSetting } from './annualNotes.js'
 import { volatilityWindows } from './volatilityWindows.js'
 import { themeSetting } from '../composables/useTheme.js'
 
@@ -31,6 +32,7 @@ export const SETTINGS = [
   modelTargetSetting, // cible de Models > Target
   usageSetting, // sous-types de patrimoine d'usage (Snapshot, écart à la cible, Target)
   goalSetting, // ton objectif (Simulation)
+  annualNotesSetting, // tes décisions pour l'année suivante (Annual review)
 ]
 
 export async function loadProfile() {

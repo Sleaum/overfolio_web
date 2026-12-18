@@ -192,7 +192,8 @@
     "invalid_hidden_charts": "Invalid list of charts.",
     "invalid_snapshot_since": "Invalid Snapshot start date.",
     "invalid_usage_subtypes": "Invalid personal-use sub-types.",
-    "invalid_goal": "Invalid goal."
+    "invalid_goal": "Invalid goal.",
+    "invalid_annual_notes": "Invalid notes."
   },
   "data": {
     "unknown": "Not specified",
@@ -2344,6 +2345,13 @@
       "monthlyHint": "The one set in Monte Carlo",
       "fromProfile": "Your goal is kept on your profile; the assumptions are set in",
       "proposed": "No goal of your own yet: one is proposed. Set yours in"
+    },
+    "notes": {
+      "title": "Your decisions for {year}",
+      "lead": "What you take away from the year and what you will do next year: contributions, rebalancing, envelopes… Kept on your profile, one note per year.",
+      "placeholder": "For example: contribute €300 more per month to the PEA, reduce real estate, open a PER.",
+      "saving": "Saving…",
+      "saved": "Saved to your profile."
     }
   },
   "privacy": {

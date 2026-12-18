@@ -9,6 +9,8 @@
   5. Ta répartition face à ta cible (components/TargetGap.vue, comme Snapshot) : aujourd'hui, ce qu'il faudrait déplacer.
   6. Ton objectif (lib/goal.js) et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
      (lib/monteCarloSettings.js : mêmes tirages, même graine, donc la même chance), calculée dans un Web Worker.
+  7. Tes décisions pour l'année suivante : une note par année, gardée sur ton profil (lib/annualNotes.js), enregistrée
+     peu après la frappe et en quittant le champ.
   Toujours en net, comme Performance (le bouton Brut / Net ne la change pas) ; la ligne « brut » donne tes actifs.
   Tables : history (positions actuelles comprises) obligatoire ; inout et portfolio facultatives mais attendues.
 -->
@@ -139,6 +141,30 @@
             <router-link to="/simulation" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.monteCarlo }}</router-link>
           </p>
         </KeyFigures>
+
+        <!-- 7. Tes décisions pour l'année suivante (profil) -->
+        <section aria-labelledby="titre-annee-decisions" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="annual-notes">
+          <div class="border-b border-line px-4 py-4 sm:px-6">
+            <h2 id="titre-annee-decisions" class="text-h3 text-ink">{{ t('annualReview.notes.title', { year: Number(review.year) + 1 }) }}</h2>
+            <p class="mt-1 text-sm text-ink-2">{{ t('annualReview.notes.lead') }}</p>
+          </div>
+          <div class="p-4 sm:p-6">
+            <label for="annee-decisions" class="sr-only">{{ t('annualReview.notes.title', { year: Number(review.year) + 1 }) }}</label>
+            <textarea
+              id="annee-decisions"
+              v-model="draft"
+              rows="6"
+              :maxlength="MAX_NOTE_LENGTH"
+              :placeholder="t('annualReview.notes.placeholder')"
+              class="w-full rounded-lg border border-line-strong bg-paper px-3 py-2 text-ink placeholder:text-ink-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              @input="scheduleSave"
+              @blur="saveNow"
+            ></textarea>
+            <p class="mt-2 text-sm" :class="annualNotesError ? 'text-danger' : 'text-ink-3'" role="status" aria-live="polite">
+              {{ annualNotesError || noteState }}
+            </p>
+          </div>
+        </section>
       </template>
     </PageState>
   </div>
@@ -161,6 +187,7 @@ import { displayCurrency } from '../lib/displayCurrency.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatNumber, percent } from '../lib/format.js'
 import { profileGoal } from '../lib/goal.js'
 import { RUNS, loadMonteCarloSettings, monteCarloParams, monteCarloProposed } from '../lib/monteCarloSettings.js'
+import { MAX_NOTE_LENGTH, annualNotes, annualNotesError, saveNote } from '../lib/annualNotes.js'
 import { readPortfolio } from '../lib/simulation.js'
 import { readWealth } from '../lib/returns.js'
 import { usageSubtypes } from '../lib/usageWealth.js'
@@ -375,5 +402,34 @@ const goalFigures = computed(() => {
     { key: 'median', label: t('annualReview.goal.median', { date }), value: formatAmount(median), hint: t('annualReview.goal.medianHint') },
     { key: 'monthly', label: t('annualReview.goal.monthly'), value: formatAmount(s.contribution || 0), hint: t('annualReview.goal.monthlyHint') },
   ]
+})
+
+// 7. Tes décisions pour l'année suivante : la note de l'année du bilan, enregistrée 800 ms après la frappe
+const draft = ref('')
+const noteState = ref('')
+let noteTimer = null
+watch(
+  () => [review.value?.year, annualNotes.value[review.value?.year ?? ''] ?? ''],
+  ([noteYear, saved], previous) => {
+    // Nouvelle année, ou note reçue du profil : le champ la reprend (sans écraser une frappe en cours de la même année)
+    if (!previous || previous[0] !== noteYear || draft.value === previous[1]) draft.value = saved
+  },
+  { immediate: true },
+)
+async function saveNow() {
+  clearTimeout(noteTimer)
+  const year = review.value?.year
+  if (!year || draft.value === (annualNotes.value[year] ?? '')) return
+  noteState.value = t('annualReview.notes.saving')
+  noteState.value = (await saveNote(year, draft.value)) ? t('annualReview.notes.saved') : ''
+}
+function scheduleSave() {
+  noteState.value = ''
+  clearTimeout(noteTimer)
+  noteTimer = setTimeout(saveNow, 800)
+}
+onBeforeUnmount(() => {
+  clearTimeout(noteTimer)
+  saveNow()
 })
 </script>
