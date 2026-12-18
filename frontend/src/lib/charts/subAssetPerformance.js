@@ -227,7 +227,10 @@ export default {
   table: 'history',
   projection: 'positions', // + positions actuelles (portfolio), comptées à leur date : point d'arrivée
   windows: { store: performanceWindows, format: daysLabel, unit: 'days', testid: 'performance-windows' }, // pastilles
-  minWidth: 560,
+  // Sur téléphone, barres couchées (lib/phoneLayout.js) : une ligne par sous-type, son nom puis une ligne par période
+  get phone() {
+    return { horizontal: true, rowHeight: 28 + 16 * performanceDays.value.length }
+  },
   get explain() {
     return tList('subAssetPerformance.explain')
   },

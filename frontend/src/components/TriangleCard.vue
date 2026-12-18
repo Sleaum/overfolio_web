@@ -13,7 +13,7 @@
   >
     <h2 id="titre-triangle" class="text-h3 text-ink">{{ t('triangle.title') }}</h2>
     <p class="mt-1 max-w-3xl text-sm text-ink-2">{{ t('triangle.lead') }}</p>
-    <BaseChart class="mt-4" :option="chart" :height="480" :min-width="740" :label="summary" />
+    <BaseChart class="mt-4" :option="chart" :height="480" :phone="{ option: trianglePhone }" :label="summary" />
     <p class="mt-2 font-semibold text-ink">
       {{ t('triangle.barycenterLine', { parts: barycenterText(triangle.barycenter) }) }}
     </p>
@@ -32,7 +32,7 @@ import { useI18n } from 'vue-i18n'
 import BaseChart from './charts/BaseChart.vue'
 import { useTheme } from '../composables/useTheme.js'
 import { amountMode } from '../lib/amounts.js'
-import { barycenterText, buildTriangle, triangleOption } from '../lib/charts/triangle.js'
+import { barycenterText, buildTriangle, triangleOption, trianglePhone } from '../lib/charts/triangle.js'
 import { chartInk } from '../lib/palette.js'
 
 const { t } = useI18n()

@@ -290,3 +290,31 @@ export function triangleOption(model, ink = chartInk()) {
     ],
   }
 }
+
+/**
+ * Le triangle sur téléphone (BaseChart.vue, `phone.option`) : ramené à la largeur de l'écran, il n'a plus la place
+ * d'écrire le nom de chaque famille ; seules celles que tu détiens gardent le leur (les autres se lisent au survol).
+ */
+export function trianglePhone(option) {
+  return {
+    ...option,
+    series: [].concat(option.series ?? []).map((serie) =>
+      serie?.type === 'scatter'
+        ? {
+            ...serie,
+            data: (serie.data ?? []).map((item) =>
+              item?.kind === 'family'
+                ? {
+                    ...item,
+                    // Nom sur deux lignes au besoin, pour ne pas sortir de l'écran
+                    label: { ...item.label, show: Boolean(item.point?.held), fontSize: 11, distance: 6, width: 92, overflow: 'break', lineHeight: 13 },
+                  }
+                : item?.label
+                  ? { ...item, label: { ...item.label, fontSize: Math.min(item.label.fontSize ?? 12, 12) } }
+                  : item,
+            ),
+          }
+        : serie,
+    ),
+  }
+}

@@ -186,7 +186,7 @@ export default {
   },
   table: 'history',
   projection: 'positions', // + positions actuelles (mois prochain du serveur), à leur date
-  minWidth: 560,
+  minWidth: 560, // carte de chaleur : une grille de cases, comme un tableau ; défile sur téléphone
   get explain() {
     return [
       t('charts.correlation.explain1'),
