@@ -104,6 +104,7 @@ import WorldMapCard from '../components/charts/WorldMapCard.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import ConversionNote from '../components/ConversionNote.vue'
 import { buildStrategy } from '../lib/strategy.js'
+import { setKnownFunds } from '../lib/knownFunds.js'
 
 const { t } = useI18n()
 
@@ -131,6 +132,7 @@ async function loadFunds() {
   } catch {
     funds.value = []
   }
+  setKnownFunds(funds.value) // la même pour Envelopes (lib/knownFunds.js)
 }
 onMounted(loadFunds)
 
@@ -142,6 +144,7 @@ async function refreshEtf() {
   try {
     const body = await refreshFunds()
     funds.value = body.funds ?? funds.value
+    setKnownFunds(funds.value)
     if (body.error) fundsError.value = apiMessage(body.error, {}, body.error)
   } catch (err) {
     fundsError.value = err.message

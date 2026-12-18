@@ -8,6 +8,8 @@ import { DataError, columnNames, findColumn, latestDate, noteDropped, requireCol
 import { capitalize, formatAmount, formatDateLong, formatMonthKey, percent } from '../format.js'
 import { BLUES, CONTEXT, blues } from '../palette.js'
 import { tint } from '../strategy.js'
+import { areaLabel, exposuresOf, fundMatcher } from '../funds.js'
+import { ensureFunds } from '../knownFunds.js'
 import { stackedOption } from './stackedBars.js'
 import { dataSubtitle } from './common.js'
 import { assetsLinesOption } from './flowAssets.js'
@@ -76,8 +78,11 @@ export function envelopeBreakdown(rows, cols, detailColumn, labelOf = null) {
     const value = toNumber(row[cols.value])
     if (!keep.has(key) || !value) continue
     const group = groups.get(key) ?? { name: envelopeLabel(row[cols.envelope]), total: 0, parts: new Map() }
+    // labelOf peut répartir une ligne sur plusieurs parts : [[nom, poids]] (un ETF selon la composition de son indice)
     const part = labelOf ? labelOf(row) : detailColumn ? toLabel(row[detailColumn]) : t('chart.total')
-    group.parts.set(part, (group.parts.get(part) ?? 0) + value)
+    for (const [name, weight] of Array.isArray(part) ? part : [[part, 1]]) {
+      group.parts.set(name, (group.parts.get(name) ?? 0) + value * weight)
+    }
     groups.set(key, group)
   }
   for (const group of groups.values()) {
@@ -265,8 +270,38 @@ export const envelopeHistory = {
 
 /* ---------- 3 et 4. Répartition de chaque enveloppe (par sous-type, par zone) ---------- */
 
-// `key` : rubrique des textes dans i18n (title, summary, explain, a11y)
-function mixSpec({ slug, key, names }) {
+/**
+ * Zone d'une ligne de portfolio pour « Zones géographiques par enveloppe », comme Strategy : un ETF dont l'indice est
+ * connu (lib/funds.js : colonne Index, sinon son nom ou son ticker) est réparti selon la composition de l'indice, en
+ * poids qui font 1 ; sinon la colonne Area. Les pays reconnus prennent leur nom dans la langue active (areaLabel), pour
+ * que « usa » et « United States » se regroupent. Renvoie (row) => nom ou [[nom, poids]].
+ */
+export function areaOf(table, areaColumn, funds) {
+  const match = fundMatcher(funds)
+  const column = (names) => findColumn(table.columns, names)
+  const index = column(['Index'])
+  const instrument = column(['Instrument'])
+  const name = column(['Name'])
+  const ticker = column(['Ticker'])
+  const text = (row, col) => (col ? toLabel(row[col], '') : '')
+  return (row) => {
+    const fund = funds?.length
+      ? match({
+          index: text(row, index),
+          texts: [text(row, instrument), text(row, name)].filter(Boolean),
+          tickers: [text(row, ticker)].filter(Boolean),
+        })
+      : null
+    const list = exposuresOf(fund, 'area')
+    const sum = list ? list.reduce((total, [, weight]) => total + weight, 0) : 0
+    if (list && sum > 0) return list.map(([zone, weight]) => [areaLabel(zone), weight / sum])
+    return areaLabel(toLabel(row[areaColumn])) || toLabel(row[areaColumn])
+  }
+}
+
+// `key` : rubrique des textes dans i18n (title, summary, explain, a11y) ; `split` : (table, colonne) => labelOf(row) ;
+// `label` : nom affiché d'une part (par défaut comme une enveloppe : sigle court en majuscules)
+function mixSpec({ slug, key, names, split = null, label = envelopeLabel }) {
   return {
     slug,
     amounts: true, // suit le bouton Brut / Net (lib/amounts.js)
@@ -297,7 +332,7 @@ function mixSpec({ slug, key, names }) {
         )
       }
       const { rows, date } = currentRows(table)
-      const groups = envelopeBreakdown(rows, cols, detail)
+      const groups = envelopeBreakdown(rows, cols, detail, split ? split(table, detail) : null)
       if (!groups.length) return noEnvelope(table)
 
       // Une couleur par valeur de la dimension, de la plus grosse à la plus petite (au-delà de 8 : « Autres »)
@@ -307,7 +342,7 @@ function mixSpec({ slug, key, names }) {
       const shown = labels.slice(0, BLUES.length - 1)
       const folded = labels.slice(BLUES.length - 1)
       const shades = blues(shown.length)
-      const series = shown.map((name, s) => ({ label: envelopeLabel(name), color: shades[s], members: [name] }))
+      const series = shown.map((name, s) => ({ label: label(name), color: shades[s], members: [name] }))
       if (folded.length) series.push({ label: t('data.othersCount', { count: folded.length }), color: CONTEXT, members: folded })
       const values = groups.map((group) =>
         series.map((serie) => serie.members.reduce((sum, member) => sum + (group.parts.get(member) ?? 0), 0)),
@@ -350,6 +385,9 @@ export const envelopeAreas = mixSpec({
   slug: 'envelope-areas',
   key: 'charts.envelopeAreas',
   names: ['Area'],
+  // ETF répartis selon la composition de leur indice, comme Strategy (lus une fois : lib/knownFunds.js)
+  split: (table, column) => areaOf(table, column, ensureFunds()),
+  label: (name) => name, // déjà écrit par areaLabel (« Inde » reste « Inde »)
 })
 
 export const ENVELOPE_CHARTS = [envelopeInstruments, envelopeHistory, envelopeTypes, envelopeAreas]
