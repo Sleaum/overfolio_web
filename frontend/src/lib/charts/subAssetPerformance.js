@@ -147,8 +147,20 @@ export function performanceOption(groups, periods, estimated = [], total = null)
   rich.total = { fontWeight: 'bold' }
   return {
     ...baseOption(),
-    grid: { left: 4, right: 8, top: 40, bottom: 8, containLabel: true },
-    legend: legendTop(names),
+    grid: { left: 4, right: 8, top: total ? 64 : 40, bottom: 8, containLabel: true },
+    // Légende : sous le nom de chaque période, son total (tous les sous-types) en % et en montant
+    legend: total
+      ? {
+          ...legendTop(names),
+          formatter: (name) => {
+            const i = names.indexOf(name)
+            const pct = total.changes[i]
+            if (pct === null || pct === undefined) return name
+            return `${name}\n{total|${t('subAssetPerformance.totalLine', { pct: signedPercent(pct), amount: signedAmount(total.gains[i]) })}}`
+          },
+          textStyle: { ...legendTop(names).textStyle, lineHeight: 18, rich: { total: { fontWeight: 'bold', fontSize: 13, lineHeight: 18 } } },
+        }
+      : legendTop(names),
     tooltip: tooltipBox({
       trigger: 'axis',
       axisPointer: { type: 'shadow' },

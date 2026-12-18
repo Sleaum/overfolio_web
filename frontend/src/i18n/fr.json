@@ -701,6 +701,7 @@
     "group": "Sous-type",
     "noPrice": "pas de prix de départ",
     "total": "Total",
+    "totalLine": "Total : {pct} · {amount}",
     "gainColumn": "{period} : montant",
     "noCommon": "Aucun placement avec un prix au {date} et un prix de départ.",
     "a11y": "Variation par sous-type au {date} : {groups}.",
