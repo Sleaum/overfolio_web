@@ -127,6 +127,34 @@ export function percentPrecise(fraction) {
   return Number.isFinite(n) ? percentTwo().format(n) : '–'
 }
 
+const MINUS = '\u2212' // vrai signe moins (−), plus lisible qu'un trait d'union
+
+/**
+ * Variation en pourcentage, toujours signée : 0.0304 -> "+3,0 %", -0.0012 -> "−0,12 %". Une décimale, deux sous 1 %
+ * (une variation d'un jour), le vrai signe moins. Règle de la charte : une seule écriture des variations sur le site.
+ */
+export function formatChange(fraction) {
+  const n = fraction === null || fraction === undefined || fraction === '' ? NaN : Number(fraction)
+  if (!Number.isFinite(n)) return '–'
+  const abs = Math.abs(n)
+  const digits = abs > 0 && abs < 0.01 ? 2 : 1
+  const text = number(`change${digits}`, { style: 'percent', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(abs)
+  if (abs * 10 ** (digits + 2) < 0.5) return text // arrondi à zéro : pas de signe
+  return `${n > 0 ? '+' : MINUS}${text}`
+}
+
+/**
+ * Écart en montant, toujours signé : 1234 -> "+1 234 €", -567 -> "−567 €". Masqué par Privacy comme tout montant
+ * (le signe disparaît aussi). Un écart arrondi à zéro n'a pas de signe.
+ */
+export function formatAmountChange(value) {
+  const n = value === null || value === undefined || value === '' ? NaN : Number(value)
+  if (!Number.isFinite(n)) return '–'
+  const text = formatAmount(Math.abs(n))
+  if (privacyMode.value || Math.abs(n) < 0.5) return text
+  return `${n > 0 ? '+' : MINUS}${text}`
+}
+
 /** 7.5 -> "7,5" ; 20 -> "20" (une décimale au plus, langue active). */
 export function formatDecimal(value) {
   const n = Number(value)

@@ -20,7 +20,7 @@
 import { DataError } from '../aggregate.js'
 import { isoToTimestamp } from '../dates.js'
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
-import { axisPercent, capitalize, formatAmount, formatDateLong, formatDateTime } from '../format.js'
+import { axisPercent, capitalize, formatAmount, formatAmountChange, formatDateLong, formatDateTime } from '../format.js'
 import { blues, reds } from '../palette.js'
 import { daysBefore, priceChanges } from './volatility.js'
 import { signedPercent } from './flowData.js'
@@ -54,7 +54,7 @@ function changesOf(sums) {
 }
 
 /** Gain ou perte avec son signe : "+1 234 €", "-567 €" (masqué par Privacy, comme tout montant). */
-const signedAmount = (value) => (value > 0 ? `+${formatAmount(value)}` : formatAmount(value))
+const signedAmount = formatAmountChange
 
 /**
  * Variation par groupe et par période : { latest, groups: [{ key, label, amount, changes: [pct | null],

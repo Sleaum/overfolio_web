@@ -222,7 +222,7 @@ import {
   runEpisodes,
 } from '../lib/stress.js'
 import { stressOption } from '../lib/charts/stress.js'
-import { formatAmount, formatMonthYear, formatNumber, percent } from '../lib/format.js'
+import { formatAmount, formatChange, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 
@@ -234,7 +234,7 @@ const VIEWS = [
 ]
 
 /** Fraction -> « -34,1 % », « +20,2 % » : le signe est toujours écrit. */
-const signed = (fraction) => (fraction > 0 ? `+${percent(fraction)}` : percent(fraction))
+const signed = formatChange
 /** Montant, ou « – » sans feuille lisible. */
 const money = (value) => (value === null || value === undefined ? '–' : formatAmount(value))
 
