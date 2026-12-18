@@ -541,8 +541,7 @@
       "broker": "Broker",
       "area": "Area"
     },
-    "usedColumn": "{label}: {column}",
-    "morePositions": "+ {count} other position | + {count} other positions"
+    "usedColumn": "{label}: {column}"
   },
   "home": {
     "title": "Allocation before selection",

@@ -40,19 +40,55 @@ function detailRows(detail, format) {
       rows.push({ label: position.label, value: format(position.amount), indent: Boolean(group.label), gap: !group.label && position === group.positions[0] })
     }
   }
-  if (detail.more) {
-    rows.push({ label: t('snapshot.morePositions', { count: detail.more.count }, detail.more.count), value: format(detail.more.amount), gap: true })
-  }
   return rows
+}
+
+const ROW_HEIGHT = 19 // px d'une ligne de détail (12 px, interligne 1,5), marge comprise
+const MAX_COLUMNS = 4
+
+/**
+ * Détail en HTML, sur plusieurs colonnes s'il est plus haut que la fenêtre : toutes les positions restent visibles
+ * sans dépasser l'écran (au plus MAX_COLUMNS colonnes ; au-delà, l'infobulle défile avec la page).
+ */
+function detailHtml(detail, format) {
+  const rows = detailRows(detail, format)
+  const room = (typeof window === 'undefined' ? 800 : window.innerHeight) - 140 // titre, montant, part, marges
+  const perColumn = Math.max(10, Math.floor(room / ROW_HEIGHT))
+  const columns = Math.min(MAX_COLUMNS, Math.ceil(rows.length / perColumn))
+  const body = tooltipHtml('', rows)
+  return columns > 1 ? `<div style="column-count:${columns};column-gap:32px">${body}</div>` : body
+}
+
+/**
+ * Position de l'infobulle, recalée dans la fenêtre du navigateur (ECharts ne la recale que dans le graphique) : à
+ * droite du pointeur, sinon à gauche ; centrée sur lui en hauteur, sans dépasser le haut ni le bas de la fenêtre.
+ * `chart()` : l'élément du graphique (donné par appendTo), pour passer des coordonnées du graphique à celles de la
+ * fenêtre.
+ */
+function viewportPosition(chart) {
+  return (point, _params, _dom, _rect, size) => {
+    const box = chart()?.getBoundingClientRect()
+    if (!box || typeof window === 'undefined') return [point[0] + 16, point[1] - size.contentSize[1] / 2]
+    const [width, height] = size.contentSize
+    const margin = 8
+    const mouseX = box.left + point[0]
+    const mouseY = box.top + point[1]
+    let left = mouseX + 16
+    if (left + width + margin > window.innerWidth) left = Math.max(margin, mouseX - 16 - width)
+    const top = Math.max(margin, Math.min(mouseY - height / 2, window.innerHeight - height - margin))
+    return [left - box.left, top - box.top]
+  }
 }
 
 /**
  * `format` : écriture des montants (devise d'affichage ; la page de présentation passe `euro`, données fictives).
- * `details` (facultatif) : { [nom du type]: { groups: [{ label, amount, positions: [{ label, amount }] }], more } },
- * le détail affiché dans l'infobulle sous le montant et la part (lib/snapshot.js, typeDetails).
+ * `details` (facultatif) : { [nom du type]: { groups: [{ label, amount, positions: [{ label, amount }] }] } }, le
+ * détail complet affiché dans l'infobulle sous le montant et la part (lib/snapshot.js, typeDetails).
  */
 export function donutOption(parts, total, caption = t('chart.totalAssets'), format = formatAmount, details = null) {
   const ring = [...parts].sort((a, b) => a.slot - b.slot)
+  /** @type {HTMLElement | null} */
+  let chartDom = null
   return {
     ...baseOption(),
     // Infobulle attachée à la page, pas au cadre du graphique : avec le détail des positions, elle est souvent plus
@@ -60,13 +96,17 @@ export function donutOption(parts, total, caption = t('chart.totalAssets'), form
     tooltip: tooltipBox({
       trigger: 'item',
       confine: false,
-      appendTo: 'body',
+      // Attachée à la page ; l'élément du graphique est gardé pour recaler l'infobulle dans la fenêtre
+      appendTo: (dom) => {
+        chartDom = dom
+        return document.body
+      },
+      position: viewportPosition(() => chartDom),
       formatter: (p) =>
         tooltipHtml(p.name, [
           { color: p.color, label: t('chart.amount'), value: format(p.value), strong: true },
           { label: t('chart.shareOfTotal'), value: percent(p.value / total) },
-          ...(details?.[p.name] ? detailRows(details[p.name], format) : []),
-        ]),
+        ]) + (details?.[p.name] ? detailHtml(details[p.name], format) : ''),
     }),
     title: {
       text: format(total),
