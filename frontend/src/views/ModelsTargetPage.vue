@@ -1,7 +1,8 @@
 <!--
   Page « Target » de la rubrique Models (/models/target, menu à gauche : ModelsLayout.vue).
   1. Aujourd'hui et ta cible : deux camemberts (lib/charts/targetPie.js) et le tableau des écarts. Brut ou net selon
-     le bouton du menu de gauche.
+     le bouton du menu de gauche. Puis le triangle rendement, sécurité, liquidité de ce que tu détiens
+     (components/TriangleCard.vue, lib/charts/triangle.js).
   2. Ta cible, en deux blocs. Projection : année visée, versement mensuel (par défaut la moyenne des 12 derniers mois
      de inout), intérêt composé moyen ; carte du montant visé (aujourd'hui + versements + intérêts composés, aussi le
      montant de chaque part du camembert Cible) ; graphique année / montant. Répartition visée : base (tes types
@@ -84,6 +85,9 @@
         </p>
       </template>
     </section>
+
+    <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre (aucun montant affiché) -->
+    <TriangleCard v-if="portfolio.data.value && isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="portfolio.data.value" />
 
     <!-- 2. Ta cible (curseurs) -->
     <section aria-labelledby="titre-cible" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
@@ -385,6 +389,7 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '../components/ui/AppButton.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import TriangleCard from '../components/TriangleCard.vue'
 import { useTable } from '../composables/useTable.js'
 import { amountMode, amountNote } from '../lib/amounts.js'
 import { targetGrowthOption } from '../lib/charts/targetGrowth.js'

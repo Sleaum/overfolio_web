@@ -32,7 +32,6 @@ export const CHART_CATALOG = [
       own('snapshot-donut', 'chartVisibility.snapshotDonut'),
       own('snapshot-bridge', 'snapshotPage.bridge.title'),
       own('snapshot-target', 'snapshotPage.target.title'),
-      own('snapshot-triangle', 'snapshotPage.triangle.title'),
       ...SNAPSHOT_CHARTS.map(fromSpec),
     ],
   },
@@ -101,7 +100,12 @@ export const SIMULATION_CATALOG = [
 export const MODELS_CATALOG = [
   {
     key: 'target',
-    charts: [own('models-target-pies', 'chartVisibility.items.targetPies'), own('models-target-growth', 'chartVisibility.items.targetGrowth')],
+    charts: [
+      own('models-target-pies', 'chartVisibility.items.targetPies'),
+      // Identifiant d'origine (le triangle était sur Snapshot) : un choix de Visibility déjà fait reste
+      own('snapshot-triangle', 'triangle.title'),
+      own('models-target-growth', 'chartVisibility.items.targetGrowth'),
+    ],
   },
   { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
 ].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
