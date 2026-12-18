@@ -44,7 +44,7 @@ export function tooltipHtml(title, rows) {
   const body = rows
     .map(
       (row) =>
-        `<div style="display:flex;justify-content:space-between;gap:24px;line-height:1.7` +
+        `<div style="display:flex;justify-content:space-between;gap:24px;line-height:${row.indent ? '1.5;font-size:12px' : '1.7'}` +
         `${row.gap ? ';margin-top:6px' : ''}${row.indent ? ';padding-left:14px' : ''}">` +
         `<span style="color:${row.heading ? HTML_INK : HTML_INK_2}${row.heading ? ';font-weight:600' : ''}">` +
         `${row.color ? swatch(row.color) : ''}${esc(row.label)}</span>` +
