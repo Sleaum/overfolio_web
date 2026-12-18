@@ -837,6 +837,25 @@
       "change": "Change this month",
       "noInout": "Without the inout tab, your contributions can’t be separated from the gain on your investments.",
       "a11y": "Change this month, step by step"
+    },
+    "target": {
+      "title": "Gap to your target",
+      "lead": "Your allocation today {by}, in {mode} amounts, compared with the target set in Target. Gap: target share minus today’s share.",
+      "by": {
+        "types": "by asset type",
+        "classes": "by model class"
+      },
+      "modes": {
+        "gross": "gross",
+        "net": "net"
+      },
+      "toMove": "To reach your target today, you would need to move {amount} ({share} of your wealth).",
+      "reached": "Your allocation is on target, within {points} point.",
+      "shares": "{today}% today · {target}% targeted",
+      "a11y": "Gap to your target, by category",
+      "hint": "Amount: what you would need to add (+) or reduce (−) today to match your target exactly. To get there by {year} with your contributions, selling nothing if possible, open",
+      "none": "You don’t have a target yet. Set your target allocation to see here how far today’s allocation is from it:",
+      "incomplete": "Your target adds up to {sum}% instead of 100%. Finish it to see the gap here:"
     }
   },
   "strategyPage": {

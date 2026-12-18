@@ -389,13 +389,13 @@ import { useTable } from '../composables/useTable.js'
 import { amountMode, amountNote } from '../lib/amounts.js'
 import { targetGrowthOption } from '../lib/charts/targetGrowth.js'
 import { targetPieOption } from '../lib/charts/targetPie.js'
-import { capitalize, currencyLabel, formatAmount, formatDecimal } from '../lib/format.js'
-import { MODELS, modelColors } from '../lib/models.js'
+import { currencyLabel, formatAmount, formatDecimal } from '../lib/format.js'
+import { MODELS } from '../lib/models.js'
 import { clearTarget, modelTarget, targetError, updateTarget } from '../lib/modelTarget.js'
-import { CONTEXT, NEGATIVE, assignAssetColors, chartInk } from '../lib/palette.js'
+import { CONTEXT, NEGATIVE, chartInk } from '../lib/palette.js'
 import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
-import { BASES, OTHER, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, currentAmounts, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
+import { BASES, OTHER, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
@@ -425,16 +425,10 @@ const keys = computed(() => {
   return [...list, ...Object.keys(shares.value).filter((key) => !list.includes(key))]
 })
 
-const colors = computed(() => {
-  if (basis.value === 'classes') return { ...modelColors().classes, [OTHER]: CONTEXT }
-  const { colors: map } = assignAssetColors(keys.value)
-  return Object.fromEntries(keys.value.map((key) => [key, map.get(key)?.color ?? CONTEXT]))
-})
+// Couleurs et libellés des catégories : les mêmes que l'écart à ta cible de Snapshot (lib/target.js)
+const colors = computed(() => categoryColors(keys.value, basis.value))
 
-function labelOf(key) {
-  if (basis.value === 'classes') return key === OTHER ? t('targetPage.other') : t(`modelsPage.classes.${key}`)
-  return capitalize(current.value?.names[key] ?? key)
-}
+const labelOf = (key) => categoryLabel(key, basis.value, current.value?.names)
 function shortOf(key) {
   if (basis.value === 'classes') return key === OTHER ? t('targetPage.other') : t(`modelsPage.short.${key}`)
   return labelOf(key)
@@ -593,10 +587,7 @@ const gapRows = computed(() =>
     }),
 )
 
-const signedPoints = (value) => {
-  const text = t('targetPage.points', { points: formatDecimal(Math.abs(Math.round(value * 10) / 10)) })
-  return Math.abs(value) < 0.05 ? text : `${value > 0 ? '+' : '−'}${text}`
-}
+const signedPoints = formatPoints
 const signedAmount = (value) => (Math.abs(value) < 0.5 ? '–' : `${value > 0 ? '+' : '−'}${formatAmount(Math.abs(value))}`)
 
 // 3. Plan d'actions
