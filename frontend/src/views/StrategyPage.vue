@@ -1,7 +1,8 @@
 <!--
   Page « Stratégie actions » (/charts/strategy) : tes actions regroupées de plusieurs façons :
   une carte du monde des pays en premier (colonne Area, components/charts/WorldMapCard.vue), puis les anneaux
-  (secteur, moat, localisation, note S&P, business, place de cotation, instruments).
+  (secteur, moat, localisation, note S&P, business, place de cotation). Plus d'anneau « Instruments » : Envelopes
+  montre les instruments de chaque enveloppe.
   Tables lues : portfolio (obligatoire) et stock (facultative : elle fournit les attributs absents de portfolio).
   Calculs dans lib/strategy.js ; le choix d'enveloppe (PEA et CTO, CTO seul…) filtre toutes les cartes à la fois.
   ETF : composition des indices connus (GET /api/funds/, lib/funds.js), ventilée par pays et par secteur ; le bouton

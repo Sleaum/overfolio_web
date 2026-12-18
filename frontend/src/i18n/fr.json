@@ -497,7 +497,7 @@
       "noScope": "Aucune ligne dans cette enveloppe."
     },
     "errors": {
-      "noAttribute": "Aucun attribut trouvé pour les anneaux (secteur, moat, localisation, note, business, place de cotation, instrument). Colonnes de portfolio : {portfolio}. Colonnes de stock : {stock}.",
+      "noAttribute": "Aucun attribut trouvé pour les anneaux (secteur, moat, localisation, note, business, place de cotation). Colonnes de portfolio : {portfolio}. Colonnes de stock : {stock}.",
       "noTable": "table absente"
     },
     "categories": "{count} catégorie | {count} catégories",

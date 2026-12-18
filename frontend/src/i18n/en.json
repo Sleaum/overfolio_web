@@ -497,7 +497,7 @@
       "noScope": "No rows in this envelope."
     },
     "errors": {
-      "noAttribute": "No attribute found for the rings (sector, moat, location, rating, business, exchange, instrument). portfolio columns: {portfolio}. stock columns: {stock}.",
+      "noAttribute": "No attribute found for the rings (sector, moat, location, rating, business, exchange). portfolio columns: {portfolio}. stock columns: {stock}.",
       "noTable": "table missing"
     },
     "categories": "{count} category | {count} categories",

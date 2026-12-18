@@ -61,7 +61,6 @@ export const CHART_CATALOG = [
           return attr.title
         },
       })),
-      own('strategy-instrument', 'strategy.rings.instruments'),
     ],
   },
   {

@@ -1,5 +1,6 @@
-// Page « Stratégie actions » : sept anneaux à deux niveaux (secteur, moat, localisation, notation, business,
-// place de cotation, instruments), calculés à partir de la table `portfolio`.
+// Page « Stratégie actions » : la carte du monde et six anneaux à deux niveaux (secteur, moat, localisation, notation,
+// business, place de cotation), calculés à partir de la table `portfolio`. Les instruments de chaque enveloppe sont
+// dans Envelopes.
 // Les attributs d'une action (secteur, moat, note…) peuvent aussi vivre dans la table `stock` : chaque attribut
 // est cherché d'abord dans `portfolio`, puis dans `stock` (rattachée ligne à ligne par Ticker, Instrument ou Nom).
 // Fonctions pures : testables sans navigateur. Seule « Assets Master Currency » est obligatoire ;
@@ -431,9 +432,6 @@ export function buildStrategy(portfolio, stock = null, scope = undefined, funds 
   if (envelopeColumn) used.push(t('strategy.used.column', { title: t('strategy.envelope'), column: sheetName(portfolio, envelopeColumn) }))
 
   const instrumentOf = instrumentColumn ? (row) => cell(row, instrumentColumn) : null
-  const envelopeOf = envelopeColumn ? (row) => cell(row, envelopeColumn) : null
-  // « cto » -> « CTO » : les noms d'enveloppe courts sont des sigles
-  const envelopeName = (text) => (String(text).trim().length <= 4 ? String(text).trim().toUpperCase() : capitalize(text))
 
   // Valeur de chaque anneau : un nom, ou des parts [[nom, part]] pour un ETF ventilé
   const innerOf = {
@@ -455,7 +453,9 @@ export function buildStrategy(portfolio, stock = null, scope = undefined, funds 
    * @property {(text: string) => string} labelOf
    * @property {((name: string) => number) | null} [rankOf]
    */
-  // Anneaux : les attributs d'abord, puis les instruments (détail = enveloppe)
+  // Anneaux : les attributs, détail = instruments. Plus d'anneau « Instruments » : Envelopes montre les instruments de
+  // chaque enveloppe. La localisation garde son anneau : elle range aussi les régions (World, Europe…), que la carte ne
+  // place pas.
   /** @type {RingDef[]} */
   const defs = ATTRIBUTES.filter((attr) => getters[attr.key]).map((attr) => ({
     key: attr.key,
@@ -466,31 +466,6 @@ export function buildStrategy(portfolio, stock = null, scope = undefined, funds 
     labelOf: attr.key === 'rating' ? ratingLabel : capitalize,
     rankOf: attr.key === 'rating' ? ratingRank : null,
   }))
-  // Anneau « Instruments » : les enveloppes au centre (CTO, PEA…), les instruments autour, comme les autres anneaux
-  // (catégorie au centre, instruments autour). Sans colonne d'enveloppe : les instruments seuls.
-  if (instrumentOf) {
-    defs.push(
-      envelopeOf
-        ? {
-            key: 'instrument',
-            title: t('strategy.rings.instruments'),
-            innerTitle: t('strategy.envelope'),
-            inner: envelopeOf,
-            outer: instrumentOf,
-            detailTitle: t('strategy.instrument'),
-            labelOf: envelopeName,
-          }
-        : {
-            key: 'instrument',
-            title: t('strategy.rings.instruments'),
-            inner: instrumentOf,
-            outer: null,
-            detailTitle: '',
-            labelOf: (text) => text, // les noms d'instruments gardent leur graphie
-          },
-    )
-  }
-
   if (!defs.length) {
     const columns = (table) => (table?.columns?.length ? columnNames(table).join(', ') : t('data.none'))
     throw new DataError(

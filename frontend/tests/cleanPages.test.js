@@ -31,7 +31,12 @@ describe('Snapshot, Envelopes et Volatility lisent les lignes propres', () => {
 describe('Strategy, Simulation, Models et Target lisent les lignes propres', () => {
   it('construisent leur résultat à partir de portfolio', () => {
     const portfolio = portfolioCleanTable()
-    expect(buildStrategy(portfolio, null, 'all').charts?.length ?? 1).toBeGreaterThan(0)
+    // Sans colonne d'attribut (ni Area, ni Sector…), Strategy dit lesquelles manquent (plus d'anneau « Instruments »)
+    expect(() => buildStrategy(portfolio, null, 'all')).toThrow(/localisation/)
+    const withArea = { ...portfolio, columns: [...portfolio.columns, 'Area'], rows: portfolio.rows.map((row) => ({ ...row, Area: 'France' })) }
+    const model = buildStrategy(withArea, null, 'all')
+    expect(model.charts.map((chart) => chart.key)).toEqual(['area'])
+    expect(model.map.countries.length).toBeGreaterThan(0)
     expect(readPortfolio(portfolio).assets.length).toBeGreaterThan(0)
     expect(Object.keys(userAllocation(portfolio, 'net')).length).toBeGreaterThan(0)
     expect(Object.keys(currentAmounts(portfolio, 'classes', 'gross').amounts).length).toBeGreaterThan(0)
