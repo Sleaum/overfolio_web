@@ -31,14 +31,27 @@
     >
       <!-- Vue d'ensemble -->
       <section aria-labelledby="titre-actifs" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
-        <div class="border-b border-line px-4 py-4 sm:px-6">
-          <h2 id="titre-actifs" class="text-h3 text-ink">{{ t('snapshotPage.yourWealth') }}</h2>
-          <!-- Montants de l'anneau et du détail : bouton Brut / Net du menu de Charts -->
-          <p class="mt-1 text-sm text-ink-2">{{ amountsLine }}</p>
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
+          <div>
+            <h2 id="titre-actifs" class="text-h3 text-ink">{{ t('snapshotPage.yourWealth') }}</h2>
+            <!-- Montants de l'anneau et de son tableau : bouton Brut / Net du menu de Charts -->
+            <p class="mt-1 text-sm text-ink-2">{{ amountsLine }}</p>
+          </div>
+          <SegmentedControl v-model="wealthView" :options="VIEWS" :label="t('chartUi.display')" data-testid="snapshot-view" />
+        </div>
+
+        <!-- Vue Tableau : toutes les positions, type par type (les chiffres de l'infobulle de l'anneau) -->
+        <div v-if="wealthView === 'table'" class="p-4 sm:p-6">
+          <DataTableView
+            :columns="wealthTable.columns"
+            :rows="wealthTable.rows"
+            :numeric="wealthTable.numeric"
+            :caption="t('chartUi.tableVersion', { title: t('snapshotPage.yourWealth') })"
+          />
         </div>
 
         <!-- Anneau (la place qui reste) et montants par type (colonne étroite : libellé près de son montant) -->
-        <div class="grid items-center gap-8 p-4 sm:p-6" :class="{ 'md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]': showDonut }">
+        <div v-else class="grid items-center gap-8 p-4 sm:p-6" :class="{ 'md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]': showDonut }">
           <!-- Anneau masquable pour tous par le propriétaire (rubrique Visibility) : la liste reste -->
           <BaseChart v-if="showDonut" :option="donut" :height="420" :label="donutSummary" />
           <ul class="divide-y divide-line" :aria-label="t('snapshotPage.amountsByType')">
@@ -130,51 +143,7 @@
         <ShareBars class="mt-4 max-w-2xl" :items="model.debts" :color="DEBT_COLOR" :label="t('snapshotPage.yourDebts')" />
       </section>
 
-      <!-- Détail par type d'actif -->
-      <section aria-labelledby="titre-detail" class="mt-14">
-        <h2 id="titre-detail" class="text-h3 text-ink">{{ t('snapshotPage.detailTitle') }}</h2>
-        <p class="mt-2 max-w-2xl text-ink-2">
-          {{ t('snapshotPage.detailLead') }}
-        </p>
-
-        <ul class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          <li v-for="type in model.types" :key="type.name" class="rounded-xl border border-line bg-paper shadow-soft">
-            <div class="border-b border-line p-4 sm:p-6">
-              <h3 class="flex items-center gap-2 text-h3 text-ink">
-                <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: type.color }" aria-hidden="true"></span>
-                {{ type.name }}
-              </h3>
-              <p class="mt-1 tabular-nums text-ink-2">
-                <span class="font-semibold text-ink">{{ formatAmount(type.value) }}</span> ·
-                {{ t('snapshotPage.ofWealth', { share: percent(type.share) }) }}
-              </p>
-              <!-- Mode net : le détail ci-dessous reste celui des actifs du type -->
-              <p v-if="type.debts > 0" class="mt-1 text-sm tabular-nums text-ink-3">
-                {{ t('snapshotPage.typeDebts', { amount: formatAmount(type.debts) }) }}
-              </p>
-            </div>
-            <div class="space-y-6 p-4 sm:p-6">
-              <section v-for="dim in type.dimensions" :key="dim.key">
-                <h4 class="text-sm font-semibold text-ink">{{ dim.label }}</h4>
-                <ShareBars class="mt-2.5" :items="dim.items" :color="type.color" :label="t('snapshotPage.dimOf', { dim: dim.label, type: type.name })" />
-              </section>
-              <p v-if="!type.dimensions.length" class="text-ink-2">
-                {{ t('snapshotPage.noDetail') }}
-              </p>
-            </div>
-          </li>
-        </ul>
-
-        <p v-if="model.missing.length" class="mt-6 text-ink-2">
-          {{ t('snapshotPage.noData', { types: model.missing.join(', ') }) }}
-        </p>
-      </section>
-
       <div class="mt-12 max-w-3xl space-y-1 border-t border-line pt-6 text-sm text-ink-2">
-        <p v-if="model.usedColumns.length">{{ t('snapshotPage.columnsRead', { columns: model.usedColumns.join(' ; ') }) }}</p>
-        <p v-if="model.missingDimensions.length">
-          {{ t('snapshotPage.noColumnFor', { dims: model.missingDimensions.join(', ') }) }}
-        </p>
         <i18n-t keypath="snapshotPage.footer" tag="p" scope="global">
           <template #sheet>
             <router-link to="/googlesheet" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">GoogleSheet</router-link>
@@ -188,10 +157,12 @@
 <script setup>
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import PageState from '../components/PageState.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ShareBars from '../components/charts/ShareBars.vue'
+import DataTableView from '../components/charts/DataTableView.vue'
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import ConversionNote from '../components/ConversionNote.vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
@@ -203,13 +174,21 @@ import { collectDropped } from '../lib/aggregate.js'
 import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
 import { NEGATIVE } from '../lib/palette.js'
 import { donutOption } from '../lib/charts/assetDonut.js'
-import { formatAmount, formatDateLong, percent } from '../lib/format.js'
-import { buildSnapshot, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
+import { formatAmount, formatDateLong } from '../lib/format.js'
+import { buildSnapshot, detailTable, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
 import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
 
 const { t } = useI18n()
 
 const showDonut = computed(() => isChartVisible('snapshot-donut'))
+
+// « Ton patrimoine » : anneau et montants par type, ou toutes les positions en tableau (le détail de chaque type)
+const VIEWS = [
+  { value: 'chart', label: t('chartUi.chart') },
+  { value: 'table', label: t('chartUi.table') },
+]
+const wealthView = ref('chart')
+const wealthTable = computed(() => (status.value === 'ready' ? detailTable(model.value) : { columns: [], rows: [], numeric: [] }))
 
 // Dettes : la couleur des baisses du site
 const DEBT_COLOR = NEGATIVE

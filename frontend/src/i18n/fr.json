@@ -522,16 +522,6 @@
       "realEstate": "Immobilier"
     }
   },
-  "snapshot": {
-    "dims": {
-      "sub": "Sous-type",
-      "instrument": "Instrument",
-      "envelope": "Enveloppe",
-      "broker": "Courtier",
-      "area": "Zone"
-    },
-    "usedColumn": "{label} : {column}"
-  },
   "home": {
     "title": "L’allocation avant la sélection",
     "lead": "Overfolio transforme ton Google Sheet en graphiques clairs, pour voir l’évolution et la répartition de ton patrimoine avant de faire tes arbitrages.",
@@ -751,14 +741,6 @@
       "net": "Ton patrimoine net d’aujourd’hui comparé à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent."
     },
     "amountsByType": "Montants par type d’actif",
-    "detailTitle": "Détail par type d’actif",
-    "detailLead": "Pour chaque type : ce qu’il contient, du plus gros au plus petit. Les parts sont celles du type, pas du patrimoine entier.",
-    "ofWealth": "{share} du patrimoine",
-    "dimOf": "{dim} : {type}",
-    "noDetail": "Aucune colonne de détail (sous-type, instrument, enveloppe…) dans la table portfolio.",
-    "noData": "Sans données : {types}.",
-    "columnsRead": "Colonnes lues pour le détail : {columns}.",
-    "noColumnFor": "Pas de colonne pour : {dims}.",
     "footer": "Les variations comparent ton patrimoine d’aujourd’hui (positions de la table portfolio, brut ou net selon le bouton du menu de Charts) à un point de départ, en pourcentage et en montant. Pour l’année et le mois : le dernier relevé de la table history d’avant le 1er janvier ou le 1er du mois. Pour la date que tu choisis : le dernier relevé de history de ce jour-là ou d’avant (la case dit lequel). Ces variations incluent tes versements et retraits. La variation sur 24 h compare au total de portfolio que le site enregistre à chaque synchronisation, celui du jour précédent. Sous elle, la part due aux prix des placements cotés (tes quantités d’aujourd’hui, au prix d’aujourd’hui et à celui gardé la veille, change compris : la même mesure que Variation par sous-type) et le reste : liquidités, immobilier, biens qui se déprécient, dettes, achats, ventes, versements et retraits. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
     "defaultSubtitle": "Ton patrimoine aujourd’hui, type d’actif par type d’actif.",
     "donutA11y": "Anneau de {count} types d’actifs pour {total} au total. Le plus gros : {biggest}, {share}.",
@@ -778,7 +760,6 @@
     "dateTooLate": "Choisis une date avant le {date}",
     "yourDebts": "Tes dettes",
     "debtsTotal": "{amount} au total, par instrument.",
-    "typeDebts": "Après {amount} de dettes ; le détail montre ses actifs.",
     "bridge": {
       "title": "D’où vient la variation du mois",
       "lead": "En net, comme sur Performance : tes versements, retraits et impôts (onglet inout) sont mis à part ; le reste est le gain de tes placements.",
@@ -810,6 +791,13 @@
       "hint": "Montant : ce qu’il faudrait renforcer (+) ou alléger (−) aujourd’hui pour avoir pile ta cible. Pour y arriver d’ici {year} avec tes versements, sans rien vendre si possible, ouvre",
       "none": "Tu n’as pas encore de cible. Règle ta répartition visée pour voir ici l’écart avec ta répartition d’aujourd’hui :",
       "incomplete": "Ta cible fait {sum} % au lieu de 100 %. Termine-la pour voir ici l’écart :"
+    },
+    "table": {
+      "type": "Type d’actif",
+      "sub": "Sous-type",
+      "position": "Position",
+      "share": "Part du total",
+      "typeTotal": "Total du type"
     }
   },
   "strategyPage": {

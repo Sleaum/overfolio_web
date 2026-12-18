@@ -522,16 +522,6 @@
       "realEstate": "Real estate"
     }
   },
-  "snapshot": {
-    "dims": {
-      "sub": "Sub-type",
-      "instrument": "Instrument",
-      "envelope": "Envelope",
-      "broker": "Broker",
-      "area": "Area"
-    },
-    "usedColumn": "{label}: {column}"
-  },
   "home": {
     "title": "Allocation before selection",
     "lead": "Overfolio turns your Google Sheet into clear charts, so you can see how your wealth is growing and how it’s spread before you rebalance.",
@@ -751,14 +741,6 @@
       "net": "Your net wealth today compared with a start date, as a percentage and as an amount. Your deposits and withdrawals count."
     },
     "amountsByType": "Amounts by asset type",
-    "detailTitle": "Detail by asset type",
-    "detailLead": "For each type: what it holds, from largest to smallest. Shares are of the type, not of your whole wealth.",
-    "ofWealth": "{share} of wealth",
-    "dimOf": "{dim}: {type}",
-    "noDetail": "No detail column (sub-type, instrument, envelope…) in the portfolio table.",
-    "noData": "No data: {types}.",
-    "columnsRead": "Columns read for the detail: {columns}.",
-    "noColumnFor": "No column for: {dims}.",
     "footer": "The changes compare your wealth today (positions in the portfolio table, gross or net depending on the button in the Charts menu) with a starting point, as a percentage and as an amount. For the year and the month: the last record in the history table before 1 January or the 1st of the month. For the date you pick: the last history record on or before that day (the box says which one). These changes include your deposits and withdrawals. The 24 h change compares with the portfolio total the site saves at each sync, the one from the previous day. Below it, the part due to listed investment prices (today’s quantities, at today’s price and at the price kept the day before, exchange rate included: the same measure as Change by sub-type) and the rest: cash, real estate, depreciating goods, debts, purchases, sales, deposits and withdrawals. To update the data, use the Refresh all button on the {sheet} page.",
     "defaultSubtitle": "Your wealth today, asset type by asset type.",
     "donutA11y": "Ring of {count} asset types totalling {total}. The largest: {biggest}, {share}.",
@@ -778,7 +760,6 @@
     "dateTooLate": "Pick a date before {date}",
     "yourDebts": "Your debts",
     "debtsTotal": "{amount} in total, by instrument.",
-    "typeDebts": "After {amount} of debts; the breakdown shows its assets.",
     "bridge": {
       "title": "Where this month’s change comes from",
       "lead": "Net, as on Performance: your contributions, withdrawals and taxes (inout tab) are set apart; the rest is the gain on your investments.",
@@ -810,6 +791,13 @@
       "hint": "Amount: what you would need to add (+) or reduce (−) today to match your target exactly. To get there by {year} with your contributions, selling nothing if possible, open",
       "none": "You don’t have a target yet. Set your target allocation to see here how far today’s allocation is from it:",
       "incomplete": "Your target adds up to {sum}% instead of 100%. Finish it to see the gap here:"
+    },
+    "table": {
+      "type": "Asset type",
+      "sub": "Sub-type",
+      "position": "Position",
+      "share": "Share of total",
+      "typeTotal": "Type total"
     }
   },
   "strategyPage": {

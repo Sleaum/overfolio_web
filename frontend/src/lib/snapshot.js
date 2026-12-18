@@ -12,19 +12,7 @@ import { splitGoals } from './charts/flowTrend.js'
 import { NOT_QUOTED } from './charts/volatility.js'
 import { envelopeLabel } from './charts/envelopes.js'
 import { capitalize, formatAmount, formatAmountChange, formatChange, percent } from './format.js'
-import { ASSET_ORDER, CONTEXT, assignAssetColors } from './palette.js'
 import { t } from '../i18n/index.js'
-
-/** Découpages proposés pour chaque type d'actif, avec les noms de colonnes acceptés (le premier est celui affiché en cas d'erreur). */
-export const DIMENSIONS = [
-  { key: 'sub', get label() { return t('snapshot.dims.sub') }, names: ['Sub Asset'] },
-  { key: 'instrument', get label() { return t('snapshot.dims.instrument') }, names: ['Instrument'] },
-  { key: 'envelope', get label() { return t('snapshot.dims.envelope') }, names: ['Envelope'] },
-  { key: 'broker', get label() { return t('snapshot.dims.broker') }, names: ['Broker'] },
-  { key: 'area', get label() { return t('snapshot.dims.area') }, names: ['Area'] },
-]
-
-const MAX_ITEMS = 6 // au-delà, le reste est regroupé en « Autres »
 
 /**
  * Détail de chaque part de l'anneau, pour son infobulle : { [nom de la part]: { groups } }.
@@ -211,7 +199,9 @@ export function sinceYesterday(day, asOfIso) {
   return day.since === before
 }
 
-/** Montants d'un découpage : les 6 plus gros, le reste en « Autres », avec la part de chacun dans `total`. */
+const MAX_ITEMS = 6 // au-delà, le reste est regroupé en « Autres »
+
+/** Montants d'un découpage (Tes dettes, par instrument) : les 6 plus gros, le reste en « Autres », avec la part de chacun dans `total`. */
 function topItems(rows, column, valueColumn, total) {
   const { entries } = splitBy(rows, column, valueColumn)
   const shown = entries.slice(0, MAX_ITEMS)
@@ -225,12 +215,38 @@ function topItems(rows, column, valueColumn, total) {
 }
 
 /**
+ * Vue Tableau de « Ton patrimoine » : type par type (du plus gros au plus petit, comme la liste à côté de l'anneau),
+ * une ligne « Total du type » (son montant et sa part, ceux de la liste), puis chaque position par sous-type, avec son
+ * montant et sa part du total. En net, un prêt est une position négative de son type : le total du type est net, une
+ * position d'actif peut donc dépasser 100 %. Les mêmes chiffres que l'infobulle de l'anneau (`details`).
+ * Renvoie { columns, rows, numeric } pour DataTableView.
+ */
+export function detailTable(model) {
+  const rows = []
+  for (const part of [...model.parts].sort((a, b) => b.value - a.value)) {
+    const groups = model.details[part.name]?.groups ?? []
+    rows.push([part.name, '', t('snapshotPage.table.typeTotal'), formatAmount(part.value), percent(part.share)])
+    for (const group of groups) {
+      const positions = group.positions.length ? group.positions : [{ label: group.label, amount: group.amount }]
+      for (const position of positions) {
+        rows.push([part.name, group.label, position.label, formatAmount(position.amount), percent(position.amount / model.total)])
+      }
+    }
+  }
+  return {
+    columns: [t('snapshotPage.table.type'), t('snapshotPage.table.sub'), t('snapshotPage.table.position'), t('chart.amount'), t('snapshotPage.table.share')],
+    rows,
+    numeric: [false, false, false, true, true],
+  }
+}
+
+/**
  * Construit tout ce qu'affiche la page.
  * @param portfolio table `portfolio` de l'API
  * @param history   table `history` (ou null) : sert seulement aux variations de l'année et du mois
  * @param today     "AAAA-MM-JJ" : date de référence si la table n'a pas de colonne Date
- * @param mode      'gross' ou 'net' (bouton Brut / Net de Charts, lib/amounts.js) : montants de l'anneau, du détail
- *                  par type et des variations (année, mois, 24 h).
+ * @param mode      'gross' ou 'net' (bouton Brut / Net de Charts, lib/amounts.js) : montants de l'anneau, de son
+ *                  tableau et des variations (année, mois, 24 h).
  */
 /**
  * Instantané de la page Snapshot. `since` : date choisie pour la quatrième variation (AAAA-MM-JJ, '' = aucune).
@@ -262,39 +278,6 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
   const details = typeDetails(rows, portfolio.columns, cols.asset, cols.value, parts) // infobulle de l'anneau
   const byValue = [...parts].sort((a, b) => b.value - a.value)
 
-  // Un bloc par type d'actif, dans l'ordre fixe des couleurs ; les types hors liste à la suite
-  const dimensions = DIMENSIONS.map((dim) => ({ ...dim, column: findColumn(portfolio.columns, dim.names) })).filter(
-    (dim) => dim.column,
-  )
-  const { colors } = assignAssetColors(entries.map((entry) => entry.name))
-  const rank = (name) => {
-    const slot = colors.get(name)?.slot ?? -1
-    return slot >= 0 ? slot : 99
-  }
-  // Détail d'un type : toujours de quoi il est fait (ses actifs, en brut). En net, un prêt est un instrument à part :
-  // retiré du détail, il en fausserait les parts ; l'en-tête du type donne son montant net et ses dettes (`debts`).
-  const grossRows = mode === 'gross' ? rows : rowsOf(amountTable(portfolio, 'gross'))
-  const types = [...entries]
-    .sort((a, b) => rank(a.name) - rank(b.name) || b.value - a.value)
-    .map((entry) => {
-      const mine = grossRows.filter((row) => toLabel(row[cols.asset]).toLowerCase() === entry.name.toLowerCase())
-      const assets = mine.reduce((sum, row) => sum + Math.max(Number(row[cols.value]) || 0, 0), 0)
-      return {
-        name: capitalize(entry.name),
-        color: colors.get(entry.name)?.color ?? CONTEXT,
-        value: entry.value,
-        share: entry.value / total,
-        debts: Math.max(assets - entry.value, 0), // dettes retirées du type (mode net), 0 en brut
-        dimensions: dimensions
-          .map((dim) => ({ key: dim.key, label: dim.label, items: topItems(mine, dim.column, cols.value, assets) }))
-          .filter((dim) => dim.items.length),
-      }
-    })
-
-  // Types habituels sans aucune ligne (le type « depreciating » n'est pas listé quand il est absent)
-  const present = new Set(entries.map((entry) => entry.name.toLowerCase()))
-  const missing = ASSET_ORDER.filter((name) => name !== 'depreciating' && !present.has(name)).map(capitalize)
-
   return {
     asOf,
     mode,
@@ -317,12 +300,5 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
       dayDetail: dayBreakdown(portfolio, portfolio.previous_day, day), // détail du 24 h : prix des placements cotés et le reste
       custom: history ? customChange(amountTable(history, mode), asOf, current, since) : null,
     },
-    types,
-    missing,
-    // Nom de la colonne dans la feuille (« Sous-type »), pas son nom canonique
-    usedColumns: dimensions.map((dim) =>
-      t('snapshot.usedColumn', { label: dim.label, column: portfolio.sheet_names?.[dim.column] ?? dim.column }),
-    ),
-    missingDimensions: DIMENSIONS.filter((dim) => !dimensions.some((d) => d.key === dim.key)).map((dim) => dim.label),
   }
 }
