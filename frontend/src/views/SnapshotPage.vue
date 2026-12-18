@@ -201,7 +201,7 @@ import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
 import { NEGATIVE, chartInk } from '../lib/palette.js'
 import { donutOption } from '../lib/charts/assetDonut.js'
 import { formatAmount, formatDateLong, percent } from '../lib/format.js'
-import { buildSnapshot, signedAmount, signedPercent2 } from '../lib/snapshot.js'
+import { buildSnapshot, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
 import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
 import { barycenterText, buildTriangle, triangleOption } from '../lib/charts/triangle.js'
 import { useTheme } from '../composables/useTheme.js'
@@ -274,6 +274,11 @@ const donutSummary = computed(() =>
     : '',
 )
 
+// Variation sur un jour : « Depuis hier », ou « Depuis ta dernière mise à jour » après une synchronisation sautée
+// (sinceYesterday de lib/snapshot.js) ; la date exacte est dessous
+const dayLabel = (m) =>
+  !m.changes.day || sinceYesterday(m.changes.day, m.asOf) ? t('snapshotPage.sinceYesterday') : t('snapshotPage.sinceLastSync')
+
 // Quatre repères jusqu'aux positions de portfolio : depuis le début de l'année, du mois, sur 24 h et depuis la date
 // choisie (lib/snapshotSince.js) ; chacun en pourcentage et en montant
 const kpis = computed(() => {
@@ -312,7 +317,7 @@ const kpis = computed(() => {
     },
     {
       key: 'day',
-      label: t('snapshotPage.last24h'),
+      label: dayLabel(m),
       ...figures(m.changes.day),
       hint: m.changes.day ? since(m.changes.day) : t('snapshotPage.noPreviousDay'),
       details: m.changes.dayDetail

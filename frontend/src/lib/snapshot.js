@@ -207,6 +207,16 @@ export function dayBreakdown(portfolio, previous, day) {
   return { prices: effect, rest: day.amount - effect, lines: count }
 }
 
+/**
+ * Vrai si la variation d'un jour (`day` : { since }) part bien de la veille de la date des positions `asOfIso` ;
+ * faux après une synchronisation sautée (le total gardé le plus récent est plus ancien).
+ */
+export function sinceYesterday(day, asOfIso) {
+  if (!day?.since || !asOfIso) return false
+  const before = new Date(Date.parse(`${asOfIso}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+  return day.since === before
+}
+
 /** Montants d'un découpage : les 6 plus gros, le reste en « Autres », avec la part de chacun dans `total`. */
 function topItems(rows, column, valueColumn, total) {
   const { entries } = splitBy(rows, column, valueColumn)
