@@ -282,12 +282,13 @@
     "assets": {
       "a11y": "Lines for {count} asset types from {from} to {to}. Total in the last month: {total}.",
       "title": "Change by asset type",
-      "summary": "The amount of each asset type, month after month.",
+      "summary": "The amount of each asset type, month after month, each on its own scale.",
       "source": "history table, columns Date, Asset and Assets Master Currency (amounts above 0), last record of each month.",
       "explain": [
-        "Each line follows one asset type, in the same colour as in the other charts. It rises when you invest or the market goes up, and falls when the market goes down or you withdraw.",
-        "Hover over a month: the tooltip ranks asset types from largest to smallest. Clicking a name in the legend hides or shows its line."
-      ]
+        "One small chart per asset type, in the same colour as in the other charts, from largest to smallest in the last month. Each has its own scale: a small type reads as well as real estate. Compare shapes, not heights, from one chart to the next.",
+        "A line goes up when you contribute or the market rises, and down when it falls or you withdraw. Hover over a month: the tooltip gives the type’s amount, its share of the total and the total."
+      ],
+      "shareOfTotal": "Share of total"
     },
     "inout": {
       "in": "Inflows",
