@@ -289,19 +289,6 @@
         "Hover over a month: the tooltip ranks asset types from largest to smallest. Clicking a name in the legend hides or shows its line."
       ]
     },
-    "variation": {
-      "change": "Change",
-      "gap": "Difference",
-      "a11y": "Monthly change in wealth from {from} to {to}. Last month: {last}.",
-      "average": "Monthly average: {value}.",
-      "title": "Monthly change",
-      "summary": "How much your wealth goes up or down, in %, from one month to the next.",
-      "source": "history table, columns Date and Assets Master Currency, added up by date; last record of each month.",
-      "explain": [
-        "Each bar compares the total of your wealth (gross or net, depending on the menu button) at the end of a month with the previous month. Blue bars above zero are rises; red bars below are falls.",
-        "This change mixes two causes: what you put in or took out, and what the market did. Separating them needs the inout tab, which isn’t used here yet."
-      ]
-    },
     "inout": {
       "in": "Inflows",
       "out": "Outflows",

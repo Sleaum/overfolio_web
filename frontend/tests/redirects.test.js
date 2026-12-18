@@ -15,8 +15,16 @@ describe('anciennes adresses', () => {
     for (const [from, to] of Object.entries(LEGACY_PAGES)) expect(pages, from).toContain(to)
   })
 
-  it('chaque graphique mène à un graphique qui existe', () => {
-    for (const from of Object.keys(LEGACY_CHART_SLUGS)) expect(getChart(legacyChartSlug(from)), from).not.toBeNull()
+  it('chaque graphique mène à un graphique qui existe, ou à la page qui l’a remplacé', () => {
+    for (const from of Object.keys(LEGACY_CHART_SLUGS)) {
+      const path = `/charts/${legacyChartSlug(from)}`
+      expect(getChart(legacyChartSlug(from)) ?? LEGACY_PAGES[path], from).toBeTruthy()
+    }
+  })
+
+  it('la variation mensuelle, retirée de Flow, mène à Performance', () => {
+    expect(LEGACY_PAGES['/charts/monthly-change']).toBe('/charts/performance')
+    expect(getChart('monthly-change')).toBeNull()
   })
 
   it('les graphiques de Volatility gardent leur période', () => {

@@ -18,7 +18,6 @@ import flowAssets from './flowAssets.js'
 import flowCurrency from './flowCurrency.js'
 import flowDebts from './flowDebts.js'
 import flowTrend from './flowTrend.js'
-import flowVariation from './flowVariation.js'
 import inout from './inout.js'
 import subAssetPerformance from './subAssetPerformance.js'
 import { monthsOfSlug, volatilityChart, volatilityCharts } from './volatility.js'
@@ -29,7 +28,9 @@ import { isSlugVisible, visibleSpecs } from '../hiddenCharts.js'
 
 // Les graphiques « Portfolio Flow » sont regroupés sur la page /charts/flow
 // (« Tes dettes » ne s'y affiche qu'en mode Brut du bouton Brut / Net)
-export const FLOW_CHARTS = [flowCurrency, flowAllocation, flowAssets, flowDebts, flowVariation, inout, flowTrend]
+// La variation mensuelle (monthly-change) n'y est plus : la performance par mois, versements mis à part, est sur
+// Performance ; son ancienne adresse y mène (router/legacyPaths.js).
+export const FLOW_CHARTS = [flowCurrency, flowAllocation, flowAssets, flowDebts, inout, flowTrend]
 export { ENVELOPE_CHARTS }
 // Graphique de la page Snapshot (sous « Variation du patrimoine ») : variation par sous-type
 export const SNAPSHOT_CHARTS = [subAssetPerformance]

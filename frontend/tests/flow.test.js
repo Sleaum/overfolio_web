@@ -25,7 +25,7 @@ describe('Flow lit les lignes propres', () => {
   })
 
   it('les graphiques de history se construisent à partir des lignes propres', () => {
-    for (const slug of ['monthly-allocation', 'assets-over-time', 'monthly-change', 'wealth-trend']) {
+    for (const slug of ['monthly-allocation', 'assets-over-time', 'wealth-trend']) {
       const model = buildChart(chart(slug), historyCleanTable())
       expect(model.empty ?? model.problem, slug).toBeUndefined()
       expect(model.option.series.length, slug).toBeGreaterThan(0)
