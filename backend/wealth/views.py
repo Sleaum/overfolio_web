@@ -93,7 +93,7 @@ def table_response(request, owner, name):
             "rates_applied_at": _iso(table.rates_applied_at),
             "projection": projection,  # mois prochain ajouté : {date, rows, unconverted, source_date}, sinon null
             # portfolio : total du jour gardé le plus récent avant cette synchronisation (variation « 24h » de Snapshot) :
-            # {date, assets, liabilities} dans la devise d'affichage, sinon null
+            # {date, assets, liabilities, prices: {ligne: prix}} dans la devise d'affichage, sinon null
             "previous_day": previous_day(table, display),
             # history avec ?projection=1 : prix gardés de chaque ligne, jour par jour (daily.py), pour les variations
             # sur quelques jours : {keys, days: [{date, prices}]} dans la devise d'affichage, sinon null
