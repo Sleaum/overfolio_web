@@ -24,9 +24,9 @@ export function sitePages() {
     '/charts/volatility',
     ...visibleSpecs(allCharts()).map((chart) => `/charts/${chart.slug}`), // Volatility : les périodes choisies ; sans les masqués
     '/simulation',
-    '/simulation/backtesting',
-    '/simulation/stress-testing',
     '/simulation/scenarios',
+    '/simulation/stress-testing',
+    '/simulation/backtesting',
     '/simulation/parametric',
     '/simulation/bootstrap',
     '/simulation/regimes',
