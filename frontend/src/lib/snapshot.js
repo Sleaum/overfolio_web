@@ -1,5 +1,6 @@
 // Page « Portfolio Snapshot » : un instantané du patrimoine, calculé à partir de la table `portfolio`
-// (positions actuelles) et, pour le point de départ des variations de l'année et du mois, de la table `history` ;
+// (positions actuelles) et, pour le point de départ des variations de l'année, du mois et depuis une date choisie, de la
+// table `history` ;
 // la variation sur 24 h part du total de portfolio gardé par le serveur la veille (`previous_day`).
 // Fonctions pures : testables sans navigateur. Seules Asset et Assets Master Currency sont obligatoires ;
 // les autres découpages (sous-type, instrument, enveloppe, courtier, zone) n'apparaissent que si la colonne existe.
@@ -30,6 +31,30 @@ export function signedPercent2(fraction) {
   return fraction < 0 ? `-${text}` : text
 }
 
+/** Totaux de `history` par date de relevé (objectifs écartés), avant la date des positions ; null si inutilisable. */
+function recordTotals(history, asOfIso) {
+  try {
+    const cols = requireColumns(history, { date: ['Date'], value: ['Assets Master Currency'] })
+    const labels = [findColumn(history.columns, ['Asset']), findColumn(history.columns, ['Instrument'])].filter(Boolean)
+    const { totals } = splitGoals(rowsOf(history), cols.date, cols.value, labels)
+    const dates = [...totals.keys()].filter((iso) => iso < asOfIso).sort()
+    return dates.length ? { totals, dates } : null
+  } catch {
+    return null // pas d'historique exploitable : les variations restent « – », la page s'affiche quand même
+  }
+}
+
+/** Variation depuis un relevé : { fraction, amount (écart dans la devise d'affichage), since } ; null si base ≤ 0. */
+function changeSince(base, since, currentTotal) {
+  if (!(base > 0)) return null
+  return { fraction: (currentTotal - base) / base, amount: currentTotal - base, since }
+}
+
+/** Écart d'une variation dans la devise d'affichage, signé : "+1 234 €", "-567 €" (masqué par Privacy, comme tout montant). */
+export function signedAmount(amount) {
+  return amount > 0 ? `+${formatAmount(amount)}` : formatAmount(amount)
+}
+
 /**
  * Variation du patrimoine depuis le début de l'année et du mois.
  * Point d'arrivée : le patrimoine d'aujourd'hui (`currentTotal`, table `portfolio`) à la date des positions `asOfIso`.
@@ -37,43 +62,46 @@ export function signedPercent2(fraction) {
  * de la date des positions, sinon le premier relevé de la période (avant la date des positions). Les objectifs (lignes
  * sans Asset ni Instrument) ne sont pas des relevés : ils sont écartés, comme sur le graphique de tendance de Flow.
  * La variation inclut les versements et retraits : ce n'est pas un rendement de placement.
- * Renvoie { year, month } ; chaque valeur est { fraction, since } ou null si on ne peut pas la calculer.
+ * Renvoie { year, month } ; chaque valeur est { fraction, amount, since } ou null si on ne peut pas la calculer.
  */
 export function periodChanges(history, asOfIso, currentTotal) {
   const none = { year: null, month: null }
   if (!asOfIso || !Number.isFinite(currentTotal)) return none
-  try {
-    const cols = requireColumns(history, { date: ['Date'], value: ['Assets Master Currency'] })
-    const labels = [findColumn(history.columns, ['Asset']), findColumn(history.columns, ['Instrument'])].filter(Boolean)
-    const { totals } = splitGoals(rowsOf(history), cols.date, cols.value, labels)
-    const dates = [...totals.keys()].filter((iso) => iso < asOfIso).sort()
-    if (!dates.length) return none
-
-    const change = (periodStart) => {
-      const before = dates.filter((iso) => iso < periodStart)
-      const reference = before.length ? before[before.length - 1] : dates.find((iso) => iso >= periodStart)
-      if (!reference) return null
-      const base = totals.get(reference)
-      if (!(base > 0)) return null
-      return { fraction: (currentTotal - base) / base, since: reference }
-    }
-
-    return { year: change(`${asOfIso.slice(0, 4)}-01-01`), month: change(`${asOfIso.slice(0, 7)}-01`) }
-  } catch {
-    return none // pas d'historique exploitable : les deux variations restent « – », la page s'affiche quand même
+  const records = recordTotals(history, asOfIso)
+  if (!records) return none
+  const { totals, dates } = records
+  const change = (periodStart) => {
+    const before = dates.filter((iso) => iso < periodStart)
+    const reference = before.length ? before[before.length - 1] : dates.find((iso) => iso >= periodStart)
+    return reference ? changeSince(totals.get(reference), reference, currentTotal) : null
   }
+  return { year: change(`${asOfIso.slice(0, 4)}-01-01`), month: change(`${asOfIso.slice(0, 7)}-01`) }
+}
+
+/**
+ * Variation depuis une date choisie (`sinceIso`, AAAA-MM-JJ) : départ au dernier relevé de `history` de ce jour-là ou
+ * d'avant, sinon au premier relevé d'après (toujours avant la date des positions). Même calcul que l'année et le mois.
+ * Renvoie { fraction, amount, since } ; null sans date, avec une date pas antérieure aux positions, ou sans relevé.
+ */
+export function customChange(history, asOfIso, currentTotal, sinceIso) {
+  if (!sinceIso || !asOfIso || sinceIso >= asOfIso || !Number.isFinite(currentTotal)) return null
+  const records = recordTotals(history, asOfIso)
+  if (!records) return null
+  const { totals, dates } = records
+  const before = dates.filter((iso) => iso <= sinceIso)
+  const reference = before.length ? before[before.length - 1] : dates.find((iso) => iso > sinceIso)
+  return reference ? changeSince(totals.get(reference), reference, currentTotal) : null
 }
 
 /**
  * Variation sur 24 h : le patrimoine d'aujourd'hui (`currentTotal`) comparé au total de portfolio gardé par le serveur
  * le jour précédent (`previous` = champ `previous_day` de la table portfolio : { date, assets, liabilities }, déjà
- * dans la devise d'affichage). Renvoie { fraction, since } ou null (premier jour, taux manquant…).
+ * dans la devise d'affichage). Renvoie { fraction, amount, since } ou null (premier jour, taux manquant…).
  */
 export function dayChange(previous, mode, currentTotal) {
   if (!previous || !Number.isFinite(currentTotal)) return null
   const base = mode === 'net' ? previous.assets + previous.liabilities : previous.assets
-  if (!(base > 0)) return null
-  return { fraction: (currentTotal - base) / base, since: previous.date }
+  return changeSince(base, previous.date, currentTotal)
 }
 
 /** Montants d'un découpage : les 6 plus gros, le reste en « Autres », avec la part de chacun dans `total`. */
@@ -97,7 +125,10 @@ function topItems(rows, column, valueColumn, total) {
  * @param mode      'gross' ou 'net' (bouton Brut / Net de Charts, lib/amounts.js) : montants de l'anneau, du détail
  *                  par type et des variations (année, mois, 24 h).
  */
-export function buildSnapshot(portfolio, history = null, today = new Date().toISOString().slice(0, 10), mode = 'gross') {
+/**
+ * Instantané de la page Snapshot. `since` : date choisie pour la quatrième variation (AAAA-MM-JJ, '' = aucune).
+ */
+export function buildSnapshot(portfolio, history = null, today = new Date().toISOString().slice(0, 10), mode = 'gross', since = '') {
   const cols = requireColumns(portfolio, { asset: ['Asset'], value: ['Assets Master Currency'] })
   const rows = rowsOf(amountTable(portfolio, mode))
 
@@ -115,6 +146,8 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
 
   const dateColumn = findColumn(portfolio.columns, ['Date'])
   const asOf = (dateColumn && latestDate(rows, dateColumn)) || today
+
+  const current = mode === 'net' ? net : gross // point d'arrivée des variations
 
   // Anneau des types d'actifs (mêmes couleurs que partout sur le site)
   const parts = assetParts(entries, total)
@@ -169,8 +202,9 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
       share: percent(part.share),
     })),
     changes: {
-      ...(history ? periodChanges(amountTable(history, mode), asOf, mode === 'net' ? net : gross) : { year: null, month: null }),
-      day: dayChange(portfolio.previous_day, mode, mode === 'net' ? net : gross),
+      ...(history ? periodChanges(amountTable(history, mode), asOf, current) : { year: null, month: null }),
+      day: dayChange(portfolio.previous_day, mode, current),
+      custom: history ? customChange(amountTable(history, mode), asOf, current, since) : null,
     },
     types,
     missing,

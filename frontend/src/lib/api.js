@@ -13,7 +13,7 @@
 //   POST   /api/sheet-config/excel/ (multipart, champ file) -> mode 3, fichier Excel importé depuis l'ordinateur :
 //                                    { config: comme GET /api/sheet-config/, sync: comme POST /api/data/sync/ }
 //   GET    /api/profile/            -> réglages gardés en base : { asset_colors, theme, chart_currencies, display_currency,
-//                                    volatility_months, performance_days, model_target, updated_at }
+//                                    volatility_months, performance_days, snapshot_since, model_target, updated_at }
 //   PUT    /api/profile/            { un ou plusieurs de ces champs } -> enregistre ceux-là, les autres ne changent pas
 //   (mode : 'public_link' = lien public, 'google' = compte Google, 'excel' = fichier Excel importé, 'none' = rien de configuré)
 //   GET    /api/auth/me/            -> { configured, authenticated, user?: { email, name, picture }, first_login? }

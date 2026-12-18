@@ -1,4 +1,5 @@
 import re
+from datetime import date
 
 from django.http import JsonResponse
 from rest_framework.decorators import api_view, permission_classes
@@ -23,6 +24,7 @@ def _serialize(profile):
         "display_currency": profile.display_currency or "",
         "volatility_months": profile.volatility_months or [],
         "performance_days": profile.performance_days or [],
+        "snapshot_since": profile.snapshot_since or "",
         "model_target": profile.model_target or {},
         "privacy": profile.privacy,
         "language": profile.language or "",
@@ -66,6 +68,22 @@ def _clean_windows(value, max_value, max_count):
             return None
         numbers.add(item)
     return sorted(numbers)
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _clean_since(value):
+    """Date de « Depuis une date » (Snapshot) -> 'AAAA-MM-JJ' (années 1900 à 2200), '' pour aucune ; None si non valable."""
+    if value == "":
+        return ""
+    if not isinstance(value, str) or not ISO_DATE.match(value):
+        return None
+    try:
+        day = date.fromisoformat(value)
+    except ValueError:
+        return None
+    return value if 1900 <= day.year <= 2200 else None
+
+
 # Cible de Models > Target : années possibles, nombre de lignes au plus par répartition
 TARGET_YEARS = (2000, 2200)
 TARGET_BASES = {"types", "classes"}
@@ -153,6 +171,7 @@ def profile_detail(request):
       {"display_currency": "THB"}         devise des pages Charts et Simulation ("" = euro) ;
       {"volatility_months": [1, 3, 6]}    périodes de Volatility, en mois ([] = 1, 3 et 12) ;
       {"performance_days": [30, 90]}      périodes de « Variation des prix par sous-type » (Snapshot), en jours ;
+      {"snapshot_since": "2026-03-01"}    date de départ de « Depuis une date » (Snapshot ; "" = aucune) ;
       {"model_target": {…}}               cible de Models > Target (voir _clean_target ; {} = effacée) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
@@ -162,7 +181,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "privacy", "language", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -194,6 +213,12 @@ def profile_detail(request):
                     return error_response("Périodes non valables", code, 400)
                 setattr(profile, field, numbers)
                 fields.append(field)
+        if "snapshot_since" in body:
+            since = _clean_since(body.get("snapshot_since"))
+            if since is None:
+                return error_response("Date de départ non valable", "invalid_snapshot_since", 400)
+            profile.snapshot_since = since
+            fields.append("snapshot_since")
         if "model_target" in body:
             target = _clean_target(body.get("model_target"))
             if target is None:

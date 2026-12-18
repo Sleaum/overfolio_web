@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DataError, collectDropped } from '../src/lib/aggregate.js'
-import { buildSnapshot, dayChange, periodChanges } from '../src/lib/snapshot.js'
+import { buildSnapshot, customChange, dayChange, periodChanges } from '../src/lib/snapshot.js'
+import { cleanSince } from '../src/lib/snapshotSince.js'
 import { historyCleanTable, portfolioCleanTable } from './fixtures/index.js'
 
 // Fixture portfolio : 303 000 d'actifs, 162 000 de dettes (prêt maison 150 000 dans real estate, prêt auto 12 000 dans
@@ -57,9 +58,9 @@ describe('buildSnapshot en brut', () => {
   })
 
   it('calcule les variations sur l’année, le mois et 24 h à partir des actifs', () => {
-    expect(snapshot.changes.year).toEqual({ fraction: (303000 - 250000) / 250000, since: '2025-12-31' })
-    expect(snapshot.changes.month).toEqual({ fraction: (303000 - 290000) / 290000, since: '2026-10-31' })
-    expect(snapshot.changes.day).toEqual({ fraction: (303000 - 300000) / 300000, since: '2026-11-13' })
+    expect(snapshot.changes.year).toEqual({ fraction: (303000 - 250000) / 250000, amount: 303000 - 250000, since: '2025-12-31' })
+    expect(snapshot.changes.month).toEqual({ fraction: (303000 - 290000) / 290000, amount: 303000 - 290000, since: '2026-10-31' })
+    expect(snapshot.changes.day).toEqual({ fraction: (303000 - 300000) / 300000, amount: 303000 - 300000, since: '2026-11-13' })
   })
 })
 
@@ -85,9 +86,9 @@ describe('buildSnapshot en net', () => {
   })
 
   it('calcule les variations à partir du patrimoine net', () => {
-    expect(snapshot.changes.year).toEqual({ fraction: (141000 - 80000) / 80000, since: '2025-12-31' })
-    expect(snapshot.changes.month).toEqual({ fraction: (141000 - 125000) / 125000, since: '2026-10-31' })
-    expect(snapshot.changes.day).toEqual({ fraction: (141000 - 140000) / 140000, since: '2026-11-13' })
+    expect(snapshot.changes.year).toEqual({ fraction: (141000 - 80000) / 80000, amount: 141000 - 80000, since: '2025-12-31' })
+    expect(snapshot.changes.month).toEqual({ fraction: (141000 - 125000) / 125000, amount: 141000 - 125000, since: '2026-10-31' })
+    expect(snapshot.changes.day).toEqual({ fraction: (141000 - 140000) / 140000, amount: 141000 - 140000, since: '2026-11-13' })
   })
 })
 
@@ -102,7 +103,7 @@ describe('buildSnapshot sans history', () => {
   it('sans previous_day, la variation sur 24 h est vide aussi', () => {
     const portfolio = portfolioCleanTable()
     portfolio.previous_day = null
-    expect(buildSnapshot(portfolio, null).changes).toEqual({ year: null, month: null, day: null })
+    expect(buildSnapshot(portfolio, null).changes).toEqual({ year: null, month: null, day: null, custom: null })
   })
 })
 
@@ -129,12 +130,12 @@ describe('periodChanges', () => {
     const history = historyCleanTable()
     history.rows = history.rows.filter((row) => row.Date === '2026-10-31')
     const changes = periodChanges(history, '2026-11-14', 300000)
-    expect(changes.year).toEqual({ fraction: 10000 / 290000, since: '2026-10-31' })
+    expect(changes.year).toEqual({ fraction: 10000 / 290000, amount: 10000, since: '2026-10-31' })
   })
 
   it('ignore les relevés postérieurs à la date des positions', () => {
     const changes = periodChanges(historyCleanTable(), '2026-01-15', 260000)
-    expect(changes.month).toEqual({ fraction: (260000 - 250000) / 250000, since: '2025-12-31' })
+    expect(changes.month).toEqual({ fraction: (260000 - 250000) / 250000, amount: 260000 - 250000, since: '2025-12-31' })
   })
 
   // Un objectif de fin d'année, daté comme le relevé du 31/12, faussait la variation de l'année (-40,6 % au lieu de
@@ -143,7 +144,7 @@ describe('periodChanges', () => {
     const history = historyCleanTable()
     history.rows.push({ Date: '2025-12-31', Asset: '', Instrument: '', 'Assets Master Currency': 260000, 'Liabilities Master Currency': null })
     const changes = periodChanges(history, '2026-11-14', 303000)
-    expect(changes.year).toEqual({ fraction: (303000 - 250000) / 250000, since: '2025-12-31' })
+    expect(changes.year).toEqual({ fraction: (303000 - 250000) / 250000, amount: 303000 - 250000, since: '2025-12-31' })
   })
 
   it('renvoie des variations vides sans historique exploitable', () => {
@@ -155,12 +156,46 @@ describe('periodChanges', () => {
 describe('dayChange', () => {
   it('compare au total gardé la veille, brut ou net', () => {
     const previous = { date: '2026-11-13', assets: 1000, liabilities: -400 }
-    expect(dayChange(previous, 'gross', 1100)).toEqual({ fraction: 0.1, since: '2026-11-13' })
-    expect(dayChange(previous, 'net', 660)).toEqual({ fraction: 0.1, since: '2026-11-13' })
+    expect(dayChange(previous, 'gross', 1100)).toEqual({ fraction: 0.1, amount: 100, since: '2026-11-13' })
+    expect(dayChange(previous, 'net', 660)).toEqual({ fraction: 0.1, amount: 60, since: '2026-11-13' })
   })
 
   it('renvoie null sans relevé ou avec une base nulle ou négative', () => {
     expect(dayChange(null, 'gross', 1)).toBeNull()
     expect(dayChange({ date: 'x', assets: 100, liabilities: -200 }, 'net', 1)).toBeNull()
+  })
+})
+
+describe('customChange : variation depuis une date choisie', () => {
+  it('part du dernier relevé de ce jour-là ou d’avant', () => {
+    expect(customChange(historyCleanTable(), '2026-11-14', 303000, '2025-12-31')).toEqual({ fraction: (303000 - 250000) / 250000, amount: 53000, since: '2025-12-31' })
+    expect(customChange(historyCleanTable(), '2026-11-14', 303000, '2026-06-15')).toEqual({ fraction: (303000 - 250000) / 250000, amount: 53000, since: '2025-12-31' })
+  })
+
+  it('prend le premier relevé d’après si la date précède tout l’historique', () => {
+    expect(customChange(historyCleanTable(), '2026-11-14', 300000, '2020-01-01')?.since).toBe('2025-11-30')
+  })
+
+  it('renvoie null sans date, avec une date pas antérieure aux positions, ou sans historique', () => {
+    expect(customChange(historyCleanTable(), '2026-11-14', 1, '')).toBeNull()
+    expect(customChange(historyCleanTable(), '2026-11-14', 1, '2026-11-14')).toBeNull()
+    expect(customChange({ columns: ['Autre'], rows: [] }, '2026-11-14', 1, '2026-01-01')).toBeNull()
+  })
+
+  it('suit le bouton Brut / Net dans buildSnapshot', () => {
+    const gross = buildSnapshot(portfolioCleanTable(), historyCleanTable(), '2000-01-01', 'gross', '2026-10-31')
+    expect(gross.changes.custom).toEqual({ fraction: (303000 - 290000) / 290000, amount: 13000, since: '2026-10-31' })
+    const net = buildSnapshot(portfolioCleanTable(), historyCleanTable(), '2000-01-01', 'net', '2026-10-31')
+    expect(net.changes.custom).toEqual({ fraction: (141000 - 125000) / 125000, amount: 16000, since: '2026-10-31' })
+    expect(buildSnapshot(portfolioCleanTable(), historyCleanTable()).changes.custom).toBeNull()
+  })
+})
+
+describe('cleanSince : date gardée pour « Depuis une date »', () => {
+  it('garde une vraie date, vide pour aucune, null sinon', () => {
+    expect(cleanSince('2026-03-01')).toBe('2026-03-01')
+    expect(cleanSince(null)).toBe('')
+    expect(cleanSince('')).toBe('')
+    for (const raw of ['2026-02-30', '01/03/2026', '1800-01-01', 20260301]) expect(cleanSince(raw)).toBeNull()
   })
 })

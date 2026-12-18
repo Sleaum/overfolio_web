@@ -188,7 +188,8 @@
     "history_copy_duplicate": "history a déjà {count} lignes datées comme portfolio : coche « Copier quand même » pour copier.",
     "history_copy_changed": "L’onglet portfolio a changé depuis l’aperçu : relis-le avant de copier.",
     "history_copy_running": "Copie déjà faite à l’instant : attends quelques secondes avant de recommencer.",
-    "invalid_hidden_charts": "Liste de graphiques invalide."
+    "invalid_hidden_charts": "Liste de graphiques invalide.",
+    "invalid_snapshot_since": "Date de départ de Snapshot non valable."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -761,7 +762,7 @@
     "noData": "Sans données : {types}.",
     "columnsRead": "Colonnes lues pour le détail : {columns}.",
     "noColumnFor": "Pas de colonne pour : {dims}.",
-    "footer": "Les variations de l’année et du mois comparent ton patrimoine d’aujourd’hui (positions de la table portfolio, brut ou net selon le bouton du menu de Charts) au dernier relevé de la table history d’avant le 1er janvier ou le 1er du mois ; elles incluent tes versements et retraits. La variation sur 24 h compare au total de portfolio que le site enregistre à chaque synchronisation, celui du jour précédent. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
+    "footer": "Les variations comparent ton patrimoine d’aujourd’hui (positions de la table portfolio, brut ou net selon le bouton du menu de Charts) à un point de départ, en pourcentage et en montant. Pour l’année et le mois : le dernier relevé de la table history d’avant le 1er janvier ou le 1er du mois. Pour la date que tu choisis : le dernier relevé de history de ce jour-là ou d’avant (la case dit lequel). Ces variations incluent tes versements et retraits. La variation sur 24 h compare au total de portfolio que le site enregistre à chaque synchronisation, celui du jour précédent. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
     "defaultSubtitle": "Ton patrimoine aujourd’hui, type d’actif par type d’actif.",
     "donutA11y": "Anneau de {count} types d’actifs pour {total} au total. Le plus gros : {biggest}, {share}.",
     "since": "Depuis le {date}",
@@ -772,6 +773,9 @@
     "thisMonth": "Ce mois-ci",
     "last24h": "24 h",
     "noPreviousDay": "Disponible après la synchronisation de demain",
+    "sinceDate": "Depuis une date",
+    "pickDate": "Choisis une date de départ",
+    "dateTooLate": "Choisis une date avant le {date}",
     "yourDebts": "Tes dettes",
     "debtsTotal": "{amount} au total, par instrument.",
     "typeDebts": "Après {amount} de dettes ; le détail montre ses actifs.",

@@ -20,6 +20,7 @@ export const PREFERENCES = {
   currency: 'overfolio-currency', // devise d'affichage de Charts et Simulation (lib/displayCurrency.js) ; absente = euro
   volatility: 'overfolio-volatility', // périodes de Volatility en mois, « 1,3,6 » (lib/volatilityWindows.js) ; absente = 1,3,12
   performance: 'overfolio-performance', // périodes de Snapshot en jours, « 30,90 » (lib/performanceWindows.js) ; absente = 30,90,365
+  snapshotSince: 'overfolio-snapshot-since', // date de départ de « Depuis une date » de Snapshot, AAAA-MM-JJ (lib/snapshotSince.js) ; absente = aucune
   privacy: 'overfolio-privacy', // 'on' : montants masqués (bouton Privacy de l'en-tête, lib/privacy.js) ; absente = visibles
   benchmarks: 'overfolio-benchmarks', // ETF de comparaison de la page Performance, « msciWorld,sp500 » (lib/benchmarks.js) ; absente = MSCI World
   performanceAssets: 'overfolio-performance-assets', // paires type - sous-type écartées de la page Performance (JSON, lib/returns.js pairKey) ; absente = toutes
