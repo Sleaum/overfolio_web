@@ -25,8 +25,12 @@ import { t } from '../i18n/index.js'
 export const AMOUNT_MODES = ['gross', 'net']
 
 const saved = readPreference('amounts')
-/** Mode choisi : 'gross' (brut, par défaut) ou 'net'. Réactif : les graphiques se recalculent quand il change. */
-export const amountMode = ref(AMOUNT_MODES.includes(saved) ? saved : 'gross')
+/**
+ * Mode choisi : 'net' (par défaut : le patrimoine au sens courant, comme Performance et Monte Carlo) ou 'gross'.
+ * Un choix déjà gardé par le navigateur reste. Réactif : les graphiques se recalculent quand il change.
+ */
+export const DEFAULT_AMOUNT_MODE = 'net'
+export const amountMode = ref(AMOUNT_MODES.includes(saved) ? saved : DEFAULT_AMOUNT_MODE)
 
 /**
  * Pages de Charts que le bouton ne change pas (clé de menu de lib/charts/index.js) -> pourquoi. À leur place, le bouton
