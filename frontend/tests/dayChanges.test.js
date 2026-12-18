@@ -62,4 +62,18 @@ describe('« 1 jour » : variation du jour Yahoo Finance (day_changes)', () => {
     expect(groups[0].changes[0]).toBeCloseTo((1640 / (1160 / 0.99 + 490) - 1) * 100, 6)
     expect(estimated[0]).toBeNull()
   })
+
+  it('donne le gain ou la perte en montant, et le total de chaque période', () => {
+    const quotes = {
+      'apple|cto|': { symbol: 'AAPL', pct: -1, currency: 'USD', time: '2026-12-17T20:00:00+00:00' },
+      'total|cto|': { symbol: 'TTE.PA', pct: 2, currency: 'EUR', time: '2026-12-17T16:30:00+00:00' },
+    }
+    const { groups, total } = performanceByGroup(table(quotes), [1])
+    const gain = 1160 - 1160 / 0.99 + (480 - 480 / 1.02)
+    expect(groups[0].gains[0]).toBeCloseTo(gain, 6)
+    // Un seul groupe ici : le total est ce groupe
+    expect(total.gains[0]).toBeCloseTo(gain, 6)
+    expect(total.changes[0]).toBeCloseTo(groups[0].changes[0], 9)
+    expect(total.amount).toBe(1640)
+  })
 })

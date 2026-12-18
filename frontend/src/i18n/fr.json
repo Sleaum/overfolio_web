@@ -691,6 +691,7 @@
     "explain": [
       "Une barre par période choisie au-dessus du graphique, pour chaque sous-type de placement (colonne Sub Asset). Les ETF sont séparés par instrument : ETF msci world, ETF dbmfe…",
       "La variation d’un sous-type est celle de sa valeur à quantités constantes : tes quantités d’aujourd’hui, au prix actuel et au prix du jour de départ. Tes achats et tes ventes ne comptent donc pas.",
+      "Sous chaque nom, ce que la variation t’a fait gagner ou perdre, une ligne par période, dans la couleur de sa barre (tes quantités d’aujourd’hui, au prix actuel moins au prix de départ). La dernière colonne, Total, additionne tous les sous-types : sa variation est celle de l’ensemble de tes placements cotés.",
       "Le prix actuel vient de l’onglet portfolio. Le prix du jour de départ est celui qu’Overfolio a gardé ce jour-là en synchronisant ta feuille (les 62 derniers jours) ; sinon, il est estimé entre les deux prix connus qui l’encadrent (relevés de history, prix gardés), au prorata des jours ; si ces deux prix sont éloignés par rapport à la période, elle porte « (estimé) ». Les liquidités, l’immobilier et les biens sans cours de marché ne sont pas comptés.",
       "Sur « 1 jour », la variation vient de Yahoo Finance, comme sur TradingView : le dernier cours comparé à la clôture de la séance d’avant, dans la devise de cotation (sans l’effet du change). Overfolio la relit en arrière-plan à chaque synchronisation de ta feuille (au plus une fois par quart d’heure ; les nouveaux cours apparaissent au chargement suivant de la page), pour chaque placement qui a un Ticker (format GOOGLEFINANCE, EPA:CW8, ou Yahoo, CW8.PA) ou une colonne Yahoo."
     ],
@@ -699,6 +700,8 @@
     "days": "{count} jour | {count} jours",
     "group": "Sous-type",
     "noPrice": "pas de prix de départ",
+    "total": "Total",
+    "gainColumn": "{period} : montant",
     "noCommon": "Aucun placement avec un prix au {date} et un prix de départ.",
     "a11y": "Variation par sous-type au {date} : {groups}.",
     "note": "Prix actuels : tes positions au {date} (onglet portfolio).",
