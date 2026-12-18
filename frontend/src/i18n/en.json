@@ -2331,6 +2331,19 @@
       "benchmarkHint": "Same period, dividends reinvested; you: {twr}",
       "benchmarkNone": "Prices not available yet.",
       "more": "Month-by-month detail and other ETFs:"
+    },
+    "goal": {
+      "title": "Your goal",
+      "lead": "The Monte Carlo simulation ({runs} paths) with the settings of its page: the same chance as there.",
+      "chance": "Chance of reaching your goal",
+      "chanceHint": "{amount} by {date}",
+      "goal": "Goal",
+      "median": "Median net worth on {date}",
+      "medianHint": "Half the paths do better",
+      "monthly": "Assumed monthly contribution",
+      "monthlyHint": "The one set in Monte Carlo",
+      "fromProfile": "Your goal is kept on your profile; the assumptions are set in",
+      "proposed": "No goal of your own yet: one is proposed. Set yours in"
     }
   },
   "privacy": {

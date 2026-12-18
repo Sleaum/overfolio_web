@@ -225,6 +225,7 @@ overfolio/
 │           ├── phoneLayout.js      # graphiques sur téléphone (moins de 560 px) : légende dessous, petits graphiques empilés, barres couchées, triangle et flux resserrés
 │           ├── echartsThemes.js    # thèmes ECharts clair et sombre, faits de theme.js
 │           ├── simulation.js, simulation.worker.js         # calculs de Simulation > Monte Carlo
+│           ├── monteCarloSettings.js  # réglages de Monte Carlo (proposés, retenus, paramètres), partagés avec Annual review : la même chance sur les deux pages
 │           ├── backtest.js         # calculs de Simulation > Backtesting : portefeuille testé (aujourd'hui, cible, modèle), rendements, repères
 │           ├── backtestData.js     # rendements annuels historiques 1928-2025 (Damodaran, NYU Stern) : actions, petites capitalisations, monétaire, obligations, immobilier, or
 │           ├── bootstrap.js        # calculs de Simulation > Bootstrap : blocs d'années circulaires, comparaison avec une loi normale
@@ -1813,6 +1814,8 @@ La page `/charts/annual-review` (`views/AnnualReviewPage.vue`, calculs dans `lib
 | D'une fin d'année à l'autre | Net, brut (tes actifs, dettes non déduites) et financier (net, sans le patrimoine d'usage : sous-types choisis sur Snapshot, `lib/usageWealth.js`), au départ et à l'arrivée, avec l'écart en montant et en %. Les objectifs de `history` ne comptent pas |
 | D'où vient la variation de l'année | `components/MonthBridge.vue` (textes `annualReview.bridge`) : départ, versements, retraits, **impôts à part**, gain de tes placements (ce qui reste), variation, arrivée. Versements, retraits et impôts : lignes de `inout` (colonnes `In`, `Out`, `Tax`) datées après le départ, jusqu'à l'arrivée. Sans `inout`, la variation n'est pas découpée et une phrase le dit |
 | Ta performance de l'année | Performance (TWR), rendement annuel (IRR) et perte maximale de `computeReturns` (`lib/returns.js`) sur l'année, et la performance du premier ETF choisi sur Performance (MSCI World par défaut) sur la même période (`GET /api/benchmarks/`, `alignBenchmark`). Lien vers Performance pour le détail |
+| Écart à ta cible | Le même bloc que Snapshot (`components/TargetGap.vue`) : ta répartition d'aujourd'hui (table `portfolio`) face à ta cible de Models > Target, et ce qu'il faudrait déplacer pour la rejoindre |
+| Ton objectif | La chance d'atteindre ton objectif (profil, `lib/goal.js`), l'objectif, le patrimoine médian à sa date et le versement mensuel supposé : la simulation de Monte Carlo **avec les réglages de sa page** (`lib/monteCarloSettings.js` : mêmes hypothèses retenues par le navigateur, mêmes 5 000 tirages, même graine), calculée dans un Web Worker. La chance est donc la même que sur Simulation > Monte Carlo. Sans objectif sur ton profil, un objectif est proposé (comme sur Monte Carlo) et une phrase invite à régler le tien |
 
 ### Strategy
 
@@ -2245,6 +2248,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `language.test.js` | `lib/language.js` | Langue du profil d'un compte connecté appliquée, vide = langue du navigateur, profil du site ignoré pour un visiteur, langue inconnue refusée |
 | `formatChange.test.js` | `lib/format.js` | Écriture des variations : une décimale, deux sous 1 %, signe moins, zéro sans signe, écart en montant masqué par Privacy |
 | `annualReview.test.js` | `lib/annualReview.js`, menu de Charts, `lib/pdfExport.js` | Annual review : années proposées, départ et arrivée de l'année, net, brut et financier (résidence et prêt écartés, objectif ignoré), versements, retraits et impôts séparés, gain, barres du pont, performance ; sans `inout`, sans départ, année en cours (positions actuelles) ; entrée de menu après Performance et page dans le PDF |
+| `monteCarloSettings.test.js` | `lib/monteCarloSettings.js` | Réglages de Monte Carlo : hypothèses proposées par type d'actif, réglages retenus par le navigateur repris, mêmes paramètres et même chance d'une page à l'autre, objectif du profil proposé d'abord |
 | `monthBridge.test.js` | `lib/monthBridge.js` | Pont du mois : même départ que « Ce mois-ci », versements et gain séparés, lignes de `inout` jusqu'à la date des positions, sans `inout`, position des barres |
 | `usageWealth.test.js` | `lib/usageWealth.js` | Patrimoine d'usage : liste par défaut, noms sans doublon, financier et usage en brut et en net (prêt de la résidence), portfolio sans l'usage, sous-types de portfolio, cocher et décocher |
 | `goal.test.js` | `lib/goal.js` | Ton objectif : valeurs valables, devise des montants, priorité objectif du profil → ligne de history → double du départ dans 15 ans, date passée écartée |
