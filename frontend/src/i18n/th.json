@@ -541,7 +541,8 @@
       "broker": "โบรกเกอร์",
       "area": "ภูมิภาค"
     },
-    "usedColumn": "{label}: {column}"
+    "usedColumn": "{label}: {column}",
+    "morePositions": "+ อีก {count} รายการ"
   },
   "home": {
     "title": "จัดสรรก่อน แล้วค่อยเลือก",
