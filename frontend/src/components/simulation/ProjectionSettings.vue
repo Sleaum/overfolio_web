@@ -35,6 +35,8 @@
         {{ t('projectionInputs.reset') }}
       </button>
     </div>
+    <!-- Objectif, date et versement gardés sur ton compte : proposés partout (lib/goal.js) -->
+    <GoalSaveButton class="sm:col-span-2 lg:col-span-4" :amount="settings.goalAmount" :date="settings.goalDate" :monthly="settings.contribution" />
   </fieldset>
 </template>
 
@@ -42,6 +44,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { currencySymbol } from '../../lib/format.js'
+import GoalSaveButton from './GoalSaveButton.vue'
 
 const props = defineProps({
   settings: { type: Object, required: true },

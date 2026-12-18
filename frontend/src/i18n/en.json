@@ -190,7 +190,8 @@
     "history_copy_running": "Copy just done: wait a few seconds before trying again.",
     "invalid_hidden_charts": "Invalid list of charts.",
     "invalid_snapshot_since": "Invalid Snapshot start date.",
-    "invalid_usage_subtypes": "Invalid personal-use sub-types."
+    "invalid_usage_subtypes": "Invalid personal-use sub-types.",
+    "invalid_goal": "Invalid goal."
   },
   "data": {
     "unknown": "Not specified",
@@ -1055,7 +1056,9 @@
       "noDebt": "No debt in the portfolio table.",
       "goalFromHistory": "Read from history (row without an asset type). {unit}",
       "real": "Counted in today’s {currency}.",
-      "nominal": "Counted in nominal {currency}."
+      "nominal": "Counted in nominal {currency}.",
+      "goalFromProfile": "Your goal, kept on your account. {unit}",
+      "contributionProfile": "Your goal’s contribution, kept on your account."
     }
   },
   "simulationLayout": {
@@ -1130,6 +1133,11 @@
     "proxyHelp": "Proxy: with no series of its own over the whole period, the closest series stands in (for example, international stocks follow US stocks).",
     "excluded": "{share} of the allocation has no historical series (crypto, other investments): the rest is scaled back up to 100%."
   },
+  "goal": {
+    "save": "Keep as your goal",
+    "saved": "Kept on your account: suggested on every Simulation page.",
+    "saveHint": "Amount, date and monthly contribution, then suggested on every Simulation page and all your devices."
+  },
   "projectionInputs": {
     "legend": "Start, contribution and goal",
     "start": "Start",
@@ -1146,7 +1154,9 @@
       "contribution": "Average of your last 12 months (inflows - outflows - taxes from the inout tab).",
       "contributionManual": "No readable inout tab: set your contribution.",
       "goal": "Your next goal from the history tab.",
-      "goalManual": "No goal in the history tab: twice the start in 15 years, to adjust."
+      "goalManual": "No goal in the history tab: twice the start in 15 years, to adjust.",
+      "goalProfile": "Your goal, kept on your account.",
+      "contributionProfile": "Your goal’s contribution, kept on your account."
     }
   },
   "backtestPage": {

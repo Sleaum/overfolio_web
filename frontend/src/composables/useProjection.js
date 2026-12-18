@@ -1,8 +1,10 @@
 // Point de départ, versement et objectif des méthodes de Simulation qui projettent ton patrimoine jusqu'à un objectif
 // (Scenarios, Bootstrap, Regimes, Macro factors). Valeurs proposées comme sur Monte Carlo :
 // - départ : ton patrimoine net d'aujourd'hui (table portfolio : actifs moins dettes) ;
-// - versement mensuel : moyenne des 12 derniers mois complets de inout (entrées - sorties - impôts) ;
-// - objectif : la prochaine ligne d'objectif de history ; sinon le double du départ dans 15 ans.
+// - versement mensuel : celui de ton objectif (lib/goal.js, sur ton profil), sinon la moyenne des 12 derniers mois
+//   complets de inout (entrées - sorties - impôts) ;
+// - objectif : ton objectif (profil), sinon la prochaine ligne d'objectif de history, sinon le double du départ dans
+//   15 ans (proposedGoal de lib/goal.js).
 // Les réglages vivent dans `prefs.projection` de la page (sa préférence), avec la devise de leurs montants : dans une
 // autre devise d'affichage, les valeurs proposées les remplacent.
 //
@@ -18,6 +20,7 @@ import { t } from '../i18n/index.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
 import { addMonths, monthsBetween } from '../lib/projection.js'
 import { averageContribution, readGoals, readPortfolio } from '../lib/simulation.js'
+import { profileGoal, proposedGoal } from '../lib/goal.js'
 import { useTable } from './useTable.js'
 
 const settled = (table) => Boolean(table.data.value || table.error.value)
@@ -41,15 +44,26 @@ export function useProjection(prefs, portfolio) {
   const goals = computed(() => (history.data.value ? attempt(() => readGoals(history.data.value, startDate.value)) ?? [] : []))
   const ready = computed(() => settled(portfolio) && settled(inout) && settled(history))
 
+  const proposed = computed(() =>
+    proposedGoal({
+      goal: profileGoal.value,
+      currency: displayCurrency.value,
+      historyGoal: goals.value[0] ?? null,
+      average: average.value,
+      start: Math.max(0, Math.round(netWorth.value ?? 100_000)),
+      from: startDate.value,
+      fallbackDate: addMonths(startDate.value, 15 * 12),
+    }),
+  )
+
   function defaults() {
-    const start = Math.max(0, Math.round(netWorth.value ?? 100_000))
-    const goal = goals.value[0]
+    const { goalAmount, goalDate, contribution } = proposed.value
     return {
       currency: displayCurrency.value,
-      start,
-      contribution: Math.round(average.value ?? 0),
-      goalAmount: Math.round(goal?.amount ?? Math.max(start * 2, 100_000)),
-      goalDate: goal?.iso ?? addMonths(startDate.value, 15 * 12),
+      start: Math.max(0, Math.round(netWorth.value ?? 100_000)),
+      contribution,
+      goalAmount,
+      goalDate,
     }
   }
 
@@ -80,11 +94,18 @@ export function useProjection(prefs, portfolio) {
     return { amount: Number(p.goalAmount), iso: p.goalDate, months: goalMonths.value }
   })
 
-  const hints = computed(() => ({
-    start: netWorth.value === null ? t('projectionInputs.hint.startManual') : t('projectionInputs.hint.start'),
-    contribution: average.value === null ? t('projectionInputs.hint.contributionManual') : t('projectionInputs.hint.contribution'),
-    goal: goals.value.length ? t('projectionInputs.hint.goal') : t('projectionInputs.hint.goalManual'),
-  }))
+  const hints = computed(() => {
+    const source = proposed.value.source
+    return {
+      start: netWorth.value === null ? t('projectionInputs.hint.startManual') : t('projectionInputs.hint.start'),
+      contribution: {
+        profile: t('projectionInputs.hint.contributionProfile'),
+        inout: t('projectionInputs.hint.contribution'),
+        manual: t('projectionInputs.hint.contributionManual'),
+      }[source.contribution],
+      goal: { profile: t('projectionInputs.hint.goalProfile'), history: t('projectionInputs.hint.goal'), default: t('projectionInputs.hint.goalManual') }[source.goal],
+    }
+  })
 
   /** Valeurs numériques des réglages (une case vide compte pour 0). */
   const values = computed(() => ({

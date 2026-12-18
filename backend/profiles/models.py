@@ -45,6 +45,11 @@ class Profile(models.Model):
     # et de Models > Target. null = pas encore choisis : le site prend sa liste par défaut (lib/usageWealth.js) ;
     # [] = aucun. Validés par _clean_usage (views.py).
     usage_subtypes = models.JSONField(null=True, blank=True, default=None)
+    # Ton objectif, un seul pour tout le site : {"amount": montant visé, "date": "AAAA-MM-JJ", "monthly": versement
+    # mensuel, "rate": rendement moyen en % par an, "currency": devise des montants} (chaque valeur peut manquer ou être
+    # null) ; vide = pas d'objectif. Proposé par Monte Carlo, Scenarios, Bootstrap, Regimes et Macro factors
+    # (lib/goal.js). Validé par _clean_goal (views.py).
+    goal = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le
     # garde dans son navigateur (lib/preferences.js)
     privacy = models.BooleanField(default=False)
