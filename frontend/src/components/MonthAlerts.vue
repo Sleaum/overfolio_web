@@ -64,8 +64,8 @@ const alerts = computed(() =>
         return {
           ...alert,
           text: t('monthAlerts.line', { limit: LIMITS.line, lines: alert.lines.map((line) => `${line.name} ${percent(line.share)}`).join(', ') }),
-          to: '/charts/strategy',
-          link: MENU_NAMES.strategy,
+          to: '/charts/envelopes',
+          link: MENU_NAMES.envelopes,
         }
       case 'sync':
         return { ...alert, text: t('monthAlerts.sync', { days: alert.days }), to: '/googlesheet', link: MENU_NAMES.sheet }
