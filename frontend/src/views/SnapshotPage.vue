@@ -53,21 +53,18 @@
           />
         </div>
 
-        <!-- Anneau (la place qui reste) et montants par type (colonne étroite : libellé près de son montant) -->
-        <div v-else class="grid items-center gap-8 p-4 sm:p-6" :class="{ 'md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]': showDonut }">
-          <!-- Anneau masquable pour tous par le propriétaire (rubrique Visibility) : la liste reste -->
-          <BaseChart v-if="showDonut" :option="donut" :height="420" :label="donutSummary" />
-          <ul class="divide-y divide-line" :aria-label="t('snapshotPage.amountsByType')">
-            <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">
-              <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
-              <span class="min-w-0 flex-1 text-ink">{{ item.name }}</span>
-              <span class="shrink-0 text-right">
-                <span class="block whitespace-nowrap font-semibold tabular-nums text-ink">{{ item.amount }}</span>
-                <span class="block whitespace-nowrap text-sm tabular-nums text-ink-2">{{ item.share }}</span>
-              </span>
-            </li>
-          </ul>
-        </div>
+        <!-- Anneau (la place qui reste) et montants par type (colonne étroite : libellé près de son montant) ; le même
+             composant montre ta répartition dans Models > Classic et Target. Anneau masquable pour tous par le
+             propriétaire (rubrique Visibility) : la liste reste -->
+        <AssetRing
+          v-else
+          class="p-4 sm:p-6"
+          :parts="model.parts"
+          :total="model.total"
+          :caption="model.mode === 'net' ? t('chart.netWorth') : t('chart.totalAssets')"
+          :details="model.details"
+          :chart="showDonut"
+        />
 
         <!-- Tes crédits : leur total ici, le détail par prêt dans Flow (lib/charts/flowDebts.js) -->
         <p v-if="wealthView === 'chart' && model.liabilities < 0" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="snapshot-credits">
@@ -158,7 +155,6 @@ import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import PageState from '../components/PageState.vue'
-import BaseChart from '../components/charts/BaseChart.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { usePageModel } from '../composables/usePageModel.js'
@@ -168,12 +164,12 @@ import MonthBridge from '../components/MonthBridge.vue'
 import MonthAlerts from '../components/MonthAlerts.vue'
 import TargetGap from '../components/TargetGap.vue'
 import UsageSplit from '../components/UsageSplit.vue'
+import AssetRing from '../components/AssetRing.vue'
 import { monthBridge } from '../lib/monthBridge.js'
 import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'
 import { collectDropped } from '../lib/aggregate.js'
 import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { donutOption } from '../lib/charts/assetDonut.js'
 import { formatAmount, formatDateLong } from '../lib/format.js'
 import { buildSnapshot, detailTable, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
 import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
@@ -220,8 +216,6 @@ const subtitle = computed(() =>
     : t('snapshotPage.defaultSubtitle'),
 )
 
-const donut = computed(() => (status.value === 'ready' ? donutOption(model.value.parts, model.value.total, model.value.mode === 'net' ? t('chart.netWorth') : t('chart.totalAssets'), undefined, model.value.details) : {}))
-
 // « Montants bruts : … » ou « Montants nets : … », et les types écartés parce que négatifs en net
 const amountsLine = computed(() =>
   status.value === 'ready' ? [amountNote(model.value.mode), droppedNote(model.value.dropped)].filter(Boolean).join(' ') : '',
@@ -230,17 +224,6 @@ const amountsLine = computed(() =>
 const changesLead = computed(() =>
   amountMode.value === 'net' ? t('snapshotPage.wealthChangesLead.net') : t('snapshotPage.wealthChangesLead.gross'),
 )
-const donutSummary = computed(() =>
-  status.value === 'ready'
-    ? t('snapshotPage.donutA11y', {
-        count: model.value.legend.length,
-        total: formatAmount(model.value.total),
-        biggest: model.value.legend[0].name,
-        share: model.value.legend[0].share,
-      })
-    : '',
-)
-
 // D'où vient la variation du mois : en net quel que soit le bouton Brut / Net (lib/monthBridge.js)
 const bridge = computed(() =>
   status.value === 'ready' && history.data.value
