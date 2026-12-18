@@ -41,7 +41,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { bridgeBars } from '../lib/monthBridge.js'
 import { formatAmount, formatAmountChange, formatDateLong } from '../lib/format.js'
-import { BLUE, NAVY, NEGATIVE } from '../lib/palette.js'
+import { BLUE, NAVY, NEGATIVE, seriesColor } from '../lib/palette.js'
 
 const { t } = useI18n()
 
@@ -50,5 +50,6 @@ const props = defineProps({
 })
 
 const bars = computed(() => bridgeBars(props.bridge.steps))
-const colorOf = (bar) => (bar.key === 'change' ? NAVY : bar.amount < 0 ? NEGATIVE : BLUE)
+// Couleurs des séries, éclaircies en sombre (seriesColor)
+const colorOf = (bar) => seriesColor(bar.key === 'change' ? NAVY : bar.amount < 0 ? NEGATIVE : BLUE)
 </script>

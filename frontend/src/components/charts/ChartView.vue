@@ -94,7 +94,7 @@
                   <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">
                     <span
                       class="h-3 w-3 shrink-0 rounded-[3px]"
-                      :style="{ backgroundColor: item.color }"
+                      :style="{ backgroundColor: seriesColor(item.color) }"
                       aria-hidden="true"
                     ></span>
                     <span class="min-w-0 flex-1 text-ink">{{ item.name }}</span>
@@ -153,6 +153,7 @@ import BaseChart from './BaseChart.vue'
 import ShareBars from './ShareBars.vue'
 import DataTableView from './DataTableView.vue'
 import TableSyncLabel from './TableSyncLabel.vue'
+import { seriesColor } from '../../lib/palette.js'
 
 const { t } = useI18n()
 

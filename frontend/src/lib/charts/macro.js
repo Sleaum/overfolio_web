@@ -3,10 +3,10 @@
 
 import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisPercent, percent } from '../format.js'
-import { BLUE } from '../palette.js'
+import { BLUE, withAlpha } from '../palette.js'
 
-const OUTER = 'rgba(26, 115, 232, 0.14)' // couleur fixe : bleu des séries
-const INNER = 'rgba(26, 115, 232, 0.30)' // couleur fixe : bleu des séries
+const OUTER = withAlpha(BLUE, 0.14)
+const INNER = withAlpha(BLUE, 0.3)
 
 /** points : [{ label, values: [p10, p25, p50, p75, p90] }] (fractions) ; names : { median, range50, range80 }. */
 export function factorFanOption(points, names) {

@@ -37,7 +37,7 @@
           class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto_6rem_7rem]"
         >
           <span class="flex min-w-0 items-center gap-2 text-ink">
-            <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: row.color }" aria-hidden="true"></span>
+            <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(row.color) }" aria-hidden="true"></span>
             <span class="min-w-0 break-words">{{ row.label }}</span>
           </span>
           <span class="col-start-1 text-sm tabular-nums text-ink-2 sm:col-start-auto sm:whitespace-nowrap sm:text-right">
@@ -76,6 +76,7 @@ import { formatAmount, formatAmountChange, formatDecimal, percent } from '../lib
 import { targetView } from '../lib/modelTarget.js'
 import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 import { TOLERANCE, categoryColors, categoryLabel, currentAmounts, formatPoints, gapToday, targetSum } from '../lib/target.js'
+import { seriesColor } from '../lib/palette.js'
 
 const { t } = useI18n()
 

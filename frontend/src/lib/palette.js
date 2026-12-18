@@ -1,4 +1,4 @@
-import { CHART_COLORS, COLORS } from './theme.js'
+import { CHART_COLORS, COLORS, SERIES_COLORS } from './theme.js'
 
 import { useTheme } from '../composables/useTheme.js'
 import { saveProfile } from './api.js'
@@ -7,34 +7,33 @@ import { createProfileSetting } from './profileSetting.js'
 
 // Couleurs des graphiques, dans l'esprit des couleurs Google :
 // - types d'actifs : une teinte vive par type (ASSET_SWATCHES), choisie type par type sous le menu de GoogleSheet ;
-// - tout le reste : des nuances de bleu (BLUES), du plus foncé au plus clair ;
+// - tout le reste : des nuances de bleu (BLUES), de la plus marquée à la plus discrète ;
 // - montants négatifs (baisses, sorties, dettes) : des couleurs chaudes de la même famille (NEGATIVE, NEGATIVE_2).
 // Deux familles qui ne se croisent pas : le sens (hausse en bleu, baisse en rouge, second montant négatif en orange)
 // et les catégories (types d'actifs, enveloppes, ETF). Aucun type d'actif ne prend d'office le rouge ou l'orange
 // (SENSE_HUES) ; les ETF de comparaison sont en gris, en pointillés (BENCHMARK_COLOR, BENCHMARK_DASHES).
+//
+// Clair et sombre : les bleus, les rouges et l'orange des séries viennent de lib/theme.js (SERIES_COLORS), une
+// jumelle sombre pour chaque couleur claire. Les graphiques sont construits avec les couleurs claires (constantes
+// ci-dessous) ; en sombre, BaseChart.vue passe l'option par forMode(), qui remplace chaque couleur claire par sa
+// jumelle (dans l'option, les infobulles et les couleurs calculées). Une pastille hors ECharts passe par seriesColor().
+// Toutes atteignent 3:1 sur le fond de leur mode ; un texte posé sur une couleur prend l'encre ou le blanc, celui
+// qui contraste le plus (textOn, 4,5:1 visé), et un texte « dans » la couleur d'une série reste en encre, avec une
+// pastille (infobulles : chartTheme.tooltipHtml).
 
-/** Nuances de bleu, de la plus foncée à la plus claire. */
-export const BLUES = [
-  '#174ea6', // 1 bleu nuit
-  '#185abc',
-  '#1967d2',
-  '#1a73e8', // 4 bleu principal
-  '#4285f4',
-  '#669df6',
-  '#8ab4f8',
-  '#aecbfa', // 8 bleu pâle
-]
+/** Nuances de bleu, de la plus marquée (la plus foncée en clair) à la plus discrète, toutes à 3:1 sur le blanc. */
+export const BLUES = SERIES_COLORS.blues.light
 
 /** Bleu principal : une seule série, une ligne, une carte. */
-export const BLUE = BLUES[3]
+export const BLUE = BLUES[4]
 /** Bleu nuit : repère posé sur du bleu (tendance, objectif, bulles de la carte). */
-export const NAVY = BLUES[0]
-/** Bleu pâle : barres sous une ligne de tendance. */
-export const PALE_BLUE = BLUES[6]
+export const NAVY = BLUES[2]
+/** Bleu discret : barres sous une ligne de tendance. */
+export const PALE_BLUE = BLUES[7]
 
 /** Montants négatifs : rouge (baisse, sortie, dette), orange (second montant négatif, comme les impôts). */
-export const NEGATIVE = '#d93025'
-export const NEGATIVE_2 = '#e8710a'
+export const NEGATIVE = SERIES_COLORS.reds.light[5]
+export const NEGATIVE_2 = SERIES_COLORS.orange.light[0]
 
 /**
  * ETF de comparaison de la page Performance (lib/benchmarks.js) : tous en gris (la série de contexte, CONTEXT), en
@@ -49,17 +48,8 @@ export const BENCHMARK_DASHES = {
   cac40: [3, 7],
 }
 
-/** Nuances de rouge, de la plus foncée à la plus claire : montants négatifs de plusieurs séries (une par série). */
-export const REDS = [
-  '#a50e0e',
-  '#b31412',
-  '#c5221f',
-  '#d93025', // NEGATIVE
-  '#ea4335',
-  '#ee675c',
-  '#f28b82',
-  '#f6aea9',
-]
+/** Nuances de rouge, de la plus marquée à la plus discrète : montants négatifs de plusieurs séries (une par série). */
+export const REDS = SERIES_COLORS.reds.light
 
 /** `count` nuances de rouge, comme blues() : la série i a son bleu (hausse) et son rouge (baisse). */
 export function reds(count) {
@@ -69,8 +59,8 @@ export function reds(count) {
 }
 
 /**
- * `count` nuances de bleu bien séparées, de la plus foncée à la plus claire (au plus BLUES.length).
- * La première catégorie (la plus grosse) est la plus foncée.
+ * `count` nuances de bleu bien séparées, de la plus marquée à la plus discrète (au plus BLUES.length).
+ * La première catégorie (la plus grosse) est la plus marquée : la plus foncée en clair, la plus claire en sombre.
  */
 export function blues(count) {
   const n = Math.max(1, Math.min(count, BLUES.length))
@@ -97,6 +87,89 @@ export function chartInk(mode = useTheme().isDark.value ? 'dark' : 'light') {
     hoverShade: CHART_COLORS.hoverShade[mode],
     tooltipShadow: CHART_COLORS.tooltipShadow[mode],
   }
+}
+
+/* ---------- Clair et sombre : conversion des couleurs des séries ---------- */
+
+/** Mode actif ('light' ou 'dark') ; lu dans un computed, il le fait recalculer quand on bascule. */
+export function currentMode() {
+  return useTheme().isDark.value ? 'dark' : 'light'
+}
+
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+// Couleur claire (minuscules) -> jumelle sombre, au même rang de SERIES_COLORS ; même table en canaux « r,g,b »
+const DARK_OF = new Map(
+  Object.values(SERIES_COLORS).flatMap((pair) => pair.light.map((light, i) => [light.toLowerCase(), pair.dark[i]])),
+)
+const DARK_RGB = new Map([...DARK_OF].map(([light, dark]) => [channels(light).join(','), channels(dark)]))
+
+/** Couleur d'une série dans un mode : sa jumelle sombre en sombre, elle-même sinon (et toute autre couleur). */
+export function seriesColor(color, mode = currentMode()) {
+  if (mode !== 'dark' || typeof color !== 'string') return color
+  return DARK_OF.get(color.toLowerCase()) ?? color
+}
+
+const HEX = /#[0-9a-f]{6}\b/gi
+const RGB = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,\s*[\d.]+\s*)?\)/gi
+
+/** Texte (couleur seule, ou HTML d'une infobulle) dont chaque couleur de série claire passe à sa jumelle sombre. */
+export function seriesText(text, mode = currentMode()) {
+  if (mode !== 'dark' || typeof text !== 'string' || !(text.includes('#') || text.includes('rgb'))) return text
+  return text
+    .replace(HEX, (hex) => DARK_OF.get(hex.toLowerCase()) ?? hex)
+    .replace(RGB, (all, r, g, b, alpha) => {
+      const dark = DARK_RGB.get(`${Number(r)},${Number(g)},${Number(b)}`)
+      return dark ? (alpha ? `rgba(${dark.join(', ')}${alpha.replace(/\s+/g, ' ')})` : `rgb(${dark.join(', ')})`) : all
+    })
+}
+
+const isPlain = (value) => {
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+/**
+ * Option ECharts pour un mode (BaseChart.vue) : en sombre, chaque couleur de série claire, où qu'elle soit (séries,
+ * légendes, visualMap, HTML des infobulles et couleurs renvoyées par une fonction), devient sa jumelle sombre.
+ * En clair, l'option est rendue telle quelle. Seuls les objets simples et les tableaux sont parcourus.
+ */
+export function forMode(option, mode = currentMode()) {
+  if (mode !== 'dark') return option
+  const walk = (value) => {
+    if (typeof value === 'string') return seriesText(value, mode)
+    if (typeof value === 'function') {
+      /** @this {any} */
+      return function (...args) {
+        const result = value.apply(this, args)
+        return typeof result === 'string' ? seriesText(result, mode) : result
+      }
+    }
+    if (Array.isArray(value)) return value.map(walk)
+    if (value && typeof value === 'object' && isPlain(value)) {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item)]))
+    }
+    return value
+  }
+  return walk(option)
+}
+
+/** `hex` en rgba avec l'opacité `alpha` (aplats d'un éventail, par exemple) ; converti en sombre comme le reste. */
+export function withAlpha(hex, alpha) {
+  return `rgba(${channels(hex).join(', ')}, ${alpha})`
+}
+
+/** Contraste WCAG entre deux couleurs hexadécimales (1 à 21). */
+export function contrast(a, b) {
+  const luminance = (hex) => {
+    const [r, g, b2] = channels(hex).map((c) => {
+      const x = c / 255
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b2
+  }
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
 }
 
 export const FONT =
@@ -289,27 +362,28 @@ export function shade(hex, amount) {
 }
 
 /**
- * Texte lisible posé sur `hex` : encre foncée sur une couleur claire, blanc sur une couleur foncée. Le même dans les
- * deux modes, puisque la couleur du fond, elle, ne change pas.
+ * Texte lisible posé sur la couleur `hex` (étiquettes de la carte de chaleur, noms sur les anneaux) : l'encre foncée ou
+ * le blanc, celui qui contraste le plus avec la couleur telle qu'elle est dessinée dans le mode (sa jumelle sombre en
+ * sombre). Lu dans un computed, il suit le mode.
  */
-export function textOn(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return luminance > 0.55 ? COLORS.ink.light : '#ffffff'
+export function textOn(hex, mode = currentMode()) {
+  const fill = seriesColor(hex, mode)
+  const white = '#ffffff' // couleur fixe : texte blanc sur une couleur de série
+  return contrast(fill, COLORS.ink.light) >= contrast(fill, white) ? COLORS.ink.light : white
 }
 
 /**
  * Dessins des portefeuilles modèles (components/models/PortfolioIcon.vue), en formes pleines : teintes Google de
- * ASSET_SWATCHES et nuances de BLUES et REDS, plus quelques teintes propres aux objets dessinés (café, bois, glace).
+ * ASSET_SWATCHES, quelques bleus et rouges, plus des teintes propres aux objets dessinés (café, bois, glace).
  * Les mêmes en clair et en sombre : chaque forme a sa couleur, sans contour.
  */
 export const ILLUSTRATION = {
   blue: swatch('blue'),
-  paleBlue: BLUES[6],
+  paleBlue: '#8ab4f8',
   ice: '#d2e3fc', // pente de la boule de neige
   red: swatch('red'),
-  darkRed: REDS[0],
-  paleRed: REDS[7],
+  darkRed: '#a50e0e',
+  paleRed: '#f6aea9',
   palestRed: '#fce8e6',
   yellow: swatch('yellow'),
   paleYellow: '#fdd663',

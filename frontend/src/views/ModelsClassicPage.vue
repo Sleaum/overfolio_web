@@ -93,7 +93,7 @@
         <div v-for="group in legend" :key="group.family" class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span class="font-semibold text-ink">{{ t(`modelsPage.legend.${group.family}`) }}</span>
           <span v-for="item in group.items" :key="item.key" class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-sm" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
+            <span class="h-2.5 w-2.5 rounded-sm" :style="{ backgroundColor: seriesColor(item.color) }" aria-hidden="true"></span>
             {{ item.label }}
           </span>
         </div>
@@ -212,7 +212,7 @@
             <tr v-for="brick in BRICKS" :key="brick" class="border-b border-line last:border-b-0">
               <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink">
                 <span class="flex items-center gap-2">
-                  <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: colors.classes[brick] }" aria-hidden="true"></span>
+                  <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(colors.classes[brick]) }" aria-hidden="true"></span>
                   {{ t(`modelsPage.classes.${brick}`) }}
                 </span>
               </th>
@@ -248,6 +248,7 @@ import { BRICKS, GROUPS, LEGEND, MODELS, STYLES, closestModels, modelColors, per
 import { modelPieOption } from '../lib/charts/modelPie.js'
 import { assetRing } from '../lib/snapshot.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
+import { seriesColor } from '../lib/palette.js'
 
 // Camemberts des portefeuilles : masquables pour tous par le propriétaire (rubrique Visibility)
 const showPies = computed(() => isChartVisible('models-classic-pies'))

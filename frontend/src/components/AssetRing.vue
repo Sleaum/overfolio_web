@@ -12,7 +12,7 @@
     <BaseChart v-if="chart" :option="option" :height="height" :label="summary" />
     <ul v-if="list" class="divide-y divide-line" :aria-label="listLabel || t('assetRing.amountsByType')" data-testid="asset-ring-list">
       <li v-for="item in legend" :key="item.name" class="flex items-center gap-3 py-2.5">
-        <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
+        <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: seriesColor(item.color) }" aria-hidden="true"></span>
         <span class="min-w-0 flex-1 text-ink">{{ item.name }}</span>
         <span class="shrink-0 text-right">
           <span class="block whitespace-nowrap font-semibold tabular-nums text-ink">{{ item.amount }}</span>
@@ -29,6 +29,7 @@ import { useI18n } from 'vue-i18n'
 import BaseChart from './charts/BaseChart.vue'
 import { donutOption, ringLegend } from '../lib/charts/assetDonut.js'
 import { formatAmount } from '../lib/format.js'
+import { seriesColor } from '../lib/palette.js'
 
 const props = defineProps({
   parts: { type: Array, required: true },

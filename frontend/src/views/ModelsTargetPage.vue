@@ -60,7 +60,7 @@
               <tr v-for="row in gapRows" :key="row.key" class="border-b border-line last:border-b-0">
                 <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink sm:px-6">
                   <span class="flex items-center gap-2">
-                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: row.color }" aria-hidden="true"></span>
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(row.color) }" aria-hidden="true"></span>
                     {{ row.label }}
                   </span>
                 </th>
@@ -299,7 +299,7 @@
       <ul class="divide-y divide-line" :aria-label="t('targetPage.settings.title')">
         <li v-for="row in rows" :key="row.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[12rem_5rem_minmax(0,1fr)_6rem] sm:px-6">
           <span class="flex min-w-0 items-center gap-2 text-ink">
-            <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: row.color }" aria-hidden="true"></span>
+            <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: seriesColor(row.color) }" aria-hidden="true"></span>
             <span class="truncate">{{ row.label }}</span>
           </span>
           <span class="text-right text-sm tabular-nums text-ink-3 sm:text-left">
@@ -366,7 +366,7 @@
                 <th scope="col" class="px-4 py-2.5 sm:px-6">{{ t('targetPage.plan.year') }}</th>
                 <th v-for="col in planColumns" :key="col.key" scope="col" class="px-3 py-2.5 text-right">
                   <span class="inline-flex items-center gap-1.5">
-                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: col.color }" aria-hidden="true"></span>
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(col.color) }" aria-hidden="true"></span>
                     {{ col.label }}
                   </span>
                 </th>
@@ -407,7 +407,7 @@ import { targetGrowthOption } from '../lib/charts/targetGrowth.js'
 import { currencyLabel, formatAmount, formatDecimal } from '../lib/format.js'
 import { MODELS } from '../lib/models.js'
 import { clearTarget, fromGoal, targetError, targetView, updateTarget } from '../lib/modelTarget.js'
-import { CONTEXT, NEGATIVE, chartInk } from '../lib/palette.js'
+import { CONTEXT, NEGATIVE, chartInk, seriesColor } from '../lib/palette.js'
 import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
 import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
