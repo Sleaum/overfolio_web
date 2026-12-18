@@ -30,8 +30,9 @@ import { isSlugVisible, visibleSpecs } from '../hiddenCharts.js'
 // (« Tes dettes » ne s'y affiche qu'en mode Brut du bouton Brut / Net)
 // La variation mensuelle (monthly-change) n'y est plus : la performance par mois, versements mis à part, est sur
 // Performance ; son ancienne adresse y mène (router/legacyPaths.js).
-// « Patrimoine et tendance » d'abord : la trajectoire, puis le détail (devises, répartition, types, dettes, mouvements).
-export const FLOW_CHARTS = [flowTrend, flowCurrency, flowAllocation, flowAssets, flowDebts, inout]
+// « Patrimoine et tendance » d'abord : la trajectoire, puis le détail (répartition, types, dettes, mouvements), et
+// « Patrimoine par devise » en bas, seulement avec deux devises ou plus (flowCurrency.js, `hidden`).
+export const FLOW_CHARTS = [flowTrend, flowAllocation, flowAssets, flowDebts, inout, flowCurrency]
 export { ENVELOPE_CHARTS }
 // Graphique de la page Snapshot (sous « Variation du patrimoine ») : variation par sous-type
 export const SNAPSHOT_CHARTS = [subAssetPerformance]

@@ -714,7 +714,8 @@
     "wholeYear": "Whole year",
     "wholePeriod": "Whole period",
     "monthsNote": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole period.",
-    "monthsNoteYear": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole of {year}."
+    "monthsNoteYear": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole of {year}.",
+    "singleCurrency": "With a single currency, “Wealth by currency” isn’t shown: it would repeat “Wealth and trend”. Tick a second currency to see it at the bottom of the page."
   },
   "flowSummary": {
     "title": "Key figures for the period",
