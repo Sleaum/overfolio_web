@@ -30,6 +30,7 @@ export const MENU_NAMES = {
   flow: 'Flow',
   snapshot: 'Snapshot',
   performance: 'Performance',
+  annualReview: 'Annual review',
   envelopes: 'Envelopes',
   strategy: 'Strategy',
   volatility: 'Volatility',

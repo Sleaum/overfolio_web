@@ -75,6 +75,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'flow', name: 'PortfolioFlow', component: () => import('../views/PortfolioFlowPage.vue'), meta: { titleKey: 'pages.flow' } },
       { path: 'snapshot', name: 'PortfolioSnapshot', component: () => import('../views/SnapshotPage.vue'), meta: { titleKey: 'pages.snapshot' } },
       { path: 'performance', name: 'Performance', component: () => import('../views/PerformancePage.vue'), meta: { titleKey: 'pages.performance' } },
+      { path: 'annual-review', name: 'AnnualReview', component: () => import('../views/AnnualReviewPage.vue'), meta: { titleKey: 'pages.annualReview' } },
       { path: 'strategy', name: 'Strategy', component: () => import('../views/StrategyPage.vue'), meta: { titleKey: 'pages.strategy' } },
       { path: 'envelopes', name: 'Envelopes', component: () => import('../views/EnvelopesPage.vue'), meta: { titleKey: 'pages.envelopes' } },
       { path: 'volatility', name: 'Volatility', component: () => import('../views/VolatilityPage.vue'), meta: { titleKey: 'pages.volatility' } },

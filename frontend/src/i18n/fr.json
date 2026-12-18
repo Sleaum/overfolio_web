@@ -91,7 +91,8 @@
     "ownerCharts": "Graphiques affichés",
     "ownerSimulation": "Graphiques de Simulation",
     "ownerModels": "Graphiques de Models",
-    "ownerResources": "Rubriques de Resources"
+    "ownerResources": "Rubriques de Resources",
+    "annualReview": "Bilan de l’année"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -2271,6 +2272,66 @@
       "La période commence au dernier relevé avant le premier mois choisi : 2026 part du relevé de fin décembre 2025. Sur moins d’un an, la performance n’est pas ramenée à un an."
     ],
     "footer": "Les chiffres viennent des onglets history et inout de ta feuille. Pour les mettre à jour, utilise le bouton Tout actualiser de la page {sheet}."
+  },
+  "annualReview": {
+    "lead": "Ton année en un coup d’œil : ton patrimoine d’une fin d’année à l’autre, d’où vient la variation, et ce que tes placements ont rapporté face à un ETF. En net, comme Performance.",
+    "loading": "Chargement de ton bilan…",
+    "notEnough": "Il faut au moins deux relevés dans l’onglet history pour faire le bilan d’une année.",
+    "year": "Année",
+    "range": "Du {from} au {to}.",
+    "inProgress": "Année en cours : l’arrivée est ta dernière position connue.",
+    "noStart": "Pas de relevé avant le 1er janvier {year} : le bilan de cette année n’a pas de point de départ. Choisis une autre année.",
+    "noInout": "Sans l’onglet inout, versements, retraits et impôts ne sont pas séparés du gain de tes placements.",
+    "figures": {
+      "title": "L’année {year} en chiffres",
+      "lead": "En net : tes actifs moins tes dettes.",
+      "end": "Patrimoine net au {date}",
+      "endHint": "Au {date} : {amount}",
+      "change": "Variation de l’année",
+      "changeHint": "{pct} sur l’année, versements compris",
+      "flows": "Versements nets",
+      "flowsHint": "Versements {inflows} · retraits {outflows} · impôts {taxes}",
+      "gain": "Gain de tes placements",
+      "gainHint": "Prix, intérêts, dividendes, loyers : ce qui n’est pas un versement"
+    },
+    "wealth": {
+      "title": "Ton patrimoine d’une fin d’année à l’autre",
+      "lead": "Au relevé de départ et à celui d’arrivée de l’année.",
+      "change": "Écart",
+      "net": "Patrimoine net",
+      "netHint": "Actifs moins dettes",
+      "gross": "Actifs (brut)",
+      "grossHint": "Sans déduire les dettes",
+      "financial": "Patrimoine financier",
+      "financialHint": "Net, sans le patrimoine d’usage (résidence, voiture…)"
+    },
+    "bridge": {
+      "title": "D’où vient la variation de l’année",
+      "lead": "En net : tes versements, retraits et impôts (onglet inout) sont mis à part ; le reste est le gain de tes placements.",
+      "a11y": "Détail de la variation de l’année",
+      "valueAt": "Patrimoine net au {date}",
+      "in": "Versements",
+      "out": "Retraits",
+      "tax": "Impôts",
+      "gain": "Gain de tes placements",
+      "gainHint": "Prix, intérêts, dividendes, loyers : tout ce qui n’est pas une ligne de inout",
+      "change": "Variation de l’année"
+    },
+    "returns": {
+      "title": "Ta performance en {year}",
+      "lead": "Les mêmes calculs que Performance, sur l’année.",
+      "twr": "Performance (TWR)",
+      "twrHint": "Versements mis à part : la performance de tes placements",
+      "irr": "Rendement annuel (IRR)",
+      "irrHint": "Selon le moment de tes versements",
+      "drawdown": "Perte maximale",
+      "drawdownHint": "Du {from} au {to}",
+      "noDrawdown": "Aucune baisse sur l’année",
+      "benchmark": "Face à {name}",
+      "benchmarkHint": "Même période, dividendes réinvestis ; toi : {twr}",
+      "benchmarkNone": "Cours pas encore disponibles.",
+      "more": "Le détail mois par mois et d’autres ETF :"
+    }
   },
   "privacy": {
     "label": "Masquer les montants",

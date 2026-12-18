@@ -91,7 +91,8 @@
     "ownerCharts": "Charts shown",
     "ownerSimulation": "Simulation charts",
     "ownerModels": "Models charts",
-    "ownerResources": "Resources sections"
+    "ownerResources": "Resources sections",
+    "annualReview": "Annual review"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -2271,6 +2272,66 @@
       "The period starts at the last record before the first chosen month: 2026 starts from the end-of-December 2025 record. Over less than a year, performance isn’t annualized."
     ],
     "footer": "The figures come from the history and inout tabs of your sheet. To update them, use the Refresh all button on the {sheet} page."
+  },
+  "annualReview": {
+    "lead": "Your year at a glance: your wealth from one year end to the next, where the change came from, and what your investments returned against an ETF. Net, like Performance.",
+    "loading": "Loading your review…",
+    "notEnough": "The history tab needs at least two records to review a year.",
+    "year": "Year",
+    "range": "From {from} to {to}.",
+    "inProgress": "Year in progress: the end point is your latest known position.",
+    "noStart": "No record before January 1, {year}: this year has no starting point. Pick another year.",
+    "noInout": "Without the inout tab, contributions, withdrawals and taxes are not separated from your investment gain.",
+    "figures": {
+      "title": "{year} in figures",
+      "lead": "Net: your assets minus your debts.",
+      "end": "Net worth on {date}",
+      "endHint": "On {date}: {amount}",
+      "change": "Change over the year",
+      "changeHint": "{pct} over the year, contributions included",
+      "flows": "Net contributions",
+      "flowsHint": "Contributions {inflows} · withdrawals {outflows} · taxes {taxes}",
+      "gain": "Investment gain",
+      "gainHint": "Prices, interest, dividends, rents: whatever is not a contribution"
+    },
+    "wealth": {
+      "title": "Your wealth from one year end to the next",
+      "lead": "At the year’s starting and ending records.",
+      "change": "Change",
+      "net": "Net worth",
+      "netHint": "Assets minus debts",
+      "gross": "Assets (gross)",
+      "grossHint": "Debts not deducted",
+      "financial": "Financial wealth",
+      "financialHint": "Net, without personal-use assets (home, car…)"
+    },
+    "bridge": {
+      "title": "Where the year’s change came from",
+      "lead": "Net: your contributions, withdrawals and taxes (inout tab) are set apart; the rest is your investment gain.",
+      "a11y": "Breakdown of the year’s change",
+      "valueAt": "Net worth on {date}",
+      "in": "Contributions",
+      "out": "Withdrawals",
+      "tax": "Taxes",
+      "gain": "Investment gain",
+      "gainHint": "Prices, interest, dividends, rents: everything that is not an inout row",
+      "change": "Change over the year"
+    },
+    "returns": {
+      "title": "Your performance in {year}",
+      "lead": "The same calculations as Performance, over the year.",
+      "twr": "Performance (TWR)",
+      "twrHint": "Contributions set apart: how your investments did",
+      "irr": "Annual return (IRR)",
+      "irrHint": "Depends on when you contributed",
+      "drawdown": "Maximum loss",
+      "drawdownHint": "From {from} to {to}",
+      "noDrawdown": "No fall over the year",
+      "benchmark": "Against {name}",
+      "benchmarkHint": "Same period, dividends reinvested; you: {twr}",
+      "benchmarkNone": "Prices not available yet.",
+      "more": "Month-by-month detail and other ETFs:"
+    }
   },
   "privacy": {
     "label": "Hide amounts",

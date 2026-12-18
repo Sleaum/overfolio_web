@@ -1,19 +1,20 @@
 <!--
-  Snapshot : d'où vient la variation du mois (lib/monthBridge.js), en cascade. Une ligne par étape : patrimoine au
+  Snapshot : d'où vient la variation du mois (lib/monthBridge.js), en cascade ; Annual review : celle de l'année
+  (lib/annualReview.js, avec les impôts à part), textes dans la rubrique `rubric`. Une ligne par étape : patrimoine au
   départ, versements, retraits et impôts, gain de tes placements, variation du mois, patrimoine d'aujourd'hui. Les
   montants sont écrits en toutes lettres ; les barres, sur une échelle commune, ne sont qu'un repère visuel (cachées aux
   lecteurs d'écran). Hausse en bleu, baisse en rouge, variation du mois en bleu nuit (lib/palette.js).
 -->
 <template>
-  <ul class="divide-y divide-line" :aria-label="t('snapshotPage.bridge.a11y')" data-testid="month-bridge">
+  <ul class="divide-y divide-line" :aria-label="t(`${rubric}.a11y`)" data-testid="month-bridge">
     <li class="flex items-baseline justify-between gap-3 py-2.5">
-      <span class="text-ink">{{ t('snapshotPage.bridge.valueAt', { date: formatDateLong(bridge.start.iso) }) }}</span>
+      <span class="text-ink">{{ t(`${rubric}.valueAt`, { date: formatDateLong(bridge.start.iso) }) }}</span>
       <span class="shrink-0 whitespace-nowrap font-semibold tabular-nums text-ink">{{ formatAmount(bridge.start.value) }}</span>
     </li>
     <li v-for="bar in bars" :key="bar.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-2.5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_7rem]">
       <span :class="bar.key === 'change' ? 'font-semibold text-ink' : 'text-ink'">
-        {{ t(`snapshotPage.bridge.${bar.key}`) }}
-        <span v-if="bar.key === 'gain'" class="block text-xs text-ink-3">{{ t('snapshotPage.bridge.gainHint') }}</span>
+        {{ t(`${rubric}.${bar.key}`) }}
+        <span v-if="bar.key === 'gain'" class="block text-xs text-ink-3">{{ t(`${rubric}.gainHint`) }}</span>
       </span>
       <span class="relative col-span-2 row-start-2 h-3 sm:col-span-1 sm:row-start-auto" aria-hidden="true">
         <span class="absolute inset-y-0 w-px bg-line-strong" :style="{ left: `${bar.zero}%` }"></span>
@@ -30,7 +31,7 @@
       </span>
     </li>
     <li class="flex items-baseline justify-between gap-3 py-2.5">
-      <span class="text-ink">{{ t('snapshotPage.bridge.valueAt', { date: formatDateLong(bridge.end.iso) }) }}</span>
+      <span class="text-ink">{{ t(`${rubric}.valueAt`, { date: formatDateLong(bridge.end.iso) }) }}</span>
       <span class="shrink-0 whitespace-nowrap font-semibold tabular-nums text-ink">{{ formatAmount(bridge.end.value) }}</span>
     </li>
   </ul>
@@ -46,7 +47,8 @@ import { BLUE, NAVY, NEGATIVE, seriesColor } from '../lib/palette.js'
 const { t } = useI18n()
 
 const props = defineProps({
-  bridge: { type: Object, required: true }, // monthBridge de lib/monthBridge.js
+  bridge: { type: Object, required: true }, // monthBridge de lib/monthBridge.js, ou annualReview de lib/annualReview.js
+  rubric: { type: String, default: 'snapshotPage.bridge' }, // textes : a11y, valueAt, une clé par barre, gainHint
 })
 
 const bars = computed(() => bridgeBars(props.bridge.steps))
