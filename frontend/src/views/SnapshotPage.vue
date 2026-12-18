@@ -66,6 +66,8 @@
           </ul>
         </div>
 
+        <!-- Patrimoine financier et patrimoine d'usage (résidence, voiture…), sous-types d'usage au choix -->
+        <UsageSplit v-if="wealthView === 'chart'" :portfolio="portfolio.data.value" :mode="model.mode" />
       </section>
 
       <!-- Variation du patrimoine : l'année, le mois, 24 h et depuis une date choisie ; en % et en montant -->
@@ -168,6 +170,7 @@ import ConversionNote from '../components/ConversionNote.vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import TargetGap from '../components/TargetGap.vue'
+import UsageSplit from '../components/UsageSplit.vue'
 import { monthBridge } from '../lib/monthBridge.js'
 import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'
 import { collectDropped } from '../lib/aggregate.js'

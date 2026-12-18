@@ -40,6 +40,11 @@ class Profile(models.Model):
     # "withdrawalGrowth": hausse des retraits en % par an} (chaque valeur peut être null) ; vide = rien de réglé.
     # Validée par _clean_target (views.py).
     model_target = models.JSONField(default=dict, blank=True)
+    # Sous-types de patrimoine d'usage (résidence, voiture…) : ["Residence", "Vehicle"] (valeurs de la colonne Sub Asset,
+    # sans tenir compte des majuscules). Mis à part du patrimoine financier sur Snapshot, et hors de l'écart à la cible
+    # et de Models > Target. null = pas encore choisis : le site prend sa liste par défaut (lib/usageWealth.js) ;
+    # [] = aucun. Validés par _clean_usage (views.py).
+    usage_subtypes = models.JSONField(null=True, blank=True, default=None)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le
     # garde dans son navigateur (lib/preferences.js)
     privacy = models.BooleanField(default=False)

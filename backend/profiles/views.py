@@ -26,6 +26,7 @@ def _serialize(profile):
         "performance_days": profile.performance_days or [],
         "snapshot_since": profile.snapshot_since or "",
         "model_target": profile.model_target or {},
+        "usage_subtypes": profile.usage_subtypes,
         "privacy": profile.privacy,
         "language": profile.language or "",
         "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
@@ -82,6 +83,27 @@ def _clean_since(value):
     except ValueError:
         return None
     return value if 1900 <= day.year <= 2200 else None
+
+
+# Sous-types de patrimoine d'usage : au plus 50 noms de 100 caractères
+MAX_USAGE = 50
+
+
+def _clean_usage(value):
+    """Sous-types d'usage reçus -> liste de noms, sans espaces autour ni doublon (majuscules ignorées) ; None si non
+    valable. null remet la liste par défaut du site."""
+    if value is None:
+        return []  # marqueur : remplacé par None par l'appelant
+    if not isinstance(value, list) or len(value) > MAX_USAGE:
+        return None
+    names, seen = [], set()
+    for name in value:
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > MAX_NAME_LENGTH:
+            return None
+        if name.strip().lower() not in seen:
+            seen.add(name.strip().lower())
+            names.append(name.strip())
+    return names
 
 
 # Cible de Models > Target : années possibles, nombre de lignes au plus par répartition
@@ -173,6 +195,8 @@ def profile_detail(request):
       {"performance_days": [30, 90]}      périodes de « Variation par sous-type » (Snapshot), en jours ;
       {"snapshot_since": "2026-03-01"}    date de départ de « Depuis une date » (Snapshot ; "" = aucune) ;
       {"model_target": {…}}               cible de Models > Target (voir _clean_target ; {} = effacée) ;
+      {"usage_subtypes": ["Residence"]}   sous-types de patrimoine d'usage (Snapshot, Target ; [] = aucun ;
+                                          null = liste par défaut du site) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).
@@ -181,7 +205,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -225,6 +249,12 @@ def profile_detail(request):
                 return error_response("Cible non valable", "invalid_model_target", 400)
             profile.model_target = target
             fields.append("model_target")
+        if "usage_subtypes" in body:
+            names = _clean_usage(body.get("usage_subtypes"))
+            if names is None:
+                return error_response("Sous-types d'usage non valables", "invalid_usage_subtypes", 400)
+            profile.usage_subtypes = None if body.get("usage_subtypes") is None else names
+            fields.append("usage_subtypes")
         if "privacy" in body:
             if not isinstance(body.get("privacy"), bool):
                 return error_response("Choix Privacy non valable", "invalid_privacy", 400)
