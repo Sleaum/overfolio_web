@@ -11,6 +11,7 @@ import { axisAmountFormatter, currencyLabel, formatAmount, formatDateLong, forma
 import { BLUE, NAVY, PALE_BLUE } from '../palette.js'
 import { isoToTimestamp } from '../dates.js'
 import { currencyColumn, linearTrend, monthlyRows, recordsUntil } from './flowData.js'
+import { goalFor, profileGoal } from '../goal.js'
 import { t, tList } from '../../i18n/index.js'
 
 const DAY = 86_400_000
@@ -185,7 +186,12 @@ export default {
     }
 
     const labelColumns = [findColumn(table.columns, ['Asset']), findColumn(table.columns, ['Instrument'])].filter(Boolean)
-    const { totals, goals } = splitGoals(monthlyRows(rowsOf(table), cols.date), cols.date, valueColumn, labelColumns)
+    const split = splitGoals(monthlyRows(rowsOf(table), cols.date), cols.date, valueColumn, labelColumns)
+    const { totals } = split
+    // Ton objectif (profil, lib/goal.js) s'il a un montant et une date ; sinon les lignes d'objectif de history
+    const mine = goalFor(profileGoal.value, displayCurrency.value)
+    const goalSource = mine.amount && mine.iso ? 'profile' : 'history'
+    const goals = goalSource === 'profile' ? [[isoToTimestamp(mine.iso), mine.amount]] : split.goals
     const points = [...totals.entries()]
       .filter(([, value]) => value > 0)
       .map(([iso, value]) => [isoToTimestamp(iso), Math.round(value)])
@@ -228,7 +234,11 @@ export default {
       },
       note:
         t('charts.trend.note', { column: valueColumn, perYear: formatAmount(perYear) }) +
-        (goals.length ? ` ${t('charts.trend.goalCount', { count: goals.length }, goals.length)}${goalText}` : ''),
+        (goalSource === 'profile'
+          ? ` ${t('charts.trend.goalProfile')}${goalText}`
+          : goals.length
+            ? ` ${t('charts.trend.goalCount', { count: goals.length }, goals.length)}${goalText}`
+            : ''),
     }
   },
 }

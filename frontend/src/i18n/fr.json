@@ -327,7 +327,8 @@
         "Chaque barre est le total de ton patrimoine en {currency} (brut ou net, selon le bouton du menu) à la date d’un relevé. La droite est la tendance moyenne de tous les relevés : elle montre le rythme de croissance passé.",
         "Les losanges sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
         "Les objectifs étirent l’axe du temps : le curseur du bas permet de zoomer sur les relevés."
-      ]
+      ],
+      "goalProfile": "Objectif : le tien, gardé sur ton compte (Target, Simulation) ; les lignes d’objectif de history ne servent plus qu’en secours."
     },
     "envelopes": {
       "none": "Aucune enveloppe de placement dans la table {table} : il faut une colonne Envelope (ou Account) et au moins une ligne d’actions, d’ETF ou de fonds.",
@@ -2102,7 +2103,9 @@
       "withdrawalGrowth": "Hausse %",
       "withdrawalEmpty": "Un montant retiré chaque année, qui augmente de {growth} % par an (par exemple pour suivre l'inflation). Vide : aucun retrait.",
       "withdrawalAfter": "Les retraits commencent en {start}, après {year} : ils ne changent pas le montant visé.",
-      "withdrawalHint": "{first} retirés en {start}, puis +{growth} % chaque année : {last} en {year}."
+      "withdrawalHint": "{first} retirés en {start}, puis +{growth} % chaque année : {last} en {year}.",
+      "goalShared": "Année, versement mensuel et rendement : ceux de ton objectif, gardé sur ton compte et partagé avec Simulation (Monte Carlo, Scenarios…). Les changer ici change ton objectif.",
+      "goalNew": "Année, versement mensuel et rendement sont gardés dans ton objectif, sur ton compte : Simulation (Monte Carlo, Scenarios…) les reprendra."
     },
     "compare": {
       "title": "Aujourd'hui et ta cible",

@@ -327,7 +327,8 @@
         "Each bar is the total of your wealth in {currency} (gross or net, depending on the menu button) on a record date. The line is the average trend of all records: it shows your past growth rate.",
         "The diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
         "Goals stretch the time axis: the slider at the bottom lets you zoom in on the records."
-      ]
+      ],
+      "goalProfile": "Goal: yours, kept on your account (Target, Simulation); the goal lines of history are only a fallback."
     },
     "envelopes": {
       "none": "No investment envelope in the {table} table: it needs an Envelope (or Account) column and at least one row of shares, ETFs or funds.",
@@ -2102,7 +2103,9 @@
       "withdrawalGrowth": "Rise %",
       "withdrawalEmpty": "An amount withdrawn every year, rising by {growth}% a year (for example to follow inflation). Empty: no withdrawal.",
       "withdrawalAfter": "Withdrawals start in {start}, after {year}: they do not change the target amount.",
-      "withdrawalHint": "{first} withdrawn in {start}, then +{growth}% every year: {last} in {year}."
+      "withdrawalHint": "{first} withdrawn in {start}, then +{growth}% every year: {last} in {year}.",
+      "goalShared": "Year, monthly contribution and return: those of your goal, kept on your account and shared with Simulation (Monte Carlo, Scenarios…). Changing them here changes your goal.",
+      "goalNew": "Year, monthly contribution and return are kept in your goal, on your account: Simulation (Monte Carlo, Scenarios…) will use them."
     },
     "compare": {
       "title": "Today and your target",
