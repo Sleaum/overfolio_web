@@ -2500,7 +2500,8 @@
       "history": "Your past records: every month, a copy of the portfolio rows, dated with the month. This is what draws the curves over time.",
       "inout": "The money you add to or take out of your wealth, month by month. Without it, Performance counts your contributions as gains.",
       "budget": "Your monthly budget as flows: where the money comes from (Source) and where it goes (Destination). Call the destination of what you set aside “Savings” or “Épargne”: the Budget page uses it for your savings rate and the months of spending your cash covers.",
-      "stock": "Information about your stocks, linked to portfolio by Instrument or Ticker, for the Strategy rings."
+      "stock": "Information about your stocks, linked to portfolio by Instrument or Ticker, for the Strategy rings.",
+      "envelopes": "One row per envelope (PEA, life insurance, savings accounts…), to follow in Envelopes what you paid in against the ceiling and the date the tax advantage is acquired (5 years for a PEA, 8 years for life insurance). Remember to tick it in Connection, among the tabs to sync."
     },
     "columns": {
       "date": "Record date (14/11/2026 or 2026-11-14). In portfolio, the day you noted the values; in history, a day of the month (the 1st, for example).",
@@ -2527,7 +2528,12 @@
       "invested": "Amount invested in the line: what you paid (cost basis, purchase fees included). Optional: gives the unrealized gains of Snapshot and Envelopes. Also accepted as Investi, Cost, Prix de revient.",
       "rate": "Annual loan rate, in % (1.6 for 1.6%), on the loan’s line. Optional, like Payment and End Date: they give the detail of your loans in Flow. Also accepted: Taux.",
       "payment": "Monthly loan payment (principal and interest), on its line. Optional. Also accepted: Mensualité.",
-      "end": "Date of the loan’s last payment, on its line. Optional. Also accepted: Date de fin."
+      "end": "Date of the loan’s last payment, on its line. Optional. Also accepted: Date de fin.",
+      "envelopeName": "Name of the envelope, the same as in the Envelope column of portfolio (PEA, Assurance vie, Livret A…). The type is read from this name.",
+      "opened": "Opening date of the envelope: it gives its key date (5 years for a PEA, 8 years for life insurance). Also accepted: Date d’ouverture.",
+      "contributions": "Total paid in since opening (interest and gains excluded), compared with the ceiling. Also accepted: Versements.",
+      "ceiling": "Contribution ceiling, if you want another one than the site knows. Optional. Also accepted: Plafond.",
+      "kind": "Type of the envelope (PEA, Assurance vie, Livret A, LDDS, LEP, PER…) if its name does not say. Optional."
     }
   },
   "monthlyCopy": {
@@ -3067,5 +3073,26 @@
     "monthsLeft": "{count} month left | {count} months left",
     "hint": "≈: calculated by the site for a repayment loan with a fixed monthly payment: the payment from the rate and end date, the end from the rate and payment, the interest left month by month. Insurance and fees are not counted.",
     "none": "Add the Rate, Payment and End Date columns on each loan’s line of your portfolio tab to see how much interest you still have to pay. How to:"
+  },
+  "envelopeAccounts": {
+    "title": "Ceilings and key dates",
+    "lead": "Your envelopes one by one, from the envelopes tab of your sheet: how long they have been open, what you paid in against their ceiling, and the date their tax advantage is acquired.",
+    "loading": "Loading your envelopes…",
+    "none": "Add an “envelopes” tab to your sheet (one row per envelope: name, opening date, total contributions) and tick it among the tabs to sync, to follow your ceilings and key dates. How to:",
+    "opened": "Opened on {date} · {count} year | Opened on {date} · {count} years",
+    "openedRecent": "Opened on {date} · less than a year",
+    "noDate": "Opening date not given",
+    "paidIn": "{amount} paid in out of {ceiling}",
+    "room": "{amount} left",
+    "paidInNoCeiling": "{amount} paid in, no contribution ceiling",
+    "noContributions": "Contributions not given",
+    "keyUpcoming": "{years} years on {date}",
+    "keyReached": "{years} years reached on {date}",
+    "noKeyDate": "No key date from opening",
+    "keyMeaning": {
+      "pea": "Gains exempt from income tax (social charges still due)",
+      "lifeInsurance": "Annual allowance on gains withdrawn"
+    },
+    "hint": "French rules known to the site (2026): PEA €150,000 of contributions, PEA-PME €225,000 with the PEA, Livret A €22,950, LDDS €12,000, LEP €10,000 (interest excluded); PEA at 5 years, life insurance at 8 years. A Ceiling column in the tab takes precedence. Information, not advice: check with your provider."
   }
 }

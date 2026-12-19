@@ -84,6 +84,15 @@ SCHEMAS: Dict[str, Tuple[Column, ...]] = {
         Column("Out", AMOUNT, ("Sortie", "Sorties")),
         Column("Tax", AMOUNT, ("Taxe", "Taxes", "Impot", "Impots")),
     ),
+    # Facultatif : une ligne par enveloppe (PEA, assurance vie, livrets…), pour les plafonds et les dates clés
+    # d'Envelopes (date d'ouverture, versements cumulés ; plafond et type si le nom ne les dit pas)
+    "envelopes": (
+        Column("Envelope", TEXT, ("Enveloppe", "Account", "Compte", "Wrapper")),
+        Column("Opened", DATE, ("Date d'ouverture", "Ouverture", "Ouvert le", "Opening date", "Opened on", "Open date")),
+        Column("Contributions", AMOUNT, ("Versements", "Versements cumulés", "Total versé", "Deposits")),
+        Column("Ceiling", AMOUNT, ("Plafond", "Limit")),
+        Column("Type", TEXT, ("Kind", "Catégorie")),
+    ),
     "budget": (
         Column("Source", TEXT),
         Column("Destination", TEXT),

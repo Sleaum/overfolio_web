@@ -9,7 +9,7 @@ const LANGUAGES = { fr, en, th }
 
 describe('Tutorial de la rubrique GoogleSheet', () => {
   it('présente les onglets lus par le site, portfolio en premier et seul indispensable', () => {
-    expect(TUTORIAL_TABS.map((tab) => tab.name)).toEqual(['portfolio', 'history', 'inout', 'budget', 'stock'])
+    expect(TUTORIAL_TABS.map((tab) => tab.name)).toEqual(['portfolio', 'history', 'inout', 'budget', 'envelopes', 'stock'])
     expect(TUTORIAL_TABS.filter((tab) => tab.required).map((tab) => tab.name)).toEqual(['portfolio'])
   })
 
