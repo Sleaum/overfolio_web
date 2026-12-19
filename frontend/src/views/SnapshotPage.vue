@@ -1,6 +1,8 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
-  Haut : « Ton patrimoine », anneau des types d'actifs ; puis « Variation du patrimoine » : l'année, le mois, 24 h et
+  Haut : « Ton patrimoine » : en tête, patrimoine financier et patrimoine d'usage (UsageSummary.vue), anneau des types
+  d'actifs, puis un anneau pour le financier et un pour l'usage, avec le choix des sous-types d'usage (UsageSplit.vue) ;
+  puis « Variation du patrimoine » : l'année, le mois, 24 h et
   depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
   la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
   gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis l'écart à ta cible de Models > Target
@@ -44,6 +46,9 @@
           <SegmentedControl v-model="wealthView" :options="VIEWS" :label="t('chartUi.display')" data-testid="snapshot-view" />
         </div>
 
+        <!-- Patrimoine financier et patrimoine d'usage, en tête : montants, parts, barre ; détail et choix plus bas -->
+        <UsageSummary :portfolio="portfolio.data.value" :mode="model.mode" />
+
         <!-- Vue Tableau : toutes les positions, type par type (les chiffres de l'infobulle de l'anneau) -->
         <div v-if="wealthView === 'table'" class="p-4 sm:p-6">
           <DataTableView
@@ -67,6 +72,9 @@
           :chart="showDonut"
         />
 
+        <!-- Un anneau pour le financier et un pour l'usage (vue Graphique), puis le choix des sous-types d'usage -->
+        <UsageSplit :portfolio="portfolio.data.value" :mode="model.mode" :rings="wealthView === 'chart'" />
+
         <!-- Tes crédits : leur total ici, le détail par prêt dans Flow (lib/charts/flowDebts.js) -->
         <p v-if="wealthView === 'chart' && model.liabilities < 0" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="snapshot-credits">
           {{ t('snapshotPage.creditsLine', { amount: formatAmount(-model.liabilities) }) }}
@@ -78,9 +86,6 @@
           {{ t('unrealized.snapshotLine', { gain: formatAmountChange(unrealized.total.gain), pct: formatChange(unrealized.total.pct), invested: formatAmount(unrealized.total.invested) }) }}
           <router-link to="/charts/envelopes#plus-values" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.envelopes }}</router-link>
         </p>
-
-        <!-- Patrimoine financier et patrimoine d'usage (résidence, voiture…), sous-types d'usage au choix -->
-        <UsageSplit v-if="wealthView === 'chart'" :portfolio="portfolio.data.value" :mode="model.mode" />
       </section>
 
       <!-- Variation du patrimoine : l'année, le mois, 24 h et depuis une date choisie ; en % et en montant -->
@@ -171,6 +176,7 @@ import MonthBridge from '../components/MonthBridge.vue'
 import MonthAlerts from '../components/MonthAlerts.vue'
 import TargetGap from '../components/TargetGap.vue'
 import UsageSplit from '../components/UsageSplit.vue'
+import UsageSummary from '../components/UsageSummary.vue'
 import AssetRing from '../components/AssetRing.vue'
 import { monthBridge } from '../lib/monthBridge.js'
 import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'

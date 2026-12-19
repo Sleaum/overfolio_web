@@ -3102,11 +3102,17 @@
     "financial": "Patrimoine financier",
     "financialHint": "Tes placements et tes liquidités : ce qui travaille pour toi.",
     "usage": "Patrimoine d’usage",
-    "usageOf": "Sous-types {subtypes} : des biens que tu utilises plutôt que des placements.",
-    "none": "Aucun sous-type d’usage trouvé dans portfolio.",
-    "choose": "Choisir les sous-types d’usage",
-    "chooseLead": "Coche les sous-types de ta résidence, de ta voiture… Ils restent dans ton patrimoine, mais sont mis à part ici, et laissés hors de l’écart à ta cible et de Target. Ton choix est gardé sur ton compte.",
-    "excluded": "Hors patrimoine d’usage ({subtypes}) : on ne rééquilibre pas sa résidence. Réglable sur Snapshot."
+    "chooseLead": "Coche les sous-types (colonne Sub Asset) de tes biens d’usage : ils sortent du patrimoine financier avec leurs prêts. Ton choix vaut pour Snapshot, l’écart à ta cible, les alertes, Target et Annual review, et il est gardé sur ton compte.",
+    "excluded": "Hors patrimoine d’usage ({subtypes}) : on ne rééquilibre pas sa résidence. Réglable sur Snapshot.",
+    "title": "Patrimoine financier et patrimoine d’usage",
+    "lead": "Ton patrimoine financier, ce sont tes placements et tes liquidités : ce qui travaille pour toi. Ton patrimoine d’usage, ce sont les biens que tu utilises (résidence, voiture…), avec leurs prêts. Les deux font ton patrimoine, mais seul le financier compte pour l’écart à ta cible, les alertes et Target : on ne rééquilibre pas sa résidence. Annual review suit les deux d’une année à l’autre.",
+    "share": "{pct} du total",
+    "barLabel": "Patrimoine financier {financial}, patrimoine d’usage {usage}",
+    "summaryLead": "Ta résidence, ta voiture… comptent dans ton patrimoine, mais à part de tes placements.",
+    "summaryLink": "Détail et choix",
+    "noneChosen": "Rien n’est compté comme patrimoine d’usage : coche ci-dessous les sous-types de ta résidence, de ta voiture…",
+    "financialEmpty": "Rien de positif dans ton patrimoine financier.",
+    "chooseTitle": "Ce qui compte comme patrimoine d’usage"
   },
   "unrealized": {
     "title": "Plus-values latentes",
