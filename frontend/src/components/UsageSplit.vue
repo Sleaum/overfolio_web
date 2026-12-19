@@ -76,13 +76,13 @@
                 {{ item.sub || t('usageWealth.noSub') }}
                 <!-- Sur téléphone, ce qu'il contient et le choix passent sous son nom -->
                 <span class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ contents(item) }}</span>
-                <span v-if="item.linked" class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ linkedText(item) }}</span>
+                <span v-if="item.follows" class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ followText(item) }}</span>
                 <UsageChoice class="mt-2 md:hidden" :side="item.side" :label="t('usageWealth.choiceLabel', { name: item.sub || t('usageWealth.noSub') })" @choose="(side) => choose([item], side)" />
                 <span v-if="item.warn" class="mt-1 block text-xs font-normal text-warning md:hidden">{{ t(item.usual === 'financial' ? 'usageWealth.warnFinancial' : 'usageWealth.warnUsage') }}</span>
               </th>
               <td class="hidden px-3 py-2.5 align-top text-ink-2 md:table-cell">
                 {{ contents(item) }}
-                <span v-if="item.linked" class="mt-0.5 block text-xs text-ink-3">{{ linkedText(item) }}</span>
+                <span v-if="item.follows" class="mt-0.5 block text-xs text-ink-3">{{ followText(item) }}</span>
               </td>
               <td class="whitespace-nowrap px-3 py-2.5 text-right align-top tabular-nums text-ink">{{ formatAmount(item.amount) }}</td>
               <td class="hidden px-4 py-2 text-right align-top md:table-cell">
@@ -141,11 +141,24 @@ const ringList = computed(() => [
 // « 3 lignes · House, Car… »
 const contents = (item) =>
   `${t('usageWealth.lines', { count: item.count }, item.count)}${item.examples.length ? ` · ${item.examples.join(', ')}${item.more ? '…' : ''}` : ''}`
-// « + 2 lignes du compte Maison qui le suivent : Plus-value, Mortgage »
-const linkedText = (item) =>
-  t(item.linked.envelope ? 'usageWealth.linked' : 'usageWealth.linkedNoEnvelope', { count: item.linked.count, envelope: item.linked.envelope, names: item.linked.names.join(', ') }, item.linked.count)
+// « Suit property : même compte (rp). » ; « En partie : … » quand une partie seulement de ses lignes le suit
+const followText = (item) => {
+  const { sub, envelope, part } = item.follows
+  const text = t(envelope ? 'usageWealth.follows' : 'usageWealth.followsLine', { sub, envelope })
+  return part ? t('usageWealth.followsPart', { text }) : text
+}
 
-// Choisir un type d'actif choisit tous ses sous-types ; le choix se garde par paire « type d'actif › sous-type »
-const choose = (items, side) =>
-  usageSetting.set(setUsagePairs(usageSubtypes.value, usagePairsOf(props.portfolio), items.map((item) => ({ asset: item.asset, sub: item.sub })), side === 'usage'))
+// Choisir un type d'actif choisit tous ses sous-types ; le choix se garde par paire « type d'actif › sous-type ». Un
+// sous-type qui suit un bien d'usage, mis en financier, s'en détache (setUsagePairs, `follows`), sauf si son bien
+// change avec lui (un type d'actif choisi en entier)
+const keyOf = (asset, sub) => `${asset}›${sub}`.toLowerCase()
+const choose = (items, side) => {
+  const chosen = new Set(items.map((item) => keyOf(item.asset, item.sub)))
+  const pairs = items.map((item) => ({
+    asset: item.asset,
+    sub: item.sub,
+    follows: Boolean(item.follows) && !chosen.has(keyOf(item.follows.asset, item.follows.sub)),
+  }))
+  usageSetting.set(setUsagePairs(usageSubtypes.value, usagePairsOf(props.portfolio), pairs, side === 'usage'))
+}
 </script>
