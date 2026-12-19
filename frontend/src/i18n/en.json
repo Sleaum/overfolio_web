@@ -2304,7 +2304,13 @@
       "gross": "Assets (gross)",
       "grossHint": "Debts not deducted",
       "financial": "Financial wealth",
-      "financialHint": "Net, without personal-use assets (home, car…)"
+      "financialHint": "Your investments and cash",
+      "usage": "Personal-use assets",
+      "usageHint": "Home, car… with their loans",
+      "usageNote": "Your net worth splits in two: the financial part, which works for you, and personal-use assets, the things you use. Only the financial part counts for your target.",
+      "usageChosen": "Counted as personal use: {subtypes}.",
+      "usageNone": "No sub-type of your sheet counts as personal use yet.",
+      "usageLink": "Choose what counts as personal use (Snapshot)"
     },
     "bridge": {
       "title": "Where the year’s change came from",

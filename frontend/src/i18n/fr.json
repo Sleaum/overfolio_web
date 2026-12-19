@@ -2304,7 +2304,13 @@
       "gross": "Actifs (brut)",
       "grossHint": "Sans déduire les dettes",
       "financial": "Patrimoine financier",
-      "financialHint": "Net, sans le patrimoine d’usage (résidence, voiture…)"
+      "financialHint": "Tes placements et tes liquidités",
+      "usage": "Patrimoine d’usage",
+      "usageHint": "Résidence, voiture… avec leurs prêts",
+      "usageNote": "Ton patrimoine net se partage en deux : le financier, qui travaille pour toi, et l’usage, les biens que tu utilises. Seul le financier compte pour ta cible.",
+      "usageChosen": "Comptés comme usage : {subtypes}.",
+      "usageNone": "Aucun sous-type de ta feuille n’est compté comme usage pour l’instant.",
+      "usageLink": "Choisir ce qui compte comme usage (Snapshot)"
     },
     "bridge": {
       "title": "D’où vient la variation de l’année",

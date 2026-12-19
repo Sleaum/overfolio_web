@@ -2,7 +2,8 @@
   Page « Annual review » (/charts/annual-review) : le bilan chiffré d'une année civile, sur une page (lib/annualReview.js).
   1. L'année en chiffres (components/KeyFigures.vue) : patrimoine net à l'arrivée, variation de l'année, versements
      nets, gain de tes placements.
-  2. Ton patrimoine d'une fin d'année à l'autre : net, brut, financier (sans le patrimoine d'usage), avec l'écart.
+  2. Ton patrimoine d'une fin d'année à l'autre : net, dont financier et dont d'usage (résidence, voiture… : sous-types
+     choisis sur Snapshot, lien vers #patrimoine-usage), brut, avec l'écart.
   3. D'où vient la variation de l'année : départ, versements, retraits, impôts, gain, arrivée (components/MonthBridge.vue).
   4. Les revenus de tes placements (components/AnnualIncome.vue, onglet facultatif income) : dividendes, loyers,
      intérêts, mois par mois, par type et par source.
@@ -80,7 +81,7 @@
           <p v-if="!review.flowsKnown" class="px-4 pb-4 text-sm text-ink-2 sm:px-6">{{ t('annualReview.noInout') }}</p>
         </KeyFigures>
 
-        <!-- 2. Patrimoine d'une fin d'année à l'autre : net, brut, financier -->
+        <!-- 2. Patrimoine d'une fin d'année à l'autre : net, dont financier et dont d'usage, brut -->
         <section aria-labelledby="titre-annee-patrimoine" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
           <div class="border-b border-line px-4 py-4 sm:px-6">
             <h2 id="titre-annee-patrimoine" class="text-h3 text-ink">{{ t('annualReview.wealth.title') }}</h2>
@@ -98,9 +99,10 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="row in wealthRows" :key="row.key" class="border-b border-line last:border-b-0">
-                  <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink sm:px-6">
-                    {{ row.label }}
+                <tr v-for="row in wealthRows" :key="row.key" class="border-b border-line last:border-b-0" :data-testid="`annual-wealth-${row.key}`">
+                  <!-- Financier et usage : les deux parts du net, en retrait sous lui -->
+                  <th scope="row" class="py-2.5 pr-4 text-left font-medium text-ink" :class="row.part ? 'pl-8 sm:pl-10' : 'pl-4 sm:pl-6'">
+                    <span v-if="row.part" class="mr-2 inline-block h-2.5 w-2.5 rounded-sm align-[-1px]" :class="row.swatch" aria-hidden="true"></span>{{ row.label }}
                     <span class="block text-xs font-normal text-ink-3">{{ row.hint }}</span>
                   </th>
                   <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.start) }}</td>
@@ -113,6 +115,14 @@
               </tbody>
             </table>
           </div>
+          <!-- Ce qui compte comme usage : choisi sur Snapshot, le même pour toutes les années du bilan -->
+          <p v-if="hasUsageRows" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="annual-usage-note">
+            {{ t('annualReview.wealth.usageNote') }}
+            {{ usageFound.length ? t('annualReview.wealth.usageChosen', { subtypes: usageFound.join(', ') }) : t('annualReview.wealth.usageNone') }}
+            <router-link to="/charts/snapshot#patrimoine-usage" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
+              {{ t('annualReview.wealth.usageLink') }}
+            </router-link>
+          </p>
         </section>
 
         <!-- 3. D'où vient la variation de l'année -->
@@ -225,7 +235,7 @@ import { readPortfolio } from '../lib/simulation.js'
 import { readWealth } from '../lib/returns.js'
 import { exportPage, pdfExport } from '../lib/pdfExport.js'
 import { useRouter } from 'vue-router'
-import { usageSubtypes } from '../lib/usageWealth.js'
+import { splitUsage, usageSubtypes } from '../lib/usageWealth.js'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -301,25 +311,40 @@ const yearFigures = computed(() => {
   return items
 })
 
-// 2. Net, brut, financier
+// 2. Net, dont financier et dont d'usage (net moins financier : les deux parts du net), puis brut
 const wealthRows = computed(() => {
   const r = review.value
   if (!r) return []
-  const rows = [
-    { key: 'net', label: t('annualReview.wealth.net'), hint: t('annualReview.wealth.netHint'), start: r.start.value, end: r.end.value },
-    { key: 'gross', label: t('annualReview.wealth.gross'), hint: t('annualReview.wealth.grossHint'), start: r.wealth.start.gross, end: r.wealth.end.gross },
-  ]
-  if (r.wealth.start.financial !== null && r.wealth.end.financial !== null) {
-    rows.push({
-      key: 'financial',
-      label: t('annualReview.wealth.financial'),
-      hint: t('annualReview.wealth.financialHint'),
-      start: r.wealth.start.financial,
-      end: r.wealth.end.financial,
-    })
+  const { start, end } = r.wealth
+  const rows = [{ key: 'net', label: t('annualReview.wealth.net'), hint: t('annualReview.wealth.netHint'), start: r.start.value, end: r.end.value }]
+  if (start.financial !== null && end.financial !== null) {
+    rows.push(
+      {
+        key: 'financial',
+        part: true,
+        swatch: 'bg-accent',
+        label: t('annualReview.wealth.financial'),
+        hint: t('annualReview.wealth.financialHint'),
+        start: start.financial,
+        end: end.financial,
+      },
+      {
+        key: 'usage',
+        part: true,
+        swatch: 'bg-ink-3',
+        label: t('annualReview.wealth.usage'),
+        hint: t('annualReview.wealth.usageHint'),
+        start: start.net - start.financial,
+        end: end.net - end.financial,
+      },
+    )
   }
+  rows.push({ key: 'gross', label: t('annualReview.wealth.gross'), hint: t('annualReview.wealth.grossHint'), start: start.gross, end: end.gross })
   return rows
 })
+const hasUsageRows = computed(() => wealthRows.value.some((row) => row.key === 'usage'))
+// Sous-types cochés présents dans tes positions actuelles, tels qu'écrits dans la feuille (pas toute la liste par défaut)
+const usageFound = computed(() => splitUsage(portfolio.data.value, usageSubtypes.value, 'net')?.subtypes ?? [])
 
 // 4. Revenus : mois couverts (une année en cours : ceux déjà écoulés) ; rendement sur le patrimoine financier de départ
 const incomeMonths = computed(() => {
