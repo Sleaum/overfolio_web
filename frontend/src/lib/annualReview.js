@@ -41,11 +41,14 @@ export function rowsAt(history, iso) {
   return rowsOf(history).filter((row) => row[cols.date] === date && labels.some((column) => text(row[column])))
 }
 
-/** Patrimoine brut, net et financier à une date de relevé (financier : null sans colonne Sub Asset). */
+/**
+ * Patrimoine brut, net et financier à une date de relevé (financier : null sans colonne Sub Asset). Le patrimoine
+ * d'usage se reconnaît d'après tout history : un ancien relevé sans Sub Asset suit les relevés suivants (usageTest).
+ */
 export function wealthAt(history, iso, usageNames = []) {
   const table = { ...history, rows: rowsAt(history, iso) }
   const { assets, debts } = amountTotals(table)
-  const split = splitUsage(table, usageNames, 'net')
+  const split = splitUsage(table, usageNames, 'net', history)
   return { gross: assets, net: assets + debts, financial: split ? split.financial : null }
 }
 

@@ -247,7 +247,7 @@ overfolio/
 │           ├── simulationMenu.js   # menu de la rubrique Simulation : méthodes, adresses, prêtes ou « bientôt », l'essentiel puis Advanced
 │           ├── resources.js        # rubrique Resources : actifs du menu, formats, liste des ressources, sections et filtres
 │           ├── snapshot.js         # calculs de la page Snapshot
-│           ├── usageWealth.js      # patrimoine d'usage : sous-types (profil usage_subtypes), patrimoine financier et d'usage, portfolio sans l'usage
+│           ├── usageWealth.js      # patrimoine d'usage : sous-types (profil usage_subtypes), lignes qui suivent le bien (usageTest), patrimoine financier et d'usage, portfolio sans l'usage
 │           ├── goal.js             # ton objectif (profil goal) : valeurs proposées par Simulation, année, versement et rendement de Target, ligne d'objectif de Flow
 │           ├── monthBridge.js      # Snapshot : pont du mois, en net (départ de « Ce mois-ci », versements de inout lus comme sur Performance, gain)
 │           ├── monthAlerts.js      # Snapshot : alertes du mois et leurs seuils (ALERT_LIMITS)
@@ -1758,6 +1758,12 @@ La page `/charts/snapshot` lit la table `portfolio` (et `history` pour le point 
 
 Seules `Asset` et `Assets Master Currency` sont obligatoires ; `Sub Asset`, `Instrument` et `Envelope` détaillent l'infobulle de l'anneau et sa vue Tableau. Pour accepter un autre nom de colonne, l'ajouter aux noms acceptés de la colonne dans `googlesheet/schema.py`.
 
+**Quelles lignes sont du patrimoine d'usage** (`usageTest` de `lib/usageWealth.js`, pour Snapshot, l'écart à ta cible, les alertes du mois, Models > Target et Annual review). Une ligne en est si :
+
+1. son sous-type (`Sub Asset`) est coché parmi les sous-types d'usage ;
+2. elle a le même type d'actif (`Asset`), dans la même enveloppe (`Envelope`, ou `Account` dans la feuille), qu'un bien d'usage : le prêt, l'apport ou la plus-value de la maison, le crédit de la voiture, même rangés sous un autre sous-type (`euro`…). Le type d'actif évite d'emporter toute une enveloppe : les liquidités d'un PEA ne rendent pas ses ETF d'usage. Une enveloppe vide ne relie rien ;
+3. la même ligne (même instrument, même enveloppe) est un bien d'usage ailleurs : Annual review lit tout `history` (`wealthAt`), si bien qu'un ancien relevé, d'avant la colonne `Sub Asset`, est reconnu d'après les relevés suivants et les positions actuelles. Le patrimoine financier du départ et celui de l'arrivée se comparent alors sur la même base.
+
 **Date des positions dans l'en-tête.** Sur toutes les pages, avec un accès complet, l'en-tête affiche à droite du titre Overfolio la date des positions de `portfolio` (`frontend/src/lib/portfolioDate.js`) : la date la plus récente de sa colonne `Date`, sinon le jour de sa dernière synchronisation. Elle est lue à l'ouverture du site et relue après « Tout actualiser » ; sans table `portfolio`, rien n'est affiché.
 
 #### Snapshot : variation par sous-type
@@ -2291,7 +2297,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `pagePdf.test.js` | `lib/pdfExport.js` (`exportPage`) | PDF d'une page seule : la page affichée est photographiée sans être rechargée, un PDF d'une page au nom donné, état de l'export remis à zéro |
 | `monteCarloSettings.test.js` | `lib/monteCarloSettings.js` | Réglages de Monte Carlo : hypothèses proposées par type d'actif, réglages retenus par le navigateur repris, mêmes paramètres et même chance d'une page à l'autre, objectif du profil proposé d'abord |
 | `monthBridge.test.js` | `lib/monthBridge.js` | Pont du mois : même départ que « Ce mois-ci », versements et gain séparés, lignes de `inout` jusqu'à la date des positions, sans `inout`, position des barres |
-| `usageWealth.test.js` | `lib/usageWealth.js` | Patrimoine d'usage : liste par défaut, noms sans doublon, financier et usage en brut et en net (prêt de la résidence), portfolio sans l'usage, sous-types de portfolio, cocher et décocher |
+| `usageWealth.test.js` | `lib/usageWealth.js`, `wealthAt` de `lib/annualReview.js` | Patrimoine d'usage : liste par défaut, noms sans doublon, financier et usage en brut et en net (prêt de la résidence), portfolio sans l'usage, sous-types de portfolio, cocher et décocher ; lignes qui suivent le bien (prêt, plus-value et crédit de la voiture rangés sous « euro » dans le compte du bien, pas le livret), ancien relevé sans `Sub Asset` reconnu d'après les suivants, sous-type large (« euro ») limité au type d'actif de ses enveloppes, enveloppe vide |
 | `goal.test.js` | `lib/goal.js` | Ton objectif : valeurs valables, devise des montants, priorité objectif du profil → ligne de history → double du départ dans 15 ans, date passée écartée |
 | `goalTargetFlow.test.js` | `lib/modelTarget.js`, `lib/charts/flowTrend.js` | Target lit l'année, le versement et le rendement de ton objectif (la cible en secours), année → date ; « Patrimoine et tendance » trace ton objectif, sinon les lignes de `history` |
 | `monthAlerts.test.js` | `lib/monthAlerts.js` | Alertes du mois : écart à la cible sans le patrimoine d'usage, concentration (même ligne dans deux enveloppes, ETF et liquidités écartés, résidence selon l'usage), liquidités, synchronisation, cellules illisibles, rien à signaler |
