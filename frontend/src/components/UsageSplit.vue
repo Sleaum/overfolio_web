@@ -1,9 +1,10 @@
 <!--
   Snapshot, dans le bloc « Ton patrimoine » (ancre #patrimoine-usage) : le patrimoine financier et le patrimoine
   d'usage (résidence, voiture…), chacun avec son anneau par type d'actif (lib/usageRings.js), brut ou net selon le
-  bouton ; puis le choix, toujours visible, des sous-types qui comptent comme usage (boutons à cocher). Le choix est
-  gardé sur le profil (usage_subtypes) et sert aussi à l'écart à ta cible, aux alertes, à Models > Target et à
-  Annual review. Les montants et la barre sont en tête du bloc (UsageSummary.vue).
+  bouton ; puis le choix, toujours visible, dans un tableau : chaque type d'actif, et dessous, en retrait, ses
+  sous-types (lib/usageTable.js), chacun avec son montant et ses boutons Financier / Usage (UsageChoice.vue) ; choisir un
+  type d'actif choisit tous ses sous-types. Le choix est gardé sur le profil (usage_subtypes, par paire « type d'actif ›
+  sous-type ») et sert aussi à l'écart à ta cible, aux alertes, à Models > Target et à Annual review. Les montants et la barre sont en tête du bloc (UsageSummary.vue).
 -->
 <template>
   <section
@@ -38,25 +39,72 @@
       </div>
     </div>
 
-    <!-- Ce qui compte comme usage : visible, un bouton par sous-type de portfolio -->
-    <div class="mt-6 rounded-lg border border-line bg-wash p-4">
-      <h4 id="titre-choix-usage" class="font-semibold text-ink">{{ t('usageWealth.chooseTitle') }}</h4>
-      <p class="mt-1 text-sm text-ink-2">{{ t('usageWealth.chooseLead') }}</p>
-      <div role="group" aria-labelledby="titre-choix-usage" class="mt-3 flex flex-wrap gap-2" data-testid="usage-choices">
-        <button
-          v-for="name in subtypes"
-          :key="name"
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
-          :class="isUsage(name, usageSubtypes) ? 'border-accent bg-accent text-on-accent' : 'border-line-strong bg-paper text-ink hover:border-accent'"
-          :aria-pressed="isUsage(name, usageSubtypes)"
-          @click="toggle(name, !isUsage(name, usageSubtypes))"
-        >
-          <span aria-hidden="true">{{ isUsage(name, usageSubtypes) ? '✓' : '+' }}</span>
-          {{ name }}
-        </button>
+    <!-- Ce qui compte comme usage : type d'actif par type d'actif, puis ses sous-types en retrait (lib/usageTable.js) -->
+    <div class="mt-6 overflow-hidden rounded-lg border border-line" data-testid="usage-table">
+      <div class="border-b border-line bg-wash px-4 py-3">
+        <h4 class="font-semibold text-ink">{{ t('usageWealth.chooseTitle') }}</h4>
+        <p class="mt-1 text-sm text-ink-2">{{ t('usageWealth.chooseLead') }}</p>
       </div>
-      <p v-if="usageSetting.error.value" role="alert" class="mt-2 text-sm text-danger">{{ usageSetting.error.value }}</p>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <caption class="sr-only">{{ t('usageWealth.chooseTitle') }}</caption>
+          <thead>
+            <tr class="border-b border-line-strong text-left text-xs font-semibold text-ink-3">
+              <th scope="col" class="px-4 py-2.5">{{ t('usageWealth.tableType') }}</th>
+              <th scope="col" class="hidden px-3 py-2.5 md:table-cell">{{ t('usageWealth.tableContains') }}</th>
+              <th scope="col" class="whitespace-nowrap px-3 py-2.5 text-right">{{ t(mode === 'net' ? 'usageWealth.tableAmountNet' : 'usageWealth.tableAmountGross') }}</th>
+              <th scope="col" class="hidden px-4 py-2.5 text-right md:table-cell">{{ t('usageWealth.tableSide') }}</th>
+            </tr>
+          </thead>
+          <tbody v-for="group in table.assets" :key="group.asset">
+            <!-- Type d'actif : son choix vaut pour tous ses sous-types -->
+            <tr class="border-b border-line bg-wash/60" :data-testid="`usage-asset-${group.asset}`">
+              <th scope="row" class="px-4 py-2.5 text-left font-semibold text-ink">
+                {{ group.asset || t('data.unknown') }}
+                <!-- Sur téléphone, le choix passe sous le nom -->
+                <UsageChoice class="mt-2 md:hidden" :side="group.side" :label="t('usageWealth.choiceLabel', { name: group.asset || t('data.unknown') })" @choose="(side) => choose(group.subs, side)" />
+              </th>
+              <td class="hidden px-3 py-2.5 text-ink-3 md:table-cell">{{ t('usageWealth.subCount', { count: group.subs.length }, group.subs.length) }}</td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-ink">{{ formatAmount(group.amount) }}</td>
+              <td class="hidden px-4 py-2 text-right md:table-cell">
+                <UsageChoice :side="group.side" :label="t('usageWealth.choiceLabel', { name: group.asset || t('data.unknown') })" @choose="(side) => choose(group.subs, side)" />
+              </td>
+            </tr>
+            <!-- Ses sous-types, en retrait -->
+            <tr v-for="item in group.subs" :key="`${group.asset}›${item.sub}`" class="border-b border-line" :data-testid="`usage-sub-${group.asset}-${item.sub}`">
+              <th scope="row" class="py-2.5 pl-9 pr-4 text-left align-top font-medium text-ink">
+                {{ item.sub || t('usageWealth.noSub') }}
+                <!-- Sur téléphone, ce qu'il contient et le choix passent sous son nom -->
+                <span class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ contents(item) }}</span>
+                <span v-if="item.linked" class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ linkedText(item) }}</span>
+                <UsageChoice class="mt-2 md:hidden" :side="item.side" :label="t('usageWealth.choiceLabel', { name: item.sub || t('usageWealth.noSub') })" @choose="(side) => choose([item], side)" />
+                <span v-if="item.warn" class="mt-1 block text-xs font-normal text-warning md:hidden">{{ t(item.usual === 'financial' ? 'usageWealth.warnFinancial' : 'usageWealth.warnUsage') }}</span>
+              </th>
+              <td class="hidden px-3 py-2.5 align-top text-ink-2 md:table-cell">
+                {{ contents(item) }}
+                <span v-if="item.linked" class="mt-0.5 block text-xs text-ink-3">{{ linkedText(item) }}</span>
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right align-top tabular-nums text-ink">{{ formatAmount(item.amount) }}</td>
+              <td class="hidden px-4 py-2 text-right align-top md:table-cell">
+                <UsageChoice :side="item.side" :label="t('usageWealth.choiceLabel', { name: item.sub || t('usageWealth.noSub') })" @choose="(side) => choose([item], side)" />
+                <span v-if="item.warn" class="mt-1 block text-xs text-warning">{{ t(item.usual === 'financial' ? 'usageWealth.warnFinancial' : 'usageWealth.warnUsage') }}</span>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="text-ink">
+              <th scope="row" class="px-4 py-3 text-left font-semibold">{{ t('usageWealth.total') }}</th>
+              <td class="hidden px-3 py-3 text-ink-3 md:table-cell">{{ t('usageWealth.subCount', { count: subCount }, subCount) }}</td>
+              <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums">{{ formatAmount(table.total) }}</td>
+              <td class="hidden px-4 py-3 text-right text-xs text-ink-3 md:table-cell">
+                {{ t('usageWealth.totalSides', { financial: table.counts.financial, usage: table.counts.usage }) }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p v-if="usageSetting.error.value" role="alert" class="border-t border-line px-4 py-2 text-sm text-danger">{{ usageSetting.error.value }}</p>
+      <p class="border-t border-line px-4 py-3 text-xs text-ink-3">{{ t('usageWealth.tableNote') }}</p>
     </div>
   </section>
 </template>
@@ -65,26 +113,39 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AssetRing from './AssetRing.vue'
+import UsageChoice from './UsageChoice.vue'
+import { formatAmount } from '../lib/format.js'
 import { usageRings } from '../lib/usageRings.js'
-import { isUsage, subtypesOf, toggleUsage, usageSetting, usageSubtypes } from '../lib/usageWealth.js'
+import { usageTable } from '../lib/usageTable.js'
+import { setUsagePairs, usagePairsOf, usageSetting, usageSubtypes } from '../lib/usageWealth.js'
 
 const { t } = useI18n()
 
 const props = defineProps({
   portfolio: { type: Object, required: true }, // table portfolio, déjà lue par la page
   mode: { type: String, default: 'net' }, // 'gross' ou 'net' (bouton Brut / Net)
-  // Anneaux affichés (vue Graphique du bloc) ; en vue Tableau, seul le choix reste
+  // Anneaux affichés (vue Graphique du bloc) ; en vue Tableau, seul le tableau du choix reste
   rings: { type: Boolean, default: true },
 })
 
-const subtypes = computed(() => subtypesOf(props.portfolio))
 // Sans colonne Sub Asset, rien à séparer : pas d'encart
-const data = computed(() => (subtypes.value.length ? usageRings(props.portfolio, usageSubtypes.value, props.mode) : null))
+const table = computed(() => usageTable(props.portfolio, usageSubtypes.value, props.mode))
+const data = computed(() => (table.value?.assets.length ? usageRings(props.portfolio, usageSubtypes.value, props.mode) : null))
+const subCount = computed(() => table.value.counts.financial + table.value.counts.usage)
 
 const ringList = computed(() => [
   { key: 'financial', title: t('usageWealth.financial'), swatch: 'bg-accent', ring: data.value?.rings.financial, empty: t('usageWealth.financialEmpty') },
   { key: 'usage', title: t('usageWealth.usage'), swatch: 'bg-ink-3', ring: data.value?.rings.usage, empty: t('usageWealth.noneChosen') },
 ])
 
-const toggle = (name, on) => usageSetting.set(toggleUsage(usageSubtypes.value, name, on))
+// « 3 lignes · House, Car… »
+const contents = (item) =>
+  `${t('usageWealth.lines', { count: item.count }, item.count)}${item.examples.length ? ` · ${item.examples.join(', ')}${item.more ? '…' : ''}` : ''}`
+// « + 2 lignes du compte Maison qui le suivent : Plus-value, Mortgage »
+const linkedText = (item) =>
+  t(item.linked.envelope ? 'usageWealth.linked' : 'usageWealth.linkedNoEnvelope', { count: item.linked.count, envelope: item.linked.envelope, names: item.linked.names.join(', ') }, item.linked.count)
+
+// Choisir un type d'actif choisit tous ses sous-types ; le choix se garde par paire « type d'actif › sous-type »
+const choose = (items, side) =>
+  usageSetting.set(setUsagePairs(usageSubtypes.value, usagePairsOf(props.portfolio), items.map((item) => ({ asset: item.asset, sub: item.sub })), side === 'usage'))
 </script>
