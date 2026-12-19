@@ -25,12 +25,13 @@
         </i18n-t>
         <span class="block text-sm text-ink-3">{{ t('unrealized.coverage', { share: percent(gains.coverage) }) }}</span>
       </p>
+      <!-- min-w-0 : sans lui, un tableau large élargit sa case de grille au lieu de défiler (page plus large que le téléphone) -->
       <div class="grid gap-6 p-4 sm:p-6">
-        <div>
+        <div class="min-w-0">
           <h3 class="mb-2 text-sm font-semibold text-ink">{{ t('unrealized.byEnvelope') }}</h3>
           <DataTableView :columns="envelopeTable.columns" :rows="envelopeTable.rows" :numeric="envelopeTable.numeric" :caption="t('unrealized.byEnvelope')" />
         </div>
-        <div>
+        <div class="min-w-0">
           <h3 class="mb-2 text-sm font-semibold text-ink">{{ t('unrealized.byLine') }}</h3>
           <DataTableView :columns="lineTable.columns" :rows="lineTable.rows" :numeric="lineTable.numeric" :caption="t('unrealized.byLine')" />
         </div>
