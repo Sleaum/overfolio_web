@@ -2359,6 +2359,41 @@
       "file": "Overfolio annual review {year}"
     }
   },
+  "annualIncome": {
+    "title": "Income from your investments in {year}",
+    "lead": "Dividends, rents and interest received during the year, from the income tab of your sheet. They are not extra gains: if they stayed in your accounts, they are already in the change of your wealth.",
+    "total": "Income of the year",
+    "totalHintPrevious": "{change} compared with {year} ({amount})",
+    "totalHintCount": "{count} income entry | {count} income entries",
+    "monthly": "Monthly average",
+    "monthlyHint": "Over {count} month | Over {count} months",
+    "topKind": "Main type of income",
+    "topKindHint": "{pct} of the total",
+    "yield": "Income yield",
+    "yieldHint": "Income of the year against your financial wealth on {date}",
+    "yieldHintGross": "Income of the year against your gross assets on {date}",
+    "months": "Month by month",
+    "chartLabel": "Income from your investments in {year}, month by month",
+    "monthTotal": "Month total",
+    "byKind": {
+      "title": "By type",
+      "kind": "Type",
+      "share": "Share"
+    },
+    "bySource": {
+      "title": "By source",
+      "others": "Other sources ({count})"
+    },
+    "kinds": {
+      "dividends": "Dividends",
+      "rents": "Rents",
+      "interest": "Interest and coupons",
+      "other": "Other income"
+    },
+    "none": "Add an “income” tab to your sheet (one row per income received: date, type, amount) and tick it among the tabs to sync, to see your dividends, rents and interest of the year here. How to:",
+    "noneThisYear": "No income noted in {year} in the income tab.",
+    "hint": "The type comes from the Type column: a word like dividend, rent, interest or coupon (in English or French), otherwise “Other income”. Amounts are the ones you noted, before or after tax."
+  },
   "privacy": {
     "label": "Hide amounts",
     "help": "Privacy: replaces every amount with •••••; percentages stay visible."
@@ -2501,7 +2536,8 @@
       "inout": "The money you add to or take out of your wealth, month by month. Without it, Performance counts your contributions as gains.",
       "budget": "Your monthly budget as flows: where the money comes from (Source) and where it goes (Destination). Call the destination of what you set aside “Savings” or “Épargne”: the Budget page uses it for your savings rate and the months of spending your cash covers.",
       "stock": "Information about your stocks, linked to portfolio by Instrument or Ticker, for the Strategy rings.",
-      "envelopes": "One row per envelope (PEA, life insurance, savings accounts…), to follow in Envelopes what you paid in against the ceiling and the date the tax advantage is acquired (5 years for a PEA, 8 years for life insurance). Remember to tick it in Connection, among the tabs to sync."
+      "envelopes": "One row per envelope (PEA, life insurance, savings accounts…), to follow in Envelopes what you paid in against the ceiling and the date the tax advantage is acquired (5 years for a PEA, 8 years for life insurance). Remember to tick it in Connection, among the tabs to sync.",
+      "income": "One row per income received (dividend, rent, interest, coupon…), to see in Annual review the income from your investments over the year: month by month, by type and by source. Remember to tick it in Connection, among the tabs to sync."
     },
     "columns": {
       "date": "Record date (14/11/2026 or 2026-11-14). In portfolio, the day you noted the values; in history, a day of the month (the 1st, for example).",
@@ -2533,7 +2569,12 @@
       "opened": "Opening date of the envelope: it gives its key date (5 years for a PEA, 8 years for life insurance). Also accepted: Date d’ouverture.",
       "contributions": "Total paid in since opening (interest and gains excluded), compared with the ceiling. Also accepted: Versements.",
       "ceiling": "Contribution ceiling, if you want another one than the site knows. Optional. Also accepted: Plafond.",
-      "kind": "Type of the envelope (PEA, Assurance vie, Livret A, LDDS, LEP, PER…) if its name does not say. Optional."
+      "kind": "Type of the envelope (PEA, Assurance vie, Livret A, LDDS, LEP, PER…) if its name does not say. Optional.",
+      "incomeDate": "Date you received the income: it places it in its month and year.",
+      "incomeType": "Dividend, rent, interest, coupon…: one recognized word is enough (in English or French), otherwise the income counts in “Other income”. Also accepted: Nature.",
+      "incomeSource": "What paid the income (stock, ETF, SCPI, rented home, savings account…), for the ranking by source. Optional. Also accepted: Placement.",
+      "incomeEnvelope": "Envelope the income went to, if you want to note it. Optional.",
+      "amount": "Amount received, before or after tax, as you prefer (keep the same rule from one row to the next). Also accepted: Montant."
     }
   },
   "monthlyCopy": {

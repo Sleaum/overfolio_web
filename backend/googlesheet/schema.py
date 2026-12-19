@@ -93,6 +93,14 @@ SCHEMAS: Dict[str, Tuple[Column, ...]] = {
         Column("Ceiling", AMOUNT, ("Plafond", "Limit")),
         Column("Type", TEXT, ("Kind", "Catégorie")),
     ),
+    # Facultatif : une ligne par revenu reçu (dividende, loyer, intérêts…), pour les revenus de l'année d'Annual review
+    "income": (
+        DATE_COLUMN,
+        Column("Type", TEXT, ("Kind", "Nature", "Catégorie", "Categorie", "Category", "Revenu", "Income type")),
+        Column("Instrument", TEXT, ("Source", "Placement", "Ligne")),
+        Column("Envelope", TEXT, ("Enveloppe", "Account", "Compte", "Wrapper")),
+        Column("Amount", AMOUNT, ("Montant", "Montant reçu", "Value", "Net")),
+    ),
     "budget": (
         Column("Source", TEXT),
         Column("Destination", TEXT),

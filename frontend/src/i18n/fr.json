@@ -2359,6 +2359,41 @@
       "file": "Overfolio bilan {year}"
     }
   },
+  "annualIncome": {
+    "title": "Revenus de tes placements en {year}",
+    "lead": "Dividendes, loyers et intérêts reçus dans l’année, d’après l’onglet income de ta feuille. Ce ne sont pas des gains en plus : restés sur tes comptes, ils sont déjà dans la variation de ton patrimoine.",
+    "total": "Revenus de l’année",
+    "totalHintPrevious": "{change} par rapport à {year} ({amount})",
+    "totalHintCount": "{count} revenu noté | {count} revenus notés",
+    "monthly": "Par mois en moyenne",
+    "monthlyHint": "Sur {count} mois | Sur {count} mois",
+    "topKind": "Premier type de revenus",
+    "topKindHint": "{pct} du total",
+    "yield": "Rendement en revenus",
+    "yieldHint": "Revenus de l’année face à ton patrimoine financier du {date}",
+    "yieldHintGross": "Revenus de l’année face à ton patrimoine brut du {date}",
+    "months": "Mois par mois",
+    "chartLabel": "Revenus de tes placements en {year}, mois par mois",
+    "monthTotal": "Total du mois",
+    "byKind": {
+      "title": "Par type",
+      "kind": "Type",
+      "share": "Part"
+    },
+    "bySource": {
+      "title": "Par source",
+      "others": "Autres sources ({count})"
+    },
+    "kinds": {
+      "dividends": "Dividendes",
+      "rents": "Loyers",
+      "interest": "Intérêts et coupons",
+      "other": "Autres revenus"
+    },
+    "none": "Ajoute un onglet « income » à ta feuille (une ligne par revenu reçu : date, type, montant) et coche-le parmi les onglets à synchroniser, pour voir ici tes dividendes, loyers et intérêts de l’année. Comment faire :",
+    "noneThisYear": "Aucun revenu noté en {year} dans l’onglet income.",
+    "hint": "Le type vient de la colonne Type : un mot comme dividende, loyer, intérêt ou coupon (en français ou en anglais), sinon « Autres revenus ». Les montants sont ceux que tu as notés, bruts ou nets d’impôt."
+  },
   "privacy": {
     "label": "Masquer les montants",
     "help": "Privacy : remplace tous les montants par ••••• ; les pourcentages restent visibles."
@@ -2501,7 +2536,8 @@
       "inout": "L’argent que tu ajoutes à ton patrimoine ou que tu en retires, mois par mois. Sans lui, Performance compte tes versements comme des gains.",
       "budget": "Ton budget du mois en flux : d’où vient l’argent (Source) et où il va (Destination). Appelle « Savings » ou « Épargne » la destination de ce que tu mets de côté : la page Budget en tire ton taux d’épargne et tes mois de dépenses couverts.",
       "stock": "Des informations sur tes actions, rattachées à portfolio par Instrument ou Ticker, pour les anneaux de Strategy.",
-      "envelopes": "Une ligne par enveloppe (PEA, assurance vie, livrets…), pour suivre dans Envelopes ce que tu as versé face au plafond et la date où l’avantage fiscal est acquis (5 ans pour un PEA, 8 ans pour une assurance vie). Pense à le cocher dans Connection, parmi les onglets à synchroniser."
+      "envelopes": "Une ligne par enveloppe (PEA, assurance vie, livrets…), pour suivre dans Envelopes ce que tu as versé face au plafond et la date où l’avantage fiscal est acquis (5 ans pour un PEA, 8 ans pour une assurance vie). Pense à le cocher dans Connection, parmi les onglets à synchroniser.",
+      "income": "Une ligne par revenu reçu (dividende, loyer, intérêts, coupon…), pour voir dans Annual review les revenus de tes placements de l’année : mois par mois, par type et par source. Pense à le cocher dans Connection, parmi les onglets à synchroniser."
     },
     "columns": {
       "date": "Date du relevé (14/11/2026 ou 2026-11-14). Dans portfolio, le jour où tu as noté les valeurs ; dans history, un jour du mois (le 1er, par exemple).",
@@ -2533,7 +2569,12 @@
       "opened": "Date d’ouverture de l’enveloppe : elle donne sa date clé (5 ans pour un PEA, 8 ans pour une assurance vie). Acceptée aussi : Date d’ouverture.",
       "contributions": "Total versé depuis l’ouverture (hors intérêts et plus-values), comparé au plafond. Acceptée aussi : Versements.",
       "ceiling": "Plafond de versements, si tu veux en donner un autre que celui que le site connaît. Facultative. Acceptée aussi : Plafond.",
-      "kind": "Type de l’enveloppe (PEA, Assurance vie, Livret A, LDDS, LEP, PER…) si son nom ne le dit pas. Facultative."
+      "kind": "Type de l’enveloppe (PEA, Assurance vie, Livret A, LDDS, LEP, PER…) si son nom ne le dit pas. Facultative.",
+      "incomeDate": "Date à laquelle tu as reçu le revenu : elle le range dans son mois et son année.",
+      "incomeType": "Dividende, loyer, intérêts, coupon… : un mot reconnu suffit (en français ou en anglais), sinon le revenu compte dans « Autres revenus ». Acceptée aussi : Nature.",
+      "incomeSource": "Ce qui a versé le revenu (action, ETF, SCPI, logement loué, livret…), pour le classement par source. Facultative. Acceptée aussi : Placement.",
+      "incomeEnvelope": "Enveloppe où le revenu est arrivé, si tu veux la noter. Facultative.",
+      "amount": "Montant reçu, brut ou net d’impôt, comme tu préfères (garde la même règle d’une ligne à l’autre). Acceptée aussi : Montant."
     }
   },
   "monthlyCopy": {

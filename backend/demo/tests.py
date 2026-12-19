@@ -101,6 +101,21 @@ class ProfileTests(TestCase):
         self.assertEqual(opened["Assurance vie"], start.replace(year=start.year - 9).isoformat())
         self.assertEqual(opened["PER"], start.isoformat())
 
+    def test_income_tab_gives_rents_dividends_and_interest(self):
+        columns, rows = build_tables(find_profile("fire"), TODAY)["income"]
+        self.assertEqual(columns, ["Date", "Type", "Instrument", "Envelope", "Amount"])
+        self.assertEqual({row["Type"] for row in rows}, {"Rent", "Dividend", "Interest"})
+        self.assertEqual([row["Date"] for row in rows], sorted(row["Date"] for row in rows))
+        self.assertTrue(all(row["Amount"] > 0 for row in rows))
+        # Loyer chaque mois sauf le premier relevé ; intérêts du livret en décembre seulement
+        rents = [row for row in rows if row["Type"] == "Rent"]
+        self.assertEqual(len(rents), find_profile("fire").months - 1)
+        self.assertTrue(all(row["Date"][5:7] == "12" for row in rows if row["Type"] == "Interest"))
+        # Pas de revenu pour une dette ni pour les ETF capitalisants
+        instruments = {row["Instrument"] for row in rows}
+        self.assertNotIn("Rental mortgage", instruments)
+        self.assertNotIn("ETF MSCI World", instruments)
+
     def test_stock_attributes_only_for_the_stock_picker(self):
         picker, _ = build_tables(find_profile("picker"), TODAY)["portfolio"]
         starter, _ = build_tables(find_profile("starter"), TODAY)["portfolio"]

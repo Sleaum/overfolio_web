@@ -4,16 +4,19 @@
      nets, gain de tes placements.
   2. Ton patrimoine d'une fin d'année à l'autre : net, brut, financier (sans le patrimoine d'usage), avec l'écart.
   3. D'où vient la variation de l'année : départ, versements, retraits, impôts, gain, arrivée (components/MonthBridge.vue).
-  4. Ta performance de l'année : TWR, IRR, perte maximale, et l'ETF de comparaison choisi sur Performance
+  4. Les revenus de tes placements (components/AnnualIncome.vue, onglet facultatif income) : dividendes, loyers,
+     intérêts, mois par mois, par type et par source.
+  5. Ta performance de l'année : TWR, IRR, perte maximale, et l'ETF de comparaison choisi sur Performance
      (lib/benchmarks.js, GET /api/benchmarks/).
-  5. Ta répartition face à ta cible (components/TargetGap.vue, comme Snapshot) : aujourd'hui, ce qu'il faudrait déplacer.
-  6. Ton objectif (lib/goal.js) et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
+  6. Ta répartition face à ta cible (components/TargetGap.vue, comme Snapshot) : aujourd'hui, ce qu'il faudrait déplacer.
+  7. Ton objectif (lib/goal.js) et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
      (lib/monteCarloSettings.js : mêmes tirages, même graine, donc la même chance), calculée dans un Web Worker.
-  7. Tes décisions pour l'année suivante : une note par année, gardée sur ton profil (lib/annualNotes.js), enregistrée
+  8. Tes décisions pour l'année suivante : une note par année, gardée sur ton profil (lib/annualNotes.js), enregistrée
      peu après la frappe et en quittant le champ.
   En haut, « Télécharger le bilan en PDF » : cette page seule, telle qu'elle s'affiche (exportPage de lib/pdfExport.js).
   Toujours en net, comme Performance (le bouton Brut / Net ne la change pas) ; la ligne « brut » donne tes actifs.
-  Tables : history (positions actuelles comprises) obligatoire ; inout et portfolio facultatives mais attendues.
+  Tables : history (positions actuelles comprises) obligatoire ; inout et portfolio facultatives mais attendues ;
+  income facultative, lue par AnnualIncome.vue.
 -->
 <template>
   <div>
@@ -122,7 +125,17 @@
           </div>
         </section>
 
-        <!-- 4. Ta performance de l'année, face à l'ETF de comparaison -->
+        <!-- 4. Les revenus de tes placements (onglet facultatif income) -->
+        <AnnualIncome
+          class="mt-10"
+          :year="review.year"
+          :months="incomeMonths"
+          :base="incomeBase.amount"
+          :base-kind="incomeBase.kind"
+          :base-date="review.start.iso"
+        />
+
+        <!-- 5. Ta performance de l'année, face à l'ETF de comparaison -->
         <KeyFigures
           class="mt-10"
           :title="t('annualReview.returns.title', { year: review.year })"
@@ -136,10 +149,10 @@
           <router-link to="/charts/performance" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.performance }}</router-link>
         </p>
 
-        <!-- 5. Ta répartition d'aujourd'hui face à ta cible (le même bloc que Snapshot) -->
+        <!-- 6. Ta répartition d'aujourd'hui face à ta cible (le même bloc que Snapshot) -->
         <TargetGap v-if="portfolio.data.value" class="mt-10" :portfolio="portfolio.data.value" />
 
-        <!-- 6. Ton objectif et la chance de l'atteindre (Monte Carlo, réglages de sa page) -->
+        <!-- 7. Ton objectif et la chance de l'atteindre (Monte Carlo, réglages de sa page) -->
         <KeyFigures
           v-if="goalFigures.length"
           class="mt-10"
@@ -155,7 +168,7 @@
           </p>
         </KeyFigures>
 
-        <!-- 7. Tes décisions pour l'année suivante (profil) -->
+        <!-- 8. Tes décisions pour l'année suivante (profil) -->
         <section aria-labelledby="titre-annee-decisions" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="annual-notes">
           <div class="border-b border-line px-4 py-4 sm:px-6">
             <h2 id="titre-annee-decisions" class="text-h3 text-ink">{{ t('annualReview.notes.title', { year: Number(review.year) + 1 }) }}</h2>
@@ -189,6 +202,7 @@ import { useI18n } from 'vue-i18n'
 import AppSelect from '../components/ui/AppSelect.vue'
 import AppButton from '../components/ui/AppButton.vue'
 import KeyFigures from '../components/KeyFigures.vue'
+import AnnualIncome from '../components/AnnualIncome.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import PageState from '../components/PageState.vue'
 import TargetGap from '../components/TargetGap.vue'
@@ -302,7 +316,18 @@ const wealthRows = computed(() => {
   return rows
 })
 
-// 4. Performance : l'ETF choisi sur Performance (le premier), sur la même période ; une réponse en retard est ignorée
+// 4. Revenus : mois couverts (une année en cours : ceux déjà écoulés) ; rendement sur le patrimoine financier de départ
+const incomeMonths = computed(() => {
+  const r = review.value
+  return !r || r.complete ? 12 : Math.max(1, Number(r.end.iso.slice(5, 7)))
+})
+const incomeBase = computed(() => {
+  const start = review.value?.wealth.start
+  if (!start) return { amount: null, kind: 'financial' }
+  return start.financial !== null && start.financial > 0 ? { amount: start.financial, kind: 'financial' } : { amount: start.gross, kind: 'gross' }
+})
+
+// 5. Performance : l'ETF choisi sur Performance (le premier), sur la même période ; une réponse en retard est ignorée
 const benchId = computed(() => selectedBenchmarks.value[0] ?? 'msciWorld')
 const bench = ref({ key: '', points: null, error: '' })
 const benchKey = computed(() => (review.value ? JSON.stringify([benchId.value, displayCurrency.value, review.value.start.iso]) : ''))
@@ -354,7 +379,7 @@ const returnFigures = computed(() => {
   ]
 })
 
-// 6. Ton objectif : la simulation de Monte Carlo avec les réglages de sa page (point de départ : portfolio)
+// 7. Ton objectif : la simulation de Monte Carlo avec les réglages de sa page (point de départ : portfolio)
 const simStart = computed(() => {
   if (status.value !== 'ready' || !portfolio.data.value) return null
   try {
@@ -421,7 +446,7 @@ const goalFigures = computed(() => {
   ]
 })
 
-// 7. Tes décisions pour l'année suivante : la note de l'année du bilan, enregistrée 800 ms après la frappe
+// 8. Tes décisions pour l'année suivante : la note de l'année du bilan, enregistrée 800 ms après la frappe
 const draft = ref('')
 const noteState = ref('')
 let noteTimer = null
