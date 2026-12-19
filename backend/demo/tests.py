@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 
 from core.tests_access import account
 from googlesheet.models import SheetTable
-from googlesheet.schema import ASSETS, LIABILITIES, normalize_rows, table_schema
+from googlesheet.schema import ASSETS, INVESTED, LIABILITIES, normalize_rows, table_schema
 from fx.ecb import Update
 
 from .profiles import PROFILES, TABS, build_tables, find_profile, month_starts, summary
@@ -58,6 +58,72 @@ class ProfileTests(TestCase):
         _, inout = tables["inout"]
         self.assertEqual(len(inout), find_profile("family").months - 1)  # pas de versement au premier relevé
         self.assertTrue(all(row["In"] > 850 + 350 for row in inout))  # au moins le capital remboursé des deux prêts
+
+    def test_portfolio_gives_the_invested_amount(self):
+        tables = build_tables(find_profile("family"), TODAY)
+        columns, portfolio = tables["portfolio"]
+        self.assertIn(INVESTED, columns)
+        self.assertNotIn(INVESTED, tables["history"][0])
+        for row in portfolio:
+            with self.subTest(line=row["Instrument"]):
+                if row[ASSETS] is None:
+                    self.assertIsNone(row[INVESTED])  # une dette n'a pas de montant investi
+                else:
+                    self.assertGreater(row[INVESTED], 0)
+        # Des parts achetées chaque mois à des prix qui montent : investi < valeur sur l'ETF
+        etf = next(row for row in portfolio if row["Sub Asset"] == "ETF")
+        self.assertLess(etf[INVESTED], etf[ASSETS])
+
+    def test_loans_give_rate_payment_and_end_date(self):
+        _, portfolio = build_tables(find_profile("family"), TODAY)["portfolio"]
+        mortgage = next(row for row in portfolio if row["Instrument"] == "Mortgage")
+        remaining = -mortgage[LIABILITIES]
+        self.assertEqual(mortgage["Rate"], 1.6)
+        self.assertEqual(mortgage["Payment"], round(850 + remaining * 1.6 / 100 / 12))
+        self.assertGreater(mortgage["End Date"], "2040-01-01")  # ~ 165 000 € à 850 € par mois
+        etf = next(row for row in portfolio if row["Sub Asset"] == "ETF")
+        self.assertEqual((etf["Rate"], etf["Payment"], etf["End Date"]), (None, None, None))
+
+    def test_envelopes_tab_gives_opening_and_contributions(self):
+        tables = build_tables(find_profile("family"), TODAY)
+        columns, envelopes = tables["envelopes"]
+        self.assertEqual(columns, ["Envelope", "Opened", "Contributions"])
+        _, portfolio = tables["portfolio"]
+        names = {row["Envelope"] for row in portfolio if row["Envelope"]}
+        self.assertEqual({row["Envelope"] for row in envelopes}, names)
+        for row in envelopes:
+            invested = sum(line[INVESTED] for line in portfolio if line["Envelope"] == row["Envelope"])
+            self.assertEqual(row["Contributions"], round(invested))
+            # Ouverte au premier relevé ou avant (assurance vie : 9 ans plus tôt, sa date clé des 8 ans est passée)
+            self.assertLessEqual(row["Opened"], month_starts(TODAY, find_profile("family").months)[0].isoformat())
+        opened = {row["Envelope"]: row["Opened"] for row in envelopes}
+        start = month_starts(TODAY, find_profile("family").months)[0]
+        self.assertEqual(opened["Assurance vie"], start.replace(year=start.year - 9).isoformat())
+        self.assertEqual(opened["PER"], start.isoformat())
+
+    def test_income_tab_gives_rents_dividends_and_interest(self):
+        columns, rows = build_tables(find_profile("fire"), TODAY)["income"]
+        self.assertEqual(columns, ["Date", "Type", "Instrument", "Envelope", "Amount"])
+        self.assertEqual({row["Type"] for row in rows}, {"Rent", "Dividend", "Interest"})
+        self.assertEqual([row["Date"] for row in rows], sorted(row["Date"] for row in rows))
+        self.assertTrue(all(row["Amount"] > 0 for row in rows))
+        # Loyer chaque mois sauf le premier relevé ; intérêts du livret en décembre seulement
+        rents = [row for row in rows if row["Type"] == "Rent"]
+        self.assertEqual(len(rents), find_profile("fire").months - 1)
+        self.assertTrue(all(row["Date"][5:7] == "12" for row in rows if row["Type"] == "Interest"))
+        # Pas de revenu pour une dette ni pour les ETF capitalisants
+        instruments = {row["Instrument"] for row in rows}
+        self.assertNotIn("Rental mortgage", instruments)
+        self.assertNotIn("ETF MSCI World", instruments)
+
+    def test_fees_of_funds_in_portfolio(self):
+        columns, rows = build_tables(find_profile("fire"), TODAY)["portfolio"]
+        self.assertIn("Fees", columns)
+        fees = {row["Instrument"]: row["Fees"] for row in rows}
+        self.assertEqual(fees["ETF MSCI World"], 0.2)
+        self.assertEqual(fees["ETF S&P 500"], 0.07)
+        self.assertIsNone(fees["Livret A"])
+        self.assertIsNone(fees["Rental mortgage"])
 
     def test_stock_attributes_only_for_the_stock_picker(self):
         picker, _ = build_tables(find_profile("picker"), TODAY)["portfolio"]

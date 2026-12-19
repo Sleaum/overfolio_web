@@ -1,5 +1,6 @@
-// Page « Stratégie actions » : sept anneaux à deux niveaux (secteur, moat, localisation, notation, business,
-// place de cotation, instruments), calculés à partir de la table `portfolio`.
+// Page « Stratégie actions » : la carte du monde et six anneaux à deux niveaux (secteur, moat, localisation, notation,
+// business, place de cotation), calculés à partir de la table `portfolio`. Les instruments de chaque enveloppe sont
+// dans Envelopes.
 // Les attributs d'une action (secteur, moat, note…) peuvent aussi vivre dans la table `stock` : chaque attribut
 // est cherché d'abord dans `portfolio`, puis dans `stock` (rattachée ligne à ligne par Ticker, Instrument ou Nom).
 // Fonctions pures : testables sans navigateur. Seule « Assets Master Currency » est obligatoire ;
@@ -316,6 +317,26 @@ function inScope(scope, envelope) {
  * @param scope     'all' | 'peacto' | 'env:<enveloppe>' | undefined (= choix par défaut)
  */
 /**
+ * Chiffres clés de Strategy (components/KeyFigures.vue), pour l'enveloppe choisie : total des actions, nombre de
+ * lignes, premier pays (carte du monde) et premier secteur (anneau Secteur), chacun avec sa part. Un pays ou un
+ * secteur absent (colonne manquante) vaut null ; « Non renseigné » n'est jamais le premier.
+ */
+function strategyFigures(rows, valueColumn, instrumentOf, map, charts) {
+  const held = rows.filter((row) => toNumber(row[valueColumn]) > 0)
+  const total = held.reduce((sum, row) => sum + toNumber(row[valueColumn]), 0)
+  const lines = instrumentOf ? new Set(held.map((row) => lower(instrumentOf(row))).filter(Boolean)).size : held.length
+  const country = map?.countries?.[0] ?? null
+  const sector = charts.find((chart) => chart.key === 'sector')?.categories.find((c) => c.name !== UNKNOWN() && c.color !== CONTEXT) ?? null
+  return {
+    total,
+    lines,
+    country: country ? { name: country.name, share: country.share } : null,
+    unplacedShare: map ? map.unplaced.reduce((sum, item) => sum + item.share, 0) : null,
+    sector: sector ? { name: sector.name, share: sector.share } : null,
+  }
+}
+
+/**
  * Carte du monde : montant par pays d'après la colonne Area (la même que l'anneau « Localisation »), avec les actions
  * de chaque pays. Une valeur qui n'est pas un pays (« world », « europe »…) va dans `unplaced`.
  * Renvoie { total, countries: [{ code, name, value, share, items: [{ name, value }] }], unplaced: [{ name, value, share }] }.
@@ -431,9 +452,6 @@ export function buildStrategy(portfolio, stock = null, scope = undefined, funds 
   if (envelopeColumn) used.push(t('strategy.used.column', { title: t('strategy.envelope'), column: sheetName(portfolio, envelopeColumn) }))
 
   const instrumentOf = instrumentColumn ? (row) => cell(row, instrumentColumn) : null
-  const envelopeOf = envelopeColumn ? (row) => cell(row, envelopeColumn) : null
-  // « cto » -> « CTO » : les noms d'enveloppe courts sont des sigles
-  const envelopeName = (text) => (String(text).trim().length <= 4 ? String(text).trim().toUpperCase() : capitalize(text))
 
   // Valeur de chaque anneau : un nom, ou des parts [[nom, part]] pour un ETF ventilé
   const innerOf = {
@@ -455,7 +473,9 @@ export function buildStrategy(portfolio, stock = null, scope = undefined, funds 
    * @property {(text: string) => string} labelOf
    * @property {((name: string) => number) | null} [rankOf]
    */
-  // Anneaux : les attributs d'abord, puis les instruments (détail = enveloppe)
+  // Anneaux : les attributs, détail = instruments. Plus d'anneau « Instruments » : Envelopes montre les instruments de
+  // chaque enveloppe. La localisation garde son anneau : elle range aussi les régions (World, Europe…), que la carte ne
+  // place pas.
   /** @type {RingDef[]} */
   const defs = ATTRIBUTES.filter((attr) => getters[attr.key]).map((attr) => ({
     key: attr.key,
@@ -466,31 +486,6 @@ export function buildStrategy(portfolio, stock = null, scope = undefined, funds 
     labelOf: attr.key === 'rating' ? ratingLabel : capitalize,
     rankOf: attr.key === 'rating' ? ratingRank : null,
   }))
-  // Anneau « Instruments » : les enveloppes au centre (CTO, PEA…), les instruments autour, comme les autres anneaux
-  // (catégorie au centre, instruments autour). Sans colonne d'enveloppe : les instruments seuls.
-  if (instrumentOf) {
-    defs.push(
-      envelopeOf
-        ? {
-            key: 'instrument',
-            title: t('strategy.rings.instruments'),
-            innerTitle: t('strategy.envelope'),
-            inner: envelopeOf,
-            outer: instrumentOf,
-            detailTitle: t('strategy.instrument'),
-            labelOf: envelopeName,
-          }
-        : {
-            key: 'instrument',
-            title: t('strategy.rings.instruments'),
-            inner: instrumentOf,
-            outer: null,
-            detailTitle: '',
-            labelOf: (text) => text, // les noms d'instruments gardent leur graphie
-          },
-    )
-  }
-
   if (!defs.length) {
     const columns = (table) => (table?.columns?.length ? columnNames(table).join(', ') : t('data.none'))
     throw new DataError(
@@ -570,17 +565,20 @@ export function buildStrategy(portfolio, stock = null, scope = undefined, funds 
   const dateColumn = findColumn(portfolio.columns, ['Date'])
   const asOf = dateColumn ? latestDate(allRows, dateColumn) : ''
 
+  const map = getters.area
+    ? buildWorldMap(scoped, cols.value, (row) => exposuresOf(fundOf(row), 'area') ?? getters.area(row), instrumentOf)
+    : null
+
   return {
     asOf,
     subtitle: asOf ? t('strategy.positionsAt', { date: formatDateLong(asOf) }) : t('strategy.subtitleDefault'),
+    figures: strategyFigures(scoped, cols.value, instrumentOf, map, charts),
     scopes,
     scope: current,
     scopeLabel: scopes.find((s) => s.value === current)?.label ?? '',
     charts,
     // Carte du monde (colonne Area, ETF ventilés) : null sans cette colonne ni ETF ventilé
-    map: getters.area
-      ? buildWorldMap(scoped, cols.value, (row) => exposuresOf(fundOf(row), 'area') ?? getters.area(row), instrumentOf)
-      : null,
+    map,
     skipped,
     usedColumns: used,
     notes,

@@ -25,7 +25,7 @@
         <BaseChart :option="option" :height="380" :label="chart.summary" />
         <ul class="mt-5 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2" :aria-label="t('chartUi.partsOf', { title: chart.title })">
           <li v-for="item in chart.legend" :key="item.name" class="flex items-start gap-2.5 py-1.5">
-            <span class="mt-1.5 h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
+            <span class="mt-1.5 h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: seriesColor(item.color) }" aria-hidden="true"></span>
             <span class="min-w-0">
               <span class="block break-words text-ink">{{ item.name }}</span>
               <span class="block text-sm tabular-nums text-ink-2">
@@ -49,6 +49,7 @@ import { sunburstOption, withLabels } from '../../lib/charts/sunburst.js'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
 import DataTableView from './DataTableView.vue'
+import { seriesColor } from '../../lib/palette.js'
 
 const { t } = useI18n()
 

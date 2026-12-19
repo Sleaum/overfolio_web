@@ -7,21 +7,31 @@ Chaque profil décrit ses placements ligne par ligne (Line) : un prix qui évolu
 build_tables en tire les onglets, relevé par relevé, jusqu'au mois de `today` :
 
   history    un relevé par mois et par ligne, daté du 1er du mois ;
-  portfolio  les positions du dernier relevé, datées de `today` ;
+  portfolio  les positions du dernier relevé, datées de `today`, avec le montant investi (Invested : parts de départ
+             et parts achetées, chacune au prix du jour de l'achat), les frais annuels des fonds (Fees : FEE_RATES) et,
+             pour un prêt, son taux (Rate), sa mensualité (Payment : capital remboursé + intérêts du mois) et sa date de
+             fin (End Date : quand le capital est remboursé) ;
   inout      versements du mois : parts achetées et capital remboursé (la page Performance les met à part) ;
-  budget     d'où vient l'argent du mois et où il va (Source, Destination, Value).
+  budget     d'où vient l'argent du mois et où il va (Source, Destination, Value) ;
+  envelopes  une ligne par enveloppe (PEA, assurance vie, livrets…) : ouverte avant le premier relevé
+             (OPENED_YEARS_BEFORE), versements cumulés (le montant investi de ses lignes), pour les plafonds et les dates
+             clés d'Envelopes ;
+  income     revenus reçus (Date, Type, Instrument, Envelope, Amount) : loyers, dividendes, intérêts (_income), pour les
+             revenus de l'année d'Annual review.
 
 Les noms de produits français restent en français (PEA, Livret A, Assurance vie…), le reste est en anglais, comme les
 exemples du tutoriel : ce sont des données de feuille, que le site ne traduit pas.
 Changer un profil : augmenter VERSION, pour que les feuilles déjà écrites en base soient refaites (services.py).
 """
 import datetime
+import math
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
-from googlesheet.schema import ASSETS, LIABILITIES
+from googlesheet.schema import ASSETS, INVESTED, LIABILITIES
 
-VERSION = 1
+VERSION = 7  # 2 : colonne Invested de portfolio ; 3 : Rate, Payment, End Date des prêts ; 4-5 : onglet envelopes ; 6 : onglet income ;
+# 7 : colonne Fees de portfolio
 
 # À-coups mois après mois (ceux des données d'exemple de la page de présentation, frontend/src/lib/sample.js), ramenés
 # à une moyenne nulle : sur un an, seul `drift` fait monter ou baisser le prix.
@@ -31,8 +41,22 @@ WOBBLE = tuple(step - sum(_STEPS) / len(_STEPS) for step in _STEPS)
 POSITION_COLUMNS = ["Date", "Asset", "Sub Asset", "Instrument", "Envelope", "Area", "Quantity", ASSETS, LIABILITIES]
 STOCK_COLUMNS = ["Ticker", "Sector", "Moat", "Rating", "Business", "Exchange"]
 INOUT_COLUMNS = ["Date", "In", "Out", "Tax"]
+LOAN_COLUMNS = ["Rate", "Payment", "End Date"]
+FEES = "Fees"
+# Frais annuels (en % par an) des fonds de portfolio, d'après leur nom : ETF, fonds, fonds euros (frais de gestion de
+# l'assurance vie). Actions en direct, livrets, immobilier (SCPI : frais déjà retirés des loyers), or physique et crypto :
+# pas de frais annuels.
+FEE_RATES = {
+    "ETF MSCI World": 0.2, "ETF Emerging Markets": 0.18, "ETF S&P 500": 0.07, "ETF Euro Government Bonds": 0.15,
+    "Fonds euros": 0.6, "Company savings fund": 0.9, "Bond fund": 0.8, "Gold ETC": 0.12,
+}
 BUDGET_COLUMNS = ["Source", "Destination", "Value"]
-TABS = ("portfolio", "history", "inout", "budget")
+ENVELOPE_COLUMNS = ["Envelope", "Opened", "Contributions"]
+# Ancienneté de chaque enveloppe avant le premier relevé (en années), pour montrer des dates clés passées (assurance vie)
+# et à venir (PEA) ; une enveloppe absente de la liste est ouverte au premier relevé
+OPENED_YEARS_BEFORE = {"Assurance vie": 9, "Livret A": 12, "LEP": 4, "PEA": 1, "CTO": 6, "PEE": 2}
+INCOME_COLUMNS = ["Date", "Type", "Instrument", "Envelope", "Amount"]
+TABS = ("portfolio", "history", "inout", "budget", "envelopes", "income")
 
 
 @dataclass(frozen=True)
@@ -51,6 +75,7 @@ class Line:
     buy: float = 0.0  # parts achetées chaque mois (versements)
     debt: float = 0.0  # dette : montant dû au premier relevé (la ligne n'a alors pas d'actif)
     repay: float = 0.0  # dette : capital remboursé chaque mois
+    rate: float = 0.0  # dette : taux annuel en % (colonne Rate de portfolio ; mensualité et date de fin en découlent)
     stock: Tuple[str, ...] = ()  # action en direct : Ticker, Sector, Moat, Rating, Business, Exchange
 
 
@@ -121,13 +146,13 @@ PROFILES: Tuple[Profile, ...] = (
         id="family", group="family", highlight="envelopes", months=48,
         lines=(
             Line("real estate", "Residence", "House", "", "France", 1, 300000, 0.0015),
-            Line("real estate", "Residence", "Mortgage", "", "France", debt=215000, repay=850),
+            Line("real estate", "Residence", "Mortgage", "", "France", debt=215000, repay=850, rate=1.6),
             Line("public equity", "Funds", "Company savings fund", "PEE", "France", 900, 18, 0.005, 0.04, 6),
             _world_etf("PER", 60, 85, buy=1),
             _fonds_euros(15000, buy=150),
             _cash("Livret A", 12000),
             Line("depreciating", "Vehicle", "Car", "", "France", 1, 26000, -0.009),
-            Line("depreciating", "Vehicle", "Car loan", "", "France", debt=18000, repay=350),
+            Line("depreciating", "Vehicle", "Car loan", "", "France", debt=18000, repay=350, rate=4.9),
         ),
         budget=(
             ("Salary 1", "Budget", 3500), ("Salary 2", "Budget", 2600), ("Family allowance", "Budget", 140),
@@ -175,7 +200,7 @@ PROFILES: Tuple[Profile, ...] = (
             Line("bonds", "ETF", "ETF Euro Government Bonds", "Assurance vie", "Europe", 600, 110, 0.001, 0.01, 2),
             Line("real estate", "SCPI", "SCPI", "Assurance vie", "France", 350, 250, 0.001, 0.002),
             Line("real estate", "Rental", "Rental apartment", "", "France", 1, 190000, 0.0015),
-            Line("real estate", "Rental", "Rental mortgage", "", "France", debt=140000, repay=700),
+            Line("real estate", "Rental", "Rental mortgage", "", "France", debt=140000, repay=700, rate=2.1),
             Line("commodity", "Gold", "Gold ETC", "CTO", "World", 120, 170, 0.007, 0.04),
             Line("crypto", "Bitcoin", "Bitcoin", "", "", 0.25, 38000, 0.008, 0.15),
             _cash("Livret A", 23000),
@@ -221,7 +246,18 @@ def _money(value: float) -> float:
     return float(round(value))
 
 
-def _position(line: Line, date: datetime.date, quantity: float, price: float, debt: float, with_stock: bool) -> dict:
+def _loan(line: Line, date: datetime.date, debt: float) -> dict:
+    """Taux, mensualité (capital du mois + intérêts du mois) et date de fin (capital remboursé) d'un prêt."""
+    months = math.ceil(debt / line.repay) if line.repay else 0
+    end = datetime.date(date.year + (date.month - 1 + months) // 12, (date.month - 1 + months) % 12 + 1, 1)
+    return {
+        "Rate": line.rate,
+        "Payment": _money(line.repay + debt * line.rate / 100 / 12),
+        "End Date": end.isoformat() if months else None,
+    }
+
+
+def _position(line: Line, date: datetime.date, quantity: float, price: float, debt: float, with_stock: bool, invested=None) -> dict:
     is_debt = bool(line.debt)
     row = {
         "Date": date.isoformat(),
@@ -234,9 +270,35 @@ def _position(line: Line, date: datetime.date, quantity: float, price: float, de
         ASSETS: None if is_debt else _money(quantity * price),
         LIABILITIES: -_money(debt) if is_debt else None,
     }
+    if invested is not None:
+        row[INVESTED] = None if is_debt else _money(invested)
+        row[FEES] = FEE_RATES.get(line.instrument)
+        row.update(_loan(line, date, debt) if is_debt else {"Rate": None, "Payment": None, "End Date": None})
     if with_stock:
         row.update(dict(zip(STOCK_COLUMNS, line.stock or ("",) * len(STOCK_COLUMNS))))
     return row
+
+
+def _income(line: Line, date: datetime.date, value: float) -> Optional[Tuple[str, float]]:
+    """Revenu versé par la ligne le mois de `date` (valeur de la ligne ce mois-là) : (type, montant), ou None.
+
+    Loyer chaque mois (5 % par an de la valeur du logement loué) ; SCPI chaque trimestre (4,5 % par an) ; actions du PEA
+    en mai (2,5 %), celles du CTO chaque trimestre (1,6 % par an) ; intérêts des livrets et du fonds euros en décembre
+    (la hausse de leur valeur sur l'année). Les ETF des démos sont capitalisants : pas de dividende."""
+    month = date.month
+    if line.debt or value <= 0:
+        return None
+    if line.sub == "Rental":
+        return ("Rent", value * 0.05 / 12)
+    if line.sub == "SCPI" and month in (1, 4, 7, 10):
+        return ("Dividend", value * 0.045 / 4)
+    if line.stock and line.envelope == "PEA" and month == 5:
+        return ("Dividend", value * 0.025)
+    if line.stock and line.envelope != "PEA" and month in (3, 6, 9, 12):
+        return ("Dividend", value * 0.016 / 4)
+    if line.asset == "fiat" and line.drift > 0 and month == 12:
+        return ("Interest", value * line.drift * 12)
+    return None
 
 
 def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List[str], List[dict]]]:
@@ -246,32 +308,50 @@ def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List
     history: List[dict] = []
     last: List[dict] = []
     flows = [0.0] * len(dates)
+    income: List[dict] = []
     for n, line in enumerate(profile.lines):
         quantity, price, debt = line.quantity, line.price, line.debt
+        invested = quantity * price  # prix de revient : parts de départ, puis chaque achat au prix du jour
         for i, date in enumerate(dates):
             if i > 0:
                 price *= 1 + line.drift + WOBBLE[(i + n) % len(WOBBLE)] / 1.9 * line.swing
                 if line.buy:
                     quantity += line.buy
                     flows[i] += line.buy * price
+                    invested += line.buy * price
                 if line.debt:
                     paid = min(line.repay, debt)
                     debt -= paid
                     flows[i] += paid
             history.append(_position(line, date, quantity, price, debt, False))
-        last.append(_position(line, today, quantity, price, debt, with_stock))
+            paid = _income(line, date, quantity * price) if i > 0 else None
+            if paid:
+                kind, amount = paid
+                income.append({"Date": date.isoformat(), "Type": kind, "Instrument": line.instrument, "Envelope": line.envelope, "Amount": _money(amount)})
+        last.append(_position(line, today, quantity, price, debt, with_stock, invested))
 
-    portfolio_columns = POSITION_COLUMNS + (STOCK_COLUMNS if with_stock else [])
+    portfolio_columns = POSITION_COLUMNS + [INVESTED, *LOAN_COLUMNS, FEES] + (STOCK_COLUMNS if with_stock else [])
     inout = [
         {"Date": date.isoformat(), "In": _money(amount), "Out": 0.0, "Tax": 0.0}
         for date, amount in zip(dates[1:], flows[1:])
     ]
     budget = [{"Source": source, "Destination": target, "Value": float(value)} for source, target, value in profile.budget]
+    # Enveloppes : ouvertes avant le premier relevé (OPENED_YEARS_BEFORE), versements cumulés = montant investi de leurs lignes
+    deposits: Dict[str, float] = {}
+    for row in last:
+        if row["Envelope"] and row.get(INVESTED):
+            deposits[row["Envelope"]] = deposits.get(row["Envelope"], 0.0) + row[INVESTED]
+    envelopes = [
+        {"Envelope": name, "Opened": dates[0].replace(year=dates[0].year - OPENED_YEARS_BEFORE.get(name, 0)).isoformat(), "Contributions": _money(amount)}
+        for name, amount in deposits.items()
+    ]
     return {
         "portfolio": (portfolio_columns, last),
         "history": (list(POSITION_COLUMNS), history),
         "inout": (list(INOUT_COLUMNS), inout),
         "budget": (list(BUDGET_COLUMNS), budget),
+        "envelopes": (list(ENVELOPE_COLUMNS), envelopes),
+        "income": (list(INCOME_COLUMNS), sorted(income, key=lambda row: row["Date"])),
     }
 
 

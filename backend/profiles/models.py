@@ -40,6 +40,19 @@ class Profile(models.Model):
     # "withdrawalGrowth": hausse des retraits en % par an} (chaque valeur peut être null) ; vide = rien de réglé.
     # Validée par _clean_target (views.py).
     model_target = models.JSONField(default=dict, blank=True)
+    # Sous-types de patrimoine d'usage (résidence, voiture…) : ["Residence", "Vehicle"] (valeurs de la colonne Sub Asset,
+    # sans tenir compte des majuscules). Mis à part du patrimoine financier sur Snapshot, et hors de l'écart à la cible
+    # et de Models > Target. null = pas encore choisis : le site prend sa liste par défaut (lib/usageWealth.js) ;
+    # [] = aucun. Validés par _clean_usage (views.py).
+    usage_subtypes = models.JSONField(null=True, blank=True, default=None)
+    # Ton objectif, un seul pour tout le site : {"amount": montant visé, "date": "AAAA-MM-JJ", "monthly": versement
+    # mensuel, "rate": rendement moyen en % par an, "currency": devise des montants} (chaque valeur peut manquer ou être
+    # null) ; vide = pas d'objectif. Proposé par Monte Carlo, Scenarios, Bootstrap, Regimes et Macro factors
+    # (lib/goal.js). Validé par _clean_goal (views.py).
+    goal = models.JSONField(default=dict, blank=True)
+    # Tes décisions pour l'année suivante, notées sur la page Annual review : {"2025": "texte"} (une note par année du
+    # bilan) ; vide = aucune. Validées par _clean_annual_notes (views.py).
+    annual_notes = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le
     # garde dans son navigateur (lib/preferences.js)
     privacy = models.BooleanField(default=False)

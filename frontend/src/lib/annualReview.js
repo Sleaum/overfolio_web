@@ -1,0 +1,130 @@
+// Page « Annual review » (/charts/annual-review) : le bilan chiffré d'une année civile. Fonctions pures, testables sans
+// navigateur (tests/annualReview.test.js). Les mêmes calculs que Performance (lib/returns.js), sur l'année choisie :
+//
+// - départ : le dernier relevé de history avant le 1er janvier (le 31 décembre de l'année d'avant, en pratique) ;
+// - arrivée : le dernier relevé de l'année ; pour l'année en cours, tes positions actuelles (mois prochain du serveur),
+//   à la date des positions ;
+// - patrimoine au départ et à l'arrivée : net (comme Performance), brut (tes actifs) et financier (net, sans le
+//   patrimoine d'usage : résidence, voiture… ; lib/usageWealth.js) ;
+// - pont de l'année : départ + versements − retraits − impôts + gain de tes placements = arrivée, en net. Versements,
+//   retraits et impôts : les lignes de inout datées après le départ, jusqu'à l'arrivée (colonnes In, Out, Tax) ;
+// - performance (TWR), rendement annuel (IRR) et perte maximale de l'année : computeReturns de lib/returns.js.
+
+import { findColumn, requireColumns, rowsOf, toNumber } from './aggregate.js'
+import { amountTotals } from './amounts.js'
+import { computeReturns, periodPoints, readFlows, readWealth } from './returns.js'
+import { splitUsage } from './usageWealth.js'
+
+const text = (value) => String(value ?? '').trim()
+
+/** Années civiles qui ont un relevé de patrimoine, de la plus récente à la plus ancienne ("2026", "2025"…). */
+export function reviewYears(points) {
+  return [...new Set((points ?? []).map((point) => point.key.slice(0, 4)))].sort().reverse()
+}
+
+/**
+ * Année proposée à l'ouverture : la dernière année terminée qui a un relevé et un point de départ (le bilan d'une année
+ * se fait une fois l'année finie), sinon la plus récente.
+ */
+export function defaultYear(years, points, todayIso) {
+  const thisYear = todayIso.slice(0, 4)
+  const hasStart = (year) => (points ?? []).some((point) => point.key < `${year}-01`)
+  return years.find((year) => year < thisYear && hasStart(year)) ?? years[0] ?? ''
+}
+
+/** Lignes de positions (objectifs écartés) relevées à la date `iso` ; positions actuelles à leur date de relevé. */
+export function rowsAt(history, iso) {
+  const cols = requireColumns(history, { date: ['Date'] })
+  const labels = [findColumn(history.columns, ['Asset']), findColumn(history.columns, ['Instrument'])].filter(Boolean)
+  const projection = history?.projection?.rows && history.projection.source_date ? history.projection : null
+  const date = projection && iso === projection.source_date && rowsOf(history).some((row) => row[cols.date] === projection.date) ? projection.date : iso
+  return rowsOf(history).filter((row) => row[cols.date] === date && labels.some((column) => text(row[column])))
+}
+
+/** Patrimoine brut, net et financier à une date de relevé (financier : null sans colonne Sub Asset). */
+export function wealthAt(history, iso, usageNames = []) {
+  const table = { ...history, rows: rowsAt(history, iso) }
+  const { assets, debts } = amountTotals(table)
+  const split = splitUsage(table, usageNames, 'net')
+  return { gross: assets, net: assets + debts, financial: split ? split.financial : null }
+}
+
+/** Versements, retraits et impôts de inout entre `fromIso` (exclu) et `toIso` (inclus), en valeurs positives. */
+export function yearFlows(inout, fromIso, toIso) {
+  if (!inout) return null
+  const cols = requireColumns(inout, { date: ['Date'], inflow: ['In'], outflow: ['Out'] })
+  const tax = findColumn(inout.columns, ['Tax'])
+  const sums = { inflows: 0, outflows: 0, taxes: 0, count: 0 }
+  for (const row of rowsOf(inout)) {
+    const iso = row[cols.date]
+    if (!iso || iso <= fromIso || iso > toIso) continue
+    const inflow = toNumber(row[cols.inflow])
+    const outflow = Math.abs(toNumber(row[cols.outflow]))
+    const paid = tax ? Math.abs(toNumber(row[tax])) : 0
+    if (!inflow && !outflow && !paid) continue
+    sums.inflows += inflow
+    sums.outflows += outflow
+    sums.taxes += paid
+    sums.count += 1
+  }
+  return sums
+}
+
+/**
+ * Bilan de l'année `year` ("2025"). `history` : avec les positions actuelles (projection) ; `inout` facultative (null :
+ * versements et gain ne sont pas séparés) ; `usageNames` : sous-types du patrimoine d'usage (profil).
+ * Renvoie null sans relevé dans l'année ou sans point de départ, sinon
+ * { year, complete, start, end, dates, wealth: { start, end }, flowsKnown, flows, gain, change, steps, returns }.
+ * `dates` : les relevés de la période, du départ à l'arrivée (frais de l'année : lib/fees.js).
+ * `steps` : barres du pont (components/MonthBridge.vue) : in, out, tax, gain, puis change (la variation de l'année).
+ */
+export function annualReview(history, inout, year, usageNames = []) {
+  if (!history || !year) return null
+  const { points } = readWealth(history)
+  const inYear = periodPoints(points, `${year}-01`, `${year}-12`)
+  if (inYear.length < 2 || inYear[0].key >= `${year}-01`) return null // pas de relevé avant le 1er janvier
+  const start = inYear[0]
+  const end = inYear[inYear.length - 1]
+  const change = end.value - start.value
+
+  let flowsList = null
+  try {
+    flowsList = inout ? readFlows(inout) : null
+  } catch {
+    flowsList = null // colonnes manquantes : versements non séparés, la page le dit
+  }
+  const returns = computeReturns(inYear, flowsList ?? [])
+  const flows = flowsList ? yearFlows(inout, start.iso, end.iso) : null
+  const gain = flows ? change - flows.inflows + flows.outflows + flows.taxes : change
+
+  let running = 0
+  const parts = flows
+    ? [
+        { key: 'in', amount: flows.inflows },
+        { key: 'out', amount: -flows.outflows },
+        { key: 'tax', amount: -flows.taxes },
+        { key: 'gain', amount: gain },
+      ].filter((part) => part.key === 'gain' || part.amount !== 0)
+    : []
+  const steps = parts.map((part) => {
+    const step = { ...part, from: running, to: running + part.amount }
+    running = step.to
+    return step
+  })
+  steps.push({ key: 'change', amount: change, from: 0, to: change })
+
+  return {
+    year,
+    complete: end.key === `${year}-12`,
+    start: { iso: start.iso, key: start.key, value: start.value },
+    end: { iso: end.iso, key: end.key, value: end.value },
+    dates: inYear.map((point) => point.iso),
+    wealth: { start: wealthAt(history, start.iso, usageNames), end: wealthAt(history, end.iso, usageNames) },
+    flowsKnown: Boolean(flows),
+    flows,
+    gain,
+    change,
+    steps,
+    returns,
+  }
+}

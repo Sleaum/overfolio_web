@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DataError, collectDropped } from '../src/lib/aggregate.js'
-import { buildSnapshot, customChange, dayBreakdown, dayChange, periodChanges } from '../src/lib/snapshot.js'
+import { buildSnapshot, customChange, detailTable, dayBreakdown, dayChange, periodChanges, sinceYesterday } from '../src/lib/snapshot.js'
 import { cleanSince } from '../src/lib/snapshotSince.js'
 import { historyCleanTable, portfolioCleanTable } from './fixtures/index.js'
 
@@ -38,23 +38,20 @@ describe('buildSnapshot en brut', () => {
     expect(snapshot.parts.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1)
   })
 
-  it('liste les dettes par instrument, en positif, avec leur part du total des dettes', () => {
-    expect(snapshot.debts).toEqual([
-      { name: 'Prêt maison', value: 150000, share: 150000 / 162000 },
-      { name: 'Prêt auto', value: 12000, share: 12000 / 162000 },
-    ])
-  })
-
-  it('détaille chaque type par les colonnes présentes, sans compter les dettes', () => {
-    const equity = snapshot.types.find((type) => type.name === 'Public equity')
-    expect(equity.value).toBe(75000)
-    expect(equity.debts).toBe(0)
-    const envelopes = equity.dimensions.find((dim) => dim.key === 'envelope')
-    expect(envelopes.items).toEqual([
-      { name: 'PEA', value: 60000, share: 0.8 },
-      { name: 'CTO', value: 15000, share: 0.2 },
-    ])
-    expect(snapshot.missingDimensions).toEqual(['Zone'])
+  it('vue Tableau : toutes les positions, type par type, avec leur part du total', () => {
+    const table = detailTable(snapshot)
+    expect(table.columns).toEqual(['Type d’actif', 'Sous-type', 'Position', 'Montant', 'Part du total'])
+    expect(table.numeric).toEqual([false, false, false, true, true])
+    // Types du plus gros au plus petit, comme la liste à côté de l'anneau
+    const types = [...new Set(table.rows.map((row) => row[0]))]
+    expect(types).toEqual(snapshot.legend.map((item) => item.name))
+    // Une ligne « Total du type » par type, puis ses positions : chaque montant compté une fois
+    const plain = (text) => Number(text.replace(/[^\d,-]/g, '').replace(',', '.'))
+    const totals = table.rows.filter((row) => row[2] === 'Total du type')
+    expect(totals).toHaveLength(snapshot.legend.length)
+    expect(totals.reduce((sum, row) => sum + plain(row[3]), 0)).toBe(snapshot.total)
+    const positions = table.rows.filter((row) => row[2] !== 'Total du type')
+    expect(positions.reduce((sum, row) => sum + plain(row[3]), 0)).toBe(snapshot.total)
   })
 
   it('calcule les variations sur l’année, le mois et 24 h à partir des actifs', () => {
@@ -75,14 +72,10 @@ describe('buildSnapshot en net', () => {
     expect(dropped).toEqual(['depreciating'])
   })
 
-  it('montre pour chaque type son montant net et les dettes retirées', () => {
-    const realEstate = snapshot.types.find((type) => type.name === 'Real estate')
-    expect(realEstate.value).toBe(50000)
-    expect(realEstate.debts).toBe(150000)
-  })
-
-  it('n’affiche pas la liste des dettes', () => {
-    expect(snapshot.debts).toEqual([])
+  it('vue Tableau en net : le prêt est une position négative de son type', () => {
+    const table = detailTable(snapshot)
+    const realEstate = table.rows.filter((row) => row[0] === 'Real estate')
+    expect(realEstate.some((row) => row[3].includes('−') || row[3].includes('-'))).toBe(true)
   })
 
   it('calcule les variations à partir du patrimoine net', () => {
@@ -251,5 +244,17 @@ describe('détail des parts de l’anneau (infobulle)', () => {
     const { details } = buildSnapshot(portfolio, null, '2000-01-01', 'gross')
     const shown = details['Public equity'].groups.reduce((sum, group) => sum + group.positions.length, 0)
     expect(shown).toBe(42)
+  })
+})
+
+describe('sinceYesterday : libellé de la variation sur un jour', () => {
+  it('« Depuis hier » si le relevé gardé est celui de la veille des positions', () => {
+    expect(sinceYesterday({ since: '2026-12-17' }, '2026-12-18')).toBe(true)
+    expect(sinceYesterday({ since: '2026-12-31' }, '2027-01-01')).toBe(true)
+  })
+
+  it('sinon, après une synchronisation sautée', () => {
+    expect(sinceYesterday({ since: '2026-12-15' }, '2026-12-18')).toBe(false)
+    expect(sinceYesterday(null, '2026-12-18')).toBe(false)
   })
 })

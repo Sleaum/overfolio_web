@@ -4,7 +4,7 @@
 import { findColumn, noteDropped, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
 import { isoToTimestamp, monthKey } from '../dates.js'
 import { t } from '../../i18n/index.js'
-import { capitalize, formatAmount, formatDateLong, formatMonthKey, percent } from '../format.js'
+import { capitalize, formatAmount, formatChange, formatDateLong, formatMonthKey } from '../format.js'
 import { CONTEXT, assignAssetColors } from '../palette.js'
 
 const monthIndex = (key) => {
@@ -161,11 +161,9 @@ export function linearTrend(points) {
 // Montant dans une devise et étiquette d'axe compacte : définis dans format.js (langue active)
 export { compactNumber, money } from '../format.js'
 
-/** 3.2 -> "+3,2 %" ; -1.5 -> "-1,5 %" (le signe est toujours écrit). */
+/** Variation déjà en points de pourcentage : 3.2 -> "+3,2 %" ; -1.5 -> "−1,5 %" (formatChange de format.js). */
 export function signedPercent(points) {
-  const text = percent(Math.abs(points) / 100)
-  if (points > 0) return `+${text}`
-  return points < 0 ? `-${text}` : text
+  return formatChange(Number(points) / 100)
 }
 
 /**
@@ -241,10 +239,23 @@ export function skippedNote(count) {
   return t('charts.flow.skipped', { count }, count)
 }
 
-/** Sous-titre des graphiques mensuels : date du dernier relevé affiché. */
-export function monthsSubtitle(months) {
+/** Sous-titre des graphiques mensuels : date du dernier relevé affiché (voir recordsUntil). */
+export function monthsSubtitle(months, table = null) {
   const last = months[months.length - 1]
-  return last ? t('charts.flow.recordsUntil', { date: formatDateLong(last.iso) }) : ''
+  return last ? recordsUntil(table, last.iso) : ''
+}
+
+/**
+ * « Relevés jusqu'au 1er novembre 2026. » ; si le dernier point est le mois prochain recopié de portfolio par le
+ * serveur (`projection` de la table, daté du 1er du mois suivant), la date de ses positions à la place : « Relevés
+ * jusqu'à tes positions du 18 décembre 2026. », jamais une date qui n'est pas encore arrivée.
+ */
+export function recordsUntil(table, iso) {
+  const projection = table?.projection
+  if (projection?.date && projection.source_date && iso === projection.date) {
+    return t('charts.flow.positionsUntil', { date: formatDateLong(projection.source_date) })
+  }
+  return t('charts.flow.recordsUntil', { date: formatDateLong(iso) })
 }
 
 /** Années des relevés mensuels d'une table (enchaînement principal, sans les dates isolées), de la plus récente à la plus ancienne. */

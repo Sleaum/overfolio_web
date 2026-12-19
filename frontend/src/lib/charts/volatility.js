@@ -319,7 +319,6 @@ function volatilitySpec(months) {
     },
     table: 'history',
     projection: 'positions', // + positions actuelles (mois prochain du serveur), comptées à leur date : point d'arrivée
-    minWidth: 640,
     get explain() {
       return [
         t('charts.volatility.explain1', { period: period() }),
@@ -389,6 +388,28 @@ function volatilitySpec(months) {
       }
     },
   }
+}
+
+/**
+ * Chiffres clés de Volatility (components/KeyFigures.vue) : pour chaque période choisie, la variation du prix de tes
+ * placements cotés, pondérée par leur montant (comme la note sous chaque graphique), le meilleur et le moins bon
+ * placement. [{ months, weighted, best, worst, count }] ; une période sans point de départ commun est laissée de côté.
+ */
+export function volatilityFigures(table, monthsList) {
+  if (!table?.rows) return []
+  return monthsList
+    .map((months) => {
+      try {
+        const { reference, lines } = priceChanges(table, months)
+        if (!reference || !lines.length) return null
+        const total = lines.reduce((sum, line) => sum + line.amount, 0)
+        const weighted = lines.reduce((sum, line) => sum + line.pct * line.amount, 0) / total
+        return { months, weighted, worst: lines[0], best: lines[lines.length - 1], count: lines.length }
+      } catch {
+        return null // colonnes manquantes : le graphique de la période le dit déjà
+      }
+    })
+    .filter(Boolean)
 }
 
 // Une spécification par durée, gardée : le même objet d'un affichage à l'autre

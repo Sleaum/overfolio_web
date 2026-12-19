@@ -26,6 +26,9 @@ def _serialize(profile):
         "performance_days": profile.performance_days or [],
         "snapshot_since": profile.snapshot_since or "",
         "model_target": profile.model_target or {},
+        "usage_subtypes": profile.usage_subtypes,
+        "goal": profile.goal or {},
+        "annual_notes": profile.annual_notes or {},
         "privacy": profile.privacy,
         "language": profile.language or "",
         "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
@@ -82,6 +85,77 @@ def _clean_since(value):
     except ValueError:
         return None
     return value if 1900 <= day.year <= 2200 else None
+
+
+# Sous-types de patrimoine d'usage : au plus 50 noms de 100 caractères
+MAX_USAGE = 50
+
+
+def _clean_usage(value):
+    """Sous-types d'usage reçus -> liste de noms, sans espaces autour ni doublon (majuscules ignorées) ; None si non
+    valable. null remet la liste par défaut du site."""
+    if value is None:
+        return []  # marqueur : remplacé par None par l'appelant
+    if not isinstance(value, list) or len(value) > MAX_USAGE:
+        return None
+    names, seen = [], set()
+    for name in value:
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > MAX_NAME_LENGTH:
+            return None
+        if name.strip().lower() not in seen:
+            seen.add(name.strip().lower())
+            names.append(name.strip())
+    return names
+
+
+# Objectif : bornes des montants et du rendement
+GOAL_AMOUNT = 1e11
+GOAL_MONTHLY = 1e9
+GOAL_RATE = (-20, 50)
+
+
+def _clean_goal(value):
+    """Objectif reçu -> {amount, date, monthly, rate, currency} (clés présentes seulement) ; {} l'efface ; None si non
+    valable."""
+    if not isinstance(value, dict) or not value.keys() <= {"amount", "date", "monthly", "rate", "currency"}:
+        return None
+    goal = {}
+    for key, low, high in (("amount", 0, GOAL_AMOUNT), ("monthly", -GOAL_MONTHLY, GOAL_MONTHLY), ("rate", *GOAL_RATE)):
+        if key in value:
+            if value[key] is not None and not _number(value[key], low, high):
+                return None
+            goal[key] = value[key]
+    if "date" in value:
+        if value["date"] is not None and not _clean_since(value["date"]):
+            return None
+        goal["date"] = value["date"]
+    if "currency" in value:
+        code = value["currency"]
+        if not isinstance(code, str) or (code and code.strip().upper() not in ISO_CODES):
+            return None
+        goal["currency"] = code.strip().upper()
+    return goal
+
+
+# Notes de Annual review : au plus 100 années, 5 000 caractères par note
+NOTES_YEARS = (1900, 2200)
+MAX_NOTES = 100
+MAX_NOTE_LENGTH = 5000
+
+
+def _clean_annual_notes(value):
+    """Notes reçues -> {"2025": "texte"} (notes vides retirées), ou None si elles ne sont pas valables."""
+    if not isinstance(value, dict) or len(value) > MAX_NOTES:
+        return None
+    notes = {}
+    for year, text in value.items():
+        if not isinstance(year, str) or not re.fullmatch(r"\d{4}", year) or not NOTES_YEARS[0] <= int(year) <= NOTES_YEARS[1]:
+            return None
+        if not isinstance(text, str) or len(text) > MAX_NOTE_LENGTH:
+            return None
+        if text.strip():
+            notes[year] = text
+    return notes
 
 
 # Cible de Models > Target : années possibles, nombre de lignes au plus par répartition
@@ -173,6 +247,11 @@ def profile_detail(request):
       {"performance_days": [30, 90]}      périodes de « Variation par sous-type » (Snapshot), en jours ;
       {"snapshot_since": "2026-03-01"}    date de départ de « Depuis une date » (Snapshot ; "" = aucune) ;
       {"model_target": {…}}               cible de Models > Target (voir _clean_target ; {} = effacée) ;
+      {"usage_subtypes": ["Residence"]}   sous-types de patrimoine d'usage (Snapshot, Target ; [] = aucun ;
+                                          null = liste par défaut du site) ;
+      {"goal": {"amount": 500000, …}}     ton objectif (voir _clean_goal ; {} = effacé) ;
+      {"annual_notes": {"2025": "…"}}     tes décisions pour l'année suivante, une note par année (Annual review ;
+                                          remplacées en entier, une note vide est retirée) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).
@@ -181,7 +260,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -225,6 +304,24 @@ def profile_detail(request):
                 return error_response("Cible non valable", "invalid_model_target", 400)
             profile.model_target = target
             fields.append("model_target")
+        if "usage_subtypes" in body:
+            names = _clean_usage(body.get("usage_subtypes"))
+            if names is None:
+                return error_response("Sous-types d'usage non valables", "invalid_usage_subtypes", 400)
+            profile.usage_subtypes = None if body.get("usage_subtypes") is None else names
+            fields.append("usage_subtypes")
+        if "goal" in body:
+            goal = _clean_goal(body.get("goal"))
+            if goal is None:
+                return error_response("Objectif non valable", "invalid_goal", 400)
+            profile.goal = goal
+            fields.append("goal")
+        if "annual_notes" in body:
+            notes = _clean_annual_notes(body.get("annual_notes"))
+            if notes is None:
+                return error_response("Notes non valables", "invalid_annual_notes", 400)
+            profile.annual_notes = notes
+            fields.append("annual_notes")
         if "privacy" in body:
             if not isinstance(body.get("privacy"), bool):
                 return error_response("Choix Privacy non valable", "invalid_privacy", 400)

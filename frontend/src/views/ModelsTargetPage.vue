@@ -1,10 +1,11 @@
 <!--
   Page « Target » de la rubrique Models (/models/target, menu à gauche : ModelsLayout.vue).
-  1. Aujourd'hui et ta cible : deux camemberts (lib/charts/targetPie.js) et le tableau des écarts. Brut ou net selon
-     le bouton du menu de gauche.
+  1. Aujourd'hui et ta cible : deux anneaux (celui de Snapshot, components/AssetRing.vue) et le tableau des écarts. Brut ou net selon
+     le bouton du menu de gauche. Puis le triangle rendement, sécurité, liquidité de ce que tu détiens
+     (components/TriangleCard.vue, lib/charts/triangle.js).
   2. Ta cible, en deux blocs. Projection : année visée, versement mensuel (par défaut la moyenne des 12 derniers mois
      de inout), intérêt composé moyen ; carte du montant visé (aujourd'hui + versements + intérêts composés, aussi le
-     montant de chaque part du camembert Cible) ; graphique année / montant. Répartition visée : base (tes types
+     montant de chaque part de l'anneau Cible) ; graphique année / montant. Répartition visée : base (tes types
      d'actifs ou les classes des modèles), points de départ, un pourcentage par catégorie (curseur et champ), total à
      100 %. Gardée sur le profil (lib/modelTarget.js, PUT /api/profile/ {"model_target"}), retrouvée sur tous tes appareils.
   3. Plan d'actions, année par année : où placer tes versements, et ce qu'il faudrait vendre la dernière année si
@@ -23,16 +24,22 @@
       <div class="border-b border-line px-4 py-4 sm:px-6">
         <h2 id="titre-ecarts" class="text-h3 text-ink">{{ t('targetPage.compare.title') }}</h2>
         <p v-if="current" class="mt-1 text-sm text-ink-3">{{ amountNote(amountMode) }}</p>
+        <!-- Patrimoine d'usage (résidence, voiture…) laissé hors de la cible : lib/usageWealth.js, choix sur Snapshot -->
+        <p v-if="current && usageExcluded.length" class="mt-1 text-sm text-ink-3" data-testid="target-usage-excluded">
+          {{ t('usageWealth.excluded', { subtypes: usageExcluded.join(', ') }) }}
+        </p>
       </div>
       <div v-if="!portfolio.data.value && !portfolio.error.value" role="status" class="m-4 h-40 rounded-lg bg-wash motion-safe:animate-pulse sm:m-6">
         <span class="sr-only">{{ t('modelsPage.compare.loading') }}</span>
       </div>
       <p v-else-if="!current" class="px-4 py-6 text-ink-2 sm:px-6">{{ t('targetPage.compare.noData') }}</p>
       <template v-else>
-        <!-- Camemberts masquables pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
-        <div v-if="isChartVisible('models-target-pies')" class="grid gap-4 p-4 sm:p-6 md:grid-cols-2">
-          <BaseChart :option="todayPie" :height="260" :label="pieLabel(todaySlices)" />
-          <BaseChart v-if="sum > 0" :option="targetPie" :height="260" :label="pieLabel(targetSlices)" />
+        <!-- Aujourd'hui et ta cible : l'anneau de Snapshot (components/AssetRing.vue), par catégorie, dans le même
+             ordre et aux mêmes couleurs que le tableau dessous (sa légende). Masquables pour tous par le propriétaire
+             (rubrique Visibility, lib/hiddenCharts.js) -->
+        <div v-if="isChartVisible('models-target-pies')" class="grid gap-4 p-4 sm:p-6 md:grid-cols-2" data-testid="target-rings">
+          <AssetRing :parts="todayParts" :total="current.total" :caption="t('targetPage.today')" :height="280" :list="false" />
+          <AssetRing v-if="sum > 0 && finalAmounts" :parts="targetParts" :total="finalAmounts.finalTotal" :caption="t('targetPage.compare.target', { year: target.year })" :height="280" :list="false" />
           <p v-else class="flex items-center justify-center rounded-lg bg-wash p-6 text-center text-sm text-ink-2">{{ t('targetPage.compare.emptyTarget') }}</p>
         </div>
         <div class="overflow-x-auto border-t border-line">
@@ -53,7 +60,7 @@
               <tr v-for="row in gapRows" :key="row.key" class="border-b border-line last:border-b-0">
                 <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink sm:px-6">
                   <span class="flex items-center gap-2">
-                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: row.color }" aria-hidden="true"></span>
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(row.color) }" aria-hidden="true"></span>
                     {{ row.label }}
                   </span>
                 </th>
@@ -85,11 +92,18 @@
       </template>
     </section>
 
+    <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre (aucun montant affiché) -->
+    <TriangleCard v-if="portfolio.data.value && isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="portfolio.data.value" />
+
     <!-- 2. Ta cible (curseurs) -->
     <section aria-labelledby="titre-cible" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
       <div class="border-b border-line px-4 py-4 sm:px-6">
         <h2 id="titre-cible" class="text-h3 text-ink">{{ t('targetPage.settings.title') }}</h2>
         <p class="mt-1 text-sm text-ink-2">{{ t('targetPage.settings.lead') }}</p>
+        <!-- Année, versement et rendement : ceux de ton objectif (lib/goal.js), partagés avec Simulation -->
+        <p class="mt-1 text-sm text-ink-3" data-testid="target-goal-shared">
+          {{ fromGoal.year || fromGoal.monthly || fromGoal.rate ? t('targetPage.settings.goalShared') : t('targetPage.settings.goalNew') }}
+        </p>
       </div>
 
       <!-- A. Projection : année visée, versement mensuel, intérêt composé moyen ; à droite le montant visé et son
@@ -285,7 +299,7 @@
       <ul class="divide-y divide-line" :aria-label="t('targetPage.settings.title')">
         <li v-for="row in rows" :key="row.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[12rem_5rem_minmax(0,1fr)_6rem] sm:px-6">
           <span class="flex min-w-0 items-center gap-2 text-ink">
-            <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: row.color }" aria-hidden="true"></span>
+            <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: seriesColor(row.color) }" aria-hidden="true"></span>
             <span class="truncate">{{ row.label }}</span>
           </span>
           <span class="text-right text-sm tabular-nums text-ink-3 sm:text-left">
@@ -352,7 +366,7 @@
                 <th scope="col" class="px-4 py-2.5 sm:px-6">{{ t('targetPage.plan.year') }}</th>
                 <th v-for="col in planColumns" :key="col.key" scope="col" class="px-3 py-2.5 text-right">
                   <span class="inline-flex items-center gap-1.5">
-                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: col.color }" aria-hidden="true"></span>
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(col.color) }" aria-hidden="true"></span>
                     {{ col.label }}
                   </span>
                 </th>
@@ -385,18 +399,20 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '../components/ui/AppButton.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import TriangleCard from '../components/TriangleCard.vue'
+import AssetRing from '../components/AssetRing.vue'
 import { useTable } from '../composables/useTable.js'
 import { amountMode, amountNote } from '../lib/amounts.js'
 import { targetGrowthOption } from '../lib/charts/targetGrowth.js'
-import { targetPieOption } from '../lib/charts/targetPie.js'
-import { capitalize, currencyLabel, formatAmount, formatDecimal } from '../lib/format.js'
-import { MODELS, modelColors } from '../lib/models.js'
-import { clearTarget, modelTarget, targetError, updateTarget } from '../lib/modelTarget.js'
-import { CONTEXT, NEGATIVE, assignAssetColors, chartInk } from '../lib/palette.js'
+import { currencyLabel, formatAmount, formatDecimal } from '../lib/format.js'
+import { MODELS } from '../lib/models.js'
+import { clearTarget, fromGoal, targetError, targetView, updateTarget } from '../lib/modelTarget.js'
+import { CONTEXT, NEGATIVE, chartInk, seriesColor } from '../lib/palette.js'
 import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
-import { BASES, OTHER, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, currentAmounts, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
+import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
+import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 
 const { t } = useI18n()
 const theme = useTheme()
@@ -408,7 +424,8 @@ const thisYear = new Date().getFullYear()
 const portfolio = useTable('portfolio')
 const inout = useTable('inout') // facultative : versement mensuel proposé
 
-const target = computed(() => modelTarget.value)
+// Cible du profil, avec l'année, le versement et le rendement de ton objectif (partagé avec Simulation)
+const target = computed(() => targetView.value)
 const basis = computed(() => target.value.basis)
 const shares = computed(() => target.value[basis.value] ?? {})
 const sum = computed(() => Math.round(targetSum(shares.value) * 100) / 100)
@@ -416,8 +433,11 @@ const balanced = computed(() => Math.abs(sum.value - 100) < 0.01)
 
 const basisOptions = computed(() => BASES.map((value) => ({ value, label: t(`targetPage.settings.bases.${value}`) })))
 
-// Aujourd'hui : montants par catégorie (brut ou net selon le menu de gauche)
-const current = computed(() => currentAmounts(portfolio.data.value, basis.value, amountMode.value))
+// Aujourd'hui : montants par catégorie (brut ou net selon le menu de gauche), sans le patrimoine d'usage (résidence,
+// voiture… : on ne les rééquilibre pas ; lib/usageWealth.js), comme l'écart à ta cible de Snapshot
+const invested = computed(() => withoutUsage(portfolio.data.value, usageSubtypes.value))
+const current = computed(() => currentAmounts(invested.value, basis.value, amountMode.value))
+const usageExcluded = computed(() => (splitUsage(portfolio.data.value, usageSubtypes.value, amountMode.value)?.subtypes ?? []))
 const keys = computed(() => {
   const held = Object.keys(current.value?.amounts ?? {}).filter((key) => current.value.amounts[key] > 0)
   const list = categories(basis.value, held)
@@ -425,20 +445,10 @@ const keys = computed(() => {
   return [...list, ...Object.keys(shares.value).filter((key) => !list.includes(key))]
 })
 
-const colors = computed(() => {
-  if (basis.value === 'classes') return { ...modelColors().classes, [OTHER]: CONTEXT }
-  const { colors: map } = assignAssetColors(keys.value)
-  return Object.fromEntries(keys.value.map((key) => [key, map.get(key)?.color ?? CONTEXT]))
-})
+// Couleurs et libellés des catégories : les mêmes que l'écart à ta cible de Snapshot (lib/target.js)
+const colors = computed(() => categoryColors(keys.value, basis.value))
 
-function labelOf(key) {
-  if (basis.value === 'classes') return key === OTHER ? t('targetPage.other') : t(`modelsPage.classes.${key}`)
-  return capitalize(current.value?.names[key] ?? key)
-}
-function shortOf(key) {
-  if (basis.value === 'classes') return key === OTHER ? t('targetPage.other') : t(`modelsPage.short.${key}`)
-  return labelOf(key)
-}
+const labelOf = (key) => categoryLabel(key, basis.value, current.value?.names)
 
 const todayShare = (key) => (current.value ? ((current.value.amounts[key] ?? 0) / current.value.total) * 100 : 0)
 
@@ -537,27 +547,18 @@ const withdrawalHint = computed(() => {
   return t('targetPage.settings.withdrawalHint', { first: formatAmount(amount), start, growth: formatDecimal(growth), last: formatAmount(last), year: target.value.year })
 })
 
-// 2. Camemberts et écarts
-const todaySlices = computed(() =>
-  keys.value.map((key) => ({ name: labelOf(key), short: shortOf(key), value: todayShare(key), amount: current.value?.amounts[key] ?? 0, color: colors.value[key] })),
+// 2. Anneaux et écarts : une part par catégorie, dans l'ordre des catégories (le même sur les deux anneaux)
+/** Parts d'un anneau : `amountOf(key)` montant de la catégorie, `total` base des parts ; les parts nulles sont ignorées. */
+function ringParts(amountOf, total) {
+  return keys.value
+    .map((key, slot) => ({ name: labelOf(key), value: amountOf(key), share: total > 0 ? amountOf(key) / total : 0, color: colors.value[key], slot }))
+    .filter((part) => part.value > 0)
+}
+const todayParts = computed(() => (current.value ? ringParts((key) => current.value.amounts[key] ?? 0, current.value.total) : []))
+// Cible : montant visé de chaque part (part visée × somme finale à l'année visée), comme la colonne « Montant cible »
+const targetParts = computed(() =>
+  finalAmounts.value ? ringParts((key) => finalAmounts.value.rows[key]?.wanted ?? 0, finalAmounts.value.finalTotal) : [],
 )
-const targetSlices = computed(() =>
-  // Montant de chaque part : part visée × montant visé à l'année visée (comme le camembert d'aujourd'hui)
-  keys.value.map((key) => ({
-    name: labelOf(key),
-    short: shortOf(key),
-    value: Number(shares.value[key] ?? 0),
-    amount: finalAmounts.value?.rows[key]?.wanted,
-    color: colors.value[key],
-  })),
-)
-const todayPie = computed(() => targetPieOption(todaySlices.value, t('targetPage.today')))
-const targetPie = computed(() => targetPieOption(targetSlices.value, t('targetPage.compare.target', { year: target.value.year })))
-const pieLabel = (slices) =>
-  slices
-    .filter((s) => s.value > 0)
-    .map((s) => t('modelsPage.sliceTitle', { label: s.name, value: formatDecimal(Math.round(s.value * 10) / 10) }))
-    .join(', ')
 
 // Somme finale à la date cible (aujourd'hui + versements, sans rendement) et montant visé par catégorie :
 // cible % × somme finale ; « À investir ou vendre » = montant visé − montant d'aujourd'hui (lib/target.js)
@@ -593,10 +594,7 @@ const gapRows = computed(() =>
     }),
 )
 
-const signedPoints = (value) => {
-  const text = t('targetPage.points', { points: formatDecimal(Math.abs(Math.round(value * 10) / 10)) })
-  return Math.abs(value) < 0.05 ? text : `${value > 0 ? '+' : '−'}${text}`
-}
+const signedPoints = formatPoints
 const signedAmount = (value) => (Math.abs(value) < 0.5 ? '–' : `${value > 0 ? '+' : '−'}${formatAmount(Math.abs(value))}`)
 
 // 3. Plan d'actions

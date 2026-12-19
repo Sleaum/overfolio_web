@@ -1,11 +1,13 @@
 <!--
   Page « Stratégie actions » (/charts/strategy) : tes actions regroupées de plusieurs façons :
   une carte du monde des pays en premier (colonne Area, components/charts/WorldMapCard.vue), puis les anneaux
-  (secteur, moat, localisation, note S&P, business, place de cotation, instruments).
+  (secteur, moat, localisation, note S&P, business, place de cotation). Plus d'anneau « Instruments » : Envelopes
+  montre les instruments de chaque enveloppe.
   Tables lues : portfolio (obligatoire) et stock (facultative : elle fournit les attributs absents de portfolio).
   Calculs dans lib/strategy.js ; le choix d'enveloppe (PEA et CTO, CTO seul…) filtre toutes les cartes à la fois.
   ETF : composition des indices connus (GET /api/funds/, lib/funds.js), ventilée par pays et par secteur ; le bouton
   « Mettre à jour les ETF », à côté du choix d'enveloppe, la relit chez iShares (POST /api/funds/refresh/).
+  Sous le choix d'enveloppe : chiffres clés (components/KeyFigures.vue, figures de buildStrategy).
 -->
 <template>
   <div>
@@ -51,7 +53,17 @@
         </p>
       </div>
 
-      <!-- Carte du monde en premier : pays de la colonne Area, même choix d'enveloppe que les anneaux -->
+      <!-- Chiffres clés de l'enveloppe choisie : actions, lignes, premier pays, premier secteur -->
+      <KeyFigures
+        class="mt-8"
+        :title="t('strategyPage.figures.title')"
+        :lead="t('strategyPage.figures.lead', { scope: model.scopeLabel || t('strategyPage.figures.allScopes') })"
+        :items="figures"
+        title-id="titre-chiffres-strategie"
+        testid="strategy-figures"
+      />
+
+      <!-- Carte du monde : pays de la colonne Area, même choix d'enveloppe que les anneaux -->
       <WorldMapCard v-if="showMap" class="mt-8" :map="model.map" />
       <ul class="grid grid-cols-1 gap-6 lg:grid-cols-2" :class="showMap ? 'mt-6' : 'mt-8'">
         <li v-for="chart in rings" :key="chart.key" class="min-w-0">
@@ -96,13 +108,15 @@ import AppSelect from '../components/ui/AppSelect.vue'
 import AppButton from '../components/ui/AppButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import { apiMessage, getFunds, refreshFunds } from '../lib/api.js'
-import { formatDateLong } from '../lib/format.js'
+import { formatAmount, formatDateLong, formatNumber, percent } from '../lib/format.js'
 import PageState from '../components/PageState.vue'
 import StrategyCard from '../components/charts/StrategyCard.vue'
 import WorldMapCard from '../components/charts/WorldMapCard.vue'
+import KeyFigures from '../components/KeyFigures.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import ConversionNote from '../components/ConversionNote.vue'
 import { buildStrategy } from '../lib/strategy.js'
+import { setKnownFunds } from '../lib/knownFunds.js'
 
 const { t } = useI18n()
 
@@ -130,6 +144,7 @@ async function loadFunds() {
   } catch {
     funds.value = []
   }
+  setKnownFunds(funds.value) // la même pour Envelopes (lib/knownFunds.js)
 }
 onMounted(loadFunds)
 
@@ -141,6 +156,7 @@ async function refreshEtf() {
   try {
     const body = await refreshFunds()
     funds.value = body.funds ?? funds.value
+    setKnownFunds(funds.value)
     if (body.error) fundsError.value = apiMessage(body.error, {}, body.error)
   } catch (err) {
     fundsError.value = err.message
@@ -153,6 +169,30 @@ const fundsAsOf = computed(() =>
   funds.value.map((fund) => fund.as_of).filter(Boolean).sort().at(-1) ?? '',
 )
 const { portfolio } = tables
+
+const figures = computed(() => {
+  const f = model.value?.figures
+  if (status.value !== 'ready' || !f) return []
+  const none = t('strategyPage.figures.none')
+  return [
+    { key: 'total', label: t('strategyPage.figures.total'), value: formatAmount(f.total), hint: model.value.scopeLabel || t('strategyPage.figures.allScopes') },
+    { key: 'lines', label: t('strategyPage.figures.lines'), value: formatNumber(f.lines), hint: t('strategyPage.figures.linesHint') },
+    {
+      key: 'country',
+      label: t('strategyPage.figures.country'),
+      value: f.country?.name ?? '–',
+      hint: f.country
+        ? t('strategyPage.figures.countryHint', { share: percent(f.country.share), unplaced: percent(f.unplacedShare ?? 0) })
+        : t('strategyPage.figures.noColumn', { column: 'Area' }),
+    },
+    {
+      key: 'sector',
+      label: t('strategyPage.figures.sector'),
+      value: f.sector?.name ?? '–',
+      hint: f.sector ? t('strategyPage.figures.sectorHint', { share: percent(f.sector.share) }) : none,
+    },
+  ]
+})
 
 const subtitle = computed(
   () => (status.value === 'ready' && model.value.subtitle) || t('strategyPage.defaultSubtitle'),

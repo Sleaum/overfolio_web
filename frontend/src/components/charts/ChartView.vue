@@ -2,6 +2,8 @@
   Page complète d'un graphique, pilotée par sa spécification (lib/charts/*.js) :
   titre, sous-titre avec la date des données, graphique (ou son tableau), explication et source des chiffres.
   Gère les quatre états : chargement, erreur, données inadaptées, aucune donnée.
+  Emplacement `intro` (GraphiquePage.vue) : un cadre propre à la page, entre le titre et le graphique, qui reçoit la table
+  du graphique (`data`) ; il prend toute la largeur avec la classe col-span-12 (Budget : components/BudgetSavings.vue).
 -->
 <template>
   <article>
@@ -11,6 +13,7 @@
     </header>
 
     <div class="mt-10 grid grid-cols-12 gap-y-10 lg:gap-x-8">
+      <slot name="intro" :data="data" />
       <section class="col-span-12" :aria-label="spec.title">
         <div class="rounded-xl border border-line bg-paper shadow-soft">
           <!-- Réglages du graphique et bascule graphique / tableau -->
@@ -85,13 +88,14 @@
                   :option="model.option"
                   :height="model.height"
                   :min-width="spec.minWidth || 0"
+                  :phone="spec.phone || null"
                   :label="model.summary"
                 />
                 <ul v-if="model.legend" class="divide-y divide-line" :aria-label="t('chartUi.amountsByPart')">
                   <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">
                     <span
                       class="h-3 w-3 shrink-0 rounded-[3px]"
-                      :style="{ backgroundColor: item.color }"
+                      :style="{ backgroundColor: seriesColor(item.color) }"
                       aria-hidden="true"
                     ></span>
                     <span class="min-w-0 flex-1 text-ink">{{ item.name }}</span>
@@ -101,6 +105,11 @@
                     </span>
                   </li>
                 </ul>
+              </div>
+              <!-- Liste sous le graphique (spec.build → bars), par exemple le capital restant dû de tes crédits -->
+              <div v-if="model.bars?.items.length && view !== 'table'" class="mt-6" data-testid="chart-bars">
+                <h3 class="text-sm font-semibold text-ink">{{ model.bars.title }}</h3>
+                <ShareBars class="mt-2.5 max-w-2xl" :items="model.bars.items" :color="model.bars.color" :label="model.bars.title" />
               </div>
               <p v-if="model.note" class="mt-4 text-sm text-ink-2">{{ model.note }}</p>
             </PageState>
@@ -142,8 +151,10 @@ import { usePageModel } from '../../composables/usePageModel.js'
 import PageState from '../PageState.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
+import ShareBars from './ShareBars.vue'
 import DataTableView from './DataTableView.vue'
 import TableSyncLabel from './TableSyncLabel.vue'
+import { seriesColor } from '../../lib/palette.js'
 
 const { t } = useI18n()
 

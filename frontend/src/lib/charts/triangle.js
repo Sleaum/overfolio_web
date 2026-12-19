@@ -1,4 +1,4 @@
-// Triangle rendement, sécurité, liquidité de la page Snapshot (SnapshotPage.vue, sous « Ton patrimoine »).
+// Triangle rendement, sécurité, liquidité de la page Models > Target (components/TriangleCard.vue, sous « Aujourd'hui et ta cible »).
 // Chaque famille de placements a une place fixe dans le triangle : un compromis entre les trois sommets, donné en
 // parts (rendement, sécurité, liquidité) qui font 1. Les lignes de portfolio sont rangées dans une famille d'après
 // Asset, Sub Asset, Account et Instrument. Le barycentre est la moyenne de ces places pondérée par les montants
@@ -153,11 +153,11 @@ export function buildTriangle(portfolio, mode = 'gross') {
 }
 
 /** Nom affiché d'une famille. */
-export const familyName = (key) => t(`snapshotPage.triangle.families.${key}`)
+export const familyName = (key) => t(`triangle.families.${key}`)
 
 /** Phrase du barycentre : « rendement 42 %, sécurité 33 %, liquidité 25 % ». */
 export function barycenterText({ r, s, l }) {
-  return t('snapshotPage.triangle.barycenterParts', { r: percent(r), s: percent(s), l: percent(l) })
+  return t('triangle.barycenterParts', { r: percent(r), s: percent(s), l: percent(l) })
 }
 
 // Largeur d'un caractère de 12 px, en unités du graphique (grille de 720 px pour 1,62 unité) : sert à estimer la
@@ -166,7 +166,7 @@ const CHAR = 6.5 / 444
 const OFFSET = { right: [1, 0], left: [-1, 0], top: [0, 1], bottom: [0, -1] }
 
 /** Côté du nom du barycentre : celui dont le texte reste le plus loin des points et des noms des familles. */
-export function barycenterSide(model, name = t('snapshotPage.triangle.barycenter')) {
+export function barycenterSide(model, name = t('triangle.barycenter')) {
   const [x, y] = toPoint(model.barycenter)
   const half = (name.length * CHAR) / 2
   const obstacles = []
@@ -192,9 +192,9 @@ export function barycenterSide(model, name = t('snapshotPage.triangle.barycenter
 
 export function triangleOption(model, ink = chartInk()) {
   const corners = [
-    { name: t('snapshotPage.triangle.return'), value: [0.5, HEIGHT], position: 'top' },
-    { name: t('snapshotPage.triangle.safety'), value: [0, 0], position: 'bottom' },
-    { name: t('snapshotPage.triangle.liquidity'), value: [1, 0], position: 'bottom' },
+    { name: t('triangle.return'), value: [0.5, HEIGHT], position: 'top' },
+    { name: t('triangle.safety'), value: [0, 0], position: 'bottom' },
+    { name: t('triangle.liquidity'), value: [1, 0], position: 'bottom' },
   ]
   const label = (point) => ({
     show: true,
@@ -217,17 +217,17 @@ export function triangleOption(model, ink = chartInk()) {
       formatter: (params) => {
         const data = params.data ?? {}
         if (data.kind === 'barycenter') {
-          return tooltipHtml(t('snapshotPage.triangle.barycenter'), [
-            { label: t('snapshotPage.triangle.return'), value: percent(model.barycenter.r) },
-            { label: t('snapshotPage.triangle.safety'), value: percent(model.barycenter.s) },
-            { label: t('snapshotPage.triangle.liquidity'), value: percent(model.barycenter.l) },
+          return tooltipHtml(t('triangle.barycenter'), [
+            { label: t('triangle.return'), value: percent(model.barycenter.r) },
+            { label: t('triangle.safety'), value: percent(model.barycenter.s) },
+            { label: t('triangle.liquidity'), value: percent(model.barycenter.l) },
           ])
         }
         if (data.kind !== 'family') return ''
         const point = data.point
-        if (!point.held) return tooltipHtml(familyName(point.key), [{ label: t('snapshotPage.triangle.notHeld'), value: '' }])
+        if (!point.held) return tooltipHtml(familyName(point.key), [{ label: t('triangle.notHeld'), value: '' }])
         return tooltipHtml(familyName(point.key), [
-          { color: point.color, label: point.types.join(', '), value: t('snapshotPage.triangle.share', { share: percent(point.share) }), strong: true },
+          { color: point.color, label: point.types.join(', '), value: t('triangle.share', { share: percent(point.share) }), strong: true },
         ])
       },
     }),
@@ -282,11 +282,39 @@ export function triangleOption(model, ink = chartInk()) {
               fontSize: 12,
               fontWeight: 600,
               color: ink.ink,
-              formatter: t('snapshotPage.triangle.barycenter'),
+              formatter: t('triangle.barycenter'),
             },
           },
         ],
       },
     ],
+  }
+}
+
+/**
+ * Le triangle sur téléphone (BaseChart.vue, `phone.option`) : ramené à la largeur de l'écran, il n'a plus la place
+ * d'écrire le nom de chaque famille ; seules celles que tu détiens gardent le leur (les autres se lisent au survol).
+ */
+export function trianglePhone(option) {
+  return {
+    ...option,
+    series: [].concat(option.series ?? []).map((serie) =>
+      serie?.type === 'scatter'
+        ? {
+            ...serie,
+            data: (serie.data ?? []).map((item) =>
+              item?.kind === 'family'
+                ? {
+                    ...item,
+                    // Nom sur deux lignes au besoin, pour ne pas sortir de l'écran
+                    label: { ...item.label, show: Boolean(item.point?.held), fontSize: 11, distance: 6, width: 92, overflow: 'break', lineHeight: 13 },
+                  }
+                : item?.label
+                  ? { ...item, label: { ...item.label, fontSize: Math.min(item.label.fontSize ?? 12, 12) } }
+                  : item,
+            ),
+          }
+        : serie,
+    ),
   }
 }

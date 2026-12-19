@@ -8,6 +8,8 @@ import { DataError, columnNames, findColumn, latestDate, noteDropped, requireCol
 import { capitalize, formatAmount, formatDateLong, formatMonthKey, percent } from '../format.js'
 import { BLUES, CONTEXT, blues } from '../palette.js'
 import { tint } from '../strategy.js'
+import { areaLabel, exposuresOf, fundMatcher } from '../funds.js'
+import { ensureFunds } from '../knownFunds.js'
 import { stackedOption } from './stackedBars.js'
 import { dataSubtitle } from './common.js'
 import { assetsLinesOption } from './flowAssets.js'
@@ -76,8 +78,11 @@ export function envelopeBreakdown(rows, cols, detailColumn, labelOf = null) {
     const value = toNumber(row[cols.value])
     if (!keep.has(key) || !value) continue
     const group = groups.get(key) ?? { name: envelopeLabel(row[cols.envelope]), total: 0, parts: new Map() }
+    // labelOf peut répartir une ligne sur plusieurs parts : [[nom, poids]] (un ETF selon la composition de son indice)
     const part = labelOf ? labelOf(row) : detailColumn ? toLabel(row[detailColumn]) : t('chart.total')
-    group.parts.set(part, (group.parts.get(part) ?? 0) + value)
+    for (const [name, weight] of Array.isArray(part) ? part : [[part, 1]]) {
+      group.parts.set(name, (group.parts.get(name) ?? 0) + value * weight)
+    }
     groups.set(key, group)
   }
   for (const group of groups.values()) {
@@ -180,6 +185,107 @@ export const envelopeInstruments = {
 
 /* ---------- 2. Évolution de chaque enveloppe ---------- */
 
+/**
+ * Montant de chaque enveloppe de placement à chaque fin de mois de `table` (history, mois prochain compris) :
+ * { months, shownMonths, series, values, totals }, ou { empty } s'il n'y en a pas. Évolution de chaque enveloppe et
+ * chiffres clés d'Envelopes (envelopeFigures).
+ */
+export function envelopeMonthly(table) {
+  const cols = columnsOf(table, { date: ['Date'] })
+  const rows = monthlyRows(rowsOf(table), cols.date)
+  const months = monthEnds(rows, cols.date)
+  if (!months.length) return { empty: t('charts.envelopes.noRecord') }
+
+  const lastRows = rows.filter((row) => row[cols.date] === months[months.length - 1].iso)
+  const keep = investedEnvelopes(lastRows.length ? lastRows : rows, cols.envelope, cols.asset)
+  if (!keep.size) return noEnvelope(table)
+
+  // Montant de chaque enveloppe à chaque date de relevé
+  const byDate = new Map()
+  const labels = new Map()
+  for (const row of rows) {
+    const key = lower(row[cols.envelope])
+    const value = toNumber(row[cols.value])
+    if (!keep.has(key) || !value) continue
+    const iso = row[cols.date]
+    if (!iso) continue
+    if (!labels.has(key)) labels.set(key, envelopeLabel(row[cols.envelope]))
+    const day = byDate.get(iso) ?? new Map()
+    day.set(key, (day.get(key) ?? 0) + value)
+    byDate.set(iso, day)
+  }
+  // Total négatif d'une enveloppe à une date (montants nets) : écarté et relevé
+  for (const day of byDate.values()) {
+    for (const [key, value] of day) {
+      if (value > 0) continue
+      if (value < 0) noteDropped(labels.get(key))
+      day.delete(key)
+    }
+  }
+
+  const last = byDate.get(months[months.length - 1].iso) ?? new Map()
+  const keys = [...labels.keys()].sort((a, b) => (last.get(b) ?? 0) - (last.get(a) ?? 0))
+  const shades = blues(keys.length)
+  const series = keys.map((key, s) => ({ label: labels.get(key), color: s < BLUES.length ? shades[s] : CONTEXT, slot: s, members: [key] }))
+  const shownMonths = months.filter((month) => keys.some((key) => (byDate.get(month.iso)?.get(key) ?? 0) > 0))
+  const values = series.map((serie) => shownMonths.map((month) => byDate.get(month.iso)?.get(serie.members[0]) ?? 0))
+  const totals = shownMonths.map((_, m) => values.reduce((sum, row) => sum + row[m], 0))
+  if (!shownMonths.length) return noEnvelope(table)
+  return { months, shownMonths, series, values, totals }
+}
+
+/* ---------- Chiffres clés de la page ---------- */
+
+/**
+ * Chiffres clés d'Envelopes (components/KeyFigures.vue), sur les mêmes montants que les graphiques (brut ou net) :
+ * `portfolio` et `history` déjà passés par amountTable. Renvoie null sans enveloppe de placement, sinon
+ * { total, share (du patrimoine), count, names, biggest: { name, total, share }, year: { change, pct, fromIso } | null } ;
+ * `year` : l'écart du total des enveloppes sur 12 mois, versements compris (dernier relevé, 12 mois avant).
+ */
+export function envelopeFigures(portfolio, history = null) {
+  if (!portfolio?.rows) return null
+  const cols = columnsOf(portfolio)
+  const groups = envelopeBreakdown(rowsOf(portfolio), cols, null)
+  if (!groups.length) return null
+  const total = groups.reduce((sum, group) => sum + group.total, 0)
+  const all = splitTotal(portfolio, cols)
+  let year = null
+  if (history?.rows) {
+    try {
+      const monthly = envelopeMonthly(history)
+      if (!monthly.empty) {
+        const { shownMonths, totals } = monthly
+        const last = shownMonths.length - 1
+        const target = shownMonths[last].iso.replace(/^(\d{4})/, (y) => String(Number(y) - 1))
+        const start = [...shownMonths.keys()].filter((m) => shownMonths[m].iso <= target).pop()
+        if (start !== undefined && totals[start] > 0) {
+          year = { change: totals[last] - totals[start], pct: totals[last] / totals[start] - 1, fromIso: shownMonths[start].iso }
+        }
+      }
+    } catch {
+      year = null // colonnes manquantes : le graphique d'évolution dit déjà ce qui ne va pas
+    }
+  }
+  return {
+    total,
+    share: all > 0 ? total / all : null,
+    count: groups.length,
+    names: groups.map((group) => group.name),
+    biggest: { name: groups[0].name, total: groups[0].total, share: groups[0].total / total },
+    year,
+  }
+}
+
+/** Total positif de `table` (tous les types), base de la part des enveloppes dans le patrimoine. */
+function splitTotal(table, cols) {
+  const byAsset = new Map()
+  for (const row of rowsOf(table)) {
+    const key = cols.asset ? lower(row[cols.asset]) : ''
+    byAsset.set(key, (byAsset.get(key) ?? 0) + toNumber(row[cols.value]))
+  }
+  return [...byAsset.values()].filter((value) => value > 0).reduce((sum, value) => sum + value, 0)
+}
+
 export const envelopeHistory = {
   slug: 'envelope-history',
   amounts: true, // suit le bouton Brut / Net (lib/amounts.js)
@@ -191,7 +297,6 @@ export const envelopeHistory = {
   },
   table: 'history',
   projection: true, // + le mois prochain, tiré de portfolio (wealth/projection.py)
-  minWidth: 720,
   get explain() {
     return tList('charts.envelopeHistory.explain')
   },
@@ -200,50 +305,12 @@ export const envelopeHistory = {
   },
 
   build(table) {
-    const cols = columnsOf(table, { date: ['Date'] })
-    const rows = monthlyRows(rowsOf(table), cols.date)
-    const months = monthEnds(rows, cols.date)
-    if (!months.length) return { empty: t('charts.envelopes.noRecord') }
-
-    const lastRows = rows.filter((row) => row[cols.date] === months[months.length - 1].iso)
-    const keep = investedEnvelopes(lastRows.length ? lastRows : rows, cols.envelope, cols.asset)
-    if (!keep.size) return noEnvelope(table)
-
-    // Montant de chaque enveloppe à chaque date de relevé
-    const byDate = new Map()
-    const labels = new Map()
-    for (const row of rows) {
-      const key = lower(row[cols.envelope])
-      const value = toNumber(row[cols.value])
-      if (!keep.has(key) || !value) continue
-      const iso = row[cols.date]
-      if (!iso) continue
-      if (!labels.has(key)) labels.set(key, envelopeLabel(row[cols.envelope]))
-      const day = byDate.get(iso) ?? new Map()
-      day.set(key, (day.get(key) ?? 0) + value)
-      byDate.set(iso, day)
-    }
-    // Total négatif d'une enveloppe à une date (montants nets) : écarté et relevé
-    for (const day of byDate.values()) {
-      for (const [key, value] of day) {
-        if (value > 0) continue
-        if (value < 0) noteDropped(labels.get(key))
-        day.delete(key)
-      }
-    }
-
-    const last = byDate.get(months[months.length - 1].iso) ?? new Map()
-    const keys = [...labels.keys()].sort((a, b) => (last.get(b) ?? 0) - (last.get(a) ?? 0))
-    const shades = blues(keys.length)
-    const series = keys.map((key, s) => ({ label: labels.get(key), color: s < BLUES.length ? shades[s] : CONTEXT, slot: s, members: [key] }))
-    const shownMonths = months.filter((month) => keys.some((key) => (byDate.get(month.iso)?.get(key) ?? 0) > 0))
-    const values = series.map((serie) => shownMonths.map((month) => byDate.get(month.iso)?.get(serie.members[0]) ?? 0))
-    const totals = shownMonths.map((_, m) => values.reduce((sum, row) => sum + row[m], 0))
-    if (!shownMonths.length) return noEnvelope(table)
-
+    const monthly = envelopeMonthly(table)
+    if (monthly.empty) return monthly
+    const { months, shownMonths, series, values, totals } = monthly
     const model = { months: shownMonths, series, values, totals }
     return {
-      subtitle: monthsSubtitle(shownMonths),
+      subtitle: monthsSubtitle(shownMonths, table),
       summary: t('charts.envelopes.historyA11y', {
         envelopes: t('charts.envelopes.count', { count: series.length }, series.length),
         months: t('charts.envelopes.months', { count: shownMonths.length }, shownMonths.length),
@@ -265,8 +332,38 @@ export const envelopeHistory = {
 
 /* ---------- 3 et 4. Répartition de chaque enveloppe (par sous-type, par zone) ---------- */
 
-// `key` : rubrique des textes dans i18n (title, summary, explain, a11y)
-function mixSpec({ slug, key, names }) {
+/**
+ * Zone d'une ligne de portfolio pour « Zones géographiques par enveloppe », comme Strategy : un ETF dont l'indice est
+ * connu (lib/funds.js : colonne Index, sinon son nom ou son ticker) est réparti selon la composition de l'indice, en
+ * poids qui font 1 ; sinon la colonne Area. Les pays reconnus prennent leur nom dans la langue active (areaLabel), pour
+ * que « usa » et « United States » se regroupent. Renvoie (row) => nom ou [[nom, poids]].
+ */
+export function areaOf(table, areaColumn, funds) {
+  const match = fundMatcher(funds)
+  const column = (names) => findColumn(table.columns, names)
+  const index = column(['Index'])
+  const instrument = column(['Instrument'])
+  const name = column(['Name'])
+  const ticker = column(['Ticker'])
+  const text = (row, col) => (col ? toLabel(row[col], '') : '')
+  return (row) => {
+    const fund = funds?.length
+      ? match({
+          index: text(row, index),
+          texts: [text(row, instrument), text(row, name)].filter(Boolean),
+          tickers: [text(row, ticker)].filter(Boolean),
+        })
+      : null
+    const list = exposuresOf(fund, 'area')
+    const sum = list ? list.reduce((total, [, weight]) => total + weight, 0) : 0
+    if (list && sum > 0) return list.map(([zone, weight]) => [areaLabel(zone), weight / sum])
+    return areaLabel(toLabel(row[areaColumn])) || toLabel(row[areaColumn])
+  }
+}
+
+// `key` : rubrique des textes dans i18n (title, summary, explain, a11y) ; `split` : (table, colonne) => labelOf(row) ;
+// `label` : nom affiché d'une part (par défaut comme une enveloppe : sigle court en majuscules)
+function mixSpec({ slug, key, names, split = null, label = envelopeLabel }) {
   return {
     slug,
     amounts: true, // suit le bouton Brut / Net (lib/amounts.js)
@@ -297,7 +394,7 @@ function mixSpec({ slug, key, names }) {
         )
       }
       const { rows, date } = currentRows(table)
-      const groups = envelopeBreakdown(rows, cols, detail)
+      const groups = envelopeBreakdown(rows, cols, detail, split ? split(table, detail) : null)
       if (!groups.length) return noEnvelope(table)
 
       // Une couleur par valeur de la dimension, de la plus grosse à la plus petite (au-delà de 8 : « Autres »)
@@ -307,7 +404,7 @@ function mixSpec({ slug, key, names }) {
       const shown = labels.slice(0, BLUES.length - 1)
       const folded = labels.slice(BLUES.length - 1)
       const shades = blues(shown.length)
-      const series = shown.map((name, s) => ({ label: envelopeLabel(name), color: shades[s], members: [name] }))
+      const series = shown.map((name, s) => ({ label: label(name), color: shades[s], members: [name] }))
       if (folded.length) series.push({ label: t('data.othersCount', { count: folded.length }), color: CONTEXT, members: folded })
       const values = groups.map((group) =>
         series.map((serie) => serie.members.reduce((sum, member) => sum + (group.parts.get(member) ?? 0), 0)),
@@ -350,6 +447,9 @@ export const envelopeAreas = mixSpec({
   slug: 'envelope-areas',
   key: 'charts.envelopeAreas',
   names: ['Area'],
+  // ETF répartis selon la composition de leur indice, comme Strategy (lus une fois : lib/knownFunds.js)
+  split: (table, column) => areaOf(table, column, ensureFunds()),
+  label: (name) => name, // déjà écrit par areaLabel (« Inde » reste « Inde »)
 })
 
 export const ENVELOPE_CHARTS = [envelopeInstruments, envelopeHistory, envelopeTypes, envelopeAreas]

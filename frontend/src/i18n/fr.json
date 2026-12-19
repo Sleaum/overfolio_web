@@ -40,7 +40,7 @@
     "unconvertedNote": "{count} ligne sans taux de la BCE pour son jour n’est pas comptée en {to} ; relance « Tout actualiser » sur la page GoogleSheet plus tard. | {count} lignes sans taux de la BCE pour leur jour ne sont pas comptées en {to} ; relance « Tout actualiser » sur la page GoogleSheet plus tard."
   },
   "projection": {
-    "note": "Relevé du {date} : tes positions actuelles (onglet portfolio, au {positions})."
+    "note": "Dernier point : tes positions actuelles (onglet portfolio, au {positions})."
   },
   "footer": {
     "tagline": "Ton Google Sheet, mis en graphiques : la répartition et l’évolution de ton patrimoine, des simulations et des portefeuilles modèles.",
@@ -91,7 +91,8 @@
     "ownerCharts": "Graphiques affichés",
     "ownerSimulation": "Graphiques de Simulation",
     "ownerModels": "Graphiques de Models",
-    "ownerResources": "Rubriques de Resources"
+    "ownerResources": "Rubriques de Resources",
+    "annualReview": "Bilan de l’année"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -189,7 +190,10 @@
     "history_copy_changed": "L’onglet portfolio a changé depuis l’aperçu : relis-le avant de copier.",
     "history_copy_running": "Copie déjà faite à l’instant : attends quelques secondes avant de recommencer.",
     "invalid_hidden_charts": "Liste de graphiques invalide.",
-    "invalid_snapshot_since": "Date de départ de Snapshot non valable."
+    "invalid_snapshot_since": "Date de départ de Snapshot non valable.",
+    "invalid_usage_subtypes": "Sous-types de patrimoine d’usage non valables.",
+    "invalid_goal": "Objectif non valable.",
+    "invalid_annual_notes": "Notes non valables."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -245,6 +249,7 @@
     "flow": {
       "skipped": "{count} mois très éloigné des autres relevés n’est pas affiché (une pause de plus de 6 mois coupe la série). | {count} mois très éloignés des autres relevés ne sont pas affichés (une pause de plus de 6 mois coupe la série).",
       "recordsUntil": "Relevés jusqu’au {date}.",
+      "positionsUntil": "Relevés jusqu’à tes positions du {date}.",
       "othersNote": "Les types d’actifs au-delà des 8 couleurs du site sont regroupés dans « {others} »."
     },
     "currency": {
@@ -281,25 +286,13 @@
     "assets": {
       "a11y": "Courbes de {count} types d’actifs entre {from} et {to}. Total au dernier mois : {total}.",
       "title": "Évolution par type d’actif",
-      "summary": "Le montant de chaque type d’actif, mois après mois.",
+      "summary": "Le montant de chaque type d’actif, mois après mois, chacun à sa propre échelle.",
       "source": "Table history, colonnes Date, Asset et Assets Master Currency (montants supérieurs à 0), dernier relevé de chaque mois.",
       "explain": [
-        "Chaque courbe suit un type d’actif, avec la même couleur que dans les autres graphiques. Elle monte quand tu verses ou quand le marché progresse, et baisse quand il recule ou que tu retires.",
-        "Passe la souris sur un mois : l’infobulle classe les types d’actifs du plus gros au plus petit. Cliquer sur un nom de la légende masque ou affiche sa courbe."
-      ]
-    },
-    "variation": {
-      "change": "Variation",
-      "gap": "Écart",
-      "a11y": "Variation mensuelle du patrimoine entre {from} et {to}. Dernier mois : {last}.",
-      "average": "Moyenne mensuelle : {value}.",
-      "title": "Variation mensuelle",
-      "summary": "De combien ton patrimoine monte ou baisse, en %, d’un mois à l’autre.",
-      "source": "Table history, colonnes Date et Assets Master Currency, additionnées par date ; dernier relevé de chaque mois.",
-      "explain": [
-        "Chaque barre compare le total de ton patrimoine (brut ou net, selon le bouton du menu) à la fin d’un mois avec celui du mois précédent. Les barres bleues au-dessus du zéro sont des hausses, les barres orange en dessous sont des baisses.",
-        "Cette variation mélange deux causes : ce que tu as versé ou retiré, et ce que le marché a fait. Pour les séparer, il faut l’onglet inout, qui n’est pas encore utilisé ici."
-      ]
+        "Un petit graphique par type d’actif, avec la même couleur que dans les autres graphiques, du plus gros au plus petit au dernier mois. Chacun a sa propre échelle : un petit type se lit aussi bien que l’immobilier. Compare les formes, pas les hauteurs, d’un graphique à l’autre.",
+        "La courbe monte quand tu verses ou quand le marché progresse, et baisse quand il recule ou que tu retires. Passe la souris sur un mois : l’infobulle donne le montant du type, sa part du total et le total."
+      ],
+      "shareOfTotal": "Part du total"
     },
     "inout": {
       "in": "Entrées",
@@ -334,9 +327,10 @@
       "source": "Table history, colonne Date et colonne de montants de la devise choisie dans le menu du compte (EUR par défaut, sinon Assets Master Currency), additionnées par date. Les lignes sans Asset ni Instrument sont des objectifs.",
       "explain": [
         "Chaque barre est le total de ton patrimoine en {currency} (brut ou net, selon le bouton du menu) à la date d’un relevé. La droite est la tendance moyenne de tous les relevés : elle montre le rythme de croissance passé.",
-        "Les losanges orange sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
+        "Les losanges sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
         "Les objectifs étirent l’axe du temps : le curseur du bas permet de zoomer sur les relevés."
-      ]
+      ],
+      "goalProfile": "Objectif : le tien, gardé sur ton compte (Target, Simulation) ; les lignes d’objectif de history ne servent plus qu’en secours."
     },
     "envelopes": {
       "none": "Aucune enveloppe de placement dans la table {table} : il faut une colonne Envelope (ou Account) et au moins une ligne d’actions, d’ETF ou de fonds.",
@@ -431,16 +425,18 @@
       "type": "Type",
       "missing": "Pas encore détenu le {date}, donc sans variation : {names}. | Pas encore détenus le {date}, donc sans variation : {names}.",
       "current": "Prix du {date} : tes positions actuelles (onglet portfolio).",
-      "estimated": "Prix du {date} estimé entre les prix connus du {before} et du {after} (relevés de history ou prix gardés à la synchronisation), au prorata des jours."
+      "estimated": "Prix du {date} estimé entre ceux du {before} et du {after}, au prorata des jours."
     },
     "debts": {
-      "title": "Tes dettes",
-      "summary": "Le montant de tes dettes, par type d’actif, mois après mois.",
-      "source": "Table history, colonnes Date, Asset et Liabilities Master Currency (pour les anciens relevés sans cette colonne : la colonne EUR quand elle est négative).",
-      "none": "Aucune dette dans la table history.",
+      "title": "Tes crédits",
+      "summary": "Le capital restant dû de chaque prêt, mois après mois, en brut comme en net.",
+      "source": "Table history, colonnes Date, Instrument (un prêt par ligne ; sans elle, le type d’actif) et Liabilities Master Currency (pour les anciens relevés sans cette colonne : la colonne EUR quand elle est négative). Le dernier mois vient de tes positions actuelles (onglet portfolio).",
+      "none": "Aucun crédit dans la table history.",
+      "a11y": "Capital restant dû de {count} prêts, mois par mois. Au {date} : {total}.",
+      "barsTitle": "Capital restant dû au {date} : {total}",
       "explain": [
-        "Chaque courbe suit les dettes d’un type d’actif : le prêt de la maison dans l’immobilier, le crédit de la voiture dans les biens qui se déprécient… Elle baisse à mesure que tu rembourses.",
-        "Ce graphique n’apparaît qu’en mode Brut : en mode Net, les dettes sont déjà retirées des autres graphiques."
+        "Un petit graphique par prêt, chacun à son échelle : le prêt de la maison, le crédit de la voiture… La courbe baisse à mesure que tu rembourses.",
+        "Sous les graphiques, le capital restant dû de chaque prêt au dernier mois, et sa part du total de tes crédits. Affiché en brut comme en net : en net, les crédits sont déjà retirés des autres graphiques, mais leur capital restant dû reste bon à suivre."
       ]
     },
     "returns": {
@@ -503,7 +499,7 @@
       "noScope": "Aucune ligne dans cette enveloppe."
     },
     "errors": {
-      "noAttribute": "Aucun attribut trouvé pour les anneaux (secteur, moat, localisation, note, business, place de cotation, instrument). Colonnes de portfolio : {portfolio}. Colonnes de stock : {stock}.",
+      "noAttribute": "Aucun attribut trouvé pour les anneaux (secteur, moat, localisation, note, business, place de cotation). Colonnes de portfolio : {portfolio}. Colonnes de stock : {stock}.",
       "noTable": "table absente"
     },
     "categories": "{count} catégorie | {count} catégories",
@@ -533,16 +529,6 @@
       "utilities": "Services aux collectivités",
       "realEstate": "Immobilier"
     }
-  },
-  "snapshot": {
-    "dims": {
-      "sub": "Sous-type",
-      "instrument": "Instrument",
-      "envelope": "Enveloppe",
-      "broker": "Courtier",
-      "area": "Zone"
-    },
-    "usedColumn": "{label} : {column}"
   },
   "home": {
     "title": "L’allocation avant la sélection",
@@ -693,7 +679,7 @@
       "Une barre par période choisie au-dessus du graphique, pour chaque sous-type de placement (colonne Sub Asset). Les ETF sont séparés par instrument : ETF msci world, ETF dbmfe…",
       "La variation d’un sous-type est celle de sa valeur à quantités constantes : tes quantités d’aujourd’hui, au prix actuel et au prix du jour de départ. Tes achats et tes ventes ne comptent donc pas.",
       "Sous chaque nom, ce que la variation t’a fait gagner ou perdre, une ligne par période, dans la couleur de sa barre (tes quantités d’aujourd’hui, au prix actuel moins au prix de départ). La dernière colonne, Total, additionne tous les sous-types : sa variation est celle de l’ensemble de tes placements cotés.",
-      "Le prix actuel vient de l’onglet portfolio. Le prix du jour de départ est celui qu’Overfolio a gardé ce jour-là en synchronisant ta feuille (les 62 derniers jours) ; sinon, il est estimé entre les deux prix connus qui l’encadrent (relevés de history, prix gardés), au prorata des jours ; si ces deux prix sont éloignés par rapport à la période, elle porte « (estimé) ». Les liquidités, l’immobilier et les biens sans cours de marché ne sont pas comptés.",
+      "Le prix actuel vient de l’onglet portfolio. Le prix du jour de départ est celui qu’Overfolio a gardé ce jour-là en synchronisant ta feuille (les 62 derniers jours) ; sinon, il est estimé entre les deux prix connus qui l’encadrent (relevés de history, prix gardés), au prorata des jours ; si ces deux prix sont éloignés par rapport à la période, elle porte « (estimé) ». Les liquidités, l’immobilier et les biens sans cours de marché ne sont pas comptés. C’est alors une moyenne sur l’intervalle, pas la vraie variation : Overfolio garde le prix de chaque placement à chaque synchronisation, et les périodes courtes deviennent exactes au fil des jours.",
       "Sur « 1 jour », la variation vient de Yahoo Finance, comme sur TradingView : le dernier cours comparé à la clôture de la séance d’avant, dans la devise de cotation (sans l’effet du change). Overfolio la relit en arrière-plan à chaque synchronisation de ta feuille (au plus une fois par quart d’heure ; les nouveaux cours apparaissent au chargement suivant de la page), pour chaque placement qui a un Ticker (format GOOGLEFINANCE, EPA:CW8, ou Yahoo, CW8.PA) ou une colonne Yahoo."
     ],
     "source": "Table history avec tes positions actuelles (onglet portfolio), colonnes Date, Sub Asset, Instrument, Quantity, Assets Master Currency (et Account, Broker si présentes).",
@@ -709,8 +695,7 @@
     "note": "Prix actuels : tes positions au {date} (onglet portfolio).",
     "missing": "Sans prix de départ sur {period}, donc pas compté : {names}. | Sans prix de départ sur {period}, donc pas comptés : {names}.",
     "estimatedName": "{period} (estimé)",
-    "estimatedNote": "{period} : pas de prix gardé ce jour-là, prix de départ estimé entre le {before} et le {after} (moyenne sur l’intervalle, pas la vraie variation).",
-    "dailyHint": "Overfolio garde le prix de chaque placement à chaque synchronisation de ta feuille : les périodes courtes deviennent exactes au fil des jours.",
+    "estimatedNote": "{period} (estimé) : départ entre les prix du {before} et du {after}.",
     "yahoo": "{period} : variation du jour Yahoo Finance au {time} (clôture de la séance d’avant → dernier cours, dans la devise de cotation, comme sur TradingView).",
     "yahooOthers": "Sans cours Yahoo Finance, donc prix gardé ou estimé : {names}. Ajoute leur Ticker (ou une colonne Yahoo) dans portfolio. | Sans cours Yahoo Finance, donc prix gardés ou estimés : {names}. Ajoute leur Ticker (ou une colonne Yahoo) dans portfolio."
   },
@@ -735,15 +720,47 @@
     "wholeYear": "Toute l’année",
     "wholePeriod": "Toute la période",
     "monthsNote": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute la période.",
-    "monthsNoteYear": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute l’année {year}."
+    "monthsNoteYear": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute l’année {year}.",
+    "singleCurrency": "Avec une seule devise, « Patrimoine par devise » n’est pas affiché : il répéterait « Patrimoine et tendance ». Coche une deuxième devise pour le voir en bas de la page."
+  },
+  "flowSummary": {
+    "title": "Chiffres clés de la période",
+    "lead": "En net, comme sur Performance : d’où tu pars, où tu arrives, ce que tu as versé et ce que tes placements ont rapporté.",
+    "valueAt": "Patrimoine net au {date}",
+    "startHint": "Début de la période",
+    "change": "{amount} sur la période",
+    "netFlows": "Versements nets",
+    "flowsHint": "Versements {in}, retraits et impôts {out}",
+    "flowsUnknown": "Inconnus sans l’onglet inout",
+    "gain": "Gain de tes placements",
+    "performance": "Performance {rate}, versements mis à part",
+    "noInout": "Sans l’onglet inout, tes versements ne peuvent pas être séparés du gain de tes placements."
   },
   "envelopesPage": {
     "lead": "Tes enveloppes de placement : ce que chacune contient, comment elles évoluent, et leur répartition entre ETF, actions et liquidités, puis par zone. Les comptes qui ne contiennent ni actions, ni ETF, ni fonds n’y figurent pas.",
-    "footer": "Pour le détail de tes actions par secteur, moat ou note, ouvre {strategy}."
+    "footer": "Pour le détail de tes actions par secteur, moat ou note, ouvre {strategy}.",
+    "figures": {
+      "title": "Chiffres clés",
+      "lead": "Tes enveloppes de placement (celles qui contiennent des actions, des ETF ou des fonds), brutes ou nettes selon le bouton, comme les graphiques.",
+      "total": "Dans tes enveloppes",
+      "totalHint": "{share} de ton patrimoine",
+      "count": "Enveloppes",
+      "biggest": "La plus grosse",
+      "biggestHint": "{share} · {amount}",
+      "year": "Sur 12 mois",
+      "yearHint": "{pct} depuis le {date}, versements compris",
+      "yearNone": "Pas encore 12 mois de relevés."
+    }
   },
   "volatilityPage": {
     "lead": "De combien le prix de chacun de tes placements a bougé. Une bulle par placement : à droite ce que tu détiens le plus, en bas ce qui a le plus baissé. Le prix est calculé en {currency}, change compris, sans tes achats ni tes ventes.",
-    "footer": "Les variations comparent tes prix actuels (onglet portfolio) à ceux du même jour il y a 1 mois, 3 mois, 1 an ou toute autre période choisie en haut de la page. La table history n’ayant qu’un relevé par mois, ces prix-là sont estimés entre les deux relevés qui encadrent la date : plus tu fais de relevés, plus ils sont précis."
+    "footer": "Les variations comparent tes prix actuels (onglet portfolio) à ceux du même jour il y a 1 mois, 3 mois, 1 an ou toute autre période choisie en haut de la page. La table history n’ayant qu’un relevé par mois, ces prix-là sont estimés entre les deux relevés qui encadrent la date : plus tu fais de relevés, plus ils sont précis.",
+    "figures": {
+      "title": "Chiffres clés",
+      "lead": "La variation du prix de tes placements cotés, pondérée par leur montant, sur chaque période choisie : tes achats, ventes et versements ne comptent pas.",
+      "period": "Sur {period}",
+      "hint": "{count} placements · meilleur : {best} {bestPct} · moins bon : {worst} {worstPct}"
+    }
   },
   "notFound": {
     "text": "L’adresse que tu as ouverte n’existe pas, ou plus. Tu peux repartir de l’accueil.",
@@ -755,6 +772,17 @@
     "notSyncedYet": "Elle n’a pas encore été synchronisée depuis Google Sheets.",
     "tableMissing": "La table {table} n’est pas encore dans la base"
   },
+  "monthAlerts": {
+    "title": "Alertes du mois",
+    "checks": "Vérifié : cible à {points} points, liquidités sur {months} mois, lignes de plus de {line}, synchronisation de moins de {days} jours, cellules illisibles.",
+    "none": "Rien à signaler ce mois-ci.",
+    "gap": "Écart à ta cible de plus de {points} points : {items}.",
+    "seeGap": "Voir l’écart",
+    "cash": "Tes liquidités couvrent {months} mois de dépenses, moins de {limit} : ton épargne de précaution est courte.",
+    "line": "Ligne de plus de {limit} de ton patrimoine financier : {lines}. Une seule ligne pèse lourd si elle chute.",
+    "sync": "Ton onglet portfolio n’a pas été synchronisé depuis {days} jours : les chiffres de la page datent.",
+    "invalid": "Cellules illisibles, comptées comme vides : {tables}."
+  },
   "snapshotPage": {
     "loading": "Chargement de ton patrimoine…",
     "yourWealth": "Ton patrimoine",
@@ -763,67 +791,66 @@
       "gross": "Tes actifs d’aujourd’hui (brut) comparés à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent.",
       "net": "Ton patrimoine net d’aujourd’hui comparé à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent."
     },
-    "amountsByType": "Montants par type d’actif",
-    "detailTitle": "Détail par type d’actif",
-    "detailLead": "Pour chaque type : ce qu’il contient, du plus gros au plus petit. Les parts sont celles du type, pas du patrimoine entier.",
-    "ofWealth": "{share} du patrimoine",
-    "dimOf": "{dim} : {type}",
-    "noDetail": "Aucune colonne de détail (sous-type, instrument, enveloppe…) dans la table portfolio.",
-    "noData": "Sans données : {types}.",
-    "columnsRead": "Colonnes lues pour le détail : {columns}.",
-    "noColumnFor": "Pas de colonne pour : {dims}.",
     "footer": "Les variations comparent ton patrimoine d’aujourd’hui (positions de la table portfolio, brut ou net selon le bouton du menu de Charts) à un point de départ, en pourcentage et en montant. Pour l’année et le mois : le dernier relevé de la table history d’avant le 1er janvier ou le 1er du mois. Pour la date que tu choisis : le dernier relevé de history de ce jour-là ou d’avant (la case dit lequel). Ces variations incluent tes versements et retraits. La variation sur 24 h compare au total de portfolio que le site enregistre à chaque synchronisation, celui du jour précédent. Sous elle, la part due aux prix des placements cotés (tes quantités d’aujourd’hui, au prix d’aujourd’hui et à celui gardé la veille, change compris : la même mesure que Variation par sous-type) et le reste : liquidités, immobilier, biens qui se déprécient, dettes, achats, ventes, versements et retraits. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
     "defaultSubtitle": "Ton patrimoine aujourd’hui, type d’actif par type d’actif.",
-    "donutA11y": "Anneau de {count} types d’actifs pour {total} au total. Le plus gros : {biggest}, {share}.",
     "since": "Depuis le {date}",
     "notEnough": "Pas assez de relevés dans history",
     "loadingShort": "Chargement…",
     "noHistory": "Historique indisponible",
     "thisYear": "Cette année",
     "thisMonth": "Ce mois-ci",
-    "last24h": "24 h",
+    "sinceYesterday": "Depuis hier",
+    "sinceLastSync": "Depuis ta dernière mise à jour",
     "noPreviousDay": "Disponible après la synchronisation de demain",
     "dayPrices": "Prix des placements cotés",
     "dayRest": "Liquidités, immobilier, achats et ventes",
     "sinceDate": "Depuis une date",
     "pickDate": "Choisis une date de départ",
     "dateTooLate": "Choisis une date avant le {date}",
-    "yourDebts": "Tes dettes",
-    "debtsTotal": "{amount} au total, par instrument.",
-    "typeDebts": "Après {amount} de dettes ; le détail montre ses actifs.",
-    "triangle": {
-      "title": "Rendement, sécurité, liquidité",
-      "lead": "Chaque famille de placements est placée selon le compromis qu’elle fait entre les trois : plus un point est proche d’un sommet, plus il privilégie ce critère. Les points pleins sont ce que tu détiens (plus le point est gros, plus il pèse), les cercles en pointillés ce que tu n’as pas. Le losange est ton barycentre : la moyenne des places, pondérée par les montants.",
-      "return": "Rendement",
-      "safety": "Sécurité",
-      "liquidity": "Liquidité",
-      "barycenter": "Ton barycentre",
-      "barycenterLine": "Ton patrimoine penche vers : {parts}.",
-      "barycenterParts": "rendement {r}, sécurité {s}, liquidité {l}",
-      "share": "{share} de ton patrimoine",
-      "notHeld": "Tu n’en détiens pas",
-      "excluded": "Hors du triangle, parce qu’ils perdent de la valeur : {types}.",
-      "unknown": "Types d’actifs non placés (famille inconnue) : {types}.",
-      "a11y": "Triangle rendement, sécurité, liquidité : {count} familles de placements détenues. Ton barycentre : {parts}.",
-      "families": {
-        "cash": "Livrets et liquidités",
-        "bondShort": "Obligations court terme",
-        "bondLong": "Obligations long terme",
-        "gold": "Or et métaux précieux",
-        "commodity": "Matières premières",
-        "alternative": "Gestion alternative",
-        "equity": "Actions et ETF",
-        "equityLocked": "Actions en épargne retraite",
-        "realEstate": "Immobilier en direct",
-        "scpi": "SCPI et pierre-papier",
-        "collectible": "Objets de collection",
-        "privateEquity": "Private equity",
-        "crypto": "Cryptomonnaies"
+    "bridge": {
+      "title": "D’où vient la variation du mois",
+      "lead": "En net, comme sur Performance : tes versements, retraits et impôts (onglet inout) sont mis à part ; le reste est le gain de tes placements.",
+      "leadGross": "« Ce mois-ci », plus haut, est en brut : il peut différer.",
+      "valueAt": "Patrimoine net au {date}",
+      "in": "Versements",
+      "out": "Retraits et impôts",
+      "gain": "Gain de tes placements",
+      "gainHint": "Prix, intérêts, dividendes, loyers : tout ce qui n’est pas une ligne de inout",
+      "change": "Variation du mois",
+      "noInout": "Sans l’onglet inout, tes versements ne peuvent pas être séparés du gain de tes placements.",
+      "a11y": "Variation du mois, étape par étape"
+    },
+    "target": {
+      "title": "Écart à ta cible",
+      "lead": "Ta répartition d’aujourd’hui {by}, en montants {mode}, comparée à la cible réglée dans Target. Écart : part visée moins part d’aujourd’hui.",
+      "by": {
+        "types": "par type d’actif",
+        "classes": "par classe des modèles"
       },
-      "noteGross": "Places indicatives, pas un conseil en investissement. Montants bruts : les actifs de l’onglet portfolio, sans les dettes.",
-      "noteNet": "Places indicatives, pas un conseil en investissement. Montants nets : les actifs de l’onglet portfolio moins leurs dettes (un prêt immobilier réduit le poids de l’immobilier).",
-      "dropped": "Écartées en net, parce que leurs dettes dépassent leurs actifs : {families}."
-    }
+      "modes": {
+        "gross": "bruts",
+        "net": "nets"
+      },
+      "toMove": "Pour rejoindre ta cible aujourd’hui, il faudrait déplacer {amount} ({share} de ton patrimoine financier).",
+      "reached": "Ta répartition est sur ta cible, à {points} point près.",
+      "shares": "{today} % aujourd’hui · {target} % visé",
+      "a11y": "Écart à ta cible, par catégorie",
+      "hint": "Montant : ce qu’il faudrait renforcer (+) ou alléger (−) aujourd’hui pour avoir pile ta cible. Pour y arriver d’ici {year} avec tes versements, sans rien vendre si possible, ouvre",
+      "none": "Tu n’as pas encore de cible. Règle ta répartition visée pour voir ici l’écart avec ta répartition d’aujourd’hui :",
+      "incomplete": "Ta cible fait {sum} % au lieu de 100 %. Termine-la pour voir ici l’écart :"
+    },
+    "table": {
+      "type": "Type d’actif",
+      "sub": "Sous-type",
+      "position": "Position",
+      "share": "Part du total",
+      "typeTotal": "Total du type"
+    },
+    "creditsLine": "Capital restant dû sur tes crédits : {amount}. Le détail par prêt est dans"
+  },
+  "assetRing": {
+    "amountsByType": "Montants par type d’actif",
+    "a11y": "{caption} : {total} en {count} parts. La plus grosse : {biggest}, {share}."
   },
   "strategyPage": {
     "loading": "Chargement de tes actions…",
@@ -841,6 +868,20 @@
       "asOf": "Composition des ETF au {date} (iShares).",
       "none": "Composition des ETF pas encore chargée.",
       "help": "Un ETF qui suit un indice connu (MSCI World, S&P 500, ACWI, MSCI Emerging Markets, MSCI Europe, CAC 40) est réparti par pays et par secteur selon la composition de cet indice."
+    },
+    "figures": {
+      "title": "Chiffres clés",
+      "lead": "Tes actions, ETF et fonds dans « {scope} » : combien, combien de lignes, où et dans quels secteurs.",
+      "allScopes": "Toutes les enveloppes",
+      "total": "Tes actions",
+      "lines": "Lignes",
+      "linesHint": "Instruments différents",
+      "country": "Premier pays",
+      "countryHint": "{share} des actions · hors carte : {unplaced}",
+      "noColumn": "Pas de colonne {column} dans ta feuille.",
+      "sector": "Premier secteur",
+      "sectorHint": "{share} des actions",
+      "none": "Pas de secteur dans ta feuille."
     }
   },
   "sheetPage": {
@@ -1052,7 +1093,9 @@
       "noDebt": "Aucune dette dans la table portfolio.",
       "goalFromHistory": "Lu dans history (ligne sans type d’actif). {unit}",
       "real": "Compté en {currency} d’aujourd’hui.",
-      "nominal": "Compté en {currency} courants."
+      "nominal": "Compté en {currency} courants.",
+      "goalFromProfile": "Ton objectif, gardé sur ton compte. {unit}",
+      "contributionProfile": "Le versement de ton objectif, gardé sur ton compte."
     }
   },
   "simulationLayout": {
@@ -1127,6 +1170,11 @@
     "proxyHelp": "Approchée : faute de série propre sur toute la période, la série la plus proche la remplace (par exemple, les actions internationales suivent les actions américaines).",
     "excluded": "{share} de la répartition n’a pas de série historique (cryptos, autres placements) : le reste est ramené à 100 %."
   },
+  "goal": {
+    "save": "Garder comme ton objectif",
+    "saved": "Gardé sur ton compte : proposé sur toutes les pages de Simulation.",
+    "saveHint": "Montant, date et versement mensuel, proposés ensuite sur toutes les pages de Simulation et tous tes appareils."
+  },
   "projectionInputs": {
     "legend": "Départ, versement et objectif",
     "start": "Départ",
@@ -1143,7 +1191,9 @@
       "contribution": "Moyenne de tes 12 derniers mois (entrées - sorties - impôts de l’onglet inout).",
       "contributionManual": "Pas d’onglet inout lisible : règle ton versement.",
       "goal": "Ton prochain objectif de l’onglet history.",
-      "goalManual": "Pas d’objectif dans l’onglet history : le double du départ dans 15 ans, à régler."
+      "goalManual": "Pas d’objectif dans l’onglet history : le double du départ dans 15 ans, à régler.",
+      "goalProfile": "Ton objectif, gardé sur ton compte.",
+      "contributionProfile": "Le versement de ton objectif, gardé sur ton compte."
     }
   },
   "backtestPage": {
@@ -1674,6 +1724,12 @@
       "gross": "Brut : tes actifs, sans les dettes. S’applique à Flow, Snapshot, Envelopes et Models.",
       "net": "Net : tes actifs moins tes dettes. S’applique à Flow, Snapshot, Envelopes et Models."
     },
+    "fixed": {
+      "net": "Toujours en net sur cette page : tes actifs moins tes dettes. Le bouton Brut / Net ne la change pas.",
+      "stocks": "Cette page ne compte que tes actions : le bouton Brut / Net ne la change pas.",
+      "prices": "Cette page compare des prix : le bouton Brut / Net ne la change pas.",
+      "flows": "Le budget est fait de flux : le bouton Brut / Net ne le change pas."
+    },
     "note": {
       "gross": "Montants bruts : tes actifs, sans les dettes.",
       "net": "Montants nets : chaque dette est retirée de son type d’actif, de son enveloppe…",
@@ -1695,7 +1751,9 @@
       "orange": "Orange",
       "pink": "Rose",
       "purple": "Violet",
-      "cyan": "Cyan"
+      "cyan": "Cyan",
+      "brown": "Brun",
+      "slate": "Ardoise"
     }
   },
   "strategyMap": {
@@ -2031,8 +2089,6 @@
     "lead": "Choisis la répartition que tu vises pour une année donnée, compare-la à ton patrimoine d'aujourd'hui, et vois année par année où placer tes versements pour l'atteindre.",
     "today": "Aujourd'hui",
     "other": "Autres (crypto, objets…)",
-    "share": "Part",
-    "amount": "Montant",
     "points": "{points} pts",
     "total": "Total : {sum} %",
     "missing": "il manque {points} %",
@@ -2083,7 +2139,9 @@
       "withdrawalGrowth": "Hausse %",
       "withdrawalEmpty": "Un montant retiré chaque année, qui augmente de {growth} % par an (par exemple pour suivre l'inflation). Vide : aucun retrait.",
       "withdrawalAfter": "Les retraits commencent en {start}, après {year} : ils ne changent pas le montant visé.",
-      "withdrawalHint": "{first} retirés en {start}, puis +{growth} % chaque année : {last} en {year}."
+      "withdrawalHint": "{first} retirés en {start}, puis +{growth} % chaque année : {last} en {year}.",
+      "goalShared": "Année, versement mensuel et rendement : ceux de ton objectif, gardé sur ton compte et partagé avec Simulation (Monte Carlo, Scenarios…). Les changer ici change ton objectif.",
+      "goalNew": "Année, versement mensuel et rendement sont gardés dans ton objectif, sur ton compte : Simulation (Monte Carlo, Scenarios…) les reprendra."
     },
     "compare": {
       "title": "Aujourd'hui et ta cible",
@@ -2215,6 +2273,149 @@
       "La période commence au dernier relevé avant le premier mois choisi : 2026 part du relevé de fin décembre 2025. Sur moins d’un an, la performance n’est pas ramenée à un an."
     ],
     "footer": "Les chiffres viennent des onglets history et inout de ta feuille. Pour les mettre à jour, utilise le bouton Tout actualiser de la page {sheet}."
+  },
+  "annualReview": {
+    "lead": "Ton année en un coup d’œil : ton patrimoine d’une fin d’année à l’autre, d’où vient la variation, et ce que tes placements ont rapporté face à un ETF. En net, comme Performance.",
+    "loading": "Chargement de ton bilan…",
+    "notEnough": "Il faut au moins deux relevés dans l’onglet history pour faire le bilan d’une année.",
+    "year": "Année",
+    "range": "Du {from} au {to}.",
+    "inProgress": "Année en cours : l’arrivée est ta dernière position connue.",
+    "noStart": "Pas de relevé avant le 1er janvier {year} : le bilan de cette année n’a pas de point de départ. Choisis une autre année.",
+    "noInout": "Sans l’onglet inout, versements, retraits et impôts ne sont pas séparés du gain de tes placements.",
+    "figures": {
+      "title": "L’année {year} en chiffres",
+      "lead": "En net : tes actifs moins tes dettes.",
+      "end": "Patrimoine net au {date}",
+      "endHint": "Au {date} : {amount}",
+      "change": "Variation de l’année",
+      "changeHint": "{pct} sur l’année, versements compris",
+      "flows": "Versements nets",
+      "flowsHint": "Versements {inflows} · retraits {outflows} · impôts {taxes}",
+      "gain": "Gain de tes placements",
+      "gainHint": "Prix, intérêts, dividendes, loyers : ce qui n’est pas un versement"
+    },
+    "wealth": {
+      "title": "Ton patrimoine d’une fin d’année à l’autre",
+      "lead": "Au relevé de départ et à celui d’arrivée de l’année.",
+      "change": "Écart",
+      "net": "Patrimoine net",
+      "netHint": "Actifs moins dettes",
+      "gross": "Actifs (brut)",
+      "grossHint": "Sans déduire les dettes",
+      "financial": "Patrimoine financier",
+      "financialHint": "Net, sans le patrimoine d’usage (résidence, voiture…)"
+    },
+    "bridge": {
+      "title": "D’où vient la variation de l’année",
+      "lead": "En net : tes versements, retraits et impôts (onglet inout) sont mis à part ; le reste est le gain de tes placements.",
+      "a11y": "Détail de la variation de l’année",
+      "valueAt": "Patrimoine net au {date}",
+      "in": "Versements",
+      "out": "Retraits",
+      "tax": "Impôts",
+      "gain": "Gain de tes placements",
+      "gainHint": "Prix, intérêts, dividendes, loyers : tout ce qui n’est pas une ligne de inout",
+      "change": "Variation de l’année"
+    },
+    "returns": {
+      "title": "Ta performance en {year}",
+      "lead": "Les mêmes calculs que Performance, sur l’année.",
+      "twr": "Performance (TWR)",
+      "twrHint": "Versements mis à part : la performance de tes placements",
+      "irr": "Rendement annuel (IRR)",
+      "irrHint": "Selon le moment de tes versements",
+      "drawdown": "Perte maximale",
+      "drawdownHint": "Du {from} au {to}",
+      "noDrawdown": "Aucune baisse sur l’année",
+      "benchmark": "Face à {name}",
+      "benchmarkHint": "Même période, dividendes réinvestis ; toi : {twr}",
+      "benchmarkNone": "Cours pas encore disponibles.",
+      "more": "Le détail mois par mois et d’autres ETF :"
+    },
+    "goal": {
+      "title": "Ton objectif",
+      "lead": "La simulation de Monte Carlo ({runs} trajectoires) avec les réglages de sa page : la même chance que là-bas.",
+      "chance": "Chance d’atteindre ton objectif",
+      "chanceHint": "{amount} au {date}",
+      "goal": "Objectif",
+      "median": "Patrimoine médian au {date}",
+      "medianHint": "Une trajectoire sur deux fait mieux",
+      "monthly": "Versement mensuel supposé",
+      "monthlyHint": "Celui des réglages de Monte Carlo",
+      "fromProfile": "Ton objectif est gardé sur ton profil ; les hypothèses se règlent dans",
+      "proposed": "Pas encore d’objectif à toi : un objectif est proposé. Règle le tien dans"
+    },
+    "notes": {
+      "title": "Tes décisions pour {year}",
+      "lead": "Ce que tu retiens de l’année et ce que tu feras l’an prochain : versements, rééquilibrage, enveloppes… Gardé sur ton profil, une note par année.",
+      "placeholder": "Par exemple : verser 300 € de plus par mois sur le PEA, alléger l’immobilier, ouvrir un PER.",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré sur ton profil."
+    },
+    "pdf": {
+      "button": "Télécharger le bilan en PDF",
+      "running": "Préparation du PDF…",
+      "file": "Overfolio bilan {year}"
+    }
+  },
+  "annualIncome": {
+    "title": "Revenus de tes placements en {year}",
+    "lead": "Dividendes, loyers et intérêts reçus dans l’année, d’après l’onglet income de ta feuille. Ce ne sont pas des gains en plus : restés sur tes comptes, ils sont déjà dans la variation de ton patrimoine.",
+    "total": "Revenus de l’année",
+    "totalHintPrevious": "{change} par rapport à {year} ({amount})",
+    "totalHintCount": "{count} revenu noté | {count} revenus notés",
+    "monthly": "Par mois en moyenne",
+    "monthlyHint": "Sur {count} mois | Sur {count} mois",
+    "topKind": "Premier type de revenus",
+    "topKindHint": "{pct} du total",
+    "yield": "Rendement en revenus",
+    "yieldHint": "Revenus de l’année face à ton patrimoine financier du {date}",
+    "yieldHintGross": "Revenus de l’année face à ton patrimoine brut du {date}",
+    "months": "Mois par mois",
+    "chartLabel": "Revenus de tes placements en {year}, mois par mois",
+    "monthTotal": "Total du mois",
+    "byKind": {
+      "title": "Par type",
+      "kind": "Type",
+      "share": "Part"
+    },
+    "bySource": {
+      "title": "Par source",
+      "others": "Autres sources ({count})"
+    },
+    "kinds": {
+      "dividends": "Dividendes",
+      "rents": "Loyers",
+      "interest": "Intérêts et coupons",
+      "other": "Autres revenus"
+    },
+    "none": "Ajoute un onglet « income » à ta feuille (une ligne par revenu reçu : date, type, montant) et coche-le parmi les onglets à synchroniser, pour voir ici tes dividendes, loyers et intérêts de l’année. Comment faire :",
+    "noneThisYear": "Aucun revenu noté en {year} dans l’onglet income.",
+    "hint": "Le type vient de la colonne Type : un mot comme dividende, loyer, intérêt ou coupon (en français ou en anglais), sinon « Autres revenus ». Les montants sont ceux que tu as notés, bruts ou nets d’impôt."
+  },
+  "annualFees": {
+    "title": "Frais de tes placements en {year}",
+    "lead": "Ce que tes fonds, ETF et contrats t’ont coûté dans l’année, estimé avec la colonne Fees de ta feuille (frais annuels en % par an). Ces frais sont déjà retirés de la valeur de tes placements : ils ne s’ajoutent pas à la variation.",
+    "total": "Frais de l’année",
+    "totalHint": "Estimés sur {count} ligne | Estimés sur {count} lignes",
+    "monthly": "Par mois en moyenne",
+    "monthlyHint": "Sur la période du bilan",
+    "rate": "Taux moyen pondéré",
+    "rateHint": "Sur {amount} placés en moyenne dans ces lignes",
+    "top": "Poste le plus lourd",
+    "topHint": "{amount} · {rate} par an",
+    "lines": {
+      "title": "Frais ligne par ligne",
+      "line": "Ligne",
+      "rate": "Frais annuels",
+      "average": "Montant moyen",
+      "fees": "Frais de l’année",
+      "others": "Autres lignes ({count})"
+    },
+    "none": "Ajoute une colonne Fees à tes lignes de portfolio (ou de stock) : les frais annuels de chaque fonds, en % par an (0,2 pour 0,2 %), pour estimer ici ce que tes placements t’ont coûté dans l’année. Comment faire :",
+    "noneThisYear": "Aucune ligne de {year} n’a de frais annuels dans la colonne Fees (actions en direct, livrets et immobilier n’en ont pas) : rien à estimer.",
+    "hint": "Estimation : chaque relevé de history × les frais annuels de sa ligne (colonne Fees de history, sinon de portfolio pour le même instrument, puis de stock), au prorata du temps jusqu’au relevé suivant. Frais d’achat, de courtage et impôts non compris."
   },
   "privacy": {
     "label": "Masquer les montants",
@@ -2356,8 +2557,10 @@
       "portfolio": "Ce que tu possèdes aujourd’hui : une ligne par placement, compte ou bien, avec sa valeur actuelle. C’est la photo du jour de ton patrimoine.",
       "history": "Tes relevés passés : chaque mois, une copie des lignes de portfolio, datée du mois. C’est ce qui trace les courbes dans le temps.",
       "inout": "L’argent que tu ajoutes à ton patrimoine ou que tu en retires, mois par mois. Sans lui, Performance compte tes versements comme des gains.",
-      "budget": "Ton budget du mois en flux : d’où vient l’argent (Source) et où il va (Destination).",
-      "stock": "Des informations sur tes actions, rattachées à portfolio par Instrument ou Ticker, pour les anneaux de Strategy."
+      "budget": "Ton budget du mois en flux : d’où vient l’argent (Source) et où il va (Destination). Appelle « Savings » ou « Épargne » la destination de ce que tu mets de côté : la page Budget en tire ton taux d’épargne et tes mois de dépenses couverts.",
+      "stock": "Des informations sur tes actions, rattachées à portfolio par Instrument ou Ticker, pour les anneaux de Strategy.",
+      "envelopes": "Une ligne par enveloppe (PEA, assurance vie, livrets…), pour suivre dans Envelopes ce que tu as versé face au plafond et la date où l’avantage fiscal est acquis (5 ans pour un PEA, 8 ans pour une assurance vie). Pense à le cocher dans Connection, parmi les onglets à synchroniser.",
+      "income": "Une ligne par revenu reçu (dividende, loyer, intérêts, coupon…), pour voir dans Annual review les revenus de tes placements de l’année : mois par mois, par type et par source. Pense à le cocher dans Connection, parmi les onglets à synchroniser."
     },
     "columns": {
       "date": "Date du relevé (14/11/2026 ou 2026-11-14). Dans portfolio, le jour où tu as noté les valeurs ; dans history, un jour du mois (le 1er, par exemple).",
@@ -2380,7 +2583,22 @@
       "moat": "Avantage concurrentiel durable : Wide, Narrow, None.",
       "rating": "Note de crédit S&P : AA+, BBB…",
       "business": "Type d’activité ou modèle économique.",
-      "exchange": "Place de cotation : NASDAQ, Euronext Paris…"
+      "exchange": "Place de cotation : NASDAQ, Euronext Paris…",
+      "invested": "Montant investi dans la ligne : ce que tu as payé (prix de revient, frais d’achat compris). Facultative : donne les plus-values latentes de Snapshot et Envelopes. Acceptée aussi sous les noms Investi, Cost, Prix de revient.",
+      "rate": "Taux annuel du prêt, en % (1,6 pour 1,6 %), sur la ligne du prêt. Facultative, comme Payment et End Date : elles donnent le détail de tes crédits dans Flow. Accepté aussi : Taux.",
+      "payment": "Mensualité du prêt (capital et intérêts), sur sa ligne. Facultative. Acceptée aussi : Mensualité.",
+      "end": "Date de la dernière mensualité du prêt, sur sa ligne. Facultative. Acceptée aussi : Date de fin.",
+      "envelopeName": "Nom de l’enveloppe, le même que dans la colonne Envelope de portfolio (PEA, Assurance vie, Livret A…). Le type se lit dans ce nom.",
+      "opened": "Date d’ouverture de l’enveloppe : elle donne sa date clé (5 ans pour un PEA, 8 ans pour une assurance vie). Acceptée aussi : Date d’ouverture.",
+      "contributions": "Total versé depuis l’ouverture (hors intérêts et plus-values), comparé au plafond. Acceptée aussi : Versements.",
+      "ceiling": "Plafond de versements, si tu veux en donner un autre que celui que le site connaît. Facultative. Acceptée aussi : Plafond.",
+      "kind": "Type de l’enveloppe (PEA, Assurance vie, Livret A, LDDS, LEP, PER…) si son nom ne le dit pas. Facultative.",
+      "incomeDate": "Date à laquelle tu as reçu le revenu : elle le range dans son mois et son année.",
+      "incomeType": "Dividende, loyer, intérêts, coupon… : un mot reconnu suffit (en français ou en anglais), sinon le revenu compte dans « Autres revenus ». Acceptée aussi : Nature.",
+      "incomeSource": "Ce qui a versé le revenu (action, ETF, SCPI, logement loué, livret…), pour le classement par source. Facultative. Acceptée aussi : Placement.",
+      "incomeEnvelope": "Enveloppe où le revenu est arrivé, si tu veux la noter. Facultative.",
+      "amount": "Montant reçu, brut ou net d’impôt, comme tu préfères (garde la même règle d’une ligne à l’autre). Acceptée aussi : Montant.",
+      "fees": "Frais annuels de la ligne, en % par an (0,2 pour 0,2 % ; une cellule au format pourcentage est aussi comprise) : frais courants d’un ETF ou d’un fonds, frais de gestion d’un contrat. Ils donnent les frais de l’année d’Annual review. Facultative. Acceptées aussi : Frais, TER."
     }
   },
   "monthlyCopy": {
@@ -2826,9 +3044,120 @@
     "sectionCount": "{hidden} rubrique masquée sur {total} | {hidden} rubriques masquées sur {total}",
     "items": {
       "backtestCurves": "Courbes du backtest (valeur et baisse)",
-      "targetPies": "Camemberts aujourd’hui et cible",
+      "targetPies": "Anneaux aujourd’hui et cible",
       "targetGrowth": "Patrimoine année par année",
       "classicPies": "Camemberts des portefeuilles"
     }
+  },
+  "budgetSavings": {
+    "title": "Ton épargne du mois",
+    "lead": "D’après ton onglet budget : ce que tu mets de côté chaque mois, et combien de mois de dépenses tes liquidités couvriraient.",
+    "rate": "Taux d’épargne",
+    "rateHint": "{savings} épargnés sur {income} de revenus",
+    "noSavings": "Aucune destination nommée Savings ou Épargne dans budget : nomme-la ainsi pour voir ton taux d’épargne.",
+    "expenses": "Dépenses du mois",
+    "expensesHint": "Revenus moins épargne",
+    "expensesNoSavings": "Tous tes revenus du mois : aucune épargne repérée",
+    "covered": "Épargne de précaution",
+    "months": "{n} mois",
+    "coveredHint": "{amount} de liquidités (livrets, comptes, fonds euros…) divisés par tes dépenses du mois",
+    "noPortfolio": "Onglet portfolio indisponible : tes liquidités ne sont pas connues.",
+    "noExpenses": "Pas de dépenses positives dans budget.",
+    "loading": "Chargement…"
+  },
+  "triangle": {
+    "title": "Rendement, sécurité, liquidité",
+    "lead": "Chaque famille de placements est placée selon le compromis qu’elle fait entre les trois : plus un point est proche d’un sommet, plus il privilégie ce critère. Les points pleins sont ce que tu détiens (plus le point est gros, plus il pèse), les cercles en pointillés ce que tu n’as pas. Le losange est ton barycentre : la moyenne des places, pondérée par les montants.",
+    "return": "Rendement",
+    "safety": "Sécurité",
+    "liquidity": "Liquidité",
+    "barycenter": "Ton barycentre",
+    "barycenterLine": "Ton patrimoine penche vers : {parts}.",
+    "barycenterParts": "rendement {r}, sécurité {s}, liquidité {l}",
+    "share": "{share} de ton patrimoine",
+    "notHeld": "Tu n’en détiens pas",
+    "excluded": "Hors du triangle, parce qu’ils perdent de la valeur : {types}.",
+    "unknown": "Types d’actifs non placés (famille inconnue) : {types}.",
+    "a11y": "Triangle rendement, sécurité, liquidité : {count} familles de placements détenues. Ton barycentre : {parts}.",
+    "families": {
+      "cash": "Livrets et liquidités",
+      "bondShort": "Obligations court terme",
+      "bondLong": "Obligations long terme",
+      "gold": "Or et métaux précieux",
+      "commodity": "Matières premières",
+      "alternative": "Gestion alternative",
+      "equity": "Actions et ETF",
+      "equityLocked": "Actions en épargne retraite",
+      "realEstate": "Immobilier en direct",
+      "scpi": "SCPI et pierre-papier",
+      "collectible": "Objets de collection",
+      "privateEquity": "Private equity",
+      "crypto": "Cryptomonnaies"
+    },
+    "noteGross": "Places indicatives, pas un conseil en investissement. Montants bruts : les actifs de l’onglet portfolio, sans les dettes.",
+    "noteNet": "Places indicatives, pas un conseil en investissement. Montants nets : les actifs de l’onglet portfolio moins leurs dettes (un prêt immobilier réduit le poids de l’immobilier).",
+    "dropped": "Écartées en net, parce que leurs dettes dépassent leurs actifs : {families}."
+  },
+  "usageWealth": {
+    "financial": "Patrimoine financier",
+    "financialHint": "Tes placements et tes liquidités : ce qui travaille pour toi.",
+    "usage": "Patrimoine d’usage",
+    "usageOf": "Sous-types {subtypes} : des biens que tu utilises plutôt que des placements.",
+    "none": "Aucun sous-type d’usage trouvé dans portfolio.",
+    "choose": "Choisir les sous-types d’usage",
+    "chooseLead": "Coche les sous-types de ta résidence, de ta voiture… Ils restent dans ton patrimoine, mais sont mis à part ici, et laissés hors de l’écart à ta cible et de Target. Ton choix est gardé sur ton compte.",
+    "excluded": "Hors patrimoine d’usage ({subtypes}) : on ne rééquilibre pas sa résidence. Réglable sur Snapshot."
+  },
+  "unrealized": {
+    "title": "Plus-values latentes",
+    "lead": "Ce que vaut chaque ligne face à ce que tu y as investi (colonne Invested de portfolio : prix de revient, frais d’achat compris). Sur tes actifs, sans les dettes ; rien n’est encore vendu.",
+    "none": "Ajoute une colonne « Invested » à ton onglet portfolio (le montant investi dans chaque ligne) pour voir tes plus-values latentes. Comment faire :",
+    "total": "Plus-values latentes : {gain} ({pct}) sur {invested} investis.",
+    "coverage": "Sur {share} de tes actifs : ceux dont la feuille donne le montant investi.",
+    "byEnvelope": "Par enveloppe",
+    "byLine": "Par ligne",
+    "line": "Ligne",
+    "invested": "Investi",
+    "value": "Valeur",
+    "gain": "Plus-value",
+    "pct": "En %",
+    "noEnvelope": "Sans enveloppe",
+    "snapshotLine": "Plus-values latentes : {gain} ({pct}) sur {invested} investis. Le détail par enveloppe et par ligne est dans"
+  },
+  "credits": {
+    "title": "Détail de tes crédits",
+    "lead": "Prêt par prêt, au {date} (onglet portfolio). Taux, mensualité et date de fin viennent des colonnes Rate, Payment et End Date de la ligne du prêt.",
+    "columns": {
+      "loan": "Prêt",
+      "balance": "Capital restant dû",
+      "rate": "Taux",
+      "payment": "Mensualité",
+      "end": "Fin",
+      "interest": "Intérêts restants"
+    },
+    "monthsLeft": "{count} mois restant | {count} mois restants",
+    "hint": "≈ : calculé par le site, pour un prêt amortissable à mensualité constante : la mensualité d’après le taux et la date de fin, la fin d’après le taux et la mensualité, les intérêts restants mois par mois. Assurance et frais ne sont pas comptés.",
+    "none": "Ajoute les colonnes Rate (taux), Payment (mensualité) et End Date (date de fin) sur la ligne de chaque prêt de ton onglet portfolio pour voir ce qu’il te reste à payer en intérêts. Comment faire :"
+  },
+  "envelopeAccounts": {
+    "title": "Plafonds et dates clés",
+    "lead": "Tes enveloppes une à une, d’après l’onglet envelopes de ta feuille : depuis quand elles sont ouvertes, ce que tu y as versé face à leur plafond, et la date où leur avantage fiscal est acquis.",
+    "loading": "Chargement de tes enveloppes…",
+    "none": "Ajoute un onglet « envelopes » à ta feuille (une ligne par enveloppe : nom, date d’ouverture, versements cumulés) et coche-le parmi les onglets à synchroniser, pour suivre tes plafonds et tes dates clés. Comment faire :",
+    "opened": "Ouverte le {date} · {count} an | Ouverte le {date} · {count} ans",
+    "openedRecent": "Ouverte le {date} · moins d’un an",
+    "noDate": "Date d’ouverture non renseignée",
+    "paidIn": "{amount} versés sur {ceiling}",
+    "room": "Encore {amount}",
+    "paidInNoCeiling": "{amount} versés, sans plafond de versements",
+    "noContributions": "Versements non renseignés",
+    "keyUpcoming": "{years} ans le {date}",
+    "keyReached": "{years} ans atteints le {date}",
+    "noKeyDate": "Pas de date clé à l’ouverture",
+    "keyMeaning": {
+      "pea": "Gains exonérés d’impôt sur le revenu (prélèvements sociaux dus)",
+      "lifeInsurance": "Abattement annuel sur les gains retirés"
+    },
+    "hint": "Règles françaises connues du site (2026) : PEA 150 000 € de versements, PEA-PME 225 000 € avec le PEA, Livret A 22 950 €, LDDS 12 000 €, LEP 10 000 € (hors intérêts) ; PEA à 5 ans, assurance vie à 8 ans. Une colonne Ceiling (plafond) de l’onglet passe avant. Des informations, pas un conseil : vérifie auprès de ton établissement."
   }
 }

@@ -20,7 +20,9 @@ export const LEGACY_PAGES = {
   '/volatilite': '/charts/volatility',
   '/modeles': '/models',
   '/modeles/target': '/models/target',
-  '/models/diversifier': '/models/target', // menu Diversifier retiré : sa frontière est sur la page Target
+  '/models/diversifier': '/simulation/parametric', // menu Diversifier retiré : sa frontière est sur la page Parametric
+  // Variation mensuelle retirée de Flow : la performance par mois, versements mis à part, est sur Performance
+  '/charts/monthly-change': '/charts/performance',
   '/simulation/backtest': '/simulation/backtesting',
   '/simulation/stress': '/simulation/stress-testing',
   '/simulation/parametrique': '/simulation/parametric',
@@ -39,7 +41,7 @@ export const LEGACY_CHART_SLUGS = {
   'evolution-par-actif': 'assets-over-time',
   'patrimoine-devises': 'wealth-by-currency',
   'dettes-par-actif': 'debts-by-asset',
-  'variation-mensuelle': 'monthly-change',
+  'variation-mensuelle': 'monthly-change', // graphique retiré de Flow : /charts/monthly-change mène à Performance
   'entrees-sorties': 'inflows-outflows',
   'patrimoine-tendance': 'wealth-trend',
   'performance-sous-types': 'sub-asset-performance',
