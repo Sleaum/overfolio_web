@@ -53,29 +53,69 @@ describe('choix par paire « type d’actif › sous-type »', () => {
 })
 
 describe('tableau type d’actif puis sous-type', () => {
-  it('les dettes et la plus-value suivent leur bien ; types et sous-types du plus gros au plus petit', () => {
+  it('chaque sous-type garde sa ligne ; les dettes et la plus-value suivent leur bien et le disent', () => {
     const t = usageTable(portfolio, ['property', 'vehicule'], 'net')
     expect(t.assets.map((a) => a.asset)).toEqual(['real estate', 'public equity', 'fiat', 'depreciating'])
     const realEstate = t.assets[0]
     expect(realEstate).toMatchObject({ amount: 140000, side: 'usage' })
-    expect(realEstate.subs).toHaveLength(1)
-    expect(realEstate.subs[0]).toMatchObject({ sub: 'property', amount: 140000, count: 1, examples: ['House'] })
-    expect(realEstate.subs[0].linked).toEqual({ count: 2, envelope: 'Maison', names: ['Plus-value', 'Mortgage'] })
+    expect(realEstate.subs.map((s) => [s.sub, s.amount, s.side, s.count])).toEqual([
+      ['property', 250000, 'usage', 1],
+      ['euro', -110000, 'usage', 2],
+    ])
+    expect(realEstate.subs[0].follows).toBeNull()
+    expect(realEstate.subs[1].follows).toEqual({ sub: 'property', asset: 'real estate', envelope: 'Maison', part: false })
+    expect(realEstate.subs[1].examples).toEqual(['Plus-value', 'Mortgage'])
     const equity = t.assets[1]
     expect(equity.subs.map((s) => [s.sub, s.amount, s.count])).toEqual([['etf', 50000, 2], ['stock', 9000, 1]])
     expect(equity.subs[0].examples).toEqual(['ETF World', 'ETF S&P'])
-    expect(t).toMatchObject({ financial: 72000, usage: 152000, total: 224000, counts: { financial: 4, usage: 2 } })
+    expect(t).toMatchObject({ financial: 72000, usage: 152000, total: 224000, counts: { financial: 4, usage: 4 } })
   })
 
-  it('un bien repassé en financier : ses dettes réapparaissent sous leur sous-type ; type mixte', () => {
+  it('un bien repassé en financier : ses dettes aussi ; type mixte', () => {
     const t = usageTable(portfolio, ['vehicule'], 'net')
     const realEstate = t.assets.find((a) => a.asset === 'real estate')
+    expect(realEstate.side).toBe('financial')
     expect(realEstate.subs.map((s) => [s.sub, s.amount, s.side])).toEqual([
       ['property', 250000, 'financial'],
       ['euro', -110000, 'financial'],
     ])
     const mixed = usageTable(portfolio, ['fiat › euro'], 'net').assets.find((a) => a.asset === 'fiat')
     expect(mixed.side).toBe('mixed')
+  })
+
+  it('un sous-type qui suit un autre du même compte reste visible, et le mettre en financier l’en détache', () => {
+    // Des liquidités en euros et en dollars dans le même CTO : seuls les euros sont choisis en usage
+    const cto = {
+      columns: COLS,
+      rows: [row('fiat', 'euro', 'CTO', 'Cash EUR', 500), row('fiat', 'dollar', 'CTO', 'Cash USD', 1000), row('fiat', 'cad', 'CTO', 'Cash CAD', 20)],
+    }
+    const before = usageTable(cto, ['fiat › euro'], 'net').assets[0]
+    expect(before.subs.map((s) => [s.sub, s.side])).toEqual([['dollar', 'usage'], ['euro', 'usage'], ['cad', 'usage']])
+    const dollar = before.subs[0]
+    expect(dollar.follows).toMatchObject({ sub: 'euro', envelope: 'CTO' })
+    // Dollar choisi en financier : gardé avec la marque « ! », il ne suit plus les euros et reste une ligne à part
+    const names = setUsagePairs(['fiat › euro'], usagePairsOf(cto), [{ asset: 'fiat', sub: 'dollar', follows: true }], false)
+    expect(names).toEqual(['fiat › euro', '!fiat › dollar'])
+    const after = usageTable(cto, names, 'net').assets[0]
+    expect(after.subs.map((s) => [s.sub, s.side])).toEqual([['dollar', 'financial'], ['euro', 'usage'], ['cad', 'usage']])
+    expect(after.side).toBe('mixed')
+    // Remis en usage : la marque s'en va
+    expect(setUsagePairs(names, usagePairsOf(cto), [{ asset: 'fiat', sub: 'dollar' }], true)).toEqual(['fiat › euro', 'fiat › dollar'])
+    // Tout le type d'actif en financier : plus rien ne suit
+    const allOff = setUsagePairs(names, usagePairsOf(cto), before.subs.map((s) => ({ asset: s.asset, sub: s.sub, follows: false })), false)
+    expect(usageTable(cto, allOff, 'net').assets[0].side).toBe('financial')
+  })
+
+  it('une partie seulement des lignes suit un bien : sous-type mixte, montants justes', () => {
+    const split = {
+      columns: COLS,
+      rows: [row('fiat', 'euro', 'Maison', 'Travaux', 3000), row('fiat', 'euro', 'Livret A', 'Livret A', 7000), row('fiat', 'dollar', 'Maison', 'Compte USD', 100)],
+    }
+    const t = usageTable(split, ['fiat › dollar'], 'net')
+    const euro = t.assets[0].subs.find((s) => s.sub === 'euro')
+    expect(euro).toMatchObject({ side: 'mixed', amount: 10000, usageAmount: 3000, warn: false })
+    expect(euro.follows).toMatchObject({ sub: 'dollar', part: true })
+    expect(t).toMatchObject({ usage: 3100, financial: 7000 })
   })
 
   it('remarque quand un choix va contre l’habitude ; en brut, la maison compte entière', () => {

@@ -5,8 +5,9 @@
 // Reconnus par leur sous-type (colonne Sub Asset de portfolio, majuscules et accents ignorés). La liste est gardée sur
 // le profil (usage_subtypes, PUT /api/profile/) : retrouvée sur tous tes appareils. Pas encore choisie (null) : la
 // liste par défaut, DEFAULT_USAGE. Une entrée est soit un sous-type seul (« Residence » : sous tout type d'actif), soit
-// une paire « type d'actif › sous-type » (usagePair : « real estate › euro » ne touche pas « fiat › euro ») ; le
-// tableau de Snapshot (lib/usageTable.js) n'écrit que des paires (setUsagePairs). Suivent aussi le bien (usageTest) : les lignes de même type d'actif dans la même
+// une paire « type d'actif › sous-type » (usagePair : « real estate › euro » ne touche pas « fiat › euro »), soit une
+// paire précédée de « ! » (« !fiat › dollar ») : choisie en financier, elle ne suit plus un bien d'usage (règles 2 et 3
+// de usageOwner). Le tableau de Snapshot (lib/usageTable.js) n'écrit que des paires (setUsagePairs). Suivent aussi le bien (usageTest) : les lignes de même type d'actif dans la même
 // enveloppe (son prêt, son apport, sa plus-value, rangés sous un autre sous-type), et dans un ancien relevé sans
 // Sub Asset, la même ligne (instrument et enveloppe) qu'un bien d'usage des relevés suivants. Fonctions pures testées dans
 // tests/usageWealth.test.js.
@@ -52,8 +53,15 @@ export const usageSetting = createProfileSetting({
 /** Sous-types d'usage choisis (réactif). */
 export const usageSubtypes = usageSetting.value
 
-/** Ensemble des noms d'usage, prêts à comparer (minuscules sans accents). */
-const usageSet = (names) => new Set((names ?? []).map(plain))
+/** Marque d'une paire choisie en financier : elle ne suit plus un bien d'usage. */
+const FINANCIAL = '!'
+
+/** Ensemble des noms d'usage, prêts à comparer (minuscules sans accents) ; sans les paires choisies en financier. */
+const usageSet = (names) => new Set((names ?? []).filter((name) => !String(name).startsWith(FINANCIAL)).map(plain))
+
+/** Clés des paires choisies en financier (« !type › sous-type »). */
+const financialSet = (names) =>
+  new Set((names ?? []).filter((name) => String(name).startsWith(FINANCIAL)).map((name) => plain(String(name).slice(FINANCIAL.length))))
 
 /** Séparateur d'une paire « type d'actif › sous-type » dans la liste du profil. */
 export const PAIR = ' › '
@@ -71,8 +79,9 @@ const isPairName = (name) => String(name).includes(PAIR)
 const checkedPair = (set, asset, sub) => set.has(plain(sub)) || set.has(pairKey(asset, sub))
 
 /**
- * Bien d'usage que suit chaque ligne de `table` (portfolio, ou des lignes de history) : (ligne) -> { asset, sub, key }
- * (type d'actif et sous-type du bien, tels qu'écrits ; `key` : sa clé de paire), ou null pour une ligne financière.
+ * Bien d'usage que suit chaque ligne de `table` (portfolio, ou des lignes de history) : (ligne) -> { asset, sub, key,
+ * envelope } (type d'actif, sous-type et enveloppe du bien, tels qu'écrits ; `key` : sa clé de paire), ou null pour
+ * une ligne financière.
  * Une ligne est du patrimoine d'usage si :
  *   1. son sous-type est coché, seul ou dans sa paire « type d'actif › sous-type » : elle est son propre bien ;
  *   2. elle a le même type d'actif (Asset), dans la même enveloppe (colonne Envelope, ou Account dans la feuille),
@@ -83,18 +92,21 @@ const checkedPair = (set, asset, sub) => set.has(plain(sub)) || set.has(pairKey(
  *      de history, d'avant la colonne Sub Asset, est reconnu d'après les relevés suivants et les positions actuelles.
  * Les biens d'usage des règles 2 et 3 se lisent dans `reference` (la table elle-même par défaut ; tout history pour
  * Annual review). Une enveloppe ou un type d'actif vide ne relie rien. Aucun sous-type coché : rien n'est d'usage.
+ * Une paire choisie en financier (« !type › sous-type ») ne suit aucun bien : un choix explicite passe avant les règles
+ * 2 et 3.
  */
 export function usageOwner(table, names, reference = table) {
   const set = usageSet(names)
+  const blocked = financialSet(names)
   if (!set.size || !table) return () => null
   const sub = findColumn(table.columns ?? [], ['Sub Asset'])
   const envelope = findColumn(table.columns ?? [], ['Envelope'])
   const asset = findColumn(table.columns ?? [], ['Asset'])
   const instrument = findColumn(table.columns ?? [], ['Instrument'])
-  const own = (row, subCol, assetCol) => {
+  const own = (row, subCol, assetCol, envelopeCol) => {
     const a = assetCol ? toLabel(row[assetCol], '') : ''
     const b = subCol ? toLabel(row[subCol], '') : ''
-    return { asset: a, sub: b, key: pairKey(a, b) }
+    return { asset: a, sub: b, key: pairKey(a, b), envelope: envelopeCol ? toLabel(row[envelopeCol], '') : '' }
   }
 
   // Biens d'usage de la référence : leurs places (enveloppe | type d'actif) et leurs lignes (instrument | enveloppe)
@@ -107,7 +119,7 @@ export function usageOwner(table, names, reference = table) {
   const lines = new Map()
   if (refSub) {
     for (const row of rowsOf(reference)) {
-      const good = own(row, refSub, refAsset)
+      const good = own(row, refSub, refAsset, refEnvelope)
       if (!good.sub || !checkedPair(set, good.asset, good.sub)) continue
       const env = refEnvelope ? plain(row[refEnvelope]) : ''
       const type = plain(good.asset)
@@ -117,8 +129,9 @@ export function usageOwner(table, names, reference = table) {
     }
   }
   return (row) => {
-    const self = own(row, sub, asset)
+    const self = own(row, sub, asset, envelope)
     if (sub && self.sub && checkedPair(set, self.asset, self.sub)) return self
+    if (blocked.has(self.key)) return null
     const env = envelope ? plain(row[envelope]) : ''
     const type = plain(self.asset)
     if (env && type && places.has(`${env}|${type}`)) return places.get(`${env}|${type}`)
@@ -211,10 +224,12 @@ export function usagePairsOf(portfolio) {
 export const isUsagePair = (names, asset, sub) => checkedPair(usageSet(names), asset, sub)
 
 /**
- * Nouvelle liste après avoir mis les paires `pairs` ([{ asset, sub }]) en usage (`on`) ou en financier.
+ * Nouvelle liste après avoir mis les paires `pairs` ([{ asset, sub, follows }]) en usage (`on`) ou en financier.
  * Un sous-type seul de l'ancienne liste qui se trouve dans la feuille est d'abord remplacé par ses paires (`sheetPairs` :
  * usagePairsOf), pour qu'un choix sous un type d'actif ne change pas le même sous-type sous un autre. Un sous-type
  * seul absent de la feuille reste (la liste par défaut : une future ligne Residence comptera en usage).
+ * Une paire mise en financier alors qu'elle suit un bien d'usage (`follows` : règles 2 et 3 de usageOwner) est gardée
+ * avec la marque « ! », pour ne plus le suivre ; mise en usage, elle perd cette marque.
  */
 export function setUsagePairs(names, sheetPairs, pairs, on) {
   const list = names ?? []
@@ -226,8 +241,10 @@ export function setUsagePairs(names, sheetPairs, pairs, on) {
   for (const pair of sheetPairs) if (set.has(plain(pair.sub))) add(usagePair(pair.asset, pair.sub))
   for (const pair of pairs) {
     const name = usagePair(pair.asset, pair.sub)
+    out.delete(plain(name))
+    out.delete(plain(FINANCIAL + name))
     if (on) add(name)
-    else out.delete(plain(name))
+    else if (pair.follows) add(FINANCIAL + name)
   }
   return [...out.values()]
 }
