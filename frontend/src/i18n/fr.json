@@ -2500,7 +2500,8 @@
       "history": "Tes relevés passés : chaque mois, une copie des lignes de portfolio, datée du mois. C’est ce qui trace les courbes dans le temps.",
       "inout": "L’argent que tu ajoutes à ton patrimoine ou que tu en retires, mois par mois. Sans lui, Performance compte tes versements comme des gains.",
       "budget": "Ton budget du mois en flux : d’où vient l’argent (Source) et où il va (Destination). Appelle « Savings » ou « Épargne » la destination de ce que tu mets de côté : la page Budget en tire ton taux d’épargne et tes mois de dépenses couverts.",
-      "stock": "Des informations sur tes actions, rattachées à portfolio par Instrument ou Ticker, pour les anneaux de Strategy."
+      "stock": "Des informations sur tes actions, rattachées à portfolio par Instrument ou Ticker, pour les anneaux de Strategy.",
+      "envelopes": "Une ligne par enveloppe (PEA, assurance vie, livrets…), pour suivre dans Envelopes ce que tu as versé face au plafond et la date où l’avantage fiscal est acquis (5 ans pour un PEA, 8 ans pour une assurance vie). Pense à le cocher dans Connection, parmi les onglets à synchroniser."
     },
     "columns": {
       "date": "Date du relevé (14/11/2026 ou 2026-11-14). Dans portfolio, le jour où tu as noté les valeurs ; dans history, un jour du mois (le 1er, par exemple).",
@@ -2527,7 +2528,12 @@
       "invested": "Montant investi dans la ligne : ce que tu as payé (prix de revient, frais d’achat compris). Facultative : donne les plus-values latentes de Snapshot et Envelopes. Acceptée aussi sous les noms Investi, Cost, Prix de revient.",
       "rate": "Taux annuel du prêt, en % (1,6 pour 1,6 %), sur la ligne du prêt. Facultative, comme Payment et End Date : elles donnent le détail de tes crédits dans Flow. Accepté aussi : Taux.",
       "payment": "Mensualité du prêt (capital et intérêts), sur sa ligne. Facultative. Acceptée aussi : Mensualité.",
-      "end": "Date de la dernière mensualité du prêt, sur sa ligne. Facultative. Acceptée aussi : Date de fin."
+      "end": "Date de la dernière mensualité du prêt, sur sa ligne. Facultative. Acceptée aussi : Date de fin.",
+      "envelopeName": "Nom de l’enveloppe, le même que dans la colonne Envelope de portfolio (PEA, Assurance vie, Livret A…). Le type se lit dans ce nom.",
+      "opened": "Date d’ouverture de l’enveloppe : elle donne sa date clé (5 ans pour un PEA, 8 ans pour une assurance vie). Acceptée aussi : Date d’ouverture.",
+      "contributions": "Total versé depuis l’ouverture (hors intérêts et plus-values), comparé au plafond. Acceptée aussi : Versements.",
+      "ceiling": "Plafond de versements, si tu veux en donner un autre que celui que le site connaît. Facultative. Acceptée aussi : Plafond.",
+      "kind": "Type de l’enveloppe (PEA, Assurance vie, Livret A, LDDS, LEP, PER…) si son nom ne le dit pas. Facultative."
     }
   },
   "monthlyCopy": {
@@ -3067,5 +3073,26 @@
     "monthsLeft": "{count} mois restant | {count} mois restants",
     "hint": "≈ : calculé par le site, pour un prêt amortissable à mensualité constante : la mensualité d’après le taux et la date de fin, la fin d’après le taux et la mensualité, les intérêts restants mois par mois. Assurance et frais ne sont pas comptés.",
     "none": "Ajoute les colonnes Rate (taux), Payment (mensualité) et End Date (date de fin) sur la ligne de chaque prêt de ton onglet portfolio pour voir ce qu’il te reste à payer en intérêts. Comment faire :"
+  },
+  "envelopeAccounts": {
+    "title": "Plafonds et dates clés",
+    "lead": "Tes enveloppes une à une, d’après l’onglet envelopes de ta feuille : depuis quand elles sont ouvertes, ce que tu y as versé face à leur plafond, et la date où leur avantage fiscal est acquis.",
+    "loading": "Chargement de tes enveloppes…",
+    "none": "Ajoute un onglet « envelopes » à ta feuille (une ligne par enveloppe : nom, date d’ouverture, versements cumulés) et coche-le parmi les onglets à synchroniser, pour suivre tes plafonds et tes dates clés. Comment faire :",
+    "opened": "Ouverte le {date} · {count} an | Ouverte le {date} · {count} ans",
+    "openedRecent": "Ouverte le {date} · moins d’un an",
+    "noDate": "Date d’ouverture non renseignée",
+    "paidIn": "{amount} versés sur {ceiling}",
+    "room": "Encore {amount}",
+    "paidInNoCeiling": "{amount} versés, sans plafond de versements",
+    "noContributions": "Versements non renseignés",
+    "keyUpcoming": "{years} ans le {date}",
+    "keyReached": "{years} ans atteints le {date}",
+    "noKeyDate": "Pas de date clé à l’ouverture",
+    "keyMeaning": {
+      "pea": "Gains exonérés d’impôt sur le revenu (prélèvements sociaux dus)",
+      "lifeInsurance": "Abattement annuel sur les gains retirés"
+    },
+    "hint": "Règles françaises connues du site (2026) : PEA 150 000 € de versements, PEA-PME 225 000 € avec le PEA, Livret A 22 950 €, LDDS 12 000 €, LEP 10 000 € (hors intérêts) ; PEA à 5 ans, assurance vie à 8 ans. Une colonne Ceiling (plafond) de l’onglet passe avant. Des informations, pas un conseil : vérifie auprès de ton établissement."
   }
 }

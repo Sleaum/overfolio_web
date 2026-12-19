@@ -11,7 +11,9 @@ build_tables en tire les onglets, relevé par relevé, jusqu'au mois de `today` 
              et parts achetées, chacune au prix du jour de l'achat) et, pour un prêt, son taux (Rate), sa mensualité
              (Payment : capital remboursé + intérêts du mois) et sa date de fin (End Date : quand le capital est remboursé) ;
   inout      versements du mois : parts achetées et capital remboursé (la page Performance les met à part) ;
-  budget     d'où vient l'argent du mois et où il va (Source, Destination, Value).
+  budget     d'où vient l'argent du mois et où il va (Source, Destination, Value) ;
+  envelopes  une ligne par enveloppe (PEA, assurance vie, livrets…) : ouverte au premier relevé, versements cumulés
+             (le montant investi de ses lignes), pour les plafonds et les dates clés d'Envelopes.
 
 Les noms de produits français restent en français (PEA, Livret A, Assurance vie…), le reste est en anglais, comme les
 exemples du tutoriel : ce sont des données de feuille, que le site ne traduit pas.
@@ -24,7 +26,7 @@ from typing import Dict, List, Optional, Tuple
 
 from googlesheet.schema import ASSETS, INVESTED, LIABILITIES
 
-VERSION = 3  # 2 : colonne Invested de portfolio (plus-values latentes) ; 3 : Rate, Payment, End Date des prêts
+VERSION = 5  # 2 : colonne Invested de portfolio ; 3 : Rate, Payment, End Date des prêts ; 4-5 : onglet envelopes
 
 # À-coups mois après mois (ceux des données d'exemple de la page de présentation, frontend/src/lib/sample.js), ramenés
 # à une moyenne nulle : sur un an, seul `drift` fait monter ou baisser le prix.
@@ -36,7 +38,11 @@ STOCK_COLUMNS = ["Ticker", "Sector", "Moat", "Rating", "Business", "Exchange"]
 INOUT_COLUMNS = ["Date", "In", "Out", "Tax"]
 LOAN_COLUMNS = ["Rate", "Payment", "End Date"]
 BUDGET_COLUMNS = ["Source", "Destination", "Value"]
-TABS = ("portfolio", "history", "inout", "budget")
+ENVELOPE_COLUMNS = ["Envelope", "Opened", "Contributions"]
+# Ancienneté de chaque enveloppe avant le premier relevé (en années), pour montrer des dates clés passées (assurance vie)
+# et à venir (PEA) ; une enveloppe absente de la liste est ouverte au premier relevé
+OPENED_YEARS_BEFORE = {"Assurance vie": 9, "Livret A": 12, "LEP": 4, "PEA": 1, "CTO": 6, "PEE": 2}
+TABS = ("portfolio", "history", "inout", "budget", "envelopes")
 
 
 @dataclass(frozen=True)
@@ -288,11 +294,21 @@ def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List
         for date, amount in zip(dates[1:], flows[1:])
     ]
     budget = [{"Source": source, "Destination": target, "Value": float(value)} for source, target, value in profile.budget]
+    # Enveloppes : ouvertes avant le premier relevé (OPENED_YEARS_BEFORE), versements cumulés = montant investi de leurs lignes
+    deposits: Dict[str, float] = {}
+    for row in last:
+        if row["Envelope"] and row.get(INVESTED):
+            deposits[row["Envelope"]] = deposits.get(row["Envelope"], 0.0) + row[INVESTED]
+    envelopes = [
+        {"Envelope": name, "Opened": dates[0].replace(year=dates[0].year - OPENED_YEARS_BEFORE.get(name, 0)).isoformat(), "Contributions": _money(amount)}
+        for name, amount in deposits.items()
+    ]
     return {
         "portfolio": (portfolio_columns, last),
         "history": (list(POSITION_COLUMNS), history),
         "inout": (list(INOUT_COLUMNS), inout),
         "budget": (list(BUDGET_COLUMNS), budget),
+        "envelopes": (list(ENVELOPE_COLUMNS), envelopes),
     }
 
 

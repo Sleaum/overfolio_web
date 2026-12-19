@@ -84,6 +84,23 @@ class ProfileTests(TestCase):
         etf = next(row for row in portfolio if row["Sub Asset"] == "ETF")
         self.assertEqual((etf["Rate"], etf["Payment"], etf["End Date"]), (None, None, None))
 
+    def test_envelopes_tab_gives_opening_and_contributions(self):
+        tables = build_tables(find_profile("family"), TODAY)
+        columns, envelopes = tables["envelopes"]
+        self.assertEqual(columns, ["Envelope", "Opened", "Contributions"])
+        _, portfolio = tables["portfolio"]
+        names = {row["Envelope"] for row in portfolio if row["Envelope"]}
+        self.assertEqual({row["Envelope"] for row in envelopes}, names)
+        for row in envelopes:
+            invested = sum(line[INVESTED] for line in portfolio if line["Envelope"] == row["Envelope"])
+            self.assertEqual(row["Contributions"], round(invested))
+            # Ouverte au premier relevé ou avant (assurance vie : 9 ans plus tôt, sa date clé des 8 ans est passée)
+            self.assertLessEqual(row["Opened"], month_starts(TODAY, find_profile("family").months)[0].isoformat())
+        opened = {row["Envelope"]: row["Opened"] for row in envelopes}
+        start = month_starts(TODAY, find_profile("family").months)[0]
+        self.assertEqual(opened["Assurance vie"], start.replace(year=start.year - 9).isoformat())
+        self.assertEqual(opened["PER"], start.isoformat())
+
     def test_stock_attributes_only_for_the_stock_picker(self):
         picker, _ = build_tables(find_profile("picker"), TODAY)["portfolio"]
         starter, _ = build_tables(find_profile("starter"), TODAY)["portfolio"]
