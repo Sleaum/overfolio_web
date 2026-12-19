@@ -170,6 +170,28 @@ const routes: RouteRecordRaw[] = [
   },
 ]
 
+/**
+ * Élément visé par une ancre (#section), attendu jusqu'à `timeout` ms : une page qui charge ses données (Snapshot,
+ * Flow…) ne l'affiche qu'une fois la table reçue. null s'il ne vient pas, ou si l'ancre n'est pas un sélecteur valable.
+ */
+function waitForElement(selector: string, timeout = 4000): Promise<Element | null> {
+  const started = Date.now()
+  return new Promise((resolve) => {
+    const look = () => {
+      let element: Element | null = null
+      try {
+        element = document.querySelector(selector)
+      } catch {
+        resolve(null)
+        return
+      }
+      if (element || Date.now() - started > timeout) resolve(element)
+      else window.setTimeout(look, 100)
+    }
+    look()
+  })
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes,
@@ -177,8 +199,12 @@ const router = createRouter({
     if (savedPosition) return savedPosition // retour arrière : on retrouve sa place
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    // Ancre (#section) : on s'arrête sous l'en-tête fixe de 64 px
-    if (to.hash) return { el: to.hash, top: 88, behavior: reduceMotion ? 'auto' : 'smooth' }
+    // Ancre (#section) : on s'arrête sous l'en-tête fixe de 64 px, une fois la section affichée (lien d'une autre page
+    // vers /charts/snapshot#patrimoine-usage : la page charge d'abord portfolio) ; sans elle, haut de la page
+    if (to.hash) {
+      const behavior = reduceMotion ? 'auto' : 'smooth'
+      return waitForElement(to.hash).then((element) => (element ? { el: element, top: 88, behavior } : to.path === from.path ? false : { top: 0 }))
+    }
 
     // Même page, seule la requête change (/googlesheet?onglet=…) : on ne remonte pas
     if (to.path === from.path) return false
