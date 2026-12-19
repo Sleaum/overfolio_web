@@ -8,8 +8,9 @@ build_tables en tire les onglets, relevé par relevé, jusqu'au mois de `today` 
 
   history    un relevé par mois et par ligne, daté du 1er du mois ;
   portfolio  les positions du dernier relevé, datées de `today`, avec le montant investi (Invested : parts de départ
-             et parts achetées, chacune au prix du jour de l'achat) et, pour un prêt, son taux (Rate), sa mensualité
-             (Payment : capital remboursé + intérêts du mois) et sa date de fin (End Date : quand le capital est remboursé) ;
+             et parts achetées, chacune au prix du jour de l'achat), les frais annuels des fonds (Fees : FEE_RATES) et,
+             pour un prêt, son taux (Rate), sa mensualité (Payment : capital remboursé + intérêts du mois) et sa date de
+             fin (End Date : quand le capital est remboursé) ;
   inout      versements du mois : parts achetées et capital remboursé (la page Performance les met à part) ;
   budget     d'où vient l'argent du mois et où il va (Source, Destination, Value) ;
   envelopes  une ligne par enveloppe (PEA, assurance vie, livrets…) : ouverte avant le premier relevé
@@ -29,7 +30,8 @@ from typing import Dict, List, Optional, Tuple
 
 from googlesheet.schema import ASSETS, INVESTED, LIABILITIES
 
-VERSION = 6  # 2 : colonne Invested de portfolio ; 3 : Rate, Payment, End Date des prêts ; 4-5 : onglet envelopes ; 6 : onglet income
+VERSION = 7  # 2 : colonne Invested de portfolio ; 3 : Rate, Payment, End Date des prêts ; 4-5 : onglet envelopes ; 6 : onglet income ;
+# 7 : colonne Fees de portfolio
 
 # À-coups mois après mois (ceux des données d'exemple de la page de présentation, frontend/src/lib/sample.js), ramenés
 # à une moyenne nulle : sur un an, seul `drift` fait monter ou baisser le prix.
@@ -40,6 +42,14 @@ POSITION_COLUMNS = ["Date", "Asset", "Sub Asset", "Instrument", "Envelope", "Are
 STOCK_COLUMNS = ["Ticker", "Sector", "Moat", "Rating", "Business", "Exchange"]
 INOUT_COLUMNS = ["Date", "In", "Out", "Tax"]
 LOAN_COLUMNS = ["Rate", "Payment", "End Date"]
+FEES = "Fees"
+# Frais annuels (en % par an) des fonds de portfolio, d'après leur nom : ETF, fonds, fonds euros (frais de gestion de
+# l'assurance vie). Actions en direct, livrets, immobilier (SCPI : frais déjà retirés des loyers), or physique et crypto :
+# pas de frais annuels.
+FEE_RATES = {
+    "ETF MSCI World": 0.2, "ETF Emerging Markets": 0.18, "ETF S&P 500": 0.07, "ETF Euro Government Bonds": 0.15,
+    "Fonds euros": 0.6, "Company savings fund": 0.9, "Bond fund": 0.8, "Gold ETC": 0.12,
+}
 BUDGET_COLUMNS = ["Source", "Destination", "Value"]
 ENVELOPE_COLUMNS = ["Envelope", "Opened", "Contributions"]
 # Ancienneté de chaque enveloppe avant le premier relevé (en années), pour montrer des dates clés passées (assurance vie)
@@ -262,6 +272,7 @@ def _position(line: Line, date: datetime.date, quantity: float, price: float, de
     }
     if invested is not None:
         row[INVESTED] = None if is_debt else _money(invested)
+        row[FEES] = FEE_RATES.get(line.instrument)
         row.update(_loan(line, date, debt) if is_debt else {"Rate": None, "Payment": None, "End Date": None})
     if with_stock:
         row.update(dict(zip(STOCK_COLUMNS, line.stock or ("",) * len(STOCK_COLUMNS))))
@@ -319,7 +330,7 @@ def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List
                 income.append({"Date": date.isoformat(), "Type": kind, "Instrument": line.instrument, "Envelope": line.envelope, "Amount": _money(amount)})
         last.append(_position(line, today, quantity, price, debt, with_stock, invested))
 
-    portfolio_columns = POSITION_COLUMNS + [INVESTED, *LOAN_COLUMNS] + (STOCK_COLUMNS if with_stock else [])
+    portfolio_columns = POSITION_COLUMNS + [INVESTED, *LOAN_COLUMNS, FEES] + (STOCK_COLUMNS if with_stock else [])
     inout = [
         {"Date": date.isoformat(), "In": _money(amount), "Out": 0.0, "Tax": 0.0}
         for date, amount in zip(dates[1:], flows[1:])

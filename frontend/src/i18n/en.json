@@ -2394,6 +2394,29 @@
     "noneThisYear": "No income noted in {year} in the income tab.",
     "hint": "The type comes from the Type column: a word like dividend, rent, interest or coupon (in English or French), otherwise “Other income”. Amounts are the ones you noted, before or after tax."
   },
+  "annualFees": {
+    "title": "Fees on your investments in {year}",
+    "lead": "What your funds, ETFs and contracts cost you during the year, estimated with the Fees column of your sheet (annual fees in % per year). These fees are already taken out of the value of your investments: they do not add to the change.",
+    "total": "Fees of the year",
+    "totalHint": "Estimated over {count} line | Estimated over {count} lines",
+    "monthly": "Monthly average",
+    "monthlyHint": "Over the review period",
+    "rate": "Weighted average rate",
+    "rateHint": "On {amount} invested on average in these lines",
+    "top": "Heaviest item",
+    "topHint": "{amount} · {rate} per year",
+    "lines": {
+      "title": "Fees line by line",
+      "line": "Line",
+      "rate": "Annual fees",
+      "average": "Average amount",
+      "fees": "Fees of the year",
+      "others": "Other lines ({count})"
+    },
+    "none": "Add a Fees column to your portfolio (or stock) rows: the annual fees of each fund, in % per year (0.2 for 0.2%), to estimate here what your investments cost you during the year. How to:",
+    "noneThisYear": "No line of {year} has annual fees in the Fees column (direct stocks, savings accounts and real estate have none): nothing to estimate.",
+    "hint": "Estimate: each history record × the annual fees of its line (Fees column of history, otherwise of portfolio for the same instrument, then of stock), pro rata of the time until the next record. Purchase and brokerage fees and taxes not included."
+  },
   "privacy": {
     "label": "Hide amounts",
     "help": "Privacy: replaces every amount with •••••; percentages stay visible."
@@ -2574,7 +2597,8 @@
       "incomeType": "Dividend, rent, interest, coupon…: one recognized word is enough (in English or French), otherwise the income counts in “Other income”. Also accepted: Nature.",
       "incomeSource": "What paid the income (stock, ETF, SCPI, rented home, savings account…), for the ranking by source. Optional. Also accepted: Placement.",
       "incomeEnvelope": "Envelope the income went to, if you want to note it. Optional.",
-      "amount": "Amount received, before or after tax, as you prefer (keep the same rule from one row to the next). Also accepted: Montant."
+      "amount": "Amount received, before or after tax, as you prefer (keep the same rule from one row to the next). Also accepted: Montant.",
+      "fees": "Annual fees of the line, in % per year (0.2 for 0.2%; a cell in percentage format is also understood): ongoing charges of an ETF or a fund, management fees of a contract. They give the fees of the year in Annual review. Optional. Also accepted: Frais, TER."
     }
   },
   "monthlyCopy": {

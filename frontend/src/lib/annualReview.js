@@ -33,7 +33,7 @@ export function defaultYear(years, points, todayIso) {
 }
 
 /** Lignes de positions (objectifs écartés) relevées à la date `iso` ; positions actuelles à leur date de relevé. */
-function rowsAt(history, iso) {
+export function rowsAt(history, iso) {
   const cols = requireColumns(history, { date: ['Date'] })
   const labels = [findColumn(history.columns, ['Asset']), findColumn(history.columns, ['Instrument'])].filter(Boolean)
   const projection = history?.projection?.rows && history.projection.source_date ? history.projection : null
@@ -74,7 +74,8 @@ export function yearFlows(inout, fromIso, toIso) {
  * Bilan de l'année `year` ("2025"). `history` : avec les positions actuelles (projection) ; `inout` facultative (null :
  * versements et gain ne sont pas séparés) ; `usageNames` : sous-types du patrimoine d'usage (profil).
  * Renvoie null sans relevé dans l'année ou sans point de départ, sinon
- * { year, complete, start, end, wealth: { start, end }, flowsKnown, flows, gain, change, steps, returns }.
+ * { year, complete, start, end, dates, wealth: { start, end }, flowsKnown, flows, gain, change, steps, returns }.
+ * `dates` : les relevés de la période, du départ à l'arrivée (frais de l'année : lib/fees.js).
  * `steps` : barres du pont (components/MonthBridge.vue) : in, out, tax, gain, puis change (la variation de l'année).
  */
 export function annualReview(history, inout, year, usageNames = []) {
@@ -117,6 +118,7 @@ export function annualReview(history, inout, year, usageNames = []) {
     complete: end.key === `${year}-12`,
     start: { iso: start.iso, key: start.key, value: start.value },
     end: { iso: end.iso, key: end.key, value: end.value },
+    dates: inYear.map((point) => point.iso),
     wealth: { start: wealthAt(history, start.iso, usageNames), end: wealthAt(history, end.iso, usageNames) },
     flowsKnown: Boolean(flows),
     flows,

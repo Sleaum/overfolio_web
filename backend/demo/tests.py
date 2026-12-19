@@ -116,6 +116,15 @@ class ProfileTests(TestCase):
         self.assertNotIn("Rental mortgage", instruments)
         self.assertNotIn("ETF MSCI World", instruments)
 
+    def test_fees_of_funds_in_portfolio(self):
+        columns, rows = build_tables(find_profile("fire"), TODAY)["portfolio"]
+        self.assertIn("Fees", columns)
+        fees = {row["Instrument"]: row["Fees"] for row in rows}
+        self.assertEqual(fees["ETF MSCI World"], 0.2)
+        self.assertEqual(fees["ETF S&P 500"], 0.07)
+        self.assertIsNone(fees["Livret A"])
+        self.assertIsNone(fees["Rental mortgage"])
+
     def test_stock_attributes_only_for_the_stock_picker(self):
         picker, _ = build_tables(find_profile("picker"), TODAY)["portfolio"]
         starter, _ = build_tables(find_profile("starter"), TODAY)["portfolio"]

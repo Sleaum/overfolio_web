@@ -2394,6 +2394,29 @@
     "noneThisYear": "Aucun revenu noté en {year} dans l’onglet income.",
     "hint": "Le type vient de la colonne Type : un mot comme dividende, loyer, intérêt ou coupon (en français ou en anglais), sinon « Autres revenus ». Les montants sont ceux que tu as notés, bruts ou nets d’impôt."
   },
+  "annualFees": {
+    "title": "Frais de tes placements en {year}",
+    "lead": "Ce que tes fonds, ETF et contrats t’ont coûté dans l’année, estimé avec la colonne Fees de ta feuille (frais annuels en % par an). Ces frais sont déjà retirés de la valeur de tes placements : ils ne s’ajoutent pas à la variation.",
+    "total": "Frais de l’année",
+    "totalHint": "Estimés sur {count} ligne | Estimés sur {count} lignes",
+    "monthly": "Par mois en moyenne",
+    "monthlyHint": "Sur la période du bilan",
+    "rate": "Taux moyen pondéré",
+    "rateHint": "Sur {amount} placés en moyenne dans ces lignes",
+    "top": "Poste le plus lourd",
+    "topHint": "{amount} · {rate} par an",
+    "lines": {
+      "title": "Frais ligne par ligne",
+      "line": "Ligne",
+      "rate": "Frais annuels",
+      "average": "Montant moyen",
+      "fees": "Frais de l’année",
+      "others": "Autres lignes ({count})"
+    },
+    "none": "Ajoute une colonne Fees à tes lignes de portfolio (ou de stock) : les frais annuels de chaque fonds, en % par an (0,2 pour 0,2 %), pour estimer ici ce que tes placements t’ont coûté dans l’année. Comment faire :",
+    "noneThisYear": "Aucune ligne de {year} n’a de frais annuels dans la colonne Fees (actions en direct, livrets et immobilier n’en ont pas) : rien à estimer.",
+    "hint": "Estimation : chaque relevé de history × les frais annuels de sa ligne (colonne Fees de history, sinon de portfolio pour le même instrument, puis de stock), au prorata du temps jusqu’au relevé suivant. Frais d’achat, de courtage et impôts non compris."
+  },
   "privacy": {
     "label": "Masquer les montants",
     "help": "Privacy : remplace tous les montants par ••••• ; les pourcentages restent visibles."
@@ -2574,7 +2597,8 @@
       "incomeType": "Dividende, loyer, intérêts, coupon… : un mot reconnu suffit (en français ou en anglais), sinon le revenu compte dans « Autres revenus ». Acceptée aussi : Nature.",
       "incomeSource": "Ce qui a versé le revenu (action, ETF, SCPI, logement loué, livret…), pour le classement par source. Facultative. Acceptée aussi : Placement.",
       "incomeEnvelope": "Enveloppe où le revenu est arrivé, si tu veux la noter. Facultative.",
-      "amount": "Montant reçu, brut ou net d’impôt, comme tu préfères (garde la même règle d’une ligne à l’autre). Acceptée aussi : Montant."
+      "amount": "Montant reçu, brut ou net d’impôt, comme tu préfères (garde la même règle d’une ligne à l’autre). Acceptée aussi : Montant.",
+      "fees": "Frais annuels de la ligne, en % par an (0,2 pour 0,2 % ; une cellule au format pourcentage est aussi comprise) : frais courants d’un ETF ou d’un fonds, frais de gestion d’un contrat. Ils donnent les frais de l’année d’Annual review. Facultative. Acceptées aussi : Frais, TER."
     }
   },
   "monthlyCopy": {
