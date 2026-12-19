@@ -13,7 +13,7 @@
         </span>
       </div>
       <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-wash" aria-hidden="true">
-        <div class="h-full rounded-full" :style="{ width: width(item.share), backgroundColor: color }"></div>
+        <div class="h-full rounded-full" :style="{ width: width(item.share), backgroundColor: seriesColor(color) }"></div>
       </div>
     </li>
   </ul>
@@ -21,6 +21,7 @@
 
 <script setup>
 import { formatAmount, percent } from '../../lib/format.js'
+import { seriesColor } from '../../lib/palette.js'
 
 defineProps({
   items: { type: Array, required: true }, // [{ name, value, share }] share : fraction de 0 à 1

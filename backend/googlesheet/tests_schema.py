@@ -33,6 +33,7 @@ class ToNumberTests(SimpleTestCase):
             ("-2 500", -2500.0),
             ("$99", 99.0),
             ("1e3", 1000.0),
+            ("1,5 %", 1.5),  # taux d'un prêt : le signe % est retiré
         ]
         for value, expected in cases:
             with self.subTest(value=value):
@@ -171,6 +172,15 @@ class ResolveColumnsTests(SimpleTestCase):
         self.assertEqual(resolved.columns, ("Date", "Total USD", "USD"))
         self.assertEqual(resolved.sheet_names["USD"], "Assets USD")
         self.assertEqual(resolved.types, {"Date": DATE, "USD": AMOUNT})
+
+    def test_optional_tabs_in_french(self):
+        # Onglets facultatifs envelopes et income : noms français compris, montants convertis comme ailleurs
+        envelopes = resolve_columns("envelopes", ["Enveloppe", "Date d'ouverture", "Versements", "Plafond"])
+        self.assertEqual(envelopes.columns, ("Envelope", "Opened", "Contributions", "Ceiling"))
+        self.assertEqual(envelopes.types["Contributions"], AMOUNT)
+        income = resolve_columns("income", ["Date", "Nature", "Placement", "Enveloppe", "Montant"])
+        self.assertEqual(income.columns, ("Date", "Type", "Instrument", "Envelope", "Amount"))
+        self.assertEqual(income.types, {"Date": DATE, "Type": TEXT, "Instrument": TEXT, "Envelope": TEXT, "Amount": AMOUNT})
 
     def test_other_table_only_knows_amounts(self):
         resolved = resolve_columns("dividendes", ["Date", "assets master currency", "x"])

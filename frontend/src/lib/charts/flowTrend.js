@@ -10,7 +10,8 @@ import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAx
 import { axisAmountFormatter, currencyLabel, formatAmount, formatDateLong, formatDateNumeric, formatMonthYear } from '../format.js'
 import { BLUE, NAVY, PALE_BLUE } from '../palette.js'
 import { isoToTimestamp } from '../dates.js'
-import { currencyColumn, linearTrend, monthlyRows } from './flowData.js'
+import { currencyColumn, linearTrend, monthlyRows, recordsUntil } from './flowData.js'
+import { goalFor, profileGoal } from '../goal.js'
 import { t, tList } from '../../i18n/index.js'
 
 const DAY = 86_400_000
@@ -162,7 +163,6 @@ export default {
   projection: true, // + le mois prochain, tiré de portfolio (wealth/projection.py)
   // Page Flow : une tendance sur quelques mois ne dirait rien, le curseur des mois ne s'applique pas (l'année, si)
   allMonths: true,
-  minWidth: 720,
   get explain() {
     return tList('charts.trend.explain', { currency: currencyLabel() })
   },
@@ -185,7 +185,12 @@ export default {
     }
 
     const labelColumns = [findColumn(table.columns, ['Asset']), findColumn(table.columns, ['Instrument'])].filter(Boolean)
-    const { totals, goals } = splitGoals(monthlyRows(rowsOf(table), cols.date), cols.date, valueColumn, labelColumns)
+    const split = splitGoals(monthlyRows(rowsOf(table), cols.date), cols.date, valueColumn, labelColumns)
+    const { totals } = split
+    // Ton objectif (profil, lib/goal.js) s'il a un montant et une date ; sinon les lignes d'objectif de history
+    const mine = goalFor(profileGoal.value, displayCurrency.value)
+    const goalSource = mine.amount && mine.iso ? 'profile' : 'history'
+    const goals = goalSource === 'profile' ? [[isoToTimestamp(mine.iso), mine.amount]] : split.goals
     const points = [...totals.entries()]
       .filter(([, value]) => value > 0)
       .map(([iso, value]) => [isoToTimestamp(iso), Math.round(value)])
@@ -202,7 +207,7 @@ export default {
       : ''
 
     return {
-      subtitle: t('charts.flow.recordsUntil', { date: formatDateLong(last[0]) }),
+      subtitle: recordsUntil(table, new Date(last[0]).toISOString().slice(0, 10)),
       summary:
         t('charts.trend.a11y', {
           currency: currencyLabel(),
@@ -228,7 +233,11 @@ export default {
       },
       note:
         t('charts.trend.note', { column: valueColumn, perYear: formatAmount(perYear) }) +
-        (goals.length ? ` ${t('charts.trend.goalCount', { count: goals.length }, goals.length)}${goalText}` : ''),
+        (goalSource === 'profile'
+          ? ` ${t('charts.trend.goalProfile')}${goalText}`
+          : goals.length
+            ? ` ${t('charts.trend.goalCount', { count: goals.length }, goals.length)}${goalText}`
+            : ''),
     }
   },
 }

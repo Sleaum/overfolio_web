@@ -37,6 +37,7 @@ class Column:
 DATE_COLUMN = Column("Date", DATE, ("Mois", "Month"))
 ASSETS = "Assets Master Currency"
 LIABILITIES = "Liabilities Master Currency"
+INVESTED = "Invested"
 
 # portfolio, history et stock décrivent tous des positions.
 POSITIONS = (
@@ -54,6 +55,17 @@ POSITIONS = (
     Column("Quantity", NUMBER, ("Quantité", "Quantite", "Qty")),
     Column(ASSETS, AMOUNT),
     Column(LIABILITIES, AMOUNT),
+    # Montant investi dans la ligne (prix de revient, frais d'achat compris) : plus-values latentes de Snapshot et
+    # Envelopes ; facultative
+    Column(INVESTED, AMOUNT, ("Investi", "Montant investi", "Invested Master Currency", "Cost", "Cost basis", "Coût", "Prix de revient", "PRU total", "Book value")),
+    # Prêt (sur la ligne de la dette) : taux annuel en % (1,5 pour 1,5 % ; une cellule au format pourcentage, 0,015,
+    # est aussi comprise), mensualité, date de fin. Facultatives : détail de « Tes crédits » (Flow)
+    Column("Rate", NUMBER, ("Taux", "Taux d'intérêt", "Taux interet", "Interest rate", "Loan rate")),
+    Column("Payment", AMOUNT, ("Mensualité", "Mensualite", "Monthly payment", "Échéance mensuelle")),
+    Column("End Date", DATE, ("Date de fin", "Fin du prêt", "Fin du pret", "Maturity", "Loan end")),
+    # Frais annuels de la ligne, en % par an (0,2 pour 0,2 % ; une cellule au format pourcentage arrive en fraction, que
+    # le site reconnaît). Facultative, dans portfolio ou stock : frais de l'année d'Annual review
+    Column("Fees", NUMBER, ("Frais", "Frais %", "Frais annuels", "Frais de gestion", "TER", "Expense ratio", "OCF", "Ongoing charges")),
     # Devise de cotation : un code, jamais un montant.
     Column("Currency Price", TEXT),
     Column("Sector", TEXT, ("Secteur",)),
@@ -74,6 +86,23 @@ SCHEMAS: Dict[str, Tuple[Column, ...]] = {
         Column("In", AMOUNT, ("Entree", "Entrees")),
         Column("Out", AMOUNT, ("Sortie", "Sorties")),
         Column("Tax", AMOUNT, ("Taxe", "Taxes", "Impot", "Impots")),
+    ),
+    # Facultatif : une ligne par enveloppe (PEA, assurance vie, livrets…), pour les plafonds et les dates clés
+    # d'Envelopes (date d'ouverture, versements cumulés ; plafond et type si le nom ne les dit pas)
+    "envelopes": (
+        Column("Envelope", TEXT, ("Enveloppe", "Account", "Compte", "Wrapper")),
+        Column("Opened", DATE, ("Date d'ouverture", "Ouverture", "Ouvert le", "Opening date", "Opened on", "Open date")),
+        Column("Contributions", AMOUNT, ("Versements", "Versements cumulés", "Total versé", "Deposits")),
+        Column("Ceiling", AMOUNT, ("Plafond", "Limit")),
+        Column("Type", TEXT, ("Kind", "Catégorie")),
+    ),
+    # Facultatif : une ligne par revenu reçu (dividende, loyer, intérêts…), pour les revenus de l'année d'Annual review
+    "income": (
+        DATE_COLUMN,
+        Column("Type", TEXT, ("Kind", "Nature", "Catégorie", "Categorie", "Category", "Revenu", "Income type")),
+        Column("Instrument", TEXT, ("Source", "Placement", "Ligne")),
+        Column("Envelope", TEXT, ("Enveloppe", "Account", "Compte", "Wrapper")),
+        Column("Amount", AMOUNT, ("Montant", "Montant reçu", "Value", "Net")),
     ),
     "budget": (
         Column("Source", TEXT),
@@ -189,8 +218,9 @@ def resolve_columns(table: str, columns: Iterable[str]) -> Resolved:
 
 # ---------- Cellules ----------
 
-# Espaces (y compris insécables) et symboles monétaires retirés, virgule décimale acceptée.
-_IGNORED = re.compile(r"[\s  €$£]")
+# Espaces (y compris insécables), symboles monétaires et signe % retirés (un taux « 1,5 % » se lit 1,5), virgule
+# décimale acceptée.
+_IGNORED = re.compile(r"[\s  €$£%]")
 _DECIMAL = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$", re.I)
 
 

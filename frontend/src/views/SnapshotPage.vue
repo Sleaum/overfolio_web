@@ -1,8 +1,11 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
   Haut : « Ton patrimoine », anneau des types d'actifs ; puis « Variation du patrimoine » : l'année, le mois, 24 h et
-  depuis une date choisie (en % et en montant) ; puis la variation par sous-type sur les périodes choisies
-  (lib/charts/subAssetPerformance.js) ; puis le triangle rendement, sécurité, liquidité (lib/charts/triangle.js).
+  depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
+  la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
+  gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis l'écart à ta cible de Models > Target
+  (components/TargetGap.vue) ; puis la variation par sous-type sur les périodes choisies
+  (lib/charts/subAssetPerformance.js). Le triangle rendement, sécurité, liquidité est dans Models > Target (TriangleCard.vue).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
   Calculs dans lib/snapshot.js. Les deux variations vont du dernier relevé de history avant le 1er janvier / le 1er du mois
   (de la date des positions) jusqu'à portfolio ; si history manque, la page s'affiche quand même. La variation sur 24 h
@@ -27,30 +30,57 @@
       kind="page"
       :loading-text="t('snapshotPage.loading')"
     >
+      <!-- Alertes du mois : écart à la cible, liquidités, concentration, synchronisation, cellules illisibles -->
+      <MonthAlerts v-if="isChartVisible('snapshot-alerts')" class="mt-10" :tables="alertTables" />
+
       <!-- Vue d'ensemble -->
       <section aria-labelledby="titre-actifs" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
-        <div class="border-b border-line px-4 py-4 sm:px-6">
-          <h2 id="titre-actifs" class="text-h3 text-ink">{{ t('snapshotPage.yourWealth') }}</h2>
-          <!-- Montants de l'anneau et du détail : bouton Brut / Net du menu de Charts -->
-          <p class="mt-1 text-sm text-ink-2">{{ amountsLine }}</p>
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
+          <div>
+            <h2 id="titre-actifs" class="text-h3 text-ink">{{ t('snapshotPage.yourWealth') }}</h2>
+            <!-- Montants de l'anneau et de son tableau : bouton Brut / Net du menu de Charts -->
+            <p class="mt-1 text-sm text-ink-2">{{ amountsLine }}</p>
+          </div>
+          <SegmentedControl v-model="wealthView" :options="VIEWS" :label="t('chartUi.display')" data-testid="snapshot-view" />
         </div>
 
-        <!-- Anneau (la place qui reste) et montants par type (colonne étroite : libellé près de son montant) -->
-        <div class="grid items-center gap-8 p-4 sm:p-6" :class="{ 'md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]': showDonut }">
-          <!-- Anneau masquable pour tous par le propriétaire (rubrique Visibility) : la liste reste -->
-          <BaseChart v-if="showDonut" :option="donut" :height="420" :label="donutSummary" />
-          <ul class="divide-y divide-line" :aria-label="t('snapshotPage.amountsByType')">
-            <li v-for="item in model.legend" :key="item.name" class="flex items-center gap-3 py-2.5">
-              <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
-              <span class="min-w-0 flex-1 text-ink">{{ item.name }}</span>
-              <span class="shrink-0 text-right">
-                <span class="block whitespace-nowrap font-semibold tabular-nums text-ink">{{ item.amount }}</span>
-                <span class="block whitespace-nowrap text-sm tabular-nums text-ink-2">{{ item.share }}</span>
-              </span>
-            </li>
-          </ul>
+        <!-- Vue Tableau : toutes les positions, type par type (les chiffres de l'infobulle de l'anneau) -->
+        <div v-if="wealthView === 'table'" class="p-4 sm:p-6">
+          <DataTableView
+            :columns="wealthTable.columns"
+            :rows="wealthTable.rows"
+            :numeric="wealthTable.numeric"
+            :caption="t('chartUi.tableVersion', { title: t('snapshotPage.yourWealth') })"
+          />
         </div>
 
+        <!-- Anneau (la place qui reste) et montants par type (colonne étroite : libellé près de son montant) ; le même
+             composant montre ta répartition dans Models > Classic et Target. Anneau masquable pour tous par le
+             propriétaire (rubrique Visibility) : la liste reste -->
+        <AssetRing
+          v-else
+          class="p-4 sm:p-6"
+          :parts="model.parts"
+          :total="model.total"
+          :caption="model.mode === 'net' ? t('chart.netWorth') : t('chart.totalAssets')"
+          :details="model.details"
+          :chart="showDonut"
+        />
+
+        <!-- Tes crédits : leur total ici, le détail par prêt dans Flow (lib/charts/flowDebts.js) -->
+        <p v-if="wealthView === 'chart' && model.liabilities < 0" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="snapshot-credits">
+          {{ t('snapshotPage.creditsLine', { amount: formatAmount(-model.liabilities) }) }}
+          <router-link to="/charts/flow#carte-debts-by-asset" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.flow }}</router-link>
+        </p>
+
+        <!-- Plus-values latentes (colonne Invested de portfolio) : le total ici, le détail dans Envelopes -->
+        <p v-if="wealthView === 'chart' && unrealized" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="snapshot-unrealized">
+          {{ t('unrealized.snapshotLine', { gain: formatAmountChange(unrealized.total.gain), pct: formatChange(unrealized.total.pct), invested: formatAmount(unrealized.total.invested) }) }}
+          <router-link to="/charts/envelopes#plus-values" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.envelopes }}</router-link>
+        </p>
+
+        <!-- Patrimoine financier et patrimoine d'usage (résidence, voiture…), sous-types d'usage au choix -->
+        <UsageSplit v-if="wealthView === 'chart'" :portfolio="portfolio.data.value" :mode="model.mode" />
       </section>
 
       <!-- Variation du patrimoine : l'année, le mois, 24 h et depuis une date choisie ; en % et en montant -->
@@ -93,88 +123,30 @@
         </p>
       </section>
 
-      <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
-      <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
-
-      <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre pondéré par les montants (aucun montant affiché) -->
+      <!-- D'où vient la variation du mois : toujours en net, comme Performance (history, inout et portfolio) -->
       <section
-        v-if="triangle && isChartVisible('snapshot-triangle')"
-        aria-labelledby="titre-triangle"
-        class="mt-10 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6"
-        data-testid="snapshot-triangle"
+        v-if="bridge && isChartVisible('snapshot-bridge')"
+        aria-labelledby="titre-pont"
+        class="mt-10 rounded-xl border border-line bg-paper shadow-soft"
       >
-        <h2 id="titre-triangle" class="text-h3 text-ink">{{ t('snapshotPage.triangle.title') }}</h2>
-        <p class="mt-1 max-w-3xl text-sm text-ink-2">{{ t('snapshotPage.triangle.lead') }}</p>
-        <BaseChart class="mt-4" :option="triangleChart" :height="480" :min-width="740" :label="triangleSummary" />
-        <p class="mt-2 font-semibold text-ink">
-          {{ t('snapshotPage.triangle.barycenterLine', { parts: barycenterText(triangle.barycenter) }) }}
-        </p>
-        <div class="mt-2 space-y-1 text-sm text-ink-2">
-          <p v-if="triangle.excluded.length">{{ t('snapshotPage.triangle.excluded', { types: triangle.excluded.join(', ') }) }}</p>
-          <p v-if="triangle.unknown.length">{{ t('snapshotPage.triangle.unknown', { types: triangle.unknown.join(', ') }) }}</p>
-          <p v-if="triangle.dropped.length">{{ t('snapshotPage.triangle.dropped', { families: triangle.dropped.join(', ') }) }}</p>
-          <p>{{ triangleNote }}</p>
+        <div class="border-b border-line px-4 py-4 sm:px-6">
+          <h2 id="titre-pont" class="text-h3 text-ink">{{ t('snapshotPage.bridge.title') }}</h2>
+          <p class="mt-1 text-sm text-ink-2">{{ bridgeLead }}</p>
+        </div>
+        <div class="p-4 sm:p-6">
+          <MonthBridge :bridge="bridge" />
+          <p v-if="bridgeNote" class="mt-3 text-sm text-ink-2">{{ bridgeNote }}</p>
         </div>
       </section>
 
-      <!-- Tes dettes (mode Brut) : par instrument, en positif -->
-      <section
-        v-if="model.debts.length"
-        aria-labelledby="titre-dettes"
-        class="mt-10 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6"
-      >
-        <h2 id="titre-dettes" class="text-h3 text-ink">{{ t('snapshotPage.yourDebts') }}</h2>
-        <p class="mt-1 tabular-nums text-ink-2">
-          {{ t('snapshotPage.debtsTotal', { amount: formatAmount(Math.abs(model.liabilities)) }) }}
-        </p>
-        <ShareBars class="mt-4 max-w-2xl" :items="model.debts" :color="DEBT_COLOR" :label="t('snapshotPage.yourDebts')" />
-      </section>
+      <!-- Écart à ta cible (Models > Target) et montant à déplacer pour la rejoindre aujourd'hui -->
+      <TargetGap v-if="isChartVisible('snapshot-target')" class="mt-10" :portfolio="portfolio.data.value" />
 
-      <!-- Détail par type d'actif -->
-      <section aria-labelledby="titre-detail" class="mt-14">
-        <h2 id="titre-detail" class="text-h3 text-ink">{{ t('snapshotPage.detailTitle') }}</h2>
-        <p class="mt-2 max-w-2xl text-ink-2">
-          {{ t('snapshotPage.detailLead') }}
-        </p>
+      <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
+      <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
-        <ul class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          <li v-for="type in model.types" :key="type.name" class="rounded-xl border border-line bg-paper shadow-soft">
-            <div class="border-b border-line p-4 sm:p-6">
-              <h3 class="flex items-center gap-2 text-h3 text-ink">
-                <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: type.color }" aria-hidden="true"></span>
-                {{ type.name }}
-              </h3>
-              <p class="mt-1 tabular-nums text-ink-2">
-                <span class="font-semibold text-ink">{{ formatAmount(type.value) }}</span> ·
-                {{ t('snapshotPage.ofWealth', { share: percent(type.share) }) }}
-              </p>
-              <!-- Mode net : le détail ci-dessous reste celui des actifs du type -->
-              <p v-if="type.debts > 0" class="mt-1 text-sm tabular-nums text-ink-3">
-                {{ t('snapshotPage.typeDebts', { amount: formatAmount(type.debts) }) }}
-              </p>
-            </div>
-            <div class="space-y-6 p-4 sm:p-6">
-              <section v-for="dim in type.dimensions" :key="dim.key">
-                <h4 class="text-sm font-semibold text-ink">{{ dim.label }}</h4>
-                <ShareBars class="mt-2.5" :items="dim.items" :color="type.color" :label="t('snapshotPage.dimOf', { dim: dim.label, type: type.name })" />
-              </section>
-              <p v-if="!type.dimensions.length" class="text-ink-2">
-                {{ t('snapshotPage.noDetail') }}
-              </p>
-            </div>
-          </li>
-        </ul>
-
-        <p v-if="model.missing.length" class="mt-6 text-ink-2">
-          {{ t('snapshotPage.noData', { types: model.missing.join(', ') }) }}
-        </p>
-      </section>
 
       <div class="mt-12 max-w-3xl space-y-1 border-t border-line pt-6 text-sm text-ink-2">
-        <p v-if="model.usedColumns.length">{{ t('snapshotPage.columnsRead', { columns: model.usedColumns.join(' ; ') }) }}</p>
-        <p v-if="model.missingDimensions.length">
-          {{ t('snapshotPage.noColumnFor', { dims: model.missingDimensions.join(', ') }) }}
-        </p>
         <i18n-t keypath="snapshotPage.footer" tag="p" scope="global">
           <template #sheet>
             <router-link to="/googlesheet" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">GoogleSheet</router-link>
@@ -188,35 +160,47 @@
 <script setup>
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import PageState from '../components/PageState.vue'
-import BaseChart from '../components/charts/BaseChart.vue'
-import ShareBars from '../components/charts/ShareBars.vue'
+import DataTableView from '../components/charts/DataTableView.vue'
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import ConversionNote from '../components/ConversionNote.vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
+import MonthBridge from '../components/MonthBridge.vue'
+import MonthAlerts from '../components/MonthAlerts.vue'
+import TargetGap from '../components/TargetGap.vue'
+import UsageSplit from '../components/UsageSplit.vue'
+import AssetRing from '../components/AssetRing.vue'
+import { monthBridge } from '../lib/monthBridge.js'
 import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'
 import { collectDropped } from '../lib/aggregate.js'
 import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
-import { NEGATIVE, chartInk } from '../lib/palette.js'
-import { donutOption } from '../lib/charts/assetDonut.js'
-import { formatAmount, formatDateLong, percent } from '../lib/format.js'
-import { buildSnapshot, signedAmount, signedPercent2 } from '../lib/snapshot.js'
+import { MENU_NAMES } from '../i18n/menu.js'
+import { formatAmount, formatAmountChange, formatChange, formatDateLong } from '../lib/format.js'
+import { unrealizedGains } from '../lib/unrealized.js'
+import { buildSnapshot, detailTable, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
 import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
-import { barycenterText, buildTriangle, triangleOption } from '../lib/charts/triangle.js'
-import { useTheme } from '../composables/useTheme.js'
 
 const { t } = useI18n()
 
 const showDonut = computed(() => isChartVisible('snapshot-donut'))
 
-// Dettes : la couleur des baisses du site
-const DEBT_COLOR = NEGATIVE
+// « Ton patrimoine » : anneau et montants par type, ou toutes les positions en tableau (le détail de chaque type)
+const VIEWS = [
+  { value: 'chart', label: t('chartUi.chart') },
+  { value: 'table', label: t('chartUi.table') },
+]
+const wealthView = ref('chart')
+const wealthTable = computed(() => (status.value === 'ready' ? detailTable(model.value) : { columns: [], rows: [], numeric: [] }))
 
-// history est facultative (point de départ des variations de l'année et du mois) : la page ne l'attend pas.
+// Dettes : la couleur des baisses du site
+
+// history est facultative (point de départ des variations de l'année et du mois) : la page ne l'attend pas ;
+// inout aussi (versements et retraits du pont du mois), et budget (liquidités des alertes du mois).
 const { status, model, error, missingTable, tables, reload } = usePageModel({
   required: ['portfolio'],
-  optional: ['history'],
+  optional: ['history', 'inout', 'budget'],
   build: ({ portfolio, history }) => {
     const [result, dropped] = collectDropped(() =>
       buildSnapshot(portfolio, history, undefined, amountMode.value, snapshotSince.value),
@@ -224,35 +208,23 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
     return { ...result, dropped }
   },
 })
-const { portfolio, history } = tables
+const { portfolio, history, inout, budget } = tables
+
+// Plus-values latentes : sur les montants de portfolio tels quels (actifs, sans les dettes)
+const unrealized = computed(() => (status.value === 'ready' ? unrealizedGains(portfolio.data.value) : null))
+
+// Tables lues par la page, pour les alertes du mois (cellules illisibles, liquidités, synchronisation)
+const alertTables = computed(() => ({
+  portfolio: portfolio.data.value,
+  history: history.data.value,
+  inout: inout.data.value,
+  budget: budget.data.value,
+}))
 
 const subtitle = computed(() =>
   model.value?.asOf
     ? t('strategy.positionsAt', { date: formatDateLong(model.value.asOf) })
     : t('snapshotPage.defaultSubtitle'),
-)
-
-const donut = computed(() => (status.value === 'ready' ? donutOption(model.value.parts, model.value.total, model.value.mode === 'net' ? t('chart.netWorth') : t('chart.totalAssets'), undefined, model.value.details) : {}))
-
-// Triangle rendement, sécurité, liquidité : montants bruts ou nets selon le bouton Brut / Net, comme l'anneau
-const theme = useTheme()
-const triangle = computed(() => {
-  if (status.value !== 'ready' || !portfolio.data.value) return null
-  const result = buildTriangle(portfolio.data.value, amountMode.value)
-  return result.empty ? null : result
-})
-// Couleurs du triangle et du barycentre : suivent le mode clair / sombre
-const triangleChart = computed(() => (triangle.value ? triangleOption(triangle.value, chartInk(theme.isDark.value ? 'dark' : 'light')) : {}))
-const triangleNote = computed(() =>
-  amountMode.value === 'net' ? t('snapshotPage.triangle.noteNet') : t('snapshotPage.triangle.noteGross'),
-)
-const triangleSummary = computed(() =>
-  triangle.value
-    ? t('snapshotPage.triangle.a11y', {
-        count: triangle.value.points.filter((point) => point.held).length,
-        parts: barycenterText(triangle.value.barycenter),
-      })
-    : '',
 )
 
 // « Montants bruts : … » ou « Montants nets : … », et les types écartés parce que négatifs en net
@@ -263,16 +235,25 @@ const amountsLine = computed(() =>
 const changesLead = computed(() =>
   amountMode.value === 'net' ? t('snapshotPage.wealthChangesLead.net') : t('snapshotPage.wealthChangesLead.gross'),
 )
-const donutSummary = computed(() =>
-  status.value === 'ready'
-    ? t('snapshotPage.donutA11y', {
-        count: model.value.legend.length,
-        total: formatAmount(model.value.total),
-        biggest: model.value.legend[0].name,
-        share: model.value.legend[0].share,
-      })
-    : '',
+// D'où vient la variation du mois : en net quel que soit le bouton Brut / Net (lib/monthBridge.js)
+const bridge = computed(() =>
+  status.value === 'ready' && history.data.value
+    ? monthBridge(history.data.value, inout.data.value, model.value.asOf, model.value.net)
+    : null,
 )
+const bridgeLead = computed(() =>
+  [t('snapshotPage.bridge.lead'), amountMode.value === 'net' ? '' : t('snapshotPage.bridge.leadGross')].filter(Boolean).join(' '),
+)
+// Sans inout : pas de versements à mettre à part (ou pas encore lus)
+const bridgeNote = computed(() => {
+  if (!bridge.value || bridge.value.flowsKnown) return ''
+  return inout.loading.value ? t('snapshotPage.loadingShort') : t('snapshotPage.bridge.noInout')
+})
+
+// Variation sur un jour : « Depuis hier », ou « Depuis ta dernière mise à jour » après une synchronisation sautée
+// (sinceYesterday de lib/snapshot.js) ; la date exacte est dessous
+const dayLabel = (m) =>
+  !m.changes.day || sinceYesterday(m.changes.day, m.asOf) ? t('snapshotPage.sinceYesterday') : t('snapshotPage.sinceLastSync')
 
 // Quatre repères jusqu'aux positions de portfolio : depuis le début de l'année, du mois, sur 24 h et depuis la date
 // choisie (lib/snapshotSince.js) ; chacun en pourcentage et en montant
@@ -312,7 +293,7 @@ const kpis = computed(() => {
     },
     {
       key: 'day',
-      label: t('snapshotPage.last24h'),
+      label: dayLabel(m),
       ...figures(m.changes.day),
       hint: m.changes.day ? since(m.changes.day) : t('snapshotPage.noPreviousDay'),
       details: m.changes.dayDetail

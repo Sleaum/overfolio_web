@@ -102,6 +102,8 @@
             />
             <p class="mt-1 text-sm text-ink-3">{{ t('simulationPage.goalDateHint') }}</p>
           </div>
+          <!-- Objectif, date et versement gardés sur ton compte, proposés partout (lib/goal.js) -->
+          <GoalSaveButton class="sm:col-span-2 lg:col-span-3" :amount="settings.goalAmount" :date="settings.goalDate" :monthly="settings.contribution" />
           <NumberField id="sim-frais" v-model="settings.fees" :label="t('simulationPage.fees')" suffix="%" :step="0.05" :hint="t('simulationPage.feesHint')" />
           <NumberField id="sim-inflation" v-model="settings.inflation" :label="t('simulationPage.inflation')" :suffix="t('simulationPage.perYear')" :step="0.1" :hint="t('simulationPage.inflationHint', { currency: currencyLabel() })" />
           <div class="flex items-start gap-3 sm:col-span-2 lg:col-span-2">
@@ -179,15 +181,17 @@ import { usePageModel } from '../composables/usePageModel.js'
 import { DataError } from '../lib/aggregate.js'
 import { fanOption } from '../lib/charts/simulationFan.js'
 import { capitalize, currencyLabel, currencySymbol, formatAmount, formatDateLong, formatMonthYear, formatNumber, percent } from '../lib/format.js'
-import { convertLatest, displayCurrency } from '../lib/displayCurrency.js'
+import { displayCurrency } from '../lib/displayCurrency.js'
 import ConversionNote from '../components/ConversionNote.vue'
-import { assumptionFor, averageContribution, monthsBetween, readGoals, readPortfolio } from '../lib/simulation.js'
-import { readPreference, writePreference } from '../lib/preferences.js'
+import GoalSaveButton from '../components/simulation/GoalSaveButton.vue'
+import { profileGoal } from '../lib/goal.js'
+import { averageContribution, monthsBetween, readPortfolio } from '../lib/simulation.js'
+import { RUNS, loadMonteCarloSettings, monteCarloDefaults, monteCarloParams, monteCarloProposed } from '../lib/monteCarloSettings.js'
+import { writePreference } from '../lib/preferences.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 
-const RUNS = 5000
 const UNITS = [
   { value: 'real', label: t('simulationPage.units.real') },
   { value: 'nominal', label: t('simulationPage.units.nominal') },
@@ -267,64 +271,19 @@ const averageIn = computed(() => {
     return null
   }
 })
-const goals = computed(() => (start.value?.date ? readGoals(history.data.value, start.value.date) : []))
+// Objectif et versement proposés : ton objectif (profil), sinon la ligne d'objectif de history, sinon le double de tes
+// actifs dans 15 ans ; versement : celui de ton objectif, sinon la moyenne de inout (lib/monteCarloSettings.js)
+const proposed = computed(() =>
+  monteCarloProposed(start.value, { history: history.data.value, inout: inout.data.value, goal: profileGoal.value, currency: displayCurrency.value }),
+)
 
-function defaults() {
-  const goal = goals.value[0]
-  const startDate = start.value.date
-  const [y, m, d] = startDate.split('-').map(Number)
-  return {
-    contribution: Math.round(averageIn.value ?? 0),
-    contributionGrowth: 0,
-    debtPayment: 0,
-    fees: 0.3,
-    inflation: 2,
-    fatTails: true,
-    real: false, // les objectifs de la feuille sont en monnaie courante
-    currency: displayCurrency.value, // devise des montants ci-dessous
-    goalAmount: goal?.amount ?? Math.round(sumAssets() * 2),
-    goalDate: goal?.iso ?? `${y + 15}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-    assets: Object.fromEntries(
-      start.value.assets.map((asset) => {
-        const a = assumptionFor(asset.name)
-        return [asset.name, { mu: round(a.mu * 100), sigma: round(a.sigma * 100), rho: a.rho, invest: a.invest, fees: a.fees }]
-      }),
-    ),
-  }
-}
-const round = (x) => Math.round(x * 100) / 100
+// Réglages proposés et retenus : lib/monteCarloSettings.js (les mêmes pour la chance de Annual review)
+const defaults = () => monteCarloDefaults(start.value, proposed.value, displayCurrency.value)
 const sumAssets = () => start.value.assets.reduce((sum, asset) => sum + asset.amount, 0)
 
 function load() {
-  const base = defaults()
-  try {
-    const saved = JSON.parse(readPreference('simulation') ?? 'null')
-    if (saved && typeof saved === 'object') {
-      convertSaved(saved)
-      for (const key of Object.keys(base)) if (key !== 'assets' && saved[key] !== undefined) base[key] = saved[key]
-      for (const name of Object.keys(base.assets)) if (saved.assets?.[name]) Object.assign(base.assets[name], saved.assets[name])
-    }
-  } catch {
-    // stockage indisponible ou illisible : valeurs par défaut
-  }
-  Object.assign(settings, base)
+  Object.assign(settings, loadMonteCarloSettings(start.value, proposed.value, displayCurrency.value))
   unit.value = settings.real ? 'real' : 'nominal'
-}
-
-// Montants retenus dans une autre devise (avant un changement dans l'en-tête ; anciens réglages : euros) :
-// convertis au dernier taux ; sans taux, les valeurs par défaut les remplacent.
-const MONEY_SETTINGS = ['contribution', 'debtPayment', 'goalAmount']
-function convertSaved(saved) {
-  const from = typeof saved.currency === 'string' ? saved.currency : 'EUR'
-  const to = displayCurrency.value
-  if (from !== to) {
-    for (const key of MONEY_SETTINGS) {
-      const value = saved[key] === undefined ? null : convertLatest(saved[key], from, to)
-      if (value === null) delete saved[key]
-      else saved[key] = Math.round(value)
-    }
-  }
-  saved.currency = to
 }
 
 function resetSettings() {
@@ -344,41 +303,7 @@ const assetRows = computed(() =>
 /* ---------- Calcul (Web Worker) ---------- */
 
 const months = computed(() => (settings.goalDate && start.value?.date ? monthsBetween(start.value.date, settings.goalDate) : 0))
-const params = computed(() => {
-  if (status.value !== 'ready' || !settings.goalDate) return null
-  const horizon = Math.max(12, months.value)
-  const inflation = (settings.inflation || 0) / 100
-  const goalMonths = months.value
-  // L'objectif est exprimé dans l'unité affichée : en euros d'aujourd'hui, il grossit avec l'inflation
-  const goalNominal = settings.real ? settings.goalAmount * (1 + inflation) ** (goalMonths / 12) : settings.goalAmount
-  const [y, m] = start.value.date.split('-').map(Number)
-  return {
-    assets: start.value.assets.map((asset) => {
-      const a = settings.assets[asset.name] ?? {}
-      return {
-        name: asset.name,
-        amount: asset.amount,
-        mu: (Number(a.mu) || 0) / 100,
-        sigma: Math.max(0, Number(a.sigma) || 0) / 100,
-        rho: Number(a.rho) || 0,
-        invest: Boolean(a.invest),
-        fees: Boolean(a.fees),
-      }
-    }),
-    debt: start.value.debt,
-    debtPayment: Math.max(0, settings.debtPayment || 0),
-    contribution: settings.contribution || 0,
-    contributionGrowth: (settings.contributionGrowth || 0) / 100,
-    fees: Math.max(0, settings.fees || 0) / 100,
-    inflation,
-    years: horizon / 12,
-    runs: RUNS,
-    seed: 20261121,
-    fatTails: settings.fatTails,
-    goal: goalMonths > 0 && settings.goalAmount > 0 ? { months: goalMonths, amount: goalNominal } : null,
-    startYear: y + (m - 1) / 12,
-  }
-})
+const params = computed(() => (status.value === 'ready' ? monteCarloParams(start.value, settings) : null))
 
 const result = ref(null)
 const computing = ref(false)
@@ -499,19 +424,21 @@ const table = computed(() => ({
   rows: points.value.map((point) => [point.label, ...point.values.map((value) => formatAmount(value))]),
 }))
 
-const contributionHint = computed(() =>
-  averageIn.value === null
+const contributionHint = computed(() => {
+  if (proposed.value?.source.contribution === 'profile') return t('simulationPage.hint.contributionProfile')
+  return averageIn.value === null
     ? t('simulationPage.hint.contributionDefault')
-    : t('simulationPage.hint.contributionAverage', { amount: formatAmount(averageIn.value) }),
-)
+    : t('simulationPage.hint.contributionAverage', { amount: formatAmount(averageIn.value) })
+})
 const debtHint = computed(() =>
   start.value?.debt > 0
     ? t('simulationPage.hint.debt', { amount: formatAmount(start.value.debt) })
     : t('simulationPage.hint.noDebt'),
 )
-const goalHint = computed(() =>
-  goals.value.length
-    ? t('simulationPage.hint.goalFromHistory', { unit: t(settings.real ? 'simulationPage.hint.real' : 'simulationPage.hint.nominal', { currency: currencyLabel() }) })
-    : t(settings.real ? 'simulationPage.hint.real' : 'simulationPage.hint.nominal', { currency: currencyLabel() }),
-)
+const goalHint = computed(() => {
+  const unit = t(settings.real ? 'simulationPage.hint.real' : 'simulationPage.hint.nominal', { currency: currencyLabel() })
+  const source = proposed.value?.source.goal
+  if (source === 'profile') return t('simulationPage.hint.goalFromProfile', { unit })
+  return source === 'history' ? t('simulationPage.hint.goalFromHistory', { unit }) : unit
+})
 </script>

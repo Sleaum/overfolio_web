@@ -25,3 +25,10 @@ describe('catalogues des éléments masquables (Chart, Simulation, Models et Res
     }
   })
 })
+
+describe('menu de Simulation en deux groupes', () => {
+  it('l’essentiel d’abord, puis « Advanced » avant les méthodes avancées', () => {
+    expect(SIMULATION_MENU.map((item) => item.key)).toEqual(['monteCarlo', 'scenarios', 'stress', 'backtest', 'parametric', 'bootstrap', 'regimes', 'macro'])
+    expect(SIMULATION_MENU.filter((item) => item.section).map((item) => [item.key, item.section])).toEqual([['parametric', 'Advanced']])
+  })
+})

@@ -20,7 +20,7 @@
 import { DataError } from '../aggregate.js'
 import { isoToTimestamp } from '../dates.js'
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
-import { axisPercent, capitalize, formatAmount, formatDateLong, formatDateTime } from '../format.js'
+import { axisPercent, capitalize, formatAmount, formatAmountChange, formatDateLong, formatDateTime } from '../format.js'
 import { blues, reds } from '../palette.js'
 import { daysBefore, priceChanges } from './volatility.js'
 import { signedPercent } from './flowData.js'
@@ -41,7 +41,9 @@ const usable = (quote) => Boolean(quote) && Number.isFinite(quote.pct) && quote.
 /** Groupe d'un placement : son sous-type, et pour un ETF son instrument. */
 function groupOf(line) {
   const sub = line.subAsset || line.asset
-  if (lower(sub) === 'etf') return { key: `etf|${lower(line.instrument)}`, label: `ETF ${line.instrument}` }
+  // « ETF MSCI World » et non « ETF ETF MSCI World » quand le nom de l'instrument commence déjà par ETF
+  const named = /^etf\b/i.test(String(line.instrument).trim())
+  if (lower(sub) === 'etf') return { key: `etf|${lower(line.instrument)}`, label: named ? line.instrument : `ETF ${line.instrument}` }
   return { key: lower(sub), label: capitalize(sub) }
 }
 
@@ -54,7 +56,7 @@ function changesOf(sums) {
 }
 
 /** Gain ou perte avec son signe : "+1 234 €", "-567 €" (masqué par Privacy, comme tout montant). */
-const signedAmount = (value) => (value > 0 ? `+${formatAmount(value)}` : formatAmount(value))
+const signedAmount = formatAmountChange
 
 /**
  * Variation par groupe et par période : { latest, groups: [{ key, label, amount, changes: [pct | null],
@@ -225,7 +227,10 @@ export default {
   table: 'history',
   projection: 'positions', // + positions actuelles (portfolio), comptées à leur date : point d'arrivée
   windows: { store: performanceWindows, format: daysLabel, unit: 'days', testid: 'performance-windows' }, // pastilles
-  minWidth: 560,
+  // Sur téléphone, barres couchées (lib/phoneLayout.js) : une ligne par sous-type, son nom puis une ligne par période
+  get phone() {
+    return { horizontal: true, rowHeight: 28 + 16 * performanceDays.value.length }
+  },
   get explain() {
     return tList('subAssetPerformance.explain')
   },
@@ -283,7 +288,7 @@ export default {
                 : []),
             ]
           : []),
-        // Départ estimé : entre quels prix connus, et pourquoi ça s'améliore avec le temps
+        // Départ estimé : entre quels prix connus (le pourquoi est dans l'explication du graphique, « Comment lire »)
         ...periods.flatMap((days, i) =>
           estimated[i]
             ? [
@@ -295,7 +300,6 @@ export default {
               ]
             : [],
         ),
-        ...(estimated.some(Boolean) ? [t('subAssetPerformance.dailyHint')] : []),
         ...missing.map(([days, list]) => t('subAssetPerformance.missing', { period: daysLabel(days), names: list.join(', ') }, list.length)),
       ].join(' '),
     }

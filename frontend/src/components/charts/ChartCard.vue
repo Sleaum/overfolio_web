@@ -57,14 +57,20 @@
           :option="model.option"
           :height="model.height"
           :min-width="spec.minWidth || 0"
+          :phone="spec.phone || null"
           :label="model.summary"
         />
+        <!-- Liste sous le graphique (spec.build → bars : { title, items, color }), par exemple le capital restant dû -->
+        <div v-if="model.bars?.items.length && view !== 'table'" class="mt-6" data-testid="chart-bars">
+          <h3 class="text-sm font-semibold text-ink">{{ model.bars.title }}</h3>
+          <ShareBars class="mt-2.5 max-w-2xl" :items="model.bars.items" :color="model.bars.color" :label="model.bars.title" />
+        </div>
         <p v-if="model.note" class="mt-4 text-sm text-ink-2">{{ model.note }}</p>
       </PageState>
     </div>
 
     <footer class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-sm sm:px-6">
-      <span class="flex flex-col gap-y-1"><TableSyncLabel :table="spec.table" :data="data" /></span>
+      <span class="flex flex-col gap-y-1"><TableSyncLabel v-if="!shared" :table="spec.table" :data="data" /></span>
       <router-link
         :to="{ name: 'ChartPage', params: { slug: spec.slug } }"
         class="font-medium text-accent underline underline-offset-2 hover:text-accent-hover"
@@ -84,6 +90,7 @@ import { buildChart } from '../../lib/amounts.js'
 import PageState from '../PageState.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
+import ShareBars from './ShareBars.vue'
 import DataTableView from './DataTableView.vue'
 import TableSyncLabel from './TableSyncLabel.vue'
 
@@ -94,6 +101,7 @@ const props = defineProps({
   data: { type: Object, default: null }, // table de l'API, null tant qu'elle n'est pas chargée
   error: { type: Object, default: null }, // { message, status }
   reload: { type: Function, default: () => {} },
+  shared: { type: Boolean, default: false }, // page de plusieurs graphiques : notes communes et synchronisation écrites par la page
 })
 
 const VIEWS = [
@@ -109,7 +117,7 @@ const table = { data: toRef(props, 'data'), error: toRef(props, 'error'), reload
 const { status, model, error, missingTable } = usePageModel({
   required: [{ name: 'chart', table }],
   failedKey: 'chartUi.buildFailed',
-  build: ({ chart }) => buildChart(props.spec, chart),
+  build: ({ chart }) => buildChart(props.spec, chart, {}, { shared: props.shared }),
 })
 const subtitle = computed(() => model.value?.subtitle || props.spec.summary)
 </script>

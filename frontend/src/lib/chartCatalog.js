@@ -25,16 +25,18 @@ const own = (id, key) => ({
 
 /** Graphiques de la rubrique Charts, page par page, dans l'ordre des pages et du menu. */
 export const CHART_CATALOG = [
-  { key: 'flow', title: MENU_NAMES.flow, charts: FLOW_CHARTS.map(fromSpec) },
   {
     key: 'snapshot',
     title: MENU_NAMES.snapshot,
     charts: [
+      own('snapshot-alerts', 'monthAlerts.title'),
       own('snapshot-donut', 'chartVisibility.snapshotDonut'),
-      own('snapshot-triangle', 'snapshotPage.triangle.title'),
+      own('snapshot-bridge', 'snapshotPage.bridge.title'),
+      own('snapshot-target', 'snapshotPage.target.title'),
       ...SNAPSHOT_CHARTS.map(fromSpec),
     ],
   },
+  { key: 'flow', title: MENU_NAMES.flow, charts: FLOW_CHARTS.map(fromSpec) },
   {
     key: 'performance',
     title: MENU_NAMES.performance,
@@ -59,7 +61,6 @@ export const CHART_CATALOG = [
           return attr.title
         },
       })),
-      own('strategy-instrument', 'strategy.rings.instruments'),
     ],
   },
   {
@@ -80,9 +81,9 @@ export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((ch
 /** Graphiques des pages de Simulation, page par page (dans l'ordre du menu). Masqué : toute sa carte disparaît. */
 export const SIMULATION_CATALOG = [
   { key: 'monteCarlo', charts: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle')] },
-  { key: 'backtest', charts: [own('simulation-backtest-curves', 'chartVisibility.items.backtestCurves')] },
-  { key: 'stress', charts: [own('simulation-stress-crises', 'stressPage.chart.title')] },
   { key: 'scenarios', charts: [own('simulation-scenarios-curves', 'scenariosPage.chart.title')] },
+  { key: 'stress', charts: [own('simulation-stress-crises', 'stressPage.chart.title')] },
+  { key: 'backtest', charts: [own('simulation-backtest-curves', 'chartVisibility.items.backtestCurves')] },
   { key: 'parametric', charts: [own('simulation-parametric-frontier', 'parametricPage.frontier.title')] },
   { key: 'bootstrap', charts: [own('simulation-bootstrap-fan', 'bootstrapPage.chart.title')] },
   {
@@ -99,7 +100,12 @@ export const SIMULATION_CATALOG = [
 export const MODELS_CATALOG = [
   {
     key: 'target',
-    charts: [own('models-target-pies', 'chartVisibility.items.targetPies'), own('models-target-growth', 'chartVisibility.items.targetGrowth')],
+    charts: [
+      own('models-target-pies', 'chartVisibility.items.targetPies'),
+      // Identifiant d'origine (le triangle était sur Snapshot) : un choix de Visibility déjà fait reste
+      own('snapshot-triangle', 'triangle.title'),
+      own('models-target-growth', 'chartVisibility.items.targetGrowth'),
+    ],
   },
   { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
 ].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))

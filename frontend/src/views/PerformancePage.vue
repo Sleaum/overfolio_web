@@ -246,8 +246,8 @@ import { DataError } from '../lib/aggregate.js'
 import { getBenchmarks } from '../lib/api.js'
 import { BENCHMARK_NAMES, alignBenchmark, selectedBenchmarks } from '../lib/benchmarks.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
-import { BENCHMARK_COLORS } from '../lib/palette.js'
-import { currencyLabel, formatAmount, formatDateLong, formatDecimal, formatMonthKey, percent } from '../lib/format.js'
+import { BENCHMARK_COLOR, BENCHMARK_DASHES } from '../lib/palette.js'
+import { currencyLabel, formatAmount, formatAmountChange, formatDateLong, formatDecimal, formatMonthKey, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { MIN_RETURNS, assetPairs, computeReturns, monthKeys, periodPoints, readFlows, readWealth } from '../lib/returns.js'
 import { comparisonChart, drawdownChart, growthChart, monthsChart, wealthChart, yearsChart } from '../lib/charts/returns.js'
@@ -397,9 +397,10 @@ const breakdown = computed(() => {
   if (!r) return []
   return [
     { key: 'start', label: t('performancePage.valueAt', { date: formatDateLong(r.start.iso) }), value: formatAmount(r.start.value), strong: true },
-    { key: 'in', label: t('performancePage.deposits'), value: `+ ${formatAmount(r.inflows)}` },
-    { key: 'out', label: t('performancePage.withdrawals'), value: `− ${formatAmount(r.outflows)}` },
-    { key: 'gain', label: t('performancePage.gainLine'), value: `${r.gain < 0 ? '−' : '+'} ${formatAmount(Math.abs(r.gain))}` },
+    // Écarts écrits comme toute variation du site (formatAmountChange) : « +74 396 € », « −1 200 € », « 0 € »
+    { key: 'in', label: t('performancePage.deposits'), value: formatAmountChange(r.inflows) },
+    { key: 'out', label: t('performancePage.withdrawals'), value: formatAmountChange(-r.outflows) },
+    { key: 'gain', label: t('performancePage.gainLine'), value: formatAmountChange(r.gain) },
     { key: 'end', label: t('performancePage.valueAt', { date: formatDateLong(r.end.iso) }), value: formatAmount(r.end.value), strong: true },
   ]
 })
@@ -488,7 +489,7 @@ const panels = computed(() => {
       }),
       chart: wealthChart(r),
       height: 360,
-      minWidth: 560,
+      minWidth: 0,
     },
     {
       id: 'growth',
@@ -497,7 +498,7 @@ const panels = computed(() => {
       summary: t('performancePage.growthA11y', { twr: pct(r.twr) }),
       chart: growthChart(r),
       height: 300,
-      minWidth: 560,
+      minWidth: 0,
     },
     {
       id: 'drawdown',
@@ -506,7 +507,7 @@ const panels = computed(() => {
       summary: t('performancePage.drawdownA11y', { depth: pct(r.maxDrawdown.depth) }),
       chart: drawdownChart(r),
       height: 240,
-      minWidth: 560,
+      minWidth: 0,
     },
     ...(years.length
       ? [
@@ -534,7 +535,7 @@ const panels = computed(() => {
             }),
             chart: monthsChart(r),
             height: 160,
-            minWidth: 640,
+            minWidth: 640, // carte de chaleur : une grille de cases, comme un tableau ; défile sur téléphone
           },
         ]
       : []),
@@ -572,7 +573,7 @@ const compare = computed(() => {
   const r = result.value
   if (!r || bench.value.key !== benchKey.value) return { chart: null, empty: t('benchmarkPicker.loading'), summary: '' }
   const lines = bench.value.series
-    .map((item) => ({ id: item.id, name: BENCHMARK_NAMES[item.id], color: BENCHMARK_COLORS[item.id], ...alignBenchmark(r.series, item.points) }))
+    .map((item) => ({ id: item.id, name: BENCHMARK_NAMES[item.id], color: BENCHMARK_COLOR, dash: BENCHMARK_DASHES[item.id] ?? 'dashed', ...alignBenchmark(r.series, item.points) }))
     .filter((line) => line.startIso)
   if (!lines.length) return { chart: null, empty: bench.value.error || t('performancePage.compareEmpty'), summary: '' }
   const chart = comparisonChart(r, lines)

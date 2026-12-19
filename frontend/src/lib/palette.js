@@ -1,4 +1,4 @@
-import { CHART_COLORS, COLORS } from './theme.js'
+import { CHART_COLORS, COLORS, SERIES_COLORS } from './theme.js'
 
 import { useTheme } from '../composables/useTheme.js'
 import { saveProfile } from './api.js'
@@ -7,55 +7,49 @@ import { createProfileSetting } from './profileSetting.js'
 
 // Couleurs des graphiques, dans l'esprit des couleurs Google :
 // - types d'actifs : une teinte vive par type (ASSET_SWATCHES), choisie type par type sous le menu de GoogleSheet ;
-// - tout le reste : des nuances de bleu (BLUES), du plus foncé au plus clair ;
+// - tout le reste : des nuances de bleu (BLUES), de la plus marquée à la plus discrète ;
 // - montants négatifs (baisses, sorties, dettes) : des couleurs chaudes de la même famille (NEGATIVE, NEGATIVE_2).
+// Deux familles qui ne se croisent pas : le sens (hausse en bleu, baisse en rouge, second montant négatif en orange)
+// et les catégories (types d'actifs, enveloppes, ETF). Aucun type d'actif ne prend d'office le rouge ou l'orange
+// (SENSE_HUES) ; les ETF de comparaison sont en gris, en pointillés (BENCHMARK_COLOR, BENCHMARK_DASHES).
+//
+// Clair et sombre : les bleus, les rouges et l'orange des séries viennent de lib/theme.js (SERIES_COLORS), une
+// jumelle sombre pour chaque couleur claire. Les graphiques sont construits avec les couleurs claires (constantes
+// ci-dessous) ; en sombre, BaseChart.vue passe l'option par forMode(), qui remplace chaque couleur claire par sa
+// jumelle (dans l'option, les infobulles et les couleurs calculées). Une pastille hors ECharts passe par seriesColor().
+// Toutes atteignent 3:1 sur le fond de leur mode ; un texte posé sur une couleur prend l'encre ou le blanc, celui
+// qui contraste le plus (textOn, 4,5:1 visé), et un texte « dans » la couleur d'une série reste en encre, avec une
+// pastille (infobulles : chartTheme.tooltipHtml).
 
-/** Nuances de bleu, de la plus foncée à la plus claire. */
-export const BLUES = [
-  '#174ea6', // 1 bleu nuit
-  '#185abc',
-  '#1967d2',
-  '#1a73e8', // 4 bleu principal
-  '#4285f4',
-  '#669df6',
-  '#8ab4f8',
-  '#aecbfa', // 8 bleu pâle
-]
+/** Nuances de bleu, de la plus marquée (la plus foncée en clair) à la plus discrète, toutes à 3:1 sur le blanc. */
+export const BLUES = SERIES_COLORS.blues.light
 
 /** Bleu principal : une seule série, une ligne, une carte. */
-export const BLUE = BLUES[3]
+export const BLUE = BLUES[4]
 /** Bleu nuit : repère posé sur du bleu (tendance, objectif, bulles de la carte). */
-export const NAVY = BLUES[0]
-/** Bleu pâle : barres sous une ligne de tendance. */
-export const PALE_BLUE = BLUES[6]
+export const NAVY = BLUES[2]
+/** Bleu discret : barres sous une ligne de tendance. */
+export const PALE_BLUE = BLUES[7]
 
 /** Montants négatifs : rouge (baisse, sortie, dette), orange (second montant négatif, comme les impôts). */
-export const NEGATIVE = '#d93025'
-export const NEGATIVE_2 = '#e8710a'
+export const NEGATIVE = SERIES_COLORS.reds.light[5]
+export const NEGATIVE_2 = SERIES_COLORS.orange.light[0]
 
 /**
- * ETF de comparaison de la page Performance (lib/benchmarks.js) : une teinte par ETF, toujours la même, distincte du
- * bleu de ta performance et du rouge des baisses.
+ * ETF de comparaison de la page Performance (lib/benchmarks.js) : tous en gris (la série de contexte, CONTEXT), en
+ * pointillés, pour ne reprendre ni une couleur de type d'actif ni celle du sens ; ta performance reste en bleu plein.
+ * Chaque ETF a son tracé, toujours le même (lineStyle.type d'ECharts), que la légende reprend.
  */
-export const BENCHMARK_COLORS = {
-  sp500: '#1e8e3e', // vert
-  msciWorld: '#9334e6', // violet
-  nasdaq100: '#e8710a', // orange
-  acwi: '#12b5cb', // cyan
-  cac40: '#e52592', // rose
+export const BENCHMARK_DASHES = {
+  msciWorld: 'dashed',
+  sp500: 'dotted',
+  nasdaq100: [10, 4, 2, 4],
+  acwi: [16, 5],
+  cac40: [3, 7],
 }
 
-/** Nuances de rouge, de la plus foncée à la plus claire : montants négatifs de plusieurs séries (une par série). */
-export const REDS = [
-  '#a50e0e',
-  '#b31412',
-  '#c5221f',
-  '#d93025', // NEGATIVE
-  '#ea4335',
-  '#ee675c',
-  '#f28b82',
-  '#f6aea9',
-]
+/** Nuances de rouge, de la plus marquée à la plus discrète : montants négatifs de plusieurs séries (une par série). */
+export const REDS = SERIES_COLORS.reds.light
 
 /** `count` nuances de rouge, comme blues() : la série i a son bleu (hausse) et son rouge (baisse). */
 export function reds(count) {
@@ -65,8 +59,8 @@ export function reds(count) {
 }
 
 /**
- * `count` nuances de bleu bien séparées, de la plus foncée à la plus claire (au plus BLUES.length).
- * La première catégorie (la plus grosse) est la plus foncée.
+ * `count` nuances de bleu bien séparées, de la plus marquée à la plus discrète (au plus BLUES.length).
+ * La première catégorie (la plus grosse) est la plus marquée : la plus foncée en clair, la plus claire en sombre.
  */
 export function blues(count) {
   const n = Math.max(1, Math.min(count, BLUES.length))
@@ -74,8 +68,9 @@ export function blues(count) {
   return Array.from({ length: n }, (_, i) => BLUES[Math.round((i * (BLUES.length - 1)) / (n - 1))])
 }
 
-// Série de contexte (courbes secondaires, « Autres »)
+// Série de contexte (courbes secondaires, « Autres », ETF de comparaison)
 export const CONTEXT = '#898781'
+export const BENCHMARK_COLOR = CONTEXT
 
 /**
  * Surfaces, encres et ombres des graphiques dans un mode ('light' ou 'dark'), tirées de lib/theme.js (seule source).
@@ -94,6 +89,89 @@ export function chartInk(mode = useTheme().isDark.value ? 'dark' : 'light') {
   }
 }
 
+/* ---------- Clair et sombre : conversion des couleurs des séries ---------- */
+
+/** Mode actif ('light' ou 'dark') ; lu dans un computed, il le fait recalculer quand on bascule. */
+export function currentMode() {
+  return useTheme().isDark.value ? 'dark' : 'light'
+}
+
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+
+// Couleur claire (minuscules) -> jumelle sombre, au même rang de SERIES_COLORS ; même table en canaux « r,g,b »
+const DARK_OF = new Map(
+  Object.values(SERIES_COLORS).flatMap((pair) => pair.light.map((light, i) => [light.toLowerCase(), pair.dark[i]])),
+)
+const DARK_RGB = new Map([...DARK_OF].map(([light, dark]) => [channels(light).join(','), channels(dark)]))
+
+/** Couleur d'une série dans un mode : sa jumelle sombre en sombre, elle-même sinon (et toute autre couleur). */
+export function seriesColor(color, mode = currentMode()) {
+  if (mode !== 'dark' || typeof color !== 'string') return color
+  return DARK_OF.get(color.toLowerCase()) ?? color
+}
+
+const HEX = /#[0-9a-f]{6}\b/gi
+const RGB = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,\s*[\d.]+\s*)?\)/gi
+
+/** Texte (couleur seule, ou HTML d'une infobulle) dont chaque couleur de série claire passe à sa jumelle sombre. */
+export function seriesText(text, mode = currentMode()) {
+  if (mode !== 'dark' || typeof text !== 'string' || !(text.includes('#') || text.includes('rgb'))) return text
+  return text
+    .replace(HEX, (hex) => DARK_OF.get(hex.toLowerCase()) ?? hex)
+    .replace(RGB, (all, r, g, b, alpha) => {
+      const dark = DARK_RGB.get(`${Number(r)},${Number(g)},${Number(b)}`)
+      return dark ? (alpha ? `rgba(${dark.join(', ')}${alpha.replace(/\s+/g, ' ')})` : `rgb(${dark.join(', ')})`) : all
+    })
+}
+
+const isPlain = (value) => {
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+/**
+ * Option ECharts pour un mode (BaseChart.vue) : en sombre, chaque couleur de série claire, où qu'elle soit (séries,
+ * légendes, visualMap, HTML des infobulles et couleurs renvoyées par une fonction), devient sa jumelle sombre.
+ * En clair, l'option est rendue telle quelle. Seuls les objets simples et les tableaux sont parcourus.
+ */
+export function forMode(option, mode = currentMode()) {
+  if (mode !== 'dark') return option
+  const walk = (value) => {
+    if (typeof value === 'string') return seriesText(value, mode)
+    if (typeof value === 'function') {
+      /** @this {any} */
+      return function (...args) {
+        const result = value.apply(this, args)
+        return typeof result === 'string' ? seriesText(result, mode) : result
+      }
+    }
+    if (Array.isArray(value)) return value.map(walk)
+    if (value && typeof value === 'object' && isPlain(value)) {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item)]))
+    }
+    return value
+  }
+  return walk(option)
+}
+
+/** `hex` en rgba avec l'opacité `alpha` (aplats d'un éventail, par exemple) ; converti en sombre comme le reste. */
+export function withAlpha(hex, alpha) {
+  return `rgba(${channels(hex).join(', ')}, ${alpha})`
+}
+
+/** Contraste WCAG entre deux couleurs hexadécimales (1 à 21). */
+export function contrast(a, b) {
+  const luminance = (hex) => {
+    const [r, g, b2] = channels(hex).map((c) => {
+      const x = c / 255
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b2
+  }
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
 export const FONT =
   'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 
@@ -110,7 +188,10 @@ export const ASSET_ORDER = [
   'depreciating',
 ]
 
-/** Teintes proposées pour les types d'actifs : 8 teintes Google, en vif puis en clair. */
+/**
+ * Teintes proposées pour les types d'actifs : 8 teintes Google, plus brun et ardoise (bleu-gris), en vif puis en clair.
+ * Le rouge et l'orange restent au choix, mais aucun type ne les prend d'office : ce sont les couleurs du sens.
+ */
 export const ASSET_SWATCHES = [
   { hue: 'blue', light: false, color: '#1a73e8' },
   { hue: 'red', light: false, color: '#d93025' },
@@ -120,6 +201,8 @@ export const ASSET_SWATCHES = [
   { hue: 'pink', light: false, color: '#e52592' },
   { hue: 'purple', light: false, color: '#9334e6' },
   { hue: 'cyan', light: false, color: '#12b5cb' },
+  { hue: 'brown', light: false, color: '#8d6e63' },
+  { hue: 'slate', light: false, color: '#607d8b' },
   { hue: 'blue', light: true, color: '#8ab4f8' },
   { hue: 'red', light: true, color: '#f28b82' },
   { hue: 'yellow', light: true, color: '#fdd663' },
@@ -128,20 +211,28 @@ export const ASSET_SWATCHES = [
   { hue: 'pink', light: true, color: '#ff8bcb' },
   { hue: 'purple', light: true, color: '#c58af9' },
   { hue: 'cyan', light: true, color: '#78d9ec' },
+  { hue: 'brown', light: true, color: '#bcaaa4' },
+  { hue: 'slate', light: true, color: '#b0bec5' },
 ]
+
+/** Teintes du sens (baisse en rouge, second montant négatif en orange) : jamais données d'office à un type d'actif. */
+export const SENSE_HUES = new Set(['red', 'orange'])
 
 const swatch = (hue) => ASSET_SWATCHES.find((s) => s.hue === hue && !s.light).color
 
-/** Couleur par défaut des types habituels. */
-const ASSET_DEFAULTS = {
+/**
+ * Couleur par défaut des types habituels, hors teintes du sens : real estate en brun (autrefois l'orange des impôts),
+ * depreciating en ardoise (autrefois le rouge des baisses). Une couleur choisie sous GoogleSheet passe avant.
+ */
+export const ASSET_DEFAULTS = {
   'public equity': swatch('blue'),
-  'real estate': swatch('orange'),
+  'real estate': swatch('brown'),
   fiat: swatch('green'),
   crypto: swatch('yellow'),
   commodity: swatch('cyan'),
   'managed futures': swatch('purple'),
   exotic: swatch('pink'),
-  depreciating: swatch('red'),
+  depreciating: swatch('slate'),
 }
 
 const keyOf = (name) => String(name ?? '').trim().toLowerCase()
@@ -218,7 +309,7 @@ export function resetAssetColors() {
 /**
  * Attribue une couleur à chaque type d'actif présent.
  * Couleur choisie dans le menu, sinon couleur par défaut du type ; un type inconnu prend une teinte restée libre
- * (ni choisie, ni réservée à un type habituel) ; s'il n'en reste plus, il est signalé dans `overflow`
+ * (ni choisie, ni réservée à un type habituel, ni rouge ni orange : les couleurs du sens) ; s'il n'en reste plus, il est signalé dans `overflow`
  * (à regrouper en « Autres », gris). `slot` donne l'ordre d'affichage.
  */
 export function assignAssetColors(names) {
@@ -236,7 +327,10 @@ export function assignAssetColors(names) {
     else unknown.push(name)
   }
 
-  const free = ASSET_SWATCHES.map((s) => s.color).filter((color) => !taken.has(color))
+  // Teintes libres pour un type inconnu : ni prises, ni du sens (rouge, orange)
+  const free = ASSET_SWATCHES.filter((s) => !SENSE_HUES.has(s.hue))
+    .map((s) => s.color)
+    .filter((color) => !taken.has(color))
   const overflow = []
   const sorted = [...new Set(unknown)].sort((a, b) => a.localeCompare(b, 'fr'))
   sorted.forEach((name, index) => {
@@ -268,27 +362,28 @@ export function shade(hex, amount) {
 }
 
 /**
- * Texte lisible posé sur `hex` : encre foncée sur une couleur claire, blanc sur une couleur foncée. Le même dans les
- * deux modes, puisque la couleur du fond, elle, ne change pas.
+ * Texte lisible posé sur la couleur `hex` (étiquettes de la carte de chaleur, noms sur les anneaux) : l'encre foncée ou
+ * le blanc, celui qui contraste le plus avec la couleur telle qu'elle est dessinée dans le mode (sa jumelle sombre en
+ * sombre). Lu dans un computed, il suit le mode.
  */
-export function textOn(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return luminance > 0.55 ? COLORS.ink.light : '#ffffff'
+export function textOn(hex, mode = currentMode()) {
+  const fill = seriesColor(hex, mode)
+  const white = '#ffffff' // couleur fixe : texte blanc sur une couleur de série
+  return contrast(fill, COLORS.ink.light) >= contrast(fill, white) ? COLORS.ink.light : white
 }
 
 /**
  * Dessins des portefeuilles modèles (components/models/PortfolioIcon.vue), en formes pleines : teintes Google de
- * ASSET_SWATCHES et nuances de BLUES et REDS, plus quelques teintes propres aux objets dessinés (café, bois, glace).
+ * ASSET_SWATCHES, quelques bleus et rouges, plus des teintes propres aux objets dessinés (café, bois, glace).
  * Les mêmes en clair et en sombre : chaque forme a sa couleur, sans contour.
  */
 export const ILLUSTRATION = {
   blue: swatch('blue'),
-  paleBlue: BLUES[6],
+  paleBlue: '#8ab4f8',
   ice: '#d2e3fc', // pente de la boule de neige
   red: swatch('red'),
-  darkRed: REDS[0],
-  paleRed: REDS[7],
+  darkRed: '#a50e0e',
+  paleRed: '#f6aea9',
   palestRed: '#fce8e6',
   yellow: swatch('yellow'),
   paleYellow: '#fdd663',

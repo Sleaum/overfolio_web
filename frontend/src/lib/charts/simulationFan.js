@@ -3,12 +3,12 @@
 
 import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, formatAmount } from '../format.js'
-import { BLUE, NAVY } from '../palette.js'
+import { BLUE, NAVY, withAlpha } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
-const OUTER = 'rgba(26, 115, 232, 0.14)' // couleur fixe : bleu des séries
-const INNER = 'rgba(26, 115, 232, 0.30)' // couleur fixe : bleu des séries
-const LEGEND = { [OUTER]: 'rgba(26, 115, 232, 0.3)', [INNER]: 'rgba(26, 115, 232, 0.6)' } // couleur fixe : bleu des séries
+const OUTER = withAlpha(BLUE, 0.14)
+const INNER = withAlpha(BLUE, 0.3)
+const LEGEND = { [OUTER]: withAlpha(BLUE, 0.3), [INNER]: withAlpha(BLUE, 0.6) }
 
 /** points : [{ label, values: [p10, p25, p50, p75, p90] }] ; goal : { label, amount } | null. */
 export function fanOption(points, goal) {

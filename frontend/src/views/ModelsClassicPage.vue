@@ -3,11 +3,12 @@
   1. Ton patrimoine face aux modèles : ta répartition par type d'actif (table portfolio), brute ou nette selon le bouton
      Brut / Net du menu de gauche (le même que celui de Charts), et les trois modèles les plus proches, comparés par
      famille (lib/models.js).
+     Ta répartition est l'anneau de Snapshot (components/AssetRing.vue), la liste des montants dessous.
      Facultatif : sans portfolio, la page s'affiche quand même.
   2. Les portefeuilles : un tableau à partir de 1280 px (contenu à côté du menu), une carte par portefeuille en dessous. Filtre par famille.
      Dessin (PortfolioIcon.vue), créateur (lien Wikipédia dans la langue du site s'il existe), objectif, explication,
      camembert ECharts (lib/charts/modelPie.js : nom de l'actif sur chaque part, tout le détail au survol) aux couleurs
-     des types d'actifs, familles cochées à droite. Les petits camemberts de la comparaison restent en SVG (MiniPie.vue).
+     des types d'actifs, familles cochées à droite. Les petits camemberts des modèles proches restent en SVG (MiniPie.vue).
   3. Les répliquer en France : PEA, CTO, assurance-vie, et où loger chaque brique.
   Données et calculs dans lib/models.js ; textes dans la rubrique modelsPage des fichiers de langue.
 -->
@@ -45,16 +46,17 @@
       </div>
 
       <div v-else class="grid gap-8 p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <div class="flex flex-wrap items-center gap-6">
-          <MiniPie :slices="userSlices" :size="132" />
-          <ul class="min-w-0 flex-1 space-y-1.5 text-sm" :aria-label="t('modelsPage.compare.yours')">
-            <li v-for="slice in userSlices" :key="slice.label" class="flex items-center gap-2">
-              <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: slice.color }" aria-hidden="true"></span>
-              <span class="min-w-0 flex-1 truncate text-ink">{{ slice.label }}</span>
-              <span class="tabular-nums text-ink-2">{{ formatDecimal(slice.value) }} %</span>
-            </li>
-          </ul>
-        </div>
+        <!-- Ta répartition : l'anneau de Snapshot (mêmes parts, couleurs, total et infobulle), la liste dessous -->
+        <AssetRing
+          v-if="ring"
+          :parts="ring.parts"
+          :total="ring.total"
+          :details="ring.details"
+          :caption="ringCaption"
+          :height="300"
+          stacked
+          :list-label="t('modelsPage.compare.yours')"
+        />
 
         <div>
           <h3 class="text-sm font-semibold text-ink">{{ t('modelsPage.compare.closest') }}</h3>
@@ -91,7 +93,7 @@
         <div v-for="group in legend" :key="group.family" class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span class="font-semibold text-ink">{{ t(`modelsPage.legend.${group.family}`) }}</span>
           <span v-for="item in group.items" :key="item.key" class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-sm" :style="{ backgroundColor: item.color }" aria-hidden="true"></span>
+            <span class="h-2.5 w-2.5 rounded-sm" :style="{ backgroundColor: seriesColor(item.color) }" aria-hidden="true"></span>
             {{ item.label }}
           </span>
         </div>
@@ -210,7 +212,7 @@
             <tr v-for="brick in BRICKS" :key="brick" class="border-b border-line last:border-b-0">
               <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink">
                 <span class="flex items-center gap-2">
-                  <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: colors.classes[brick] }" aria-hidden="true"></span>
+                  <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(colors.classes[brick]) }" aria-hidden="true"></span>
                   {{ t(`modelsPage.classes.${brick}`) }}
                 </span>
               </th>
@@ -234,17 +236,19 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '../components/ui/AppButton.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import MiniPie from '../components/models/MiniPie.vue'
+import AssetRing from '../components/AssetRing.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import PortfolioIcon from '../components/models/PortfolioIcon.vue'
 import { useTable } from '../composables/useTable.js'
 import { collectDropped } from '../lib/aggregate.js'
 import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
 import { tList } from '../i18n/index.js'
-import { capitalize, formatDecimal, percent } from '../lib/format.js'
+import { formatDecimal, percent } from '../lib/format.js'
 import { BRICKS, GROUPS, LEGEND, MODELS, STYLES, closestModels, modelColors, personUrl, userAllocation } from '../lib/models.js'
 import { modelPieOption } from '../lib/charts/modelPie.js'
-import { assignAssetColors } from '../lib/palette.js'
+import { assetRing } from '../lib/snapshot.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
+import { seriesColor } from '../lib/palette.js'
 
 // Camemberts des portefeuilles : masquables pour tous par le propriétaire (rubrique Visibility)
 const showPies = computed(() => isChartVisible('models-classic-pies'))
@@ -321,14 +325,8 @@ const portfolio = useTable('portfolio')
 const userResult = computed(() => collectDropped(() => userAllocation(portfolio.data.value, amountMode.value)))
 const user = computed(() => userResult.value[0])
 const amountsLine = computed(() => [amountNote(amountMode.value), droppedNote(userResult.value[1])].filter(Boolean).join(' '))
-const userSlices = computed(() => {
-  if (!user.value) return []
-  const { colors: typeColors } = assignAssetColors(user.value.types.map((type) => type.name))
-  return user.value.types.map((type) => ({
-    label: capitalize(type.name),
-    value: Math.round((type.value / user.value.total) * 1000) / 10,
-    color: typeColors.get(type.name)?.color,
-  }))
-})
+// L'anneau de Snapshot, sur les mêmes montants (brut ou net) : lib/snapshot.js, components/AssetRing.vue
+const ring = computed(() => (user.value ? assetRing(portfolio.data.value, amountMode.value) : null))
+const ringCaption = computed(() => (amountMode.value === 'net' ? t('chart.netWorth') : t('chart.totalAssets')))
 const closest = computed(() => (user.value ? closestModels(user.value.shares).slice(0, 3) : []))
 </script>

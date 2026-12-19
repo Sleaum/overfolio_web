@@ -13,8 +13,10 @@
 
 import { findColumn, rowsOf, toLabel, toNumber } from './aggregate.js'
 import { amountTable } from './amounts.js'
-import { CLASSES } from './models.js'
-import { ASSET_ORDER } from './palette.js'
+import { capitalize, formatDecimal } from './format.js'
+import { CLASSES, modelColors } from './models.js'
+import { ASSET_ORDER, CONTEXT, assignAssetColors } from './palette.js'
+import { t } from '../i18n/index.js'
 
 export const DEFAULT_YEAR = 2040
 export const BASES = ['types', 'classes']
@@ -77,6 +79,54 @@ export function categories(basis, held = []) {
   if (basis === 'classes') return [...Object.keys(CLASSES), OTHER]
   const known = ASSET_ORDER.filter((name) => name !== 'depreciating')
   return [...known, ...held.filter((key) => !known.includes(key))]
+}
+
+/**
+ * Libellé d'une catégorie : en mode classes, le nom de la classe des modèles (traduit) ; en mode types, le type d'actif
+ * tel qu'écrit dans ta feuille (`names` de currentAmounts), avec une majuscule.
+ */
+export function categoryLabel(key, basis, names = {}) {
+  if (basis === 'classes') return key === OTHER ? t('targetPage.other') : t(`modelsPage.classes.${key}`)
+  return capitalize(names[key] ?? key)
+}
+
+/** Couleur de chaque catégorie : celles des classes des modèles, ou celles des types d'actifs (lib/palette.js). */
+export function categoryColors(keys, basis) {
+  if (basis === 'classes') return { ...modelColors().classes, [OTHER]: CONTEXT }
+  const { colors } = assignAssetColors(keys)
+  return Object.fromEntries(keys.map((key) => [key, colors.get(key)?.color ?? CONTEXT]))
+}
+
+/** Écart en points de pourcentage : « +8 pts », « −2,5 pts », « 0 pts » (sans signe sous 0,05 point). */
+export function formatPoints(value) {
+  const text = t('targetPage.points', { points: formatDecimal(Math.abs(Math.round(value * 10) / 10)) })
+  return Math.abs(value) < 0.05 ? text : `${value > 0 ? '+' : '−'}${text}`
+}
+
+/**
+ * Écart entre ta répartition d'aujourd'hui (`current` : currentAmounts) et la cible (`shares` : % par catégorie),
+ * pour Snapshot : ce qu'il faudrait déplacer **aujourd'hui** pour avoir pile la répartition visée, sans versement ni
+ * rendement (Target, lui, vise l'année de la cible avec tes versements : targetAmounts).
+ * Renvoie { rows, toMove, total, reached } ; chaque ligne { key, amount, today, target, gap, move } : parts en points
+ * de %, `gap` = cible − aujourd'hui (comme le tableau de Target : + il en manque), `move` = cible % × total − montant
+ * (+ à renforcer, − à alléger). Lignes du plus grand écart au plus petit ; une catégorie absente et sans cible est
+ * écartée. `toMove` : somme des renforcements (autant à alléger ailleurs) ; `reached` : tous les écarts dans TOLERANCE.
+ */
+export function gapToday(current, shares) {
+  const keys = [...new Set([...Object.keys(current.amounts), ...Object.keys(shares ?? {})])]
+  const all = keys.map((key) => {
+    const amount = current.amounts[key] ?? 0
+    const today = (amount / current.total) * 100
+    const target = Number(shares?.[key]) || 0
+    return { key, amount, today, target, gap: target - today, move: (target / 100) * current.total - amount }
+  })
+  const rows = all.filter((row) => row.today > 0.05 || row.target > 0).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))
+  return {
+    rows,
+    toMove: all.reduce((sum, row) => sum + Math.max(0, row.move), 0),
+    total: current.total,
+    reached: rows.every((row) => Math.abs(row.gap) <= TOLERANCE),
+  }
 }
 
 /** Somme des pourcentages de la cible. */

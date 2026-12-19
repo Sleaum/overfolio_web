@@ -18,7 +18,6 @@ import flowAssets from './flowAssets.js'
 import flowCurrency from './flowCurrency.js'
 import flowDebts from './flowDebts.js'
 import flowTrend from './flowTrend.js'
-import flowVariation from './flowVariation.js'
 import inout from './inout.js'
 import subAssetPerformance from './subAssetPerformance.js'
 import { monthsOfSlug, volatilityChart, volatilityCharts } from './volatility.js'
@@ -29,7 +28,11 @@ import { isSlugVisible, visibleSpecs } from '../hiddenCharts.js'
 
 // Les graphiques « Portfolio Flow » sont regroupés sur la page /charts/flow
 // (« Tes dettes » ne s'y affiche qu'en mode Brut du bouton Brut / Net)
-export const FLOW_CHARTS = [flowCurrency, flowAllocation, flowAssets, flowDebts, flowVariation, inout, flowTrend]
+// La variation mensuelle (monthly-change) n'y est plus : la performance par mois, versements mis à part, est sur
+// Performance ; son ancienne adresse y mène (router/legacyPaths.js).
+// « Patrimoine et tendance » d'abord : la trajectoire, puis le détail (répartition, types, mouvements, crédits), et
+// « Patrimoine par devise » en bas, seulement avec deux devises ou plus (flowCurrency.js, `hidden`).
+export const FLOW_CHARTS = [flowTrend, flowAllocation, flowAssets, inout, flowDebts, flowCurrency]
 export { ENVELOPE_CHARTS }
 // Graphique de la page Snapshot (sous « Variation du patrimoine ») : variation par sous-type
 export const SNAPSHOT_CHARTS = [subAssetPerformance]
@@ -61,23 +64,33 @@ export const allCharts = () => [...STATIC_CHARTS, ...GROUPS.flatMap((group) => g
 const groupOf = (slug) =>
   GROUPS.find((group) => group.has?.(slug) || group.charts.some((chart) => chart.slug === slug)) ?? null
 
-/** Entrées du menu de la rubrique Graphiques, dans l'ordre de l'ancien rapport Data Studio. */
+/**
+ * Entrées du menu de la rubrique Graphiques : d'abord Snapshot, le bilan du jour, où /charts mène (router/index.ts) ;
+ * puis l'historique (Flow), ce que tes placements ont rapporté (Performance), le bilan de l'année (Annual review) et le
+ * détail.
+ */
 export const MENU = [
-  {
-    key: PORTFOLIO_FLOW.key,
-    to: PORTFOLIO_FLOW.to,
-    title: MENU_NAMES.flow,
-  },
   {
     key: 'snapshot',
     to: '/charts/snapshot',
     title: MENU_NAMES.snapshot,
   },
   {
+    key: PORTFOLIO_FLOW.key,
+    to: PORTFOLIO_FLOW.to,
+    title: MENU_NAMES.flow,
+  },
+  {
     // Ce que tes placements ont rapporté, versements mis à part (views/PerformancePage.vue, lib/returns.js)
     key: 'performance',
     to: '/charts/performance',
     title: MENU_NAMES.performance,
+  },
+  {
+    // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
+    key: 'annual-review',
+    to: '/charts/annual-review',
+    title: MENU_NAMES.annualReview,
   },
   {
     key: ENVELOPES.key,

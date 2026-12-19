@@ -40,7 +40,7 @@
     "unconvertedNote": "{count} row without an ECB rate for its date is not counted in {to}; run “Refresh all” on the GoogleSheet page again later. | {count} rows without an ECB rate for their date are not counted in {to}; run “Refresh all” on the GoogleSheet page again later."
   },
   "projection": {
-    "note": "Record of {date}: your current positions (portfolio tab, as of {positions})."
+    "note": "Last point: your current positions (portfolio tab, as of {positions})."
   },
   "footer": {
     "tagline": "Your Google Sheet, turned into charts: the breakdown and growth of your wealth, simulations and model portfolios.",
@@ -91,7 +91,8 @@
     "ownerCharts": "Charts shown",
     "ownerSimulation": "Simulation charts",
     "ownerModels": "Models charts",
-    "ownerResources": "Resources sections"
+    "ownerResources": "Resources sections",
+    "annualReview": "Annual review"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -189,7 +190,10 @@
     "history_copy_changed": "The portfolio tab has changed since the preview: read it again before copying.",
     "history_copy_running": "Copy just done: wait a few seconds before trying again.",
     "invalid_hidden_charts": "Invalid list of charts.",
-    "invalid_snapshot_since": "Invalid Snapshot start date."
+    "invalid_snapshot_since": "Invalid Snapshot start date.",
+    "invalid_usage_subtypes": "Invalid personal-use sub-types.",
+    "invalid_goal": "Invalid goal.",
+    "invalid_annual_notes": "Invalid notes."
   },
   "data": {
     "unknown": "Not specified",
@@ -245,6 +249,7 @@
     "flow": {
       "skipped": "{count} month far from the other records isn’t shown (a gap of more than 6 months breaks the series). | {count} months far from the other records aren’t shown (a gap of more than 6 months breaks the series).",
       "recordsUntil": "Records up to {date}.",
+      "positionsUntil": "Records up to your positions of {date}.",
       "othersNote": "Asset types beyond the site’s 8 colours are grouped under “{others}”."
     },
     "currency": {
@@ -281,25 +286,13 @@
     "assets": {
       "a11y": "Lines for {count} asset types from {from} to {to}. Total in the last month: {total}.",
       "title": "Change by asset type",
-      "summary": "The amount of each asset type, month after month.",
+      "summary": "The amount of each asset type, month after month, each on its own scale.",
       "source": "history table, columns Date, Asset and Assets Master Currency (amounts above 0), last record of each month.",
       "explain": [
-        "Each line follows one asset type, in the same colour as in the other charts. It rises when you invest or the market goes up, and falls when the market goes down or you withdraw.",
-        "Hover over a month: the tooltip ranks asset types from largest to smallest. Clicking a name in the legend hides or shows its line."
-      ]
-    },
-    "variation": {
-      "change": "Change",
-      "gap": "Difference",
-      "a11y": "Monthly change in wealth from {from} to {to}. Last month: {last}.",
-      "average": "Monthly average: {value}.",
-      "title": "Monthly change",
-      "summary": "How much your wealth goes up or down, in %, from one month to the next.",
-      "source": "history table, columns Date and Assets Master Currency, added up by date; last record of each month.",
-      "explain": [
-        "Each bar compares the total of your wealth (gross or net, depending on the menu button) at the end of a month with the previous month. Blue bars above zero are rises; orange bars below are falls.",
-        "This change mixes two causes: what you put in or took out, and what the market did. Separating them needs the inout tab, which isn’t used here yet."
-      ]
+        "One small chart per asset type, in the same colour as in the other charts, from largest to smallest in the last month. Each has its own scale: a small type reads as well as real estate. Compare shapes, not heights, from one chart to the next.",
+        "A line goes up when you contribute or the market rises, and down when it falls or you withdraw. Hover over a month: the tooltip gives the type’s amount, its share of the total and the total."
+      ],
+      "shareOfTotal": "Share of total"
     },
     "inout": {
       "in": "Inflows",
@@ -334,9 +327,10 @@
       "source": "history table, Date column and the amount column of the currency chosen in the account menu (EUR by default, otherwise Assets Master Currency), added up by date. Rows without Asset or Instrument are goals.",
       "explain": [
         "Each bar is the total of your wealth in {currency} (gross or net, depending on the menu button) on a record date. The line is the average trend of all records: it shows your past growth rate.",
-        "The orange diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
+        "The diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
         "Goals stretch the time axis: the slider at the bottom lets you zoom in on the records."
-      ]
+      ],
+      "goalProfile": "Goal: yours, kept on your account (Target, Simulation); the goal lines of history are only a fallback."
     },
     "envelopes": {
       "none": "No investment envelope in the {table} table: it needs an Envelope (or Account) column and at least one row of shares, ETFs or funds.",
@@ -431,16 +425,18 @@
       "type": "Type",
       "missing": "Not yet held on {date}, so no change to show: {names}. | Not yet held on {date}, so no change to show: {names}.",
       "current": "Prices on {date}: your current positions (portfolio tab).",
-      "estimated": "Prices on {date} estimated between the known prices of {before} and {after} (history records or prices kept at sync), pro rata by day."
+      "estimated": "Price on {date} estimated between those of {before} and {after}, pro rata to the days."
     },
     "debts": {
-      "title": "Your debts",
-      "summary": "The amount of your debts, by asset type, month after month.",
-      "source": "history table, Date, Asset and Liabilities Master Currency columns (for old records without that column: the EUR column when it is negative).",
-      "none": "No debts in the history table.",
+      "title": "Your loans",
+      "summary": "The outstanding balance of each loan, month after month, gross or net.",
+      "source": "Table history, columns Date, Instrument (one loan per line; without it, the asset type) and Liabilities Master Currency (for older records without this column: the EUR column when negative). The last month comes from your current positions (portfolio tab).",
+      "none": "No loans in the history table.",
+      "a11y": "Outstanding balance of {count} loans, month by month. On {date}: {total}.",
+      "barsTitle": "Outstanding balance on {date}: {total}",
       "explain": [
-        "Each line follows the debts of one asset type: the home loan under real estate, the car loan under depreciating assets… It falls as you repay.",
-        "This chart only appears in Gross mode: in Net mode, debts are already taken off the other charts."
+        "One small chart per loan, each on its own scale: the mortgage, the car loan… The line goes down as you repay.",
+        "Below the charts, the outstanding balance of each loan in the last month, and its share of all your loans. Shown gross or net: in net, loans are already taken out of the other charts, but their outstanding balance is still worth tracking."
       ]
     },
     "returns": {
@@ -503,7 +499,7 @@
       "noScope": "No rows in this envelope."
     },
     "errors": {
-      "noAttribute": "No attribute found for the rings (sector, moat, location, rating, business, exchange, instrument). portfolio columns: {portfolio}. stock columns: {stock}.",
+      "noAttribute": "No attribute found for the rings (sector, moat, location, rating, business, exchange). portfolio columns: {portfolio}. stock columns: {stock}.",
       "noTable": "table missing"
     },
     "categories": "{count} category | {count} categories",
@@ -533,16 +529,6 @@
       "utilities": "Utilities",
       "realEstate": "Real estate"
     }
-  },
-  "snapshot": {
-    "dims": {
-      "sub": "Sub-type",
-      "instrument": "Instrument",
-      "envelope": "Envelope",
-      "broker": "Broker",
-      "area": "Area"
-    },
-    "usedColumn": "{label}: {column}"
   },
   "home": {
     "title": "Allocation before selection",
@@ -693,7 +679,7 @@
       "One bar per period chosen above the chart, for each investment sub-type (Sub Asset column). ETFs are split by instrument: ETF msci world, ETF dbmfe…",
       "A sub-type’s change is the change in its value at constant quantities: today’s quantities, at the current price and at the start date’s price. Your purchases and sales therefore don’t count.",
       "Under each name, what the change made you gain or lose, one line per period, in the colour of its bar (today’s quantities, at the current price minus the start price). The last column, Total, adds up all sub-types: its change is that of all your listed investments together.",
-      "The current price comes from the portfolio tab. The starting price is the one Overfolio kept that day when syncing your sheet (last 62 days); otherwise it is estimated between the two known prices around it (history records, kept prices), pro rata to the days; if those two prices are far apart compared with the period, it is marked “(estimated)”. Cash, real estate and assets without a market price are not counted.",
+      "The current price comes from the portfolio tab. The starting price is the one Overfolio kept that day when syncing your sheet (last 62 days); otherwise it is estimated between the two known prices around it (history records, kept prices), pro rata to the days; if those two prices are far apart compared with the period, it is marked “(estimated)”. Cash, real estate and assets without a market price are not counted. It is then an average over the interval, not the actual change: Overfolio keeps each holding’s price at every sync, so short periods become exact as days go by.",
       "Over “1 day”, the change comes from Yahoo Finance, as on TradingView: the last price compared with the previous session close, in the trading currency (without the exchange-rate effect). Overfolio reads it again in the background each time your sheet syncs (at most once every quarter of an hour; new prices show on the next page load), for every holding with a Ticker (GOOGLEFINANCE format, EPA:CW8, or Yahoo, CW8.PA) or a Yahoo column."
     ],
     "source": "history table with your current positions (portfolio tab), columns Date, Sub Asset, Instrument, Quantity, Assets Master Currency (and Account, Broker if present).",
@@ -709,8 +695,7 @@
     "note": "Current prices: your positions on {date} (portfolio tab).",
     "missing": "No start price over {period}, so not counted: {names}. | No start price over {period}, so not counted: {names}.",
     "estimatedName": "{period} (estimated)",
-    "estimatedNote": "{period}: no price kept that day, starting price estimated between {before} and {after} (average over the interval, not the actual change).",
-    "dailyHint": "Overfolio keeps each holding’s price every time your sheet syncs: short periods become exact as days go by.",
+    "estimatedNote": "{period} (estimated): start between the prices of {before} and {after}.",
     "yahoo": "{period}: Yahoo Finance daily change as of {time} (previous session close → last price, in the trading currency, as on TradingView).",
     "yahooOthers": "No Yahoo Finance price, so kept or estimated price: {names}. Add its Ticker (or a Yahoo column) in portfolio. | No Yahoo Finance price, so kept or estimated prices: {names}. Add their Ticker (or a Yahoo column) in portfolio."
   },
@@ -735,15 +720,47 @@
     "wholeYear": "Whole year",
     "wholePeriod": "Whole period",
     "monthsNote": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole period.",
-    "monthsNoteYear": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole of {year}."
+    "monthsNoteYear": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole of {year}.",
+    "singleCurrency": "With a single currency, “Wealth by currency” isn’t shown: it would repeat “Wealth and trend”. Tick a second currency to see it at the bottom of the page."
+  },
+  "flowSummary": {
+    "title": "Key figures for the period",
+    "lead": "Net, as on Performance: where you start, where you end, what you contributed and what your investments earned.",
+    "valueAt": "Net worth on {date}",
+    "startHint": "Start of the period",
+    "change": "{amount} over the period",
+    "netFlows": "Net contributions",
+    "flowsHint": "Contributions {in}, withdrawals and taxes {out}",
+    "flowsUnknown": "Unknown without the inout tab",
+    "gain": "Gain on your investments",
+    "performance": "Performance {rate}, contributions set apart",
+    "noInout": "Without the inout tab, your contributions can’t be separated from the gain on your investments."
   },
   "envelopesPage": {
     "lead": "Your investment envelopes: what each one holds, how they change, and how they split between ETFs, shares and cash, then by area. Accounts holding no shares, ETFs or funds aren’t included.",
-    "footer": "For details of your shares by sector, moat or rating, open {strategy}."
+    "footer": "For details of your shares by sector, moat or rating, open {strategy}.",
+    "figures": {
+      "title": "Key figures",
+      "lead": "Your investment envelopes (those holding stocks, ETFs or funds), gross or net per the toggle, like the charts.",
+      "total": "In your envelopes",
+      "totalHint": "{share} of your wealth",
+      "count": "Envelopes",
+      "biggest": "The largest",
+      "biggestHint": "{share} · {amount}",
+      "year": "Over 12 months",
+      "yearHint": "{pct} since {date}, contributions included",
+      "yearNone": "Not 12 months of records yet."
+    }
   },
   "volatilityPage": {
     "lead": "How much the price of each of your investments has moved. One bubble per investment: what you hold most is on the right, what fell most is at the bottom. Prices are in {currency}, exchange rates included, excluding your purchases and sales.",
-    "footer": "Changes compare your current prices (portfolio tab) with those on the same day 1 month, 3 months or 1 year earlier, or over any other period chosen at the top of the page. As the history table has only one record a month, those earlier prices are estimated between the two records around that date: the more records you keep, the more precise they are."
+    "footer": "Changes compare your current prices (portfolio tab) with those on the same day 1 month, 3 months or 1 year earlier, or over any other period chosen at the top of the page. As the history table has only one record a month, those earlier prices are estimated between the two records around that date: the more records you keep, the more precise they are.",
+    "figures": {
+      "title": "Key figures",
+      "lead": "The price change of your listed investments, weighted by amount, over each chosen period: your purchases, sales and contributions do not count.",
+      "period": "Over {period}",
+      "hint": "{count} investments · best: {best} {bestPct} · worst: {worst} {worstPct}"
+    }
   },
   "notFound": {
     "text": "The address you opened doesn’t exist, or no longer does. You can start again from the home page.",
@@ -755,6 +772,17 @@
     "notSyncedYet": "It hasn’t been synced from Google Sheets yet.",
     "tableMissing": "The {table} table isn’t in the database yet"
   },
+  "monthAlerts": {
+    "title": "This month’s alerts",
+    "checks": "Checked: target within {points} points, cash for {months} months, lines over {line}, synced within {days} days, unreadable cells.",
+    "none": "Nothing to report this month.",
+    "gap": "More than {points} points from your target: {items}.",
+    "seeGap": "See the gap",
+    "cash": "Your cash covers {months} months of spending, under {limit}: your emergency fund is short.",
+    "line": "Line over {limit} of your financial wealth: {lines}. A single line weighs heavily if it falls.",
+    "sync": "Your portfolio tab hasn’t been synced for {days} days: the figures on this page are dated.",
+    "invalid": "Unreadable cells, counted as empty: {tables}."
+  },
   "snapshotPage": {
     "loading": "Loading your wealth…",
     "yourWealth": "Your wealth",
@@ -763,67 +791,66 @@
       "gross": "Your assets today (gross) compared with a start date, as a percentage and as an amount. Your deposits and withdrawals count.",
       "net": "Your net wealth today compared with a start date, as a percentage and as an amount. Your deposits and withdrawals count."
     },
-    "amountsByType": "Amounts by asset type",
-    "detailTitle": "Detail by asset type",
-    "detailLead": "For each type: what it holds, from largest to smallest. Shares are of the type, not of your whole wealth.",
-    "ofWealth": "{share} of wealth",
-    "dimOf": "{dim}: {type}",
-    "noDetail": "No detail column (sub-type, instrument, envelope…) in the portfolio table.",
-    "noData": "No data: {types}.",
-    "columnsRead": "Columns read for the detail: {columns}.",
-    "noColumnFor": "No column for: {dims}.",
     "footer": "The changes compare your wealth today (positions in the portfolio table, gross or net depending on the button in the Charts menu) with a starting point, as a percentage and as an amount. For the year and the month: the last record in the history table before 1 January or the 1st of the month. For the date you pick: the last history record on or before that day (the box says which one). These changes include your deposits and withdrawals. The 24 h change compares with the portfolio total the site saves at each sync, the one from the previous day. Below it, the part due to listed investment prices (today’s quantities, at today’s price and at the price kept the day before, exchange rate included: the same measure as Change by sub-type) and the rest: cash, real estate, depreciating goods, debts, purchases, sales, deposits and withdrawals. To update the data, use the Refresh all button on the {sheet} page.",
     "defaultSubtitle": "Your wealth today, asset type by asset type.",
-    "donutA11y": "Ring of {count} asset types totalling {total}. The largest: {biggest}, {share}.",
     "since": "Since {date}",
     "notEnough": "Not enough records in history",
     "loadingShort": "Loading…",
     "noHistory": "History unavailable",
     "thisYear": "This year",
     "thisMonth": "This month",
-    "last24h": "24h",
+    "sinceYesterday": "Since yesterday",
+    "sinceLastSync": "Since your last update",
     "noPreviousDay": "Available after tomorrow’s sync",
     "dayPrices": "Listed investment prices",
     "dayRest": "Cash, real estate, purchases and sales",
     "sinceDate": "Since a date",
     "pickDate": "Pick a start date",
     "dateTooLate": "Pick a date before {date}",
-    "yourDebts": "Your debts",
-    "debtsTotal": "{amount} in total, by instrument.",
-    "typeDebts": "After {amount} of debts; the breakdown shows its assets.",
-    "triangle": {
-      "title": "Return, safety, liquidity",
-      "lead": "Each family of investments sits where its trade-off between the three puts it: the closer a point is to a corner, the more it favours that criterion. Filled points are what you hold (the bigger the point, the more it weighs), dashed circles are what you don’t. The diamond is your center of gravity: the average position, weighted by amounts.",
-      "return": "Return",
-      "safety": "Safety",
-      "liquidity": "Liquidity",
-      "barycenter": "Your center of gravity",
-      "barycenterLine": "Your wealth leans towards: {parts}.",
-      "barycenterParts": "return {r}, safety {s}, liquidity {l}",
-      "share": "{share} of your wealth",
-      "notHeld": "You don’t hold any",
-      "excluded": "Left out of the triangle because they lose value: {types}.",
-      "unknown": "Asset types not placed (unknown family): {types}.",
-      "a11y": "Return, safety, liquidity triangle: {count} families of investments held. Your center of gravity: {parts}.",
-      "families": {
-        "cash": "Savings and cash",
-        "bondShort": "Short-term bonds",
-        "bondLong": "Long-term bonds",
-        "gold": "Gold and precious metals",
-        "commodity": "Commodities",
-        "alternative": "Alternative strategies",
-        "equity": "Stocks and ETFs",
-        "equityLocked": "Stocks in retirement savings",
-        "realEstate": "Direct real estate",
-        "scpi": "Real estate funds (SCPI, REIT)",
-        "collectible": "Collectibles",
-        "privateEquity": "Private equity",
-        "crypto": "Cryptocurrencies"
+    "bridge": {
+      "title": "Where this month’s change comes from",
+      "lead": "Net, as on Performance: your contributions, withdrawals and taxes (inout tab) are set apart; the rest is the gain on your investments.",
+      "leadGross": "“This month”, above, is gross: it may differ.",
+      "valueAt": "Net worth on {date}",
+      "in": "Contributions",
+      "out": "Withdrawals and taxes",
+      "gain": "Gain on your investments",
+      "gainHint": "Prices, interest, dividends, rent: everything that is not a line of inout",
+      "change": "Change this month",
+      "noInout": "Without the inout tab, your contributions can’t be separated from the gain on your investments.",
+      "a11y": "Change this month, step by step"
+    },
+    "target": {
+      "title": "Gap to your target",
+      "lead": "Your allocation today {by}, in {mode} amounts, compared with the target set in Target. Gap: target share minus today’s share.",
+      "by": {
+        "types": "by asset type",
+        "classes": "by model class"
       },
-      "noteGross": "Positions are indicative, not investment advice. Gross amounts: the assets of the portfolio tab, without debts.",
-      "noteNet": "Positions are indicative, not investment advice. Net amounts: the assets of the portfolio tab minus their debts (a mortgage reduces the weight of real estate).",
-      "dropped": "Left out in net mode because their debts exceed their assets: {families}."
-    }
+      "modes": {
+        "gross": "gross",
+        "net": "net"
+      },
+      "toMove": "To reach your target today, you would need to move {amount} ({share} of your financial wealth).",
+      "reached": "Your allocation is on target, within {points} point.",
+      "shares": "{today}% today · {target}% targeted",
+      "a11y": "Gap to your target, by category",
+      "hint": "Amount: what you would need to add (+) or reduce (−) today to match your target exactly. To get there by {year} with your contributions, selling nothing if possible, open",
+      "none": "You don’t have a target yet. Set your target allocation to see here how far today’s allocation is from it:",
+      "incomplete": "Your target adds up to {sum}% instead of 100%. Finish it to see the gap here:"
+    },
+    "table": {
+      "type": "Asset type",
+      "sub": "Sub-type",
+      "position": "Position",
+      "share": "Share of total",
+      "typeTotal": "Type total"
+    },
+    "creditsLine": "Outstanding balance on your loans: {amount}. The detail by loan is in"
+  },
+  "assetRing": {
+    "amountsByType": "Amounts by asset type",
+    "a11y": "{caption}: {total} in {count} parts. The largest: {biggest}, {share}."
   },
   "strategyPage": {
     "loading": "Loading your shares…",
@@ -841,6 +868,20 @@
       "asOf": "ETF composition as of {date} (iShares).",
       "none": "ETF composition not loaded yet.",
       "help": "An ETF that tracks a known index (MSCI World, S&P 500, ACWI, MSCI Emerging Markets, MSCI Europe, CAC 40) is split by country and sector according to that index’s composition."
+    },
+    "figures": {
+      "title": "Key figures",
+      "lead": "Your stocks, ETFs and funds in “{scope}”: how much, how many lines, where and in which sectors.",
+      "allScopes": "All envelopes",
+      "total": "Your stocks",
+      "lines": "Lines",
+      "linesHint": "Distinct instruments",
+      "country": "Top country",
+      "countryHint": "{share} of stocks · off the map: {unplaced}",
+      "noColumn": "No {column} column in your sheet.",
+      "sector": "Top sector",
+      "sectorHint": "{share} of stocks",
+      "none": "No sector in your sheet."
     }
   },
   "sheetPage": {
@@ -1052,7 +1093,9 @@
       "noDebt": "No debt in the portfolio table.",
       "goalFromHistory": "Read from history (row without an asset type). {unit}",
       "real": "Counted in today’s {currency}.",
-      "nominal": "Counted in nominal {currency}."
+      "nominal": "Counted in nominal {currency}.",
+      "goalFromProfile": "Your goal, kept on your account. {unit}",
+      "contributionProfile": "Your goal’s contribution, kept on your account."
     }
   },
   "simulationLayout": {
@@ -1127,6 +1170,11 @@
     "proxyHelp": "Proxy: with no series of its own over the whole period, the closest series stands in (for example, international stocks follow US stocks).",
     "excluded": "{share} of the allocation has no historical series (crypto, other investments): the rest is scaled back up to 100%."
   },
+  "goal": {
+    "save": "Keep as your goal",
+    "saved": "Kept on your account: suggested on every Simulation page.",
+    "saveHint": "Amount, date and monthly contribution, then suggested on every Simulation page and all your devices."
+  },
   "projectionInputs": {
     "legend": "Start, contribution and goal",
     "start": "Start",
@@ -1143,7 +1191,9 @@
       "contribution": "Average of your last 12 months (inflows - outflows - taxes from the inout tab).",
       "contributionManual": "No readable inout tab: set your contribution.",
       "goal": "Your next goal from the history tab.",
-      "goalManual": "No goal in the history tab: twice the start in 15 years, to adjust."
+      "goalManual": "No goal in the history tab: twice the start in 15 years, to adjust.",
+      "goalProfile": "Your goal, kept on your account.",
+      "contributionProfile": "Your goal’s contribution, kept on your account."
     }
   },
   "backtestPage": {
@@ -1674,6 +1724,12 @@
       "gross": "Gross: your assets, without debts. Applies to Flow, Snapshot, Envelopes and Models.",
       "net": "Net: your assets minus your debts. Applies to Flow, Snapshot, Envelopes and Models."
     },
+    "fixed": {
+      "net": "Always net on this page: your assets minus your debts. The Gross / Net button doesn’t change it.",
+      "stocks": "This page only counts your stocks: the Gross / Net button doesn’t change it.",
+      "prices": "This page compares prices: the Gross / Net button doesn’t change it.",
+      "flows": "The budget is made of flows: the Gross / Net button doesn’t change it."
+    },
     "note": {
       "gross": "Gross amounts: your assets, without debts.",
       "net": "Net amounts: each debt is taken off its asset type, its envelope…",
@@ -1695,7 +1751,9 @@
       "orange": "Orange",
       "pink": "Pink",
       "purple": "Purple",
-      "cyan": "Cyan"
+      "cyan": "Cyan",
+      "brown": "Brown",
+      "slate": "Slate"
     }
   },
   "strategyMap": {
@@ -2031,8 +2089,6 @@
     "lead": "Choose the allocation you're aiming for in a given year, compare it with your wealth today, and see year by year where to put your contributions to get there.",
     "today": "Today",
     "other": "Others (crypto, collectibles…)",
-    "share": "Share",
-    "amount": "Amount",
     "points": "{points} pts",
     "total": "Total: {sum}%",
     "missing": "{points}% missing",
@@ -2083,7 +2139,9 @@
       "withdrawalGrowth": "Rise %",
       "withdrawalEmpty": "An amount withdrawn every year, rising by {growth}% a year (for example to follow inflation). Empty: no withdrawal.",
       "withdrawalAfter": "Withdrawals start in {start}, after {year}: they do not change the target amount.",
-      "withdrawalHint": "{first} withdrawn in {start}, then +{growth}% every year: {last} in {year}."
+      "withdrawalHint": "{first} withdrawn in {start}, then +{growth}% every year: {last} in {year}.",
+      "goalShared": "Year, monthly contribution and return: those of your goal, kept on your account and shared with Simulation (Monte Carlo, Scenarios…). Changing them here changes your goal.",
+      "goalNew": "Year, monthly contribution and return are kept in your goal, on your account: Simulation (Monte Carlo, Scenarios…) will use them."
     },
     "compare": {
       "title": "Today and your target",
@@ -2215,6 +2273,149 @@
       "The period starts at the last record before the first chosen month: 2026 starts from the end-of-December 2025 record. Over less than a year, performance isn’t annualized."
     ],
     "footer": "The figures come from the history and inout tabs of your sheet. To update them, use the Refresh all button on the {sheet} page."
+  },
+  "annualReview": {
+    "lead": "Your year at a glance: your wealth from one year end to the next, where the change came from, and what your investments returned against an ETF. Net, like Performance.",
+    "loading": "Loading your review…",
+    "notEnough": "The history tab needs at least two records to review a year.",
+    "year": "Year",
+    "range": "From {from} to {to}.",
+    "inProgress": "Year in progress: the end point is your latest known position.",
+    "noStart": "No record before January 1, {year}: this year has no starting point. Pick another year.",
+    "noInout": "Without the inout tab, contributions, withdrawals and taxes are not separated from your investment gain.",
+    "figures": {
+      "title": "{year} in figures",
+      "lead": "Net: your assets minus your debts.",
+      "end": "Net worth on {date}",
+      "endHint": "On {date}: {amount}",
+      "change": "Change over the year",
+      "changeHint": "{pct} over the year, contributions included",
+      "flows": "Net contributions",
+      "flowsHint": "Contributions {inflows} · withdrawals {outflows} · taxes {taxes}",
+      "gain": "Investment gain",
+      "gainHint": "Prices, interest, dividends, rents: whatever is not a contribution"
+    },
+    "wealth": {
+      "title": "Your wealth from one year end to the next",
+      "lead": "At the year’s starting and ending records.",
+      "change": "Change",
+      "net": "Net worth",
+      "netHint": "Assets minus debts",
+      "gross": "Assets (gross)",
+      "grossHint": "Debts not deducted",
+      "financial": "Financial wealth",
+      "financialHint": "Net, without personal-use assets (home, car…)"
+    },
+    "bridge": {
+      "title": "Where the year’s change came from",
+      "lead": "Net: your contributions, withdrawals and taxes (inout tab) are set apart; the rest is your investment gain.",
+      "a11y": "Breakdown of the year’s change",
+      "valueAt": "Net worth on {date}",
+      "in": "Contributions",
+      "out": "Withdrawals",
+      "tax": "Taxes",
+      "gain": "Investment gain",
+      "gainHint": "Prices, interest, dividends, rents: everything that is not an inout row",
+      "change": "Change over the year"
+    },
+    "returns": {
+      "title": "Your performance in {year}",
+      "lead": "The same calculations as Performance, over the year.",
+      "twr": "Performance (TWR)",
+      "twrHint": "Contributions set apart: how your investments did",
+      "irr": "Annual return (IRR)",
+      "irrHint": "Depends on when you contributed",
+      "drawdown": "Maximum loss",
+      "drawdownHint": "From {from} to {to}",
+      "noDrawdown": "No fall over the year",
+      "benchmark": "Against {name}",
+      "benchmarkHint": "Same period, dividends reinvested; you: {twr}",
+      "benchmarkNone": "Prices not available yet.",
+      "more": "Month-by-month detail and other ETFs:"
+    },
+    "goal": {
+      "title": "Your goal",
+      "lead": "The Monte Carlo simulation ({runs} paths) with the settings of its page: the same chance as there.",
+      "chance": "Chance of reaching your goal",
+      "chanceHint": "{amount} by {date}",
+      "goal": "Goal",
+      "median": "Median net worth on {date}",
+      "medianHint": "Half the paths do better",
+      "monthly": "Assumed monthly contribution",
+      "monthlyHint": "The one set in Monte Carlo",
+      "fromProfile": "Your goal is kept on your profile; the assumptions are set in",
+      "proposed": "No goal of your own yet: one is proposed. Set yours in"
+    },
+    "notes": {
+      "title": "Your decisions for {year}",
+      "lead": "What you take away from the year and what you will do next year: contributions, rebalancing, envelopes… Kept on your profile, one note per year.",
+      "placeholder": "For example: contribute €300 more per month to the PEA, reduce real estate, open a PER.",
+      "saving": "Saving…",
+      "saved": "Saved to your profile."
+    },
+    "pdf": {
+      "button": "Download the review as PDF",
+      "running": "Preparing the PDF…",
+      "file": "Overfolio annual review {year}"
+    }
+  },
+  "annualIncome": {
+    "title": "Income from your investments in {year}",
+    "lead": "Dividends, rents and interest received during the year, from the income tab of your sheet. They are not extra gains: if they stayed in your accounts, they are already in the change of your wealth.",
+    "total": "Income of the year",
+    "totalHintPrevious": "{change} compared with {year} ({amount})",
+    "totalHintCount": "{count} income entry | {count} income entries",
+    "monthly": "Monthly average",
+    "monthlyHint": "Over {count} month | Over {count} months",
+    "topKind": "Main type of income",
+    "topKindHint": "{pct} of the total",
+    "yield": "Income yield",
+    "yieldHint": "Income of the year against your financial wealth on {date}",
+    "yieldHintGross": "Income of the year against your gross assets on {date}",
+    "months": "Month by month",
+    "chartLabel": "Income from your investments in {year}, month by month",
+    "monthTotal": "Month total",
+    "byKind": {
+      "title": "By type",
+      "kind": "Type",
+      "share": "Share"
+    },
+    "bySource": {
+      "title": "By source",
+      "others": "Other sources ({count})"
+    },
+    "kinds": {
+      "dividends": "Dividends",
+      "rents": "Rents",
+      "interest": "Interest and coupons",
+      "other": "Other income"
+    },
+    "none": "Add an “income” tab to your sheet (one row per income received: date, type, amount) and tick it among the tabs to sync, to see your dividends, rents and interest of the year here. How to:",
+    "noneThisYear": "No income noted in {year} in the income tab.",
+    "hint": "The type comes from the Type column: a word like dividend, rent, interest or coupon (in English or French), otherwise “Other income”. Amounts are the ones you noted, before or after tax."
+  },
+  "annualFees": {
+    "title": "Fees on your investments in {year}",
+    "lead": "What your funds, ETFs and contracts cost you during the year, estimated with the Fees column of your sheet (annual fees in % per year). These fees are already taken out of the value of your investments: they do not add to the change.",
+    "total": "Fees of the year",
+    "totalHint": "Estimated over {count} line | Estimated over {count} lines",
+    "monthly": "Monthly average",
+    "monthlyHint": "Over the review period",
+    "rate": "Weighted average rate",
+    "rateHint": "On {amount} invested on average in these lines",
+    "top": "Heaviest item",
+    "topHint": "{amount} · {rate} per year",
+    "lines": {
+      "title": "Fees line by line",
+      "line": "Line",
+      "rate": "Annual fees",
+      "average": "Average amount",
+      "fees": "Fees of the year",
+      "others": "Other lines ({count})"
+    },
+    "none": "Add a Fees column to your portfolio (or stock) rows: the annual fees of each fund, in % per year (0.2 for 0.2%), to estimate here what your investments cost you during the year. How to:",
+    "noneThisYear": "No line of {year} has annual fees in the Fees column (direct stocks, savings accounts and real estate have none): nothing to estimate.",
+    "hint": "Estimate: each history record × the annual fees of its line (Fees column of history, otherwise of portfolio for the same instrument, then of stock), pro rata of the time until the next record. Purchase and brokerage fees and taxes not included."
   },
   "privacy": {
     "label": "Hide amounts",
@@ -2356,8 +2557,10 @@
       "portfolio": "What you own today: one row per investment, account or asset, with its current value. It is today’s snapshot of your wealth.",
       "history": "Your past records: every month, a copy of the portfolio rows, dated with the month. This is what draws the curves over time.",
       "inout": "The money you add to or take out of your wealth, month by month. Without it, Performance counts your contributions as gains.",
-      "budget": "Your monthly budget as flows: where the money comes from (Source) and where it goes (Destination).",
-      "stock": "Information about your stocks, linked to portfolio by Instrument or Ticker, for the Strategy rings."
+      "budget": "Your monthly budget as flows: where the money comes from (Source) and where it goes (Destination). Call the destination of what you set aside “Savings” or “Épargne”: the Budget page uses it for your savings rate and the months of spending your cash covers.",
+      "stock": "Information about your stocks, linked to portfolio by Instrument or Ticker, for the Strategy rings.",
+      "envelopes": "One row per envelope (PEA, life insurance, savings accounts…), to follow in Envelopes what you paid in against the ceiling and the date the tax advantage is acquired (5 years for a PEA, 8 years for life insurance). Remember to tick it in Connection, among the tabs to sync.",
+      "income": "One row per income received (dividend, rent, interest, coupon…), to see in Annual review the income from your investments over the year: month by month, by type and by source. Remember to tick it in Connection, among the tabs to sync."
     },
     "columns": {
       "date": "Record date (14/11/2026 or 2026-11-14). In portfolio, the day you noted the values; in history, a day of the month (the 1st, for example).",
@@ -2380,7 +2583,22 @@
       "moat": "Lasting competitive advantage: Wide, Narrow, None.",
       "rating": "S&P credit rating: AA+, BBB…",
       "business": "Kind of business or business model.",
-      "exchange": "Stock exchange: NASDAQ, Euronext Paris…"
+      "exchange": "Stock exchange: NASDAQ, Euronext Paris…",
+      "invested": "Amount invested in the line: what you paid (cost basis, purchase fees included). Optional: gives the unrealized gains of Snapshot and Envelopes. Also accepted as Investi, Cost, Prix de revient.",
+      "rate": "Annual loan rate, in % (1.6 for 1.6%), on the loan’s line. Optional, like Payment and End Date: they give the detail of your loans in Flow. Also accepted: Taux.",
+      "payment": "Monthly loan payment (principal and interest), on its line. Optional. Also accepted: Mensualité.",
+      "end": "Date of the loan’s last payment, on its line. Optional. Also accepted: Date de fin.",
+      "envelopeName": "Name of the envelope, the same as in the Envelope column of portfolio (PEA, Assurance vie, Livret A…). The type is read from this name.",
+      "opened": "Opening date of the envelope: it gives its key date (5 years for a PEA, 8 years for life insurance). Also accepted: Date d’ouverture.",
+      "contributions": "Total paid in since opening (interest and gains excluded), compared with the ceiling. Also accepted: Versements.",
+      "ceiling": "Contribution ceiling, if you want another one than the site knows. Optional. Also accepted: Plafond.",
+      "kind": "Type of the envelope (PEA, Assurance vie, Livret A, LDDS, LEP, PER…) if its name does not say. Optional.",
+      "incomeDate": "Date you received the income: it places it in its month and year.",
+      "incomeType": "Dividend, rent, interest, coupon…: one recognized word is enough (in English or French), otherwise the income counts in “Other income”. Also accepted: Nature.",
+      "incomeSource": "What paid the income (stock, ETF, SCPI, rented home, savings account…), for the ranking by source. Optional. Also accepted: Placement.",
+      "incomeEnvelope": "Envelope the income went to, if you want to note it. Optional.",
+      "amount": "Amount received, before or after tax, as you prefer (keep the same rule from one row to the next). Also accepted: Montant.",
+      "fees": "Annual fees of the line, in % per year (0.2 for 0.2%; a cell in percentage format is also understood): ongoing charges of an ETF or a fund, management fees of a contract. They give the fees of the year in Annual review. Optional. Also accepted: Frais, TER."
     }
   },
   "monthlyCopy": {
@@ -2826,9 +3044,120 @@
     "sectionCount": "{hidden} section hidden out of {total} | {hidden} sections hidden out of {total}",
     "items": {
       "backtestCurves": "Backtest curves (value and drawdown)",
-      "targetPies": "Today and target pie charts",
+      "targetPies": "Today and target rings",
       "targetGrowth": "Wealth year by year",
       "classicPies": "Portfolio pie charts"
     }
+  },
+  "budgetSavings": {
+    "title": "Your savings this month",
+    "lead": "From your budget tab: what you set aside each month, and how many months of spending your cash would cover.",
+    "rate": "Savings rate",
+    "rateHint": "{savings} saved out of {income} of income",
+    "noSavings": "No destination called Savings or Épargne in budget: name it that way to see your savings rate.",
+    "expenses": "Spending this month",
+    "expensesHint": "Income minus savings",
+    "expensesNoSavings": "All your income this month: no savings found",
+    "covered": "Emergency fund",
+    "months": "{n} months",
+    "coveredHint": "{amount} of cash (savings accounts, current accounts, euro funds…) divided by your monthly spending",
+    "noPortfolio": "portfolio tab unavailable: your cash is unknown.",
+    "noExpenses": "No positive spending in budget.",
+    "loading": "Loading…"
+  },
+  "triangle": {
+    "title": "Return, safety, liquidity",
+    "lead": "Each family of investments sits where its trade-off between the three puts it: the closer a point is to a corner, the more it favours that criterion. Filled points are what you hold (the bigger the point, the more it weighs), dashed circles are what you don’t. The diamond is your center of gravity: the average position, weighted by amounts.",
+    "return": "Return",
+    "safety": "Safety",
+    "liquidity": "Liquidity",
+    "barycenter": "Your center of gravity",
+    "barycenterLine": "Your wealth leans towards: {parts}.",
+    "barycenterParts": "return {r}, safety {s}, liquidity {l}",
+    "share": "{share} of your wealth",
+    "notHeld": "You don’t hold any",
+    "excluded": "Left out of the triangle because they lose value: {types}.",
+    "unknown": "Asset types not placed (unknown family): {types}.",
+    "a11y": "Return, safety, liquidity triangle: {count} families of investments held. Your center of gravity: {parts}.",
+    "families": {
+      "cash": "Savings and cash",
+      "bondShort": "Short-term bonds",
+      "bondLong": "Long-term bonds",
+      "gold": "Gold and precious metals",
+      "commodity": "Commodities",
+      "alternative": "Alternative strategies",
+      "equity": "Stocks and ETFs",
+      "equityLocked": "Stocks in retirement savings",
+      "realEstate": "Direct real estate",
+      "scpi": "Real estate funds (SCPI, REIT)",
+      "collectible": "Collectibles",
+      "privateEquity": "Private equity",
+      "crypto": "Cryptocurrencies"
+    },
+    "noteGross": "Positions are indicative, not investment advice. Gross amounts: the assets of the portfolio tab, without debts.",
+    "noteNet": "Positions are indicative, not investment advice. Net amounts: the assets of the portfolio tab minus their debts (a mortgage reduces the weight of real estate).",
+    "dropped": "Left out in net mode because their debts exceed their assets: {families}."
+  },
+  "usageWealth": {
+    "financial": "Financial wealth",
+    "financialHint": "Your investments and cash: what works for you.",
+    "usage": "Personal-use assets",
+    "usageOf": "Sub-types {subtypes}: things you use rather than investments.",
+    "none": "No personal-use sub-type found in portfolio.",
+    "choose": "Choose personal-use sub-types",
+    "chooseLead": "Tick the sub-types of your home, your car… They stay in your wealth, but are set apart here, and left out of the gap to your target and of Target. Your choice is kept on your account.",
+    "excluded": "Personal-use assets left out ({subtypes}): you don’t rebalance your home. Can be changed on Snapshot."
+  },
+  "unrealized": {
+    "title": "Unrealized gains",
+    "lead": "What each line is worth against what you invested in it (Invested column of portfolio: cost basis, purchase fees included). On your assets, debts excluded; nothing is sold yet.",
+    "none": "Add an “Invested” column to your portfolio tab (the amount invested in each line) to see your unrealized gains. How to:",
+    "total": "Unrealized gains: {gain} ({pct}) on {invested} invested.",
+    "coverage": "On {share} of your assets: those whose invested amount is in the sheet.",
+    "byEnvelope": "By envelope",
+    "byLine": "By line",
+    "line": "Line",
+    "invested": "Invested",
+    "value": "Value",
+    "gain": "Gain",
+    "pct": "In %",
+    "noEnvelope": "No envelope",
+    "snapshotLine": "Unrealized gains: {gain} ({pct}) on {invested} invested. The detail by envelope and by line is in"
+  },
+  "credits": {
+    "title": "Your loans in detail",
+    "lead": "Loan by loan, on {date} (portfolio tab). Rate, payment and end date come from the Rate, Payment and End Date columns of the loan’s line.",
+    "columns": {
+      "loan": "Loan",
+      "balance": "Outstanding principal",
+      "rate": "Rate",
+      "payment": "Monthly payment",
+      "end": "End",
+      "interest": "Interest left"
+    },
+    "monthsLeft": "{count} month left | {count} months left",
+    "hint": "≈: calculated by the site for a repayment loan with a fixed monthly payment: the payment from the rate and end date, the end from the rate and payment, the interest left month by month. Insurance and fees are not counted.",
+    "none": "Add the Rate, Payment and End Date columns on each loan’s line of your portfolio tab to see how much interest you still have to pay. How to:"
+  },
+  "envelopeAccounts": {
+    "title": "Ceilings and key dates",
+    "lead": "Your envelopes one by one, from the envelopes tab of your sheet: how long they have been open, what you paid in against their ceiling, and the date their tax advantage is acquired.",
+    "loading": "Loading your envelopes…",
+    "none": "Add an “envelopes” tab to your sheet (one row per envelope: name, opening date, total contributions) and tick it among the tabs to sync, to follow your ceilings and key dates. How to:",
+    "opened": "Opened on {date} · {count} year | Opened on {date} · {count} years",
+    "openedRecent": "Opened on {date} · less than a year",
+    "noDate": "Opening date not given",
+    "paidIn": "{amount} paid in out of {ceiling}",
+    "room": "{amount} left",
+    "paidInNoCeiling": "{amount} paid in, no contribution ceiling",
+    "noContributions": "Contributions not given",
+    "keyUpcoming": "{years} years on {date}",
+    "keyReached": "{years} years reached on {date}",
+    "noKeyDate": "No key date from opening",
+    "keyMeaning": {
+      "pea": "Gains exempt from income tax (social charges still due)",
+      "lifeInsurance": "Annual allowance on gains withdrawn"
+    },
+    "hint": "French rules known to the site (2026): PEA €150,000 of contributions, PEA-PME €225,000 with the PEA, Livret A €22,950, LDDS €12,000, LEP €10,000 (interest excluded); PEA at 5 years, life insurance at 8 years. A Ceiling column in the tab takes precedence. Information, not advice: check with your provider."
   }
 }

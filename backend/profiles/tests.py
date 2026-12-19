@@ -239,3 +239,65 @@ class SnapshotSinceTests(SignedInTestCase):
         for value in ("2026-02-30", "01/03/2026", "1800-01-01", None, 20260301):
             response = self.put({"snapshot_since": value})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_snapshot_since"), value)
+
+
+class UsageSubtypesTests(SignedInTestCase):
+    """Sous-types de patrimoine d'usage : PUT /api/profile/ {"usage_subtypes": ["Residence", "Vehicle"]}."""
+
+    url = "/api/profile/"
+
+    def put(self, body):
+        return self.client.put(self.url, json.dumps(body), content_type="application/json")
+
+    def test_list_is_saved_cleaned_without_touching_theme(self):
+        self.assertIsNone(self.client.get(self.url).json()["usage_subtypes"])  # liste par défaut du site
+        self.put({"theme": "dark"})
+        body = self.put({"usage_subtypes": [" Residence ", "Vehicle", "residence"]}).json()
+        self.assertEqual((body["usage_subtypes"], body["theme"]), (["Residence", "Vehicle"], "dark"))
+        self.assertEqual(self.put({"usage_subtypes": []}).json()["usage_subtypes"], [])  # aucun
+        self.assertIsNone(self.put({"usage_subtypes": None}).json()["usage_subtypes"])  # retour au défaut
+
+    def test_invalid_list(self):
+        for value in ("Residence", [""], [3], ["x" * 101], ["a"] * 51, {"Residence": True}):
+            response = self.put({"usage_subtypes": value})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_usage_subtypes"), value)
+
+
+class GoalTests(SignedInTestCase):
+    """Objectif : PUT /api/profile/ {"goal": {"amount": 500000, "date": "2040-01-01", "monthly": 800, "rate": 5}}."""
+
+    url = "/api/profile/"
+
+    def put(self, body):
+        return self.client.put(self.url, json.dumps(body), content_type="application/json")
+
+    def test_goal_is_saved_without_touching_theme(self):
+        self.assertEqual(self.client.get(self.url).json()["goal"], {})
+        self.put({"theme": "dark"})
+        goal = {"amount": 500000, "date": "2040-01-01", "monthly": 800, "rate": 5, "currency": "eur"}
+        body = self.put({"goal": goal}).json()
+        self.assertEqual(body["goal"], {**goal, "currency": "EUR"})
+        self.assertEqual(body["theme"], "dark")
+        self.assertEqual(self.put({"goal": {"amount": None, "date": "2041-06-30"}}).json()["goal"], {"amount": None, "date": "2041-06-30"})
+        self.assertEqual(self.put({"goal": {}}).json()["goal"], {})
+
+    def test_annual_notes_are_saved_and_replaced(self):
+        self.assertEqual(self.client.get(self.url).json()["annual_notes"], {})
+        self.put({"theme": "dark"})
+        body = self.put({"annual_notes": {"2025": "Renforcer le PEA", "2024": "  "}}).json()
+        self.assertEqual(body["annual_notes"], {"2025": "Renforcer le PEA"})  # une note vide est retirée
+        self.assertEqual(body["theme"], "dark")
+        self.assertEqual(self.put({"annual_notes": {"2026": "Rembourser le prêt"}}).json()["annual_notes"], {"2026": "Rembourser le prêt"})
+        self.assertEqual(self.put({"annual_notes": {}}).json()["annual_notes"], {})
+
+    def test_invalid_annual_notes(self):
+        for value in ([], None, {"25": "x"}, {"abcd": "x"}, {"2025": 3}, {"3000": "x"}, {"2025": "x" * 5001}):
+            response = self.put({"annual_notes": value})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_annual_notes"), value)
+
+    def test_invalid_goal(self):
+        for value in ([], {"amount": -1}, {"amount": "500000"}, {"date": "2040-02-30"}, {"rate": 80}, {"monthly": True},
+                      {"currency": "XXX"}, {"other": 1}, None):
+            response = self.put({"goal": value})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_goal"), value)
+

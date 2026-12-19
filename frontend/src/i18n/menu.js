@@ -22,6 +22,7 @@ export const MENU_NAMES = {
   bootstrap: 'Bootstrap',
   regimes: 'Regimes',
   macro: 'Macro factors',
+  advanced: 'Advanced', // titre des méthodes avancées du menu de Simulation (lib/simulationMenu.js)
   // Menu de la rubrique Models (ModelsLayout.vue)
   target: 'Target',
   classic: 'Classic',
@@ -29,6 +30,7 @@ export const MENU_NAMES = {
   flow: 'Flow',
   snapshot: 'Snapshot',
   performance: 'Performance',
+  annualReview: 'Annual review',
   envelopes: 'Envelopes',
   strategy: 'Strategy',
   volatility: 'Volatility',

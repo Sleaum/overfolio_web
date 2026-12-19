@@ -1,5 +1,6 @@
-// Anneau des types d'actifs, utilisé par la page Portfolio Snapshot (SnapshotPage.vue, lib/snapshot.js).
-// L'anneau suit l'ordre fixe des couleurs (jamais l'ordre de taille) pour que chaque type garde sa place et sa
+// Anneau des types d'actifs : la répartition d'aujourd'hui, montrée de la même façon partout (components/AssetRing.vue) :
+// Portfolio Snapshot (lib/snapshot.js), Models > Classic (ta répartition face aux modèles) et Models > Target
+// (aujourd'hui et ta cible, par catégorie). L'anneau suit l'ordre fixe des couleurs (jamais l'ordre de taille) pour que chaque type garde sa place et sa
 // couleur d'une synchronisation à l'autre ; la liste à côté donne les montants, du plus gros au plus petit.
 
 import { baseOption, tooltipBox, tooltipHtml } from '../chartTheme.js'
@@ -29,6 +30,13 @@ export function assetParts(entries, total) {
     parts.push({ name: t('data.others'), value: othersValue, share: othersValue / total, color: CONTEXT, slot: 99 })
   }
   return parts
+}
+
+/** Liste à côté de l'anneau : du plus gros au plus petit, montant et part du total écrits (Privacy masque les montants). */
+export function ringLegend(parts) {
+  return [...parts]
+    .sort((a, b) => b.value - a.value)
+    .map((part) => ({ name: part.name, color: part.color, amount: formatAmount(part.value), share: percent(part.share) }))
 }
 
 /** Lignes de détail de l'infobulle : chaque sous-groupe (titre et sous-total), puis ses positions, décalées. */

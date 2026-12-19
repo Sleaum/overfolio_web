@@ -164,7 +164,7 @@ import { FACTORS, HIGH_INFLATION, MACRO_SERIES, MODEL, RUNS, SITUATIONS, histori
 import { addMonths, quantile } from '../lib/projection.js'
 import { fanOption } from '../lib/charts/simulationFan.js'
 import { factorFanOption } from '../lib/charts/macro.js'
-import { formatAmount, formatDecimal2, formatMonthYear, formatMonthYearTiny, formatNumber, percent } from '../lib/format.js'
+import { formatAmount, formatChange, formatDecimal2, formatMonthYear, formatMonthYearTiny, formatNumber, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 
@@ -178,7 +178,7 @@ const SHOWN_FACTORS = ['inflation', 'growth', 'rate']
 const LAST_MACRO_YEAR = MACRO_YEARS[MACRO_YEARS.length - 1]
 const FACTOR_OPTIONS = SHOWN_FACTORS.map((key) => ({ value: key, label: t(`macroPage.factors.${key}Short`) }))
 
-const signedPercent = (x) => (x > 0 ? `+${percent(x)}` : percent(x))
+const signedPercent = formatChange
 const signedDecimal = (x) => (x > 0 ? `+${formatDecimal2(x)}` : formatDecimal2(x))
 
 function load() {
