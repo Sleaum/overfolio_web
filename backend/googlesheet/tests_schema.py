@@ -33,6 +33,7 @@ class ToNumberTests(SimpleTestCase):
             ("-2 500", -2500.0),
             ("$99", 99.0),
             ("1e3", 1000.0),
+            ("1,5 %", 1.5),  # taux d'un prêt : le signe % est retiré
         ]
         for value, expected in cases:
             with self.subTest(value=value):

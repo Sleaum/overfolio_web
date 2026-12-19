@@ -4,7 +4,8 @@
   n'arrive aux graphiques, par exemple pour ne garder qu'une année.
   Avec plusieurs graphiques, les notes communes (nature des montants, mois recopié, conversion) et la date de
   synchronisation de chaque table sont écrites une seule fois, au-dessus des cartes, au lieu de se répéter sous chacune.
-  Expose `tables` (les tables chargées) et `tableOf(nom)` pour la page qui l'utilise.
+  Expose `tables` (les tables chargées) et `tableOf(nom)` pour la page qui l'utilise. Un emplacement « after-<slug> »
+  suit chaque carte : la page peut y ajouter un bloc à elle (Flow : détail de tes crédits sous « Tes crédits »).
 -->
 <template>
   <div class="space-y-8">
@@ -14,15 +15,11 @@
         <TableSyncLabel v-for="item in syncedTables" :key="item.name" :table="item.name" :data="item.data" />
       </p>
     </div>
-    <ChartCard
-      v-for="card in cards"
-      :key="card.spec.slug"
-      :spec="card.spec"
-      :data="card.data"
-      :error="card.error"
-      :reload="card.reload"
-      :shared="shared"
-    />
+    <template v-for="card in cards" :key="card.spec.slug">
+      <ChartCard :spec="card.spec" :data="card.data" :error="card.error" :reload="card.reload" :shared="shared" />
+      <!-- Emplacement après une carte (« after-<slug> ») : Flow y met le détail de tes crédits -->
+      <slot :name="`after-${card.spec.slug}`" />
+    </template>
   </div>
 </template>
 
