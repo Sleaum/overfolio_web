@@ -22,7 +22,7 @@ Ce fichier est lu au début de chaque session sur ce dépôt. Le README décrit 
 - Nombres et dates : toujours par `frontend/src/lib/format.js` (langue active), jamais `new Intl.…('fr-FR')`.
 - Ne pas traduire les données de la feuille (instruments, types d'actifs, colonnes) ni les adresses des pages.
 - **Noms des menus toujours en anglais**, dans toutes les langues : GoogleSheet, Charts, Simulation, Models, Flow, Snapshot, Performance, Annual review, Envelopes, Strategy, Volatility, Budget, Monte Carlo, Scenarios, Stress testing, Backtesting, Advanced (titre des méthodes avancées de Simulation), Parametric, Bootstrap, Regimes, Macro factors, Target, Classic, Tutorial, Connection, Monthly copy, Demo, Admin, Visibility, Resources (et ses entrées : General, Stocks, ETFs & funds, Bonds, Cash & savings, Real estate, Bitcoin, Crypto, Commodities, Private equity, Alternatives, Derivatives, Taxes & envelopes). Ils sont dans `frontend/src/i18n/menu.js` (`MENU_NAMES`), jamais dans les fichiers de langue. Tout le reste est traduit, y compris les titres des pages ; une phrase qui renvoie à un menu reprend son nom anglais.
-- Tout le site est traduit : tout nouveau texte arrive dans les trois langues dans la même PR, avec les mots du **glossaire** du README (section « Langues »). Signaler que le thaï est à faire relire.
+- Tout le site est traduit : tout nouveau texte arrive dans les trois langues dans la même PR, avec les mots du **glossaire** du README (section « Langues »).
 - Graphiques : titre, résumé, explication et source en getters (`get title() { return t(…) }`), jamais en chaîne fixe.
 - Erreurs de l'API : toujours avec un `code` (`backend/core/errors.py`), traduit dans la rubrique `apiErrors` des fichiers de langue.
 
