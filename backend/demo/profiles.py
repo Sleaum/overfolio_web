@@ -12,8 +12,11 @@ build_tables en tire les onglets, relevé par relevé, jusqu'au mois de `today` 
              (Payment : capital remboursé + intérêts du mois) et sa date de fin (End Date : quand le capital est remboursé) ;
   inout      versements du mois : parts achetées et capital remboursé (la page Performance les met à part) ;
   budget     d'où vient l'argent du mois et où il va (Source, Destination, Value) ;
-  envelopes  une ligne par enveloppe (PEA, assurance vie, livrets…) : ouverte au premier relevé, versements cumulés
-             (le montant investi de ses lignes), pour les plafonds et les dates clés d'Envelopes.
+  envelopes  une ligne par enveloppe (PEA, assurance vie, livrets…) : ouverte avant le premier relevé
+             (OPENED_YEARS_BEFORE), versements cumulés (le montant investi de ses lignes), pour les plafonds et les dates
+             clés d'Envelopes ;
+  income     revenus reçus (Date, Type, Instrument, Envelope, Amount) : loyers, dividendes, intérêts (_income), pour les
+             revenus de l'année d'Annual review.
 
 Les noms de produits français restent en français (PEA, Livret A, Assurance vie…), le reste est en anglais, comme les
 exemples du tutoriel : ce sont des données de feuille, que le site ne traduit pas.
@@ -26,7 +29,7 @@ from typing import Dict, List, Optional, Tuple
 
 from googlesheet.schema import ASSETS, INVESTED, LIABILITIES
 
-VERSION = 5  # 2 : colonne Invested de portfolio ; 3 : Rate, Payment, End Date des prêts ; 4-5 : onglet envelopes
+VERSION = 6  # 2 : colonne Invested de portfolio ; 3 : Rate, Payment, End Date des prêts ; 4-5 : onglet envelopes ; 6 : onglet income
 
 # À-coups mois après mois (ceux des données d'exemple de la page de présentation, frontend/src/lib/sample.js), ramenés
 # à une moyenne nulle : sur un an, seul `drift` fait monter ou baisser le prix.
@@ -42,7 +45,8 @@ ENVELOPE_COLUMNS = ["Envelope", "Opened", "Contributions"]
 # Ancienneté de chaque enveloppe avant le premier relevé (en années), pour montrer des dates clés passées (assurance vie)
 # et à venir (PEA) ; une enveloppe absente de la liste est ouverte au premier relevé
 OPENED_YEARS_BEFORE = {"Assurance vie": 9, "Livret A": 12, "LEP": 4, "PEA": 1, "CTO": 6, "PEE": 2}
-TABS = ("portfolio", "history", "inout", "budget", "envelopes")
+INCOME_COLUMNS = ["Date", "Type", "Instrument", "Envelope", "Amount"]
+TABS = ("portfolio", "history", "inout", "budget", "envelopes", "income")
 
 
 @dataclass(frozen=True)
@@ -264,6 +268,28 @@ def _position(line: Line, date: datetime.date, quantity: float, price: float, de
     return row
 
 
+def _income(line: Line, date: datetime.date, value: float) -> Optional[Tuple[str, float]]:
+    """Revenu versé par la ligne le mois de `date` (valeur de la ligne ce mois-là) : (type, montant), ou None.
+
+    Loyer chaque mois (5 % par an de la valeur du logement loué) ; SCPI chaque trimestre (4,5 % par an) ; actions du PEA
+    en mai (2,5 %), celles du CTO chaque trimestre (1,6 % par an) ; intérêts des livrets et du fonds euros en décembre
+    (la hausse de leur valeur sur l'année). Les ETF des démos sont capitalisants : pas de dividende."""
+    month = date.month
+    if line.debt or value <= 0:
+        return None
+    if line.sub == "Rental":
+        return ("Rent", value * 0.05 / 12)
+    if line.sub == "SCPI" and month in (1, 4, 7, 10):
+        return ("Dividend", value * 0.045 / 4)
+    if line.stock and line.envelope == "PEA" and month == 5:
+        return ("Dividend", value * 0.025)
+    if line.stock and line.envelope != "PEA" and month in (3, 6, 9, 12):
+        return ("Dividend", value * 0.016 / 4)
+    if line.asset == "fiat" and line.drift > 0 and month == 12:
+        return ("Interest", value * line.drift * 12)
+    return None
+
+
 def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List[str], List[dict]]]:
     """{onglet: (colonnes, lignes)} : les onglets du profil, relevés jusqu'au mois de `today`, comme dans une feuille."""
     dates = month_starts(today, profile.months)
@@ -271,6 +297,7 @@ def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List
     history: List[dict] = []
     last: List[dict] = []
     flows = [0.0] * len(dates)
+    income: List[dict] = []
     for n, line in enumerate(profile.lines):
         quantity, price, debt = line.quantity, line.price, line.debt
         invested = quantity * price  # prix de revient : parts de départ, puis chaque achat au prix du jour
@@ -286,6 +313,10 @@ def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List
                     debt -= paid
                     flows[i] += paid
             history.append(_position(line, date, quantity, price, debt, False))
+            paid = _income(line, date, quantity * price) if i > 0 else None
+            if paid:
+                kind, amount = paid
+                income.append({"Date": date.isoformat(), "Type": kind, "Instrument": line.instrument, "Envelope": line.envelope, "Amount": _money(amount)})
         last.append(_position(line, today, quantity, price, debt, with_stock, invested))
 
     portfolio_columns = POSITION_COLUMNS + [INVESTED, *LOAN_COLUMNS] + (STOCK_COLUMNS if with_stock else [])
@@ -309,6 +340,7 @@ def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List
         "inout": (list(INOUT_COLUMNS), inout),
         "budget": (list(BUDGET_COLUMNS), budget),
         "envelopes": (list(ENVELOPE_COLUMNS), envelopes),
+        "income": (list(INCOME_COLUMNS), sorted(income, key=lambda row: row["Date"])),
     }
 
 
