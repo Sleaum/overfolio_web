@@ -37,6 +37,8 @@ export const COLORS = {
   'danger-wash': { light: '#fef3f2', dark: '#2b1614' },
   'danger-line': { light: '#fecdca', dark: '#5c2620' },
   success: { light: '#067647', dark: '#47cd89' },
+  // Remarque à vérifier (pas une erreur) : un choix inhabituel, comme des liquidités comptées en usage
+  warning: { light: '#b54708', dark: '#f29a4c' }, // 5,4:1 / 7,9:1
   'success-wash': { light: '#ecfdf3', dark: '#0f2419' },
   'success-line': { light: '#abefc6', dark: '#1d4d33' },
 }
