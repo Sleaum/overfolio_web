@@ -2523,7 +2523,8 @@
       "moat": "Avantage concurrentiel durable : Wide, Narrow, None.",
       "rating": "Note de crédit S&P : AA+, BBB…",
       "business": "Type d’activité ou modèle économique.",
-      "exchange": "Place de cotation : NASDAQ, Euronext Paris…"
+      "exchange": "Place de cotation : NASDAQ, Euronext Paris…",
+      "invested": "Montant investi dans la ligne : ce que tu as payé (prix de revient, frais d’achat compris). Facultative : donne les plus-values latentes de Snapshot et Envelopes. Acceptée aussi sous les noms Investi, Cost, Prix de revient."
     }
   },
   "monthlyCopy": {
@@ -3032,5 +3033,21 @@
     "choose": "Choisir les sous-types d’usage",
     "chooseLead": "Coche les sous-types de ta résidence, de ta voiture… Ils restent dans ton patrimoine, mais sont mis à part ici, et laissés hors de l’écart à ta cible et de Target. Ton choix est gardé sur ton compte.",
     "excluded": "Hors patrimoine d’usage ({subtypes}) : on ne rééquilibre pas sa résidence. Réglable sur Snapshot."
+  },
+  "unrealized": {
+    "title": "Plus-values latentes",
+    "lead": "Ce que vaut chaque ligne face à ce que tu y as investi (colonne Invested de portfolio : prix de revient, frais d’achat compris). Sur tes actifs, sans les dettes ; rien n’est encore vendu.",
+    "none": "Ajoute une colonne « Invested » à ton onglet portfolio (le montant investi dans chaque ligne) pour voir tes plus-values latentes. Comment faire :",
+    "total": "Plus-values latentes : {gain} ({pct}) sur {invested} investis.",
+    "coverage": "Sur {share} de tes actifs : ceux dont la feuille donne le montant investi.",
+    "byEnvelope": "Par enveloppe",
+    "byLine": "Par ligne",
+    "line": "Ligne",
+    "invested": "Investi",
+    "value": "Valeur",
+    "gain": "Plus-value",
+    "pct": "En %",
+    "noEnvelope": "Sans enveloppe",
+    "snapshotLine": "Plus-values latentes : {gain} ({pct}) sur {invested} investis. Le détail par enveloppe et par ligne est dans"
   }
 }

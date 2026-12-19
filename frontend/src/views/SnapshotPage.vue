@@ -1,7 +1,8 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
   Haut : « Ton patrimoine », anneau des types d'actifs ; puis « Variation du patrimoine » : l'année, le mois, 24 h et
-  depuis une date choisie (en % et en montant) ; puis d'où vient la variation du mois (versements, retraits et impôts,
+  depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
+  la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
   gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis l'écart à ta cible de Models > Target
   (components/TargetGap.vue) ; puis la variation par sous-type sur les périodes choisies
   (lib/charts/subAssetPerformance.js). Le triangle rendement, sécurité, liquidité est dans Models > Target (TriangleCard.vue).
@@ -70,6 +71,12 @@
         <p v-if="wealthView === 'chart' && model.liabilities < 0" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="snapshot-credits">
           {{ t('snapshotPage.creditsLine', { amount: formatAmount(-model.liabilities) }) }}
           <router-link to="/charts/flow#carte-debts-by-asset" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.flow }}</router-link>
+        </p>
+
+        <!-- Plus-values latentes (colonne Invested de portfolio) : le total ici, le détail dans Envelopes -->
+        <p v-if="wealthView === 'chart' && unrealized" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="snapshot-unrealized">
+          {{ t('unrealized.snapshotLine', { gain: formatAmountChange(unrealized.total.gain), pct: formatChange(unrealized.total.pct), invested: formatAmount(unrealized.total.invested) }) }}
+          <router-link to="/charts/envelopes#plus-values" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.envelopes }}</router-link>
         </p>
 
         <!-- Patrimoine financier et patrimoine d'usage (résidence, voiture…), sous-types d'usage au choix -->
@@ -170,7 +177,8 @@ import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'
 import { collectDropped } from '../lib/aggregate.js'
 import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { formatAmount, formatDateLong } from '../lib/format.js'
+import { formatAmount, formatAmountChange, formatChange, formatDateLong } from '../lib/format.js'
+import { unrealizedGains } from '../lib/unrealized.js'
 import { buildSnapshot, detailTable, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
 import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
 
@@ -201,6 +209,9 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
   },
 })
 const { portfolio, history, inout, budget } = tables
+
+// Plus-values latentes : sur les montants de portfolio tels quels (actifs, sans les dettes)
+const unrealized = computed(() => (status.value === 'ready' ? unrealizedGains(portfolio.data.value) : null))
 
 // Tables lues par la page, pour les alertes du mois (cellules illisibles, liquidités, synchronisation)
 const alertTables = computed(() => ({

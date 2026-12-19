@@ -2,7 +2,7 @@
   Page « Enveloppes » (/charts/envelopes) : tes enveloppes de placement (CTO, PEA, PER, PEE…), comme la page
   « Portfolio Stocks Enveloppe » de l'ancien rapport Data Studio. Graphiques : lib/charts/envelopes.js.
   En tête : chiffres clés (components/KeyFigures.vue, envelopeFigures) sur les tables déjà lues par les graphiques,
-  brut ou net selon le bouton.
+  brut ou net selon le bouton. En bas : plus-values latentes par enveloppe et par ligne (components/UnrealizedGains.vue).
 -->
 <template>
   <div>
@@ -25,6 +25,9 @@
 
     <ChartGroup ref="group" class="mt-10" :charts="ENVELOPE_CHARTS" />
 
+    <!-- Plus-values latentes, d'après la colonne facultative Invested de portfolio -->
+    <UnrealizedGains v-if="tableOf('portfolio')" class="mt-10" :portfolio="tableOf('portfolio')" />
+
     <i18n-t keypath="envelopesPage.footer" tag="p" scope="global" class="mt-12 max-w-2xl border-t border-line pt-6 text-ink-2">
       <template #strategy>
         <router-link to="/charts/strategy" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ t('pages.strategy') }}</router-link>
@@ -38,6 +41,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ChartGroup from '../components/charts/ChartGroup.vue'
 import KeyFigures from '../components/KeyFigures.vue'
+import UnrealizedGains from '../components/UnrealizedGains.vue'
 import { amountMode, amountTable } from '../lib/amounts.js'
 import { ENVELOPE_CHARTS } from '../lib/charts/index.js'
 import { envelopeFigures } from '../lib/charts/envelopes.js'

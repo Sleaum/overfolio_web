@@ -37,6 +37,7 @@ class Column:
 DATE_COLUMN = Column("Date", DATE, ("Mois", "Month"))
 ASSETS = "Assets Master Currency"
 LIABILITIES = "Liabilities Master Currency"
+INVESTED = "Invested"
 
 # portfolio, history et stock décrivent tous des positions.
 POSITIONS = (
@@ -54,6 +55,9 @@ POSITIONS = (
     Column("Quantity", NUMBER, ("Quantité", "Quantite", "Qty")),
     Column(ASSETS, AMOUNT),
     Column(LIABILITIES, AMOUNT),
+    # Montant investi dans la ligne (prix de revient, frais d'achat compris) : plus-values latentes de Snapshot et
+    # Envelopes ; facultative
+    Column(INVESTED, AMOUNT, ("Investi", "Montant investi", "Invested Master Currency", "Cost", "Cost basis", "Coût", "Prix de revient", "PRU total", "Book value")),
     # Devise de cotation : un code, jamais un montant.
     Column("Currency Price", TEXT),
     Column("Sector", TEXT, ("Secteur",)),
