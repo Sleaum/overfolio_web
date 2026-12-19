@@ -106,6 +106,12 @@ export function amountTable(table, mode) {
 }
 
 /** Totaux de la table : { assets (≥ 0), debts (≤ 0) }, pour les repères de la page Snapshot. */
+/** Fonction (ligne) -> { assets (≥ 0), debts (≤ 0) } pour les lignes de `table`, mêmes règles qu'amountTotals. */
+export function rowAmounts(table) {
+  const cols = columnsOf(table)
+  return (row) => rowParts(row, cols)
+}
+
 export function amountTotals(table) {
   const cols = columnsOf(table)
   let assets = 0

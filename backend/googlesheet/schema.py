@@ -63,6 +63,9 @@ POSITIONS = (
     Column("Rate", NUMBER, ("Taux", "Taux d'intérêt", "Taux interet", "Interest rate", "Loan rate")),
     Column("Payment", AMOUNT, ("Mensualité", "Mensualite", "Monthly payment", "Échéance mensuelle")),
     Column("End Date", DATE, ("Date de fin", "Fin du prêt", "Fin du pret", "Maturity", "Loan end")),
+    # Frais annuels de la ligne, en % par an (0,2 pour 0,2 % ; une cellule au format pourcentage arrive en fraction, que
+    # le site reconnaît). Facultative, dans portfolio ou stock : frais de l'année d'Annual review
+    Column("Fees", NUMBER, ("Frais", "Frais %", "Frais annuels", "Frais de gestion", "TER", "Expense ratio", "OCF", "Ongoing charges")),
     # Devise de cotation : un code, jamais un montant.
     Column("Currency Price", TEXT),
     Column("Sector", TEXT, ("Secteur",)),
