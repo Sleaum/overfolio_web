@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 
 from core.tests_access import account
 from googlesheet.models import SheetTable
-from googlesheet.schema import ASSETS, LIABILITIES, normalize_rows, table_schema
+from googlesheet.schema import ASSETS, INVESTED, LIABILITIES, normalize_rows, table_schema
 from fx.ecb import Update
 
 from .profiles import PROFILES, TABS, build_tables, find_profile, month_starts, summary
@@ -58,6 +58,21 @@ class ProfileTests(TestCase):
         _, inout = tables["inout"]
         self.assertEqual(len(inout), find_profile("family").months - 1)  # pas de versement au premier relevé
         self.assertTrue(all(row["In"] > 850 + 350 for row in inout))  # au moins le capital remboursé des deux prêts
+
+    def test_portfolio_gives_the_invested_amount(self):
+        tables = build_tables(find_profile("family"), TODAY)
+        columns, portfolio = tables["portfolio"]
+        self.assertIn(INVESTED, columns)
+        self.assertNotIn(INVESTED, tables["history"][0])
+        for row in portfolio:
+            with self.subTest(line=row["Instrument"]):
+                if row[ASSETS] is None:
+                    self.assertIsNone(row[INVESTED])  # une dette n'a pas de montant investi
+                else:
+                    self.assertGreater(row[INVESTED], 0)
+        # Des parts achetées chaque mois à des prix qui montent : investi < valeur sur l'ETF
+        etf = next(row for row in portfolio if row["Sub Asset"] == "ETF")
+        self.assertLess(etf[INVESTED], etf[ASSETS])
 
     def test_stock_attributes_only_for_the_stock_picker(self):
         picker, _ = build_tables(find_profile("picker"), TODAY)["portfolio"]

@@ -7,7 +7,8 @@ Chaque profil décrit ses placements ligne par ligne (Line) : un prix qui évolu
 build_tables en tire les onglets, relevé par relevé, jusqu'au mois de `today` :
 
   history    un relevé par mois et par ligne, daté du 1er du mois ;
-  portfolio  les positions du dernier relevé, datées de `today` ;
+  portfolio  les positions du dernier relevé, datées de `today`, avec le montant investi (Invested : parts de départ
+             et parts achetées, chacune au prix du jour de l'achat) ;
   inout      versements du mois : parts achetées et capital remboursé (la page Performance les met à part) ;
   budget     d'où vient l'argent du mois et où il va (Source, Destination, Value).
 
@@ -19,9 +20,9 @@ import datetime
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
-from googlesheet.schema import ASSETS, LIABILITIES
+from googlesheet.schema import ASSETS, INVESTED, LIABILITIES
 
-VERSION = 1
+VERSION = 2  # 2 : colonne Invested de portfolio (plus-values latentes)
 
 # À-coups mois après mois (ceux des données d'exemple de la page de présentation, frontend/src/lib/sample.js), ramenés
 # à une moyenne nulle : sur un an, seul `drift` fait monter ou baisser le prix.
@@ -221,7 +222,7 @@ def _money(value: float) -> float:
     return float(round(value))
 
 
-def _position(line: Line, date: datetime.date, quantity: float, price: float, debt: float, with_stock: bool) -> dict:
+def _position(line: Line, date: datetime.date, quantity: float, price: float, debt: float, with_stock: bool, invested=None) -> dict:
     is_debt = bool(line.debt)
     row = {
         "Date": date.isoformat(),
@@ -234,6 +235,8 @@ def _position(line: Line, date: datetime.date, quantity: float, price: float, de
         ASSETS: None if is_debt else _money(quantity * price),
         LIABILITIES: -_money(debt) if is_debt else None,
     }
+    if invested is not None:
+        row[INVESTED] = None if is_debt else _money(invested)
     if with_stock:
         row.update(dict(zip(STOCK_COLUMNS, line.stock or ("",) * len(STOCK_COLUMNS))))
     return row
@@ -248,20 +251,22 @@ def build_tables(profile: Profile, today: datetime.date) -> Dict[str, Tuple[List
     flows = [0.0] * len(dates)
     for n, line in enumerate(profile.lines):
         quantity, price, debt = line.quantity, line.price, line.debt
+        invested = quantity * price  # prix de revient : parts de départ, puis chaque achat au prix du jour
         for i, date in enumerate(dates):
             if i > 0:
                 price *= 1 + line.drift + WOBBLE[(i + n) % len(WOBBLE)] / 1.9 * line.swing
                 if line.buy:
                     quantity += line.buy
                     flows[i] += line.buy * price
+                    invested += line.buy * price
                 if line.debt:
                     paid = min(line.repay, debt)
                     debt -= paid
                     flows[i] += paid
             history.append(_position(line, date, quantity, price, debt, False))
-        last.append(_position(line, today, quantity, price, debt, with_stock))
+        last.append(_position(line, today, quantity, price, debt, with_stock, invested))
 
-    portfolio_columns = POSITION_COLUMNS + (STOCK_COLUMNS if with_stock else [])
+    portfolio_columns = POSITION_COLUMNS + [INVESTED] + (STOCK_COLUMNS if with_stock else [])
     inout = [
         {"Date": date.isoformat(), "In": _money(amount), "Out": 0.0, "Tax": 0.0}
         for date, amount in zip(dates[1:], flows[1:])

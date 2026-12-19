@@ -2523,7 +2523,8 @@
       "moat": "Lasting competitive advantage: Wide, Narrow, None.",
       "rating": "S&P credit rating: AA+, BBB…",
       "business": "Kind of business or business model.",
-      "exchange": "Stock exchange: NASDAQ, Euronext Paris…"
+      "exchange": "Stock exchange: NASDAQ, Euronext Paris…",
+      "invested": "Amount invested in the line: what you paid (cost basis, purchase fees included). Optional: gives the unrealized gains of Snapshot and Envelopes. Also accepted as Investi, Cost, Prix de revient."
     }
   },
   "monthlyCopy": {
@@ -3032,5 +3033,21 @@
     "choose": "Choose personal-use sub-types",
     "chooseLead": "Tick the sub-types of your home, your car… They stay in your wealth, but are set apart here, and left out of the gap to your target and of Target. Your choice is kept on your account.",
     "excluded": "Personal-use assets left out ({subtypes}): you don’t rebalance your home. Can be changed on Snapshot."
+  },
+  "unrealized": {
+    "title": "Unrealized gains",
+    "lead": "What each line is worth against what you invested in it (Invested column of portfolio: cost basis, purchase fees included). On your assets, debts excluded; nothing is sold yet.",
+    "none": "Add an “Invested” column to your portfolio tab (the amount invested in each line) to see your unrealized gains. How to:",
+    "total": "Unrealized gains: {gain} ({pct}) on {invested} invested.",
+    "coverage": "On {share} of your assets: those whose invested amount is in the sheet.",
+    "byEnvelope": "By envelope",
+    "byLine": "By line",
+    "line": "Line",
+    "invested": "Invested",
+    "value": "Value",
+    "gain": "Gain",
+    "pct": "In %",
+    "noEnvelope": "No envelope",
+    "snapshotLine": "Unrealized gains: {gain} ({pct}) on {invested} invested. The detail by envelope and by line is in"
   }
 }
