@@ -3102,11 +3102,17 @@
     "financial": "Financial wealth",
     "financialHint": "Your investments and cash: what works for you.",
     "usage": "Personal-use assets",
-    "usageOf": "Sub-types {subtypes}: things you use rather than investments.",
-    "none": "No personal-use sub-type found in portfolio.",
-    "choose": "Choose personal-use sub-types",
-    "chooseLead": "Tick the sub-types of your home, your car… They stay in your wealth, but are set apart here, and left out of the gap to your target and of Target. Your choice is kept on your account.",
-    "excluded": "Personal-use assets left out ({subtypes}): you don’t rebalance your home. Can be changed on Snapshot."
+    "chooseLead": "Tick the sub-types (Sub Asset column) of your personal-use assets: they leave your financial wealth with their loans. Your choice applies to Snapshot, the gap to your target, the alerts, Target and Annual review, and is kept on your account.",
+    "excluded": "Personal-use assets left out ({subtypes}): you don’t rebalance your home. Can be changed on Snapshot.",
+    "title": "Financial wealth and personal-use assets",
+    "lead": "Your financial wealth is your investments and cash: what works for you. Your personal-use assets are the things you use (home, car…), with their loans. Both make up your wealth, but only the financial part counts for the gap to your target, the alerts and Target: you don’t rebalance your home. Annual review follows both from one year to the next.",
+    "share": "{pct} of the total",
+    "barLabel": "Financial wealth {financial}, personal-use assets {usage}",
+    "summaryLead": "Your home, your car… count in your wealth, but apart from your investments.",
+    "summaryLink": "Details and choice",
+    "noneChosen": "Nothing counts as personal-use assets: tick below the sub-types of your home, your car…",
+    "financialEmpty": "Nothing positive in your financial wealth.",
+    "chooseTitle": "What counts as personal-use assets"
   },
   "unrealized": {
     "title": "Unrealized gains",
