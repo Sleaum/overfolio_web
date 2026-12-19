@@ -2524,7 +2524,10 @@
       "rating": "Note de crédit S&P : AA+, BBB…",
       "business": "Type d’activité ou modèle économique.",
       "exchange": "Place de cotation : NASDAQ, Euronext Paris…",
-      "invested": "Montant investi dans la ligne : ce que tu as payé (prix de revient, frais d’achat compris). Facultative : donne les plus-values latentes de Snapshot et Envelopes. Acceptée aussi sous les noms Investi, Cost, Prix de revient."
+      "invested": "Montant investi dans la ligne : ce que tu as payé (prix de revient, frais d’achat compris). Facultative : donne les plus-values latentes de Snapshot et Envelopes. Acceptée aussi sous les noms Investi, Cost, Prix de revient.",
+      "rate": "Taux annuel du prêt, en % (1,6 pour 1,6 %), sur la ligne du prêt. Facultative, comme Payment et End Date : elles donnent le détail de tes crédits dans Flow. Accepté aussi : Taux.",
+      "payment": "Mensualité du prêt (capital et intérêts), sur sa ligne. Facultative. Acceptée aussi : Mensualité.",
+      "end": "Date de la dernière mensualité du prêt, sur sa ligne. Facultative. Acceptée aussi : Date de fin."
     }
   },
   "monthlyCopy": {
@@ -3049,5 +3052,20 @@
     "pct": "En %",
     "noEnvelope": "Sans enveloppe",
     "snapshotLine": "Plus-values latentes : {gain} ({pct}) sur {invested} investis. Le détail par enveloppe et par ligne est dans"
+  },
+  "credits": {
+    "title": "Détail de tes crédits",
+    "lead": "Prêt par prêt, au {date} (onglet portfolio). Taux, mensualité et date de fin viennent des colonnes Rate, Payment et End Date de la ligne du prêt.",
+    "columns": {
+      "loan": "Prêt",
+      "balance": "Capital restant dû",
+      "rate": "Taux",
+      "payment": "Mensualité",
+      "end": "Fin",
+      "interest": "Intérêts restants"
+    },
+    "monthsLeft": "{count} mois restant | {count} mois restants",
+    "hint": "≈ : calculé par le site, pour un prêt amortissable à mensualité constante : la mensualité d’après le taux et la date de fin, la fin d’après le taux et la mensualité, les intérêts restants mois par mois. Assurance et frais ne sont pas comptés.",
+    "none": "Ajoute les colonnes Rate (taux), Payment (mensualité) et End Date (date de fin) sur la ligne de chaque prêt de ton onglet portfolio pour voir ce qu’il te reste à payer en intérêts. Comment faire :"
   }
 }

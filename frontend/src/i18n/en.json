@@ -2524,7 +2524,10 @@
       "rating": "S&P credit rating: AA+, BBB…",
       "business": "Kind of business or business model.",
       "exchange": "Stock exchange: NASDAQ, Euronext Paris…",
-      "invested": "Amount invested in the line: what you paid (cost basis, purchase fees included). Optional: gives the unrealized gains of Snapshot and Envelopes. Also accepted as Investi, Cost, Prix de revient."
+      "invested": "Amount invested in the line: what you paid (cost basis, purchase fees included). Optional: gives the unrealized gains of Snapshot and Envelopes. Also accepted as Investi, Cost, Prix de revient.",
+      "rate": "Annual loan rate, in % (1.6 for 1.6%), on the loan’s line. Optional, like Payment and End Date: they give the detail of your loans in Flow. Also accepted: Taux.",
+      "payment": "Monthly loan payment (principal and interest), on its line. Optional. Also accepted: Mensualité.",
+      "end": "Date of the loan’s last payment, on its line. Optional. Also accepted: Date de fin."
     }
   },
   "monthlyCopy": {
@@ -3049,5 +3052,20 @@
     "pct": "In %",
     "noEnvelope": "No envelope",
     "snapshotLine": "Unrealized gains: {gain} ({pct}) on {invested} invested. The detail by envelope and by line is in"
+  },
+  "credits": {
+    "title": "Your loans in detail",
+    "lead": "Loan by loan, on {date} (portfolio tab). Rate, payment and end date come from the Rate, Payment and End Date columns of the loan’s line.",
+    "columns": {
+      "loan": "Loan",
+      "balance": "Outstanding principal",
+      "rate": "Rate",
+      "payment": "Monthly payment",
+      "end": "End",
+      "interest": "Interest left"
+    },
+    "monthsLeft": "{count} month left | {count} months left",
+    "hint": "≈: calculated by the site for a repayment loan with a fixed monthly payment: the payment from the rate and end date, the end from the rate and payment, the interest left month by month. Insurance and fees are not counted.",
+    "none": "Add the Rate, Payment and End Date columns on each loan’s line of your portfolio tab to see how much interest you still have to pay. How to:"
   }
 }

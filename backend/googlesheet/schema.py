@@ -58,6 +58,11 @@ POSITIONS = (
     # Montant investi dans la ligne (prix de revient, frais d'achat compris) : plus-values latentes de Snapshot et
     # Envelopes ; facultative
     Column(INVESTED, AMOUNT, ("Investi", "Montant investi", "Invested Master Currency", "Cost", "Cost basis", "Coût", "Prix de revient", "PRU total", "Book value")),
+    # Prêt (sur la ligne de la dette) : taux annuel en % (1,5 pour 1,5 % ; une cellule au format pourcentage, 0,015,
+    # est aussi comprise), mensualité, date de fin. Facultatives : détail de « Tes crédits » (Flow)
+    Column("Rate", NUMBER, ("Taux", "Taux d'intérêt", "Taux interet", "Interest rate", "Loan rate")),
+    Column("Payment", AMOUNT, ("Mensualité", "Mensualite", "Monthly payment", "Échéance mensuelle")),
+    Column("End Date", DATE, ("Date de fin", "Fin du prêt", "Fin du pret", "Maturity", "Loan end")),
     # Devise de cotation : un code, jamais un montant.
     Column("Currency Price", TEXT),
     Column("Sector", TEXT, ("Secteur",)),
@@ -193,8 +198,9 @@ def resolve_columns(table: str, columns: Iterable[str]) -> Resolved:
 
 # ---------- Cellules ----------
 
-# Espaces (y compris insécables) et symboles monétaires retirés, virgule décimale acceptée.
-_IGNORED = re.compile(r"[\s  €$£]")
+# Espaces (y compris insécables), symboles monétaires et signe % retirés (un taux « 1,5 % » se lit 1,5), virgule
+# décimale acceptée.
+_IGNORED = re.compile(r"[\s  €$£%]")
 _DECIMAL = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$", re.I)
 
 

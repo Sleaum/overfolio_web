@@ -45,7 +45,10 @@
     </p>
     <!-- Chiffres clés de la période choisie, en net comme Performance (lib/flowSummary.js) -->
     <FlowSummary class="mt-10" :history="history" :inout="inout" :period="summaryPeriod" />
-    <ChartGroup ref="group" class="mt-10" :charts="FLOW_CHARTS" :transform="year || range.limited ? onlyPeriod : null" />
+    <ChartGroup ref="group" class="mt-10" :charts="FLOW_CHARTS" :transform="year || range.limited ? onlyPeriod : null">
+      <!-- Sous « Tes crédits » : taux, mensualité, date de fin et intérêts restants de chaque prêt (portfolio) -->
+      <template #after-debts-by-asset><CreditDetails /></template>
+    </ChartGroup>
 
     <i18n-t keypath="flowPage.footer" tag="p" scope="global" class="mt-12 max-w-2xl border-t border-line pt-6 text-ink-2">
       <template #sheet>
@@ -63,6 +66,7 @@ import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
 import FlowSummary from '../components/FlowSummary.vue'
+import CreditDetails from '../components/CreditDetails.vue'
 import CurrencyPicker from '../components/charts/CurrencyPicker.vue'
 import PeriodPicker from '../components/PeriodPicker.vue'
 import { usePeriod } from '../composables/usePeriod.js'

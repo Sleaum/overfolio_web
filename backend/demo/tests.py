@@ -74,6 +74,16 @@ class ProfileTests(TestCase):
         etf = next(row for row in portfolio if row["Sub Asset"] == "ETF")
         self.assertLess(etf[INVESTED], etf[ASSETS])
 
+    def test_loans_give_rate_payment_and_end_date(self):
+        _, portfolio = build_tables(find_profile("family"), TODAY)["portfolio"]
+        mortgage = next(row for row in portfolio if row["Instrument"] == "Mortgage")
+        remaining = -mortgage[LIABILITIES]
+        self.assertEqual(mortgage["Rate"], 1.6)
+        self.assertEqual(mortgage["Payment"], round(850 + remaining * 1.6 / 100 / 12))
+        self.assertGreater(mortgage["End Date"], "2040-01-01")  # ~ 165 000 € à 850 € par mois
+        etf = next(row for row in portfolio if row["Sub Asset"] == "ETF")
+        self.assertEqual((etf["Rate"], etf["Payment"], etf["End Date"]), (None, None, None))
+
     def test_stock_attributes_only_for_the_stock_picker(self):
         picker, _ = build_tables(find_profile("picker"), TODAY)["portfolio"]
         starter, _ = build_tables(find_profile("starter"), TODAY)["portfolio"]
