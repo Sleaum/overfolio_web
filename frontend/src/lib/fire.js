@@ -148,3 +148,48 @@ export function savingsRateCurve({ income, financial, rates, rate, inflation, wi
     return { rate: share, years: months === null ? null : months / 12 }
   })
 }
+
+/** Valeur d'aujourd'hui de `years` années de `amount` par an au rendement réel `rate` (% par an). */
+export function annuity(amount, years, rate) {
+  if (years <= 0) return 0
+  const r = rate / 100
+  return Math.abs(r) < 1e-9 ? amount * years : (amount * (1 - (1 + r) ** -years)) / r
+}
+
+/**
+ * Le pont jusqu'à la retraite : avant l'âge de la retraite, ton capital paie toutes tes dépenses ; après, il ne
+ * complète que ce que ta pension (mensuelle, en valeur d'aujourd'hui) ne couvre pas, au taux de retrait.
+ * Capital nécessaire à une date : les dépenses des années de pont (valeur actuelle au rendement réel), plus le capital
+ * de l'après-retraite ramené à cette date. Mêmes entrées que firePlan, plus `pension`.
+ * Renvoie null sans âge ou sans pension ; sinon { pension, share (part des dépenses que couvre la pension), rest
+ * (dépenses annuelles à financer après la retraite), after (capital de l'après-retraite), needNow, months, date, age,
+ * bridgeYears, bridgeCost (à la date d'arrêt), gain (mois gagnés sur le nombre FIRE seul, null sans les deux dates) }.
+ */
+export function bridgePlan(o) {
+  if (!o.birthYear || !(o.pension > 0)) return null
+  const real = realRate(o.rate, o.inflation)
+  const age = Number(o.today.slice(0, 4)) - o.birthYear
+  const rest = Math.max(0, o.expenses - o.pension * 12)
+  const after = fireNumber(rest, o.withdrawalRate)
+  const yearsLeft = (month) => Math.max(0, o.pensionAge - (age + month / 12))
+  const needAt = (month) => {
+    const left = yearsLeft(month)
+    return annuity(o.expenses, left, real) + after / (1 + real / 100) ** left
+  }
+  const months = monthsTo({ start: o.financial, target: needAt, monthly: o.monthly, rate: real })
+  const classic = monthsTo({ start: o.financial, target: fireNumber(o.expenses, o.withdrawalRate), monthly: o.monthly, rate: real })
+  const bridgeYears = months === null ? null : yearsLeft(months)
+  return {
+    pension: o.pension,
+    share: o.expenses > 0 ? Math.min(1, (o.pension * 12) / o.expenses) : 1,
+    rest,
+    after,
+    needNow: needAt(0),
+    months,
+    date: monthAfter(o.today, months),
+    age: months === null ? null : age + months / 12,
+    bridgeYears,
+    bridgeCost: bridgeYears === null ? null : annuity(o.expenses, bridgeYears, real),
+    gain: months === null || classic === null ? null : classic - months,
+  }
+}

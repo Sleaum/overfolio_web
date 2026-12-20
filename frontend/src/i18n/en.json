@@ -2304,6 +2304,10 @@
       "partTime": {
         "label": "Part-time income ({currency}/month)",
         "hint": "For Barista FIRE: what a part-time job would pay you each month."
+      },
+      "pension": {
+        "label": "Estimated pension ({currency}/month)",
+        "hint": "Your pension at the age entered, in today’s value: for the bridge to retirement."
       }
     },
     "number": {
@@ -2388,6 +2392,31 @@
     "durationJoin": "{years} and {months}",
     "years": "{years} years",
     "yearsShort": "{years} y"
+  },
+  "fireBridge": {
+    "title": "The bridge to retirement",
+    "lead": "Your pension only arrives at retirement age. Before that, your capital pays all your expenses: that’s the bridge. After, it only tops up what your pension doesn’t cover. Your estimated pension:",
+    "link": "info-retraite.fr",
+    "needBoth": "Enter your year of birth and your estimated pension in Your assumptions.",
+    "needPension": "Enter your estimated pension in Your assumptions.",
+    "stopLabel": "With your pension, you can stop",
+    "stop": "in {date}, at {age}",
+    "gain": "{duration} earlier than with your FIRE number alone.",
+    "noGain": "No earlier than with your FIRE number alone.",
+    "after": {
+      "title": "After {age}",
+      "text": "Your pension ({pension} a month) covers {share} of your expenses. {rest} a year remains to fund: {after} of capital at the withdrawal rate."
+    },
+    "bridge": {
+      "title": "The bridge",
+      "text": "{years} years living entirely off your capital: {cost} on the date you stop, on top of the after-retirement capital.",
+      "none": "You stop at {age} or later: no bridge."
+    },
+    "now": {
+      "title": "If you had to stop today",
+      "text": "You would need {need}, versus {number} for your FIRE number without a pension.",
+      "already": "From today"
+    }
   },
   "performancePage": {
     "lead": "What your investments really earned: your contributions and withdrawals (inout tab) are set aside, so only the gain counts. Always on your net worth, in {currency}.",

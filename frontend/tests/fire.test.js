@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FIRE_DEFAULTS, fireNumber, firePath, firePlan, monthAfter, monthsTo, realRate, savingsRateCurve } from '../src/lib/fire.js'
+import { FIRE_DEFAULTS, annuity, bridgePlan, fireNumber, firePath, firePlan, monthAfter, monthsTo, realRate, savingsRateCurve } from '../src/lib/fire.js'
 
 // Données fictives : 30 000 € de dépenses par an, 100 000 € de patrimoine financier, 1 000 € épargnés par mois
 const base = { financial: 100000, expenses: 30000, monthly: 1000, rate: 5, inflation: 2, withdrawalRate: 4, birthYear: 1986, pensionAge: 64, partTime: null, today: '2026-12-20' }
@@ -81,5 +81,39 @@ describe('taux d’épargne et années jusqu’à l’indépendance', () => {
     expect(years.every((y, i) => i === 0 || y < years[i - 1])).toBe(true)
     expect(curve[0].rate).toBe(0.1)
     expect(savingsRateCurve({ income: 4000, financial: 0, rates: [0], rate: 5, inflation: 2, withdrawalRate: 4 })[0].years).toBeNull()
+  })
+})
+
+describe('le pont jusqu’à la retraite', () => {
+  // Sans rendement réel ni épargne, pour des montants faciles à vérifier : 40 ans, retraite à 64 ans
+  const flat = { ...base, rate: 2, inflation: 2, monthly: 0, pension: 1000 }
+
+  it('valeur actuelle d’une suite de dépenses', () => {
+    expect(annuity(10000, 3, 0)).toBe(30000)
+    expect(annuity(10000, 1, 10)).toBeCloseTo(10000 / 1.1, 6)
+    expect(annuity(10000, 0, 5)).toBe(0)
+  })
+
+  it('pension : après la retraite, le capital ne complète que le reste ; avant, il paie tout', () => {
+    const plan = bridgePlan(flat)
+    expect(plan.share).toBeCloseTo(0.4, 10) // 12 000 / 30 000
+    expect(plan.rest).toBe(18000)
+    expect(plan.after).toBe(450000) // 18 000 / 4 %
+    expect(plan.needNow).toBeCloseTo(24 * 30000 + 450000, 4) // 24 ans de pont, puis le complément
+    expect(plan.months).toBeNull() // sans épargne ni rendement, jamais
+  })
+
+  it('avec de l’épargne : on arrête plus tôt qu’avec le seul nombre FIRE', () => {
+    const plan = bridgePlan({ ...base, monthly: 2000, pension: 1500 })
+    expect(plan.months).toBeGreaterThan(0)
+    expect(plan.gain).toBeGreaterThan(0)
+    expect(plan.bridgeYears).toBeCloseTo(64 - plan.age, 6)
+    expect(plan.bridgeCost).toBeGreaterThan(0)
+  })
+
+  it('une pension qui couvre tout : seul le pont compte ; sans âge ou sans pension, rien', () => {
+    expect(bridgePlan({ ...flat, pension: 3000 }).after).toBe(0)
+    expect(bridgePlan({ ...flat, birthYear: null })).toBeNull()
+    expect(bridgePlan({ ...flat, pension: 0 })).toBeNull()
   })
 })

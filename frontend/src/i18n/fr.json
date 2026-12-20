@@ -2304,6 +2304,10 @@
       "partTime": {
         "label": "Revenu d’un temps partiel ({currency}/mois)",
         "hint": "Pour le Barista FIRE : ce qu’un travail à temps partiel te paierait chaque mois."
+      },
+      "pension": {
+        "label": "Pension estimée ({currency}/mois)",
+        "hint": "Ta retraite à l’âge indiqué, en valeur d’aujourd’hui : pour le pont jusqu’à la retraite."
       }
     },
     "number": {
@@ -2388,6 +2392,31 @@
     "durationJoin": "{years} et {months}",
     "years": "{years} ans",
     "yearsShort": "{years} ans"
+  },
+  "fireBridge": {
+    "title": "Le pont jusqu’à la retraite",
+    "lead": "Ta pension n’arrive qu’à l’âge de la retraite. Avant, ton capital paie toutes tes dépenses : c’est le pont. Après, il ne complète que ce que ta pension ne couvre pas. Ta pension estimée :",
+    "link": "info-retraite.fr",
+    "needBoth": "Indique ton année de naissance et ta pension estimée dans Tes hypothèses.",
+    "needPension": "Indique ta pension estimée dans Tes hypothèses.",
+    "stopLabel": "Avec ta pension, tu peux arrêter",
+    "stop": "en {date}, à {age} ans",
+    "gain": "{duration} plus tôt qu’avec ton seul nombre FIRE.",
+    "noGain": "Pas plus tôt qu’avec ton seul nombre FIRE.",
+    "after": {
+      "title": "Après {age} ans",
+      "text": "Ta pension ({pension} par mois) couvre {share} de tes dépenses. Il reste {rest} par an à financer : {after} de capital au taux de retrait."
+    },
+    "bridge": {
+      "title": "Le pont",
+      "text": "{years} ans à vivre entièrement de ton capital : {cost} à la date où tu arrêtes, en plus du capital de l’après-retraite.",
+      "none": "Tu arrêtes à {age} ans ou après : pas de pont."
+    },
+    "now": {
+      "title": "S’il fallait arrêter aujourd’hui",
+      "text": "Il te faudrait {need}, contre {number} pour ton nombre FIRE sans pension.",
+      "already": "Dès aujourd’hui"
+    }
   },
   "performancePage": {
     "lead": "Ce que tes placements ont vraiment rapporté : tes versements et retraits (onglet inout) sont mis à part, pour ne compter que le gain. Toujours sur ton patrimoine net, en {currency}.",

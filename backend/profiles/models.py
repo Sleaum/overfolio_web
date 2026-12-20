@@ -55,8 +55,9 @@ class Profile(models.Model):
     annual_notes = models.JSONField(default=dict, blank=True)
     # Réglages de Models > FIRE : {"expenses": dépenses annuelles (null = celles de l'onglet budget), "withdrawalRate":
     # taux de retrait en % (null = 4), "inflation": % par an (null = 2), "birthYear": année de naissance, "pensionAge":
-    # âge de la retraite (null = 64), "partTime": revenu mensuel d'un temps partiel (Barista FIRE)} ; chaque valeur peut
-    # manquer ou être null. Validé par _clean_fire (views.py).
+    # âge de la retraite (null = 64), "partTime": revenu mensuel d'un temps partiel (Barista FIRE), "pension": pension
+    # mensuelle estimée (pont jusqu'à la retraite)} ; chaque valeur peut manquer ou être null. Validé par _clean_fire
+    # (views.py).
     fire = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le
     # garde dans son navigateur (lib/preferences.js)

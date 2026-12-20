@@ -146,6 +146,7 @@ FIRE_FIELDS = {
     "birthYear": (1900, 2100, True),
     "pensionAge": (40, 80, True),
     "partTime": (0, 1e8, False),
+    "pension": (0, 1e7, False),
 }
 
 
