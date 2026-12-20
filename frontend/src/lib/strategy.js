@@ -66,7 +66,7 @@ export function ratingRank(name) {
 /** « aa+ » -> « AA+ » pour une note connue ; sinon simple majuscule initiale. */
 const ratingLabel = (text) => (ratingRank(text) === null ? capitalize(text) : String(text).trim().toUpperCase())
 
-const EQUITY = new Set(['public equity', 'equity', 'equities', 'action', 'actions', 'stock', 'stocks'])
+export const EQUITY = new Set(['public equity', 'equity', 'equities', 'action', 'actions', 'stock', 'stocks'])
 const MY_ENVELOPES = ['pea', 'cto'] // choix par défaut : « PEA et CTO »
 
 const lower = (text) => String(text ?? '').trim().toLowerCase()

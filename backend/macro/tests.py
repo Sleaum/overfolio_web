@@ -10,7 +10,7 @@ from benchmarks.models import BenchmarkPrice
 
 from .markets import MARKETS, market_series, update_markets, weekly
 from .models import MacroFetch, MacroPoint
-from .sources import JOBS, SERIES, parse_period, parse_sdmx_csv, parse_world_bank
+from .sources import JOBS, SERIES, parse_imf, parse_period, parse_sdmx_csv, parse_world_bank
 from .update import update_macro
 
 # Extrait d'une vraie réponse de l'OCDE (DF_FINMARK), lignes dans le désordre comme la source les donne
@@ -148,6 +148,19 @@ class ParseTests(TestCase):
         self.assertEqual(points, {("inflation_annual", "TH"): {datetime.date(2025, 1, 1): 0.5, datetime.date(2024, 1, 1): 0.4}})
         with self.assertRaises(ValueError):
             parse_world_bank([{"message": [{"id": "120", "value": "Invalid value"}]}], JOBS["wb_inflation"])
+
+    def test_imf(self):
+        # Forme d'une réponse du FMI (DataMapper), valeurs fictives : tous les pays, prévisions comprises
+        payload = {"values": {"GGXWDG_NGDP": {"FRA": {"2024": 110.0, "2031": 120.5}, "EURO": {"2024": 86.0}, "JPN": {"2024": 230.0}, "USA": {"2025": None}}}}
+        points = parse_imf(payload, JOBS["imf_debt"])
+        self.assertEqual(points, {("public_debt", "FR"): {datetime.date(2024, 1, 1): 110.0, datetime.date(2031, 1, 1): 120.5}, ("public_debt", "EA"): {datetime.date(2024, 1, 1): 86.0}})
+        with self.assertRaises(ValueError):
+            parse_imf({"values": {}}, JOBS["imf_debt"])
+
+    def test_population_projections_from_1960(self):
+        self.assertIn("date=1960:2100", JOBS["wb_population"]["url"])
+        self.assertIn("source=40", JOBS["wb_population"]["url"])
+        self.assertNotIn("source=", JOBS["wb_gdp_usd"]["url"])
 
     def test_every_series_has_a_job(self):
         self.assertEqual(SERIES["policy_rate"]["jobs"], ["bis_policy"])

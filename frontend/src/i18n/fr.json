@@ -101,7 +101,8 @@
     "macroLabor": "Emploi et croissance",
     "macroLeading": "Indicateurs avancés",
     "macroOverview": "La conjoncture",
-    "macroMarkets": "Marchés"
+    "macroMarkets": "Marchés",
+    "macroMegatrends": "Grandes tendances"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -3075,7 +3076,8 @@
       "bis": "BRI (Banque des règlements internationaux)",
       "eurostat": "Eurostat",
       "worldbank": "Banque mondiale",
-      "yahoo": "Yahoo Finance"
+      "yahoo": "Yahoo Finance",
+      "imf": "FMI (Fonds monétaire international)"
     },
     "points": "{value} pt",
     "zones": {
@@ -3309,6 +3311,47 @@
         "Cours de clôture de Yahoo Finance (indices sans dividendes, or et pétrole : contrats à terme les plus proches, dollar : indice face à l’euro, au yen, à la livre, au dollar canadien, à la couronne suédoise et au franc suisse).",
         "Yahoo Finance injoignable : les cours en base servent, la page le dit.",
         "Le passé des marchés ne dit pas leur avenir ; ce ne sont pas des conseils d’investissement."
+      ]
+    },
+    "megatrends": {
+      "title": "Grandes tendances",
+      "lead": "Ce qui change lentement mais pèse sur des décennies : le vieillissement de la population, le poids de chaque zone dans l’économie mondiale, la dette des États. Et la place de tes actions face à ce poids. De 1960 aux projections pour 2050.",
+      "demographyTitle": "Démographie",
+      "demographyNote": "Population en {now} et projection pour {later}, et nombre de personnes de 65 ans et plus pour 100 personnes de 15 à 64 ans : plus il monte, moins il y a d’actifs pour financer les retraites et la santé.",
+      "columns": {
+        "population": "Population {year}",
+        "change": "Évolution",
+        "ratio": "65 ans et plus pour 100 actifs, {year}",
+        "mine": "Tes actions",
+        "world": "PIB mondial {year}",
+        "gap": "Écart"
+      },
+      "millions": "{value} M",
+      "populationTitle": "Population, ramenée à 100 en 2000",
+      "populationNote": "Ce que chaque population est devenue et deviendra depuis 2000 : au-dessus de 100, elle a grandi. Après l’année en cours, les projections (scénario moyen des Nations unies).",
+      "ageingTitle": "Personnes âgées pour 100 personnes en âge de travailler",
+      "ageingNote": "Nombre de personnes de 65 ans et plus pour 100 personnes de 15 à 64 ans, de 1960 à 2050 (projections après l’année en cours).",
+      "weightTitle": "Poids dans l’économie mondiale",
+      "weightNote": "Part de chaque zone dans le PIB mondial, en parité de pouvoir d’achat (le même panier de biens coûte le même prix partout), avec les prévisions du FMI pour les années à venir.",
+      "debtTitle": "Dette publique",
+      "debtNote": "Dette brute des administrations publiques en % du PIB, avec les prévisions du FMI. Une dette élevée laisse moins de marge face à une crise et peut peser sur les taux et les impôts.",
+      "debtMark": "100 % du PIB",
+      "exposureTitle": "Tes actions face au poids de chaque zone",
+      "exposureNote": "Tes actions ({total}) réparties par zone, les ETF selon les pays de leur indice comme sur Strategy, face au poids de chaque zone dans le PIB mondial en dollars. Un écart n’est pas une erreur : c’est un choix à connaître.",
+      "exposureNone": "Avec l’onglet portfolio et des actions (colonne Asset), cette section comparerait leur répartition par zone au poids de chaque zone dans l’économie mondiale (page {sheet}).",
+      "exposureHint": "« Le reste » : les autres pays, et les lignes rangées par région (World, Europe…) ou sans Area. Détail par pays : page {strategy}.",
+      "buckets": {
+        "US": "États-Unis",
+        "FR": "France",
+        "EA": "Reste de la zone euro",
+        "CN": "Chine",
+        "TH": "Thaïlande",
+        "OTHER": "Le reste"
+      },
+      "limits": [
+        "Population et vieillissement : Banque mondiale (estimations et projections, d’après les Nations unies, scénario moyen). PIB en dollars : Banque mondiale. Dette publique et part du PIB mondial : FMI (Perspectives de l’économie mondiale), prévisions comprises.",
+        "Le poids d’une zone dans les Bourses mondiales n’est pas son poids dans le PIB : les États-Unis pèsent bien plus dans les indices mondiaux que dans l’économie.",
+        "Les projections sont des scénarios, pas des certitudes."
       ]
     }
   },

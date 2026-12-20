@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cycleClockOption, zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
+import { bucketOf, equityExposure, gdpShares, populationIn } from '../src/lib/macroExposure.js'
 import { averageOfLast, cyclePhase, cycleTrail, doublingYears, lastMove, marketStats, phaseChange, rebased, recessionSignals, shareBelow, vixMood, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
 
 // Espaces insécables des nombres et des pourcentages -> espaces simples
@@ -223,5 +224,48 @@ describe('rubrique Macro : marchés', () => {
   it('courbes ramenées à 100 au début de la période', () => {
     expect(rebased([['2026-01-02', 50], ['2026-02-06', 60], ['2026-03-06', 75]], '2026-02-01')).toEqual([['2026-02-06', 100], ['2026-03-06', 125]])
     expect(rebased([], '')).toEqual([])
+  })
+})
+
+describe('rubrique Macro : grandes tendances', () => {
+  const table = {
+    columns: ['Asset', 'Instrument', 'Area', 'Assets Master Currency'],
+    rows: [
+      { Asset: 'Public Equity', Instrument: 'Action A', Area: 'USA', 'Assets Master Currency': 600 },
+      { Asset: 'Public Equity', Instrument: 'Action B', Area: 'Allemagne', 'Assets Master Currency': 200 },
+      { Asset: 'Public Equity', Instrument: 'Fonds monde', Area: 'World', 'Assets Master Currency': 100 },
+      { Asset: 'Public Equity', Instrument: 'ETF fictif', Area: '', 'Assets Master Currency': 100 },
+      { Asset: 'Fiat', Instrument: 'Livret', Area: 'France', 'Assets Master Currency': 5000 },
+    ],
+  }
+  // Indice fictif : moitié France, moitié Thaïlande
+  const funds = [{ key: 'fictif', index: 'Indice fictif', names: ['ETF fictif'], tickers: [], exclude: [], exposures: { area: [['France', 0.5], ['Thailand', 0.5]] } }]
+
+  it('tes actions par case, ETF répartis selon leur indice, liquidités écartées', () => {
+    const exposure = equityExposure(table, funds)
+    expect(exposure.total).toBe(1000)
+    expect(exposure.shares).toEqual({ US: 0.6, FR: 0.05, EA: 0.2, CN: 0, TH: 0.05, OTHER: 0.1 })
+    expect(bucketOf('DE')).toBe('EA')
+    expect(bucketOf('GB')).toBe('OTHER')
+    expect(equityExposure({ columns: ['Asset'], rows: [] })).toBeNull()
+  })
+
+  it('poids dans le PIB mondial : la dernière année complète, la zone euro sans la France', () => {
+    const year = (y, v) => [`${y}-01-01`, v]
+    const gdp = {
+      US: [year(2024, 30)],
+      FR: [year(2024, 3)],
+      EA: [year(2024, 16)],
+      CN: [year(2024, 19)],
+      TH: [year(2024, 0.5)],
+      WLD: [year(2024, 100), year(2025, 105)],
+    }
+    const shares = gdpShares(gdp)
+    expect(shares.year).toBe(2024) // 2025 : les zones manquent
+    expect(shares.shares.EA).toBeCloseTo(0.13, 10)
+    expect(shares.shares.OTHER).toBeCloseTo(1 - 0.3 - 0.03 - 0.13 - 0.19 - 0.005, 10)
+    expect(gdpShares({})).toBeNull()
+    expect(populationIn([year(2050, 9.6e9)], 2050)).toBe(9.6e9)
+    expect(populationIn([], 2050)).toBeNull()
   })
 })

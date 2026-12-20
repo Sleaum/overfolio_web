@@ -43,6 +43,7 @@ export function sitePages() {
     '/macro/labor',
     '/macro/leading',
     '/macro/markets',
+    '/macro/megatrends',
     '/newpage',
   ]
 }

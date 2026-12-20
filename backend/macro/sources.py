@@ -10,7 +10,9 @@ Sources publiques, sans clé ni compte :
   (WS_CBPOL), valeur du dernier jour ouvré du mois ;
 - Eurostat (ec.europa.eu, SDMX-CSV) : inflation harmonisée (IPCH) de la zone euro et de la France, sur un an ;
 - Banque mondiale (api.worldbank.org, JSON) : séries annuelles, pour les zones que les autres ne couvrent pas
-  (Thaïlande) et le monde.
+  (Thaïlande) et le monde ; population et vieillissement, avec les projections jusqu'en 2050 (source 40) ; PIB en
+  dollars ;
+- FMI (imf.org, DataMapper, JSON) : dette publique et part du PIB mondial, avec les prévisions des 5 années à venir.
 
 Un « job » est une requête : il donne une ou plusieurs séries, zone par zone. Zones du site : EA (zone euro), FR,
 US, CN, TH, et WLD (le monde) pour les séries annuelles. Une zone qu'une source ne couvre pas n'a pas de valeur (la
@@ -31,13 +33,26 @@ EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/"
 WORLD_BANK = "https://api.worldbank.org/v2/country/"
 # Banque mondiale : zones du site (EMU : zone euro, WLD : le monde)
 WB_AREAS = {"EMU": "EA", "FRA": "FR", "USA": "US", "CHN": "CN", "THA": "TH", "WLD": "WLD"}
+IMF = "https://www.imf.org/external/datamapper/api/v1/"
+# FMI : zones du site (EURO : zone euro)
+IMF_AREAS = {"EURO": "EA", "FRA": "FR", "USA": "US", "CHN": "CN", "THA": "TH"}
 
 
-def world_bank(indicator, series):
-    """Requête d'un indicateur annuel de la Banque mondiale, pour toutes les zones du site et le monde."""
+def imf(indicator, series):
+    """Requête d'un indicateur annuel du FMI (DataMapper : toutes les années connues, prévisions comprises)."""
+    return {"source": "imf", "url": f"{IMF}{indicator}", "format": "imf", "freq": "A", "series": series, "indicator": indicator, "areas": IMF_AREAS}
+
+
+def world_bank(indicator, series, since=START[:4], source=None):
+    """
+    Requête d'un indicateur annuel de la Banque mondiale, pour toutes les zones du site et le monde, depuis l'année
+    `since`. `source` : jeu de la Banque mondiale (40 : population, estimations et projections) ; par défaut, ses
+    indicateurs du développement.
+    """
+    extra = f"&source={source}" if source else ""
     return {
         "source": "worldbank",
-        "url": f"{WORLD_BANK}{';'.join(WB_AREAS)}/indicator/{indicator}?format=json&date={START[:4]}:2100&per_page=2000",
+        "url": f"{WORLD_BANK}{';'.join(WB_AREAS)}/indicator/{indicator}?format=json&date={since}:2100&per_page=2000{extra}",
         "format": "json",
         "freq": "A",
         "series": series,
@@ -51,6 +66,7 @@ SOURCES = {
     "bis": {"url": "https://data.bis.org/topics/CBPOL"},
     "eurostat": {"url": "https://ec.europa.eu/eurostat/web/hicp/database"},
     "worldbank": {"url": "https://data.worldbank.org/"},
+    "imf": {"url": "https://www.imf.org/external/datamapper/"},
 }
 
 # `series` : une clé fixe, ou (colonne, {code de la source: clé}) quand une requête donne plusieurs séries.
@@ -128,6 +144,14 @@ JOBS = {
         "series": ("MEASURE", {"LI": "cli", "BCICP": "business_confidence", "CCICP": "consumer_confidence"}),
         "areas": {"USA": "US", "FRA": "FR", "EA20": "EA", "G4E": "EA", "CHN": "CN"},
     },
+    # Grandes tendances : population et personnes de 65 ans et plus pour 100 personnes de 15 à 64 ans, de 1960 à
+    # 2050 (projections de la Banque mondiale, d'après les Nations unies) ; PIB en dollars courants ; dette publique
+    # brute en % du PIB et part du PIB mondial en parité de pouvoir d'achat (FMI, prévisions comprises)
+    "wb_population": world_bank("SP.POP.TOTL", "population", since="1960", source=40),
+    "wb_old_age": world_bank("SP.POP.DPND.OL", "old_age_ratio", since="1960", source=40),
+    "wb_gdp_usd": world_bank("NY.GDP.MKTP.CD", "gdp_usd"),
+    "imf_debt": imf("GGXWDG_NGDP", "public_debt"),
+    "imf_gdp_share": imf("PPPSH", "gdp_share_ppp"),
 }
 
 
@@ -229,4 +253,29 @@ def parse_world_bank(payload, job):
     return points
 
 
-PARSERS = {"sdmx": parse_sdmx_csv, "json": parse_world_bank}
+def parse_imf(payload, job):
+    """
+    Réponse du FMI ({"values": {indicateur: {pays: {"AAAA": valeur}}}}) -> {(série, zone): {1er janvier: valeur}}.
+    Lève ValueError si l'indicateur manque (réponse d'erreur, indicateur renommé).
+    """
+    try:
+        countries = payload["values"][job["indicator"]]
+    except (KeyError, TypeError):
+        raise ValueError("réponse FMI inattendue")
+    points = {}
+    for code, years in countries.items():
+        area = job["areas"].get(code)
+        if not area or not isinstance(years, dict):
+            continue
+        for year, raw in years.items():
+            value = _number(raw)
+            if value is None:
+                continue
+            try:
+                points.setdefault((job["series"], area), {})[parse_period(year)] = value
+            except ValueError:
+                continue
+    return points
+
+
+PARSERS = {"sdmx": parse_sdmx_csv, "json": parse_world_bank, "imf": parse_imf}
