@@ -107,6 +107,10 @@ export const MODELS_CATALOG = [
       own('models-target-growth', 'chartVisibility.items.targetGrowth'),
     ],
   },
+  {
+    key: 'fire',
+    charts: [own('models-fire-path', 'chartVisibility.items.firePath'), own('models-fire-savings', 'chartVisibility.items.fireSavings')],
+  },
   { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
 ].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
 

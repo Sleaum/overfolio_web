@@ -81,6 +81,7 @@
     "monteCarlo": "Simulation de Monte-Carlo",
     "models": "Portefeuilles modèles",
     "modelsTarget": "Allocation cible",
+    "modelsFire": "Indépendance financière (FIRE)",
     "notFound": "Page introuvable",
     "performance": "Performance du patrimoine",
     "subscription": "Abonnement",
@@ -193,7 +194,8 @@
     "invalid_snapshot_since": "Date de départ de Snapshot non valable.",
     "invalid_usage_subtypes": "Sous-types de patrimoine d’usage non valables.",
     "invalid_goal": "Objectif non valable.",
-    "invalid_annual_notes": "Notes non valables."
+    "invalid_annual_notes": "Notes non valables.",
+    "invalid_fire": "Réglages FIRE non valables."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -2218,6 +2220,135 @@
       "withdrawals": "Retraits cumulés"
     }
   },
+  "firePage": {
+    "lead": "Le jour où tes placements paient tes dépenses : ton nombre FIRE, où tu en es, quand tu y arrives et ce qui t’en rapproche. Sur ton seul patrimoine financier : ta résidence et ta voiture ne te versent rien.",
+    "disclaimer": "Des projections simples, pas un conseil en investissement : tes rendements, l’inflation et tes dépenses réels varieront.",
+    "saveError": "L’enregistrement a échoué : {message}",
+    "noExpenses": "Indique tes dépenses annuelles dans Tes hypothèses : l’onglet budget n’en donne pas.",
+    "settings": {
+      "title": "Tes hypothèses",
+      "lead": "Gardées sur ton compte. L’épargne mensuelle et le rendement sont ceux de ton objectif, partagés avec Target et Simulation. Montants en valeur d’aujourd’hui.",
+      "expenses": {
+        "label": "Dépenses par an ({currency})",
+        "budget": "Vide : celles de l’onglet budget, {amount} par an.",
+        "none": "Ce que tu dépenses en un an, hors épargne."
+      },
+      "withdrawalRate": {
+        "label": "Taux de retrait",
+        "hint": "Part de ton capital retirée chaque année. À 4 %, ton nombre FIRE vaut {multiple} fois tes dépenses."
+      },
+      "monthly": {
+        "label": "Épargne mensuelle ({currency})",
+        "goal": "Celle de ton objectif, {amount} par mois.",
+        "inout": "Vide : la moyenne de tes 12 derniers mois (onglet inout), {amount}.",
+        "budget": "Vide : l’épargne de l’onglet budget, {amount}.",
+        "none": "Vide : aucune épargne."
+      },
+      "rate": {
+        "label": "Rendement moyen",
+        "hint": "Vide : 5 % par an. Celui de ton objectif."
+      },
+      "inflation": {
+        "label": "Inflation",
+        "hint": "Vide : 2 % par an. Le rendement réel est ton rendement moins l’inflation."
+      },
+      "birthYear": {
+        "label": "Année de naissance",
+        "hint": "Pour ton âge à chaque date et le Coast FIRE.",
+        "age": "Tu as {age} ans cette année."
+      },
+      "pensionAge": {
+        "label": "Âge de la retraite",
+        "hint": "Vide : 64 ans. Pour le Coast FIRE."
+      },
+      "partTime": {
+        "label": "Revenu d’un temps partiel ({currency}/mois)",
+        "hint": "Pour le Barista FIRE : ce qu’un travail à temps partiel te paierait chaque mois."
+      }
+    },
+    "number": {
+      "title": "Ton nombre FIRE",
+      "lead": "Tes dépenses ({expenses} par an) divisées par ton taux de retrait ({rate} %) : {multiple} fois tes dépenses.",
+      "label": "Ton nombre FIRE",
+      "financial": "Ton patrimoine financier aujourd’hui",
+      "financialHint": "En net, sans ton patrimoine d’usage (résidence, voiture…), réglable sur Snapshot.",
+      "progress": "{share} de ton indépendance",
+      "progressLabel": "Part de ton nombre FIRE déjà atteinte"
+    },
+    "levels": {
+      "lean": {
+        "name": "Lean FIRE",
+        "hint": "L’essentiel : 75 % de tes dépenses."
+      },
+      "fire": {
+        "name": "FIRE",
+        "hint": "Tes dépenses d’aujourd’hui."
+      },
+      "fat": {
+        "name": "Fat FIRE",
+        "hint": "Un train de vie confortable : 150 % de tes dépenses."
+      }
+    },
+    "date": {
+      "title": "Ta date d’indépendance",
+      "sentence": "Au rythme actuel, tu atteins ton nombre FIRE en {date}, dans {duration}.",
+      "age": "Tu auras {age} ans.",
+      "reached": "Tu as atteint ton nombre FIRE : tes placements peuvent payer tes dépenses.",
+      "never": "Au rythme actuel, tu n’atteins pas ton nombre FIRE avant 100 ans : épargne plus, ou vise un rendement plus haut.",
+      "assumption": "Avec {monthly} placés chaque mois, {rate} % de rendement et {inflation} % d’inflation par an, soit {real} % de rendement réel. Montants en valeur d’aujourd’hui."
+    },
+    "levers": {
+      "more": {
+        "title": "Épargner {amount} de plus par mois"
+      },
+      "less": {
+        "title": "Dépenser {share} de moins",
+        "detail": "{saved} de plus épargnés chaque mois, et un nombre FIRE de {number}."
+      },
+      "gain": "Ton indépendance arrive {duration} plus tôt.",
+      "reachable": "Tu l’atteindrais dans {duration}."
+    },
+    "path": {
+      "title": "Ton patrimoine financier année par année",
+      "wealth": "Patrimoine financier (valeur d’aujourd’hui)",
+      "summary": "Patrimoine financier projeté sur {years} ans en valeur d’aujourd’hui, avec les paliers Lean, FIRE ({number}) et Fat."
+    },
+    "savings": {
+      "title": "Ton taux d’épargne et ton indépendance",
+      "lead": "Avec tes revenus de l’onglet budget ({income} par mois) : les années jusqu’à ton indépendance selon la part que tu épargnes. Dépenser moins baisse aussi ton nombre FIRE.",
+      "leadMine": "Avec tes revenus de l’onglet budget ({income} par mois) : les années jusqu’à ton indépendance selon la part que tu épargnes. Toi : {rate}, soit {years} ans.",
+      "years": "Années jusqu’à l’indépendance",
+      "you": "Toi",
+      "axis": "Taux d’épargne",
+      "rateLabel": "Taux d’épargne {rate}",
+      "summary": "Années jusqu’à l’indépendance financière selon le taux d’épargne, de 5 % à 80 % de tes revenus."
+    },
+    "steps": {
+      "title": "Coast FIRE et Barista FIRE"
+    },
+    "coast": {
+      "name": "Coast FIRE",
+      "lead": "Le capital à partir duquel tu peux arrêter d’épargner : placé, il atteint seul ton nombre FIRE à {age} ans. Il baisse chaque année qui passe.",
+      "needBirth": "Indique ton année de naissance dans Tes hypothèses.",
+      "retired": "Tu as déjà l’âge de la retraite indiqué.",
+      "notBefore": "Pas avant {age} ans au rythme actuel."
+    },
+    "barista": {
+      "name": "Barista FIRE",
+      "lead": "Le capital qui suffit quand un temps partiel paie une partie de tes dépenses.",
+      "detail": "Avec {partTime} par mois d’un temps partiel.",
+      "needPartTime": "Indique le revenu d’un temps partiel dans Tes hypothèses."
+    },
+    "reached": "Atteint",
+    "never": "Pas avant 100 ans",
+    "in": "dans {duration}",
+    "atAge": "à {age} ans",
+    "durationYears": "{n} an | {n} ans",
+    "durationMonths": "{n} mois | {n} mois",
+    "durationJoin": "{years} et {months}",
+    "years": "{years} ans",
+    "yearsShort": "{years} ans"
+  },
   "performancePage": {
     "lead": "Ce que tes placements ont vraiment rapporté : tes versements et retraits (onglet inout) sont mis à part, pour ne compter que le gain. Toujours sur ton patrimoine net, en {currency}.",
     "settings": "Période de la page",
@@ -3082,7 +3213,9 @@
       "backtestCurves": "Courbes du backtest (valeur et baisse)",
       "targetPies": "Anneaux aujourd’hui et cible",
       "targetGrowth": "Patrimoine année par année",
-      "classicPies": "Camemberts des portefeuilles"
+      "classicPies": "Camemberts des portefeuilles",
+      "firePath": "Trajectoire vers ton nombre FIRE",
+      "fireSavings": "Taux d’épargne et années jusqu’à l’indépendance"
     }
   },
   "budgetSavings": {

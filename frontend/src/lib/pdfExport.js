@@ -34,6 +34,7 @@ export function sitePages() {
     '/simulation/regimes',
     '/simulation/macro-factors',
     '/models/target',
+    '/models/fire',
     '/models',
     '/newpage',
   ]

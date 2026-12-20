@@ -36,9 +36,9 @@ export const amountMode = ref(AMOUNT_MODES.includes(saved) ? saved : DEFAULT_AMO
  * Pages de Charts que le bouton ne change pas (clé de menu de lib/charts/index.js) -> pourquoi. À leur place, le bouton
  * laisse une phrase (AmountModeToggle.vue) : un bouton visible qui ne change rien fait croire que les chiffres le suivent.
  * Performance est toujours en net (lib/returns.js) ; Strategy ne compte que les actions ; Volatility compare des prix ;
- * Budget est fait de flux.
+ * Budget est fait de flux ; Models > FIRE est toujours en net (ton patrimoine financier net).
  */
-export const FIXED_AMOUNT_PAGES = { performance: 'net', strategy: 'stocks', volatility: 'prices', budget: 'flows' }
+export const FIXED_AMOUNT_PAGES = { performance: 'net', strategy: 'stocks', volatility: 'prices', budget: 'flows', fire: 'net' }
 
 export function setAmountMode(mode) {
   if (!AMOUNT_MODES.includes(mode)) return
