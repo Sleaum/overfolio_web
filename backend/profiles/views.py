@@ -29,6 +29,7 @@ def _serialize(profile):
         "usage_subtypes": profile.usage_subtypes,
         "goal": profile.goal or {},
         "annual_notes": profile.annual_notes or {},
+        "fire": profile.fire or {},
         "privacy": profile.privacy,
         "language": profile.language or "",
         "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
@@ -135,6 +136,30 @@ def _clean_goal(value):
             return None
         goal["currency"] = code.strip().upper()
     return goal
+
+
+# Réglages de Models > FIRE : bornes de chaque valeur (None accepté partout) ; entiers pour les années et l'âge
+FIRE_FIELDS = {
+    "expenses": (0, 1e9, False),
+    "withdrawalRate": (1, 10, False),
+    "inflation": (-5, 20, False),
+    "birthYear": (1900, 2100, True),
+    "pensionAge": (40, 80, True),
+    "partTime": (0, 1e8, False),
+}
+
+
+def _clean_fire(value):
+    """Réglages FIRE reçus -> mêmes clés (présentes seulement) ; {} les efface ; None si non valables."""
+    if not isinstance(value, dict) or not value.keys() <= FIRE_FIELDS.keys():
+        return None
+    fire = {}
+    for key, raw in value.items():
+        low, high, whole = FIRE_FIELDS[key]
+        if raw is not None and (not _number(raw, low, high) or (whole and not isinstance(raw, int))):
+            return None
+        fire[key] = raw
+    return fire
 
 
 # Notes de Annual review : au plus 100 années, 5 000 caractères par note
@@ -267,6 +292,7 @@ def profile_detail(request):
       {"goal": {"amount": 500000, …}}     ton objectif (voir _clean_goal ; {} = effacé) ;
       {"annual_notes": {"2025": "…"}}     tes décisions pour l'année suivante, une note par année (Annual review ;
                                           remplacées en entier, une note vide est retirée) ;
+      {"fire": {"expenses": 30000, …}}    réglages de Models > FIRE (voir _clean_fire ; {} = effacés) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).
@@ -275,7 +301,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -337,6 +363,12 @@ def profile_detail(request):
                 return error_response("Notes non valables", "invalid_annual_notes", 400)
             profile.annual_notes = notes
             fields.append("annual_notes")
+        if "fire" in body:
+            fire = _clean_fire(body.get("fire"))
+            if fire is None:
+                return error_response("Réglages FIRE non valables", "invalid_fire", 400)
+            profile.fire = fire
+            fields.append("fire")
         if "privacy" in body:
             if not isinstance(body.get("privacy"), bool):
                 return error_response("Choix Privacy non valable", "invalid_privacy", 400)

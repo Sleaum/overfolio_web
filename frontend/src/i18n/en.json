@@ -81,6 +81,7 @@
     "monteCarlo": "Monte Carlo simulation",
     "models": "Model portfolios",
     "modelsTarget": "Target allocation",
+    "modelsFire": "Financial independence (FIRE)",
     "notFound": "Page not found",
     "performance": "Wealth performance",
     "subscription": "Subscription",
@@ -193,7 +194,8 @@
     "invalid_snapshot_since": "Invalid Snapshot start date.",
     "invalid_usage_subtypes": "Invalid personal-use sub-types.",
     "invalid_goal": "Invalid goal.",
-    "invalid_annual_notes": "Invalid notes."
+    "invalid_annual_notes": "Invalid notes.",
+    "invalid_fire": "Invalid FIRE settings."
   },
   "data": {
     "unknown": "Not specified",
@@ -2218,6 +2220,135 @@
       "withdrawals": "Cumulative withdrawals"
     }
   },
+  "firePage": {
+    "lead": "The day your investments pay for your expenses: your FIRE number, where you stand, when you get there and what brings it closer. On your financial wealth only: your home and car pay you nothing.",
+    "disclaimer": "Simple projections, not investment advice: your actual returns, inflation and expenses will vary.",
+    "saveError": "Saving failed: {message}",
+    "noExpenses": "Enter your yearly expenses in Your assumptions: the budget tab doesn’t give any.",
+    "settings": {
+      "title": "Your assumptions",
+      "lead": "Kept on your account. Monthly savings and return are those of your goal, shared with Target and Simulation. Amounts in today’s value.",
+      "expenses": {
+        "label": "Expenses per year ({currency})",
+        "budget": "Empty: those of the budget tab, {amount} a year.",
+        "none": "What you spend in a year, savings excluded."
+      },
+      "withdrawalRate": {
+        "label": "Withdrawal rate",
+        "hint": "Share of your capital withdrawn each year. At 4%, your FIRE number is {multiple} times your expenses."
+      },
+      "monthly": {
+        "label": "Monthly savings ({currency})",
+        "goal": "Your goal’s, {amount} a month.",
+        "inout": "Empty: the average of your last 12 months (inout tab), {amount}.",
+        "budget": "Empty: the budget tab’s savings, {amount}.",
+        "none": "Empty: no savings."
+      },
+      "rate": {
+        "label": "Average return",
+        "hint": "Empty: 5% a year. Your goal’s."
+      },
+      "inflation": {
+        "label": "Inflation",
+        "hint": "Empty: 2% a year. The real return is your return minus inflation."
+      },
+      "birthYear": {
+        "label": "Year of birth",
+        "hint": "For your age at each date and Coast FIRE.",
+        "age": "You are {age} this year."
+      },
+      "pensionAge": {
+        "label": "Retirement age",
+        "hint": "Empty: 64. For Coast FIRE."
+      },
+      "partTime": {
+        "label": "Part-time income ({currency}/month)",
+        "hint": "For Barista FIRE: what a part-time job would pay you each month."
+      }
+    },
+    "number": {
+      "title": "Your FIRE number",
+      "lead": "Your expenses ({expenses} a year) divided by your withdrawal rate ({rate}%): {multiple} times your expenses.",
+      "label": "Your FIRE number",
+      "financial": "Your financial wealth today",
+      "financialHint": "Net, without your personal-use assets (home, car…), set on Snapshot.",
+      "progress": "{share} of your independence",
+      "progressLabel": "Share of your FIRE number already reached"
+    },
+    "levels": {
+      "lean": {
+        "name": "Lean FIRE",
+        "hint": "The essentials: 75% of your expenses."
+      },
+      "fire": {
+        "name": "FIRE",
+        "hint": "Your current expenses."
+      },
+      "fat": {
+        "name": "Fat FIRE",
+        "hint": "A comfortable lifestyle: 150% of your expenses."
+      }
+    },
+    "date": {
+      "title": "Your independence date",
+      "sentence": "At the current pace, you reach your FIRE number in {date}, in {duration}.",
+      "age": "You will be {age}.",
+      "reached": "You have reached your FIRE number: your investments can pay for your expenses.",
+      "never": "At the current pace, you don’t reach your FIRE number within 100 years: save more, or aim for a higher return.",
+      "assumption": "With {monthly} invested each month, {rate}% return and {inflation}% inflation a year, i.e. a {real}% real return. Amounts in today’s value."
+    },
+    "levers": {
+      "more": {
+        "title": "Save {amount} more a month"
+      },
+      "less": {
+        "title": "Spend {share} less",
+        "detail": "{saved} more saved each month, and a FIRE number of {number}."
+      },
+      "gain": "Your independence comes {duration} earlier.",
+      "reachable": "You would reach it in {duration}."
+    },
+    "path": {
+      "title": "Your financial wealth year by year",
+      "wealth": "Financial wealth (today’s value)",
+      "summary": "Financial wealth projected over {years} years in today’s value, with the Lean, FIRE ({number}) and Fat levels."
+    },
+    "savings": {
+      "title": "Your savings rate and your independence",
+      "lead": "With your income from the budget tab ({income} a month): the years until independence depending on the share you save. Spending less also lowers your FIRE number.",
+      "leadMine": "With your income from the budget tab ({income} a month): the years until independence depending on the share you save. You: {rate}, i.e. {years} years.",
+      "years": "Years until independence",
+      "you": "You",
+      "axis": "Savings rate",
+      "rateLabel": "Savings rate {rate}",
+      "summary": "Years until financial independence depending on the savings rate, from 5% to 80% of your income."
+    },
+    "steps": {
+      "title": "Coast FIRE and Barista FIRE"
+    },
+    "coast": {
+      "name": "Coast FIRE",
+      "lead": "The capital from which you can stop saving: invested, it reaches your FIRE number on its own by age {age}. It falls with each year that passes.",
+      "needBirth": "Enter your year of birth in Your assumptions.",
+      "retired": "You are already past the retirement age entered.",
+      "notBefore": "Not before age {age} at the current pace."
+    },
+    "barista": {
+      "name": "Barista FIRE",
+      "lead": "The capital that is enough when a part-time job pays part of your expenses.",
+      "detail": "With {partTime} a month from a part-time job.",
+      "needPartTime": "Enter a part-time income in Your assumptions."
+    },
+    "reached": "Reached",
+    "never": "Not within 100 years",
+    "in": "in {duration}",
+    "atAge": "at {age}",
+    "durationYears": "{n} year | {n} years",
+    "durationMonths": "{n} month | {n} months",
+    "durationJoin": "{years} and {months}",
+    "years": "{years} years",
+    "yearsShort": "{years} y"
+  },
   "performancePage": {
     "lead": "What your investments really earned: your contributions and withdrawals (inout tab) are set aside, so only the gain counts. Always on your net worth, in {currency}.",
     "settings": "Page period",
@@ -3082,7 +3213,9 @@
       "backtestCurves": "Backtest curves (value and drawdown)",
       "targetPies": "Today and target rings",
       "targetGrowth": "Wealth year by year",
-      "classicPies": "Portfolio pie charts"
+      "classicPies": "Portfolio pie charts",
+      "firePath": "Path to your FIRE number",
+      "fireSavings": "Savings rate and years to independence"
     }
   },
   "budgetSavings": {

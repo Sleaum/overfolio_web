@@ -314,3 +314,36 @@ class GoalTests(SignedInTestCase):
             response = self.put({"goal": value})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_goal"), value)
 
+
+
+class FireTests(SignedInTestCase):
+    """Réglages de Models > FIRE : PUT /api/profile/ {"fire": {...}}."""
+
+    url = "/api/profile/"
+
+    def put(self, body):
+        return self.client.put(self.url, json.dumps(body), content_type="application/json")
+
+    def test_fire_is_saved_and_cleared(self):
+        self.assertEqual(self.client.get(self.url).json()["fire"], {})
+        fire = {"expenses": 30000, "withdrawalRate": 3.5, "inflation": 2, "birthYear": 1985, "pensionAge": 64, "partTime": 1200}
+        self.assertEqual(self.put({"fire": fire}).json()["fire"], fire)
+        self.assertEqual(self.put({"fire": {"expenses": None}}).json()["fire"], {"expenses": None})
+        self.assertEqual(self.put({"fire": {}}).json()["fire"], {})
+
+    def test_invalid_fire(self):
+        for bad in (
+            [],
+            {"other": 1},
+            {"expenses": -1},
+            {"expenses": "30000"},
+            {"withdrawalRate": 0.5},
+            {"withdrawalRate": True},
+            {"inflation": 30},
+            {"birthYear": 1985.5},
+            {"birthYear": 1800},
+            {"pensionAge": 90},
+            {"partTime": -5},
+        ):
+            response = self.put({"fire": bad})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_fire"), bad)
