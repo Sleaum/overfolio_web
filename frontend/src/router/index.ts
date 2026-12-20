@@ -145,13 +145,14 @@ const routes: RouteRecordRaw[] = [
   },
   {
     // Rubrique Macro : menu à gauche (MacroLayout.vue), indicateurs macroéconomiques publics zone par zone : Rates
-    // (/macro/rates, taux directeurs, taux de marché, pente de la courbe ; /macro y mène), Inflation (/macro/inflation)
+    // (/macro/rates, taux directeurs, taux de marché, pente de la courbe ; /macro y mène), Inflation (/macro/inflation), Labor (/macro/labor)
     path: '/macro',
     component: () => import('../views/MacroLayout.vue'),
     children: [
       { path: '', name: 'Macro', redirect: '/macro/rates' },
       { path: 'rates', name: 'MacroRates', component: () => import('../views/MacroRatesPage.vue'), meta: { titleKey: 'pages.macroRates' } },
       { path: 'inflation', name: 'MacroInflation', component: () => import('../views/MacroInflationPage.vue'), meta: { titleKey: 'pages.macroInflation' } },
+      { path: 'labor', name: 'MacroLabor', component: () => import('../views/MacroLaborPage.vue'), meta: { titleKey: 'pages.macroLabor' } },
     ],
   },
   {

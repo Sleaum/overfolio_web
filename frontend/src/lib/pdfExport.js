@@ -39,6 +39,7 @@ export function sitePages() {
     '/models/classic',
     '/macro/rates',
     '/macro/inflation',
+    '/macro/labor',
     '/newpage',
   ]
 }

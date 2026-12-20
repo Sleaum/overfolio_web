@@ -39,7 +39,7 @@
 
     <MacroChartCard id="macro-rates-policy" :title="t('macroBoard.rates.policyTitle')" :note="t('macroBoard.rates.policyNote')" :lines="lines('policy_rate', POLICY_ZONES)" :missing="missing('policy_rate', POLICY_ZONES)" />
     <MacroChartCard id="macro-rates-long" :title="t('macroBoard.rates.longTitle')" :note="t('macroBoard.rates.longNote')" :lines="lines('rate_10y', MARKET_ZONES)" :missing="missing('rate_10y', MARKET_ZONES)" />
-    <MacroChartCard id="macro-rates-slope" :title="t('macroBoard.rates.slopeTitle')" :note="t('macroBoard.rates.slopeNote')" :lines="slopeLines" :missing="slopeMissing" zero />
+    <MacroChartCard id="macro-rates-slope" :title="t('macroBoard.rates.slopeTitle')" :note="t('macroBoard.rates.slopeNote')" :lines="slopeLines" :missing="slopeMissing" unit="points" zero />
 
     <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-taux-toi">
       <h2 id="titre-taux-toi" class="text-h3 text-ink">{{ t('macroBoard.rates.forYouTitle') }}</h2>

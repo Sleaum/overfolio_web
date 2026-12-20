@@ -3,7 +3,8 @@ Indicateurs macroéconomiques de la rubrique Macro : où les lire et comment les
 
 Sources publiques, sans clé ni compte :
 - OCDE (sdmx.oecd.org, SDMX-CSV) : taux de marché à 3 mois, à 10 ans et au jour le jour (DF_FINMARK), inflation
-  des États-Unis et de la Chine (DF_PRICES_ALL) ;
+  des États-Unis et de la Chine (DF_PRICES_ALL), taux de chômage mensuel (DF_IALFS_UNE_M), croissance du PIB sur un
+  an, trimestre par trimestre (DF_QNA_EXPENDITURE_GROWTH_OECD) ;
 - BRI, Banque des règlements internationaux (stats.bis.org, SDMX-CSV) : taux directeurs des banques centrales
   (WS_CBPOL), valeur du dernier jour ouvré du mois ;
 - Eurostat (ec.europa.eu, SDMX-CSV) : inflation harmonisée (IPCH) de la zone euro et de la France, sur un an ;
@@ -92,6 +93,29 @@ JOBS = {
     },
     # Inflation annuelle (moyenne de l'année) : la Thaïlande, que les sources mensuelles ne couvrent pas, et le monde
     "wb_inflation": world_bank("FP.CPI.TOTL.ZG", "inflation_annual"),
+    # Taux de chômage (% de la population active, données corrigées des variations saisonnières) : pas la Chine
+    "oecd_unemployment": {
+        "source": "oecd",
+        "url": OECD + "OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/USA+FRA+EA.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M" + OECD_QUERY,
+        "format": "sdmx",
+        "freq": "M",
+        "series": "unemployment",
+        "areas": {"USA": "US", "FRA": "FR", "EA": "EA"},
+    },
+    # Croissance du PIB en volume, trimestre comparé au même trimestre de l'année d'avant
+    "oecd_growth": {
+        "source": "oecd",
+        "url": OECD
+        + "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1/Q.Y.USA+FRA+EA+CHN.S1.S1.B1GQ._Z._Z._Z.PC.L.GY.T0102"
+        + OECD_QUERY.replace(START, START[:4] + "-Q1"),
+        "format": "sdmx",
+        "freq": "Q",
+        "series": "growth",
+        "areas": {"USA": "US", "FRA": "FR", "EA": "EA", "CHN": "CN"},
+    },
+    # Chômage (estimation de l'OIT) et croissance du PIB, annuels : la Chine et la Thaïlande, et le monde
+    "wb_unemployment": world_bank("SL.UEM.TOTL.ZS", "unemployment_annual"),
+    "wb_growth": world_bank("NY.GDP.MKTP.KD.ZG", "growth_annual"),
 }
 
 

@@ -97,7 +97,8 @@
     "modelsEstate": "Passing on your wealth",
     "macroRates": "Interest rates",
     "ownerMacro": "Macro charts",
-    "macroInflation": "Inflation"
+    "macroInflation": "Inflation",
+    "macroLabor": "Jobs and growth"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -3147,6 +3148,40 @@
         "Euro area and France: harmonised index of consumer prices (Eurostat); United States and China: national index (OECD); Thailand and the world: yearly average (World Bank). The indices do not measure quite the same thing from one country to another.",
         "Core inflation leaves out energy and food (euro area, France: also alcohol and tobacco).",
         "Your own inflation depends on what you buy: rent, fuel or school fees weigh more or less than in the index."
+      ]
+    },
+    "labor": {
+      "title": "Jobs and growth",
+      "lead": "Unemployment and economic growth, area by area, and the Sahm rule: a fast rise in unemployment that has flagged every US recession since 1970. Public data, read again once a day.",
+      "latestNote": "Latest published figure (hover over unemployment to see its month). Sahm rule: the 3-month average of unemployment minus its lowest in the previous 12 months; in red from 0.5 points. Growth: real GDP, compared with the same period a year earlier.",
+      "columns": {
+        "unemployment": "Unemployment",
+        "change": "Over a year",
+        "sahm": "Sahm rule",
+        "growthPeriod": "Period",
+        "growth": "Growth"
+      },
+      "annualNote": "China and Thailand: unemployment estimated by the International Labour Organization, yearly average (World Bank), and yearly growth for Thailand. {world}",
+      "world": "Worldwide: unemployment at {unemployment}, growth at {growth} in {year}.",
+      "threshold": "0.5-point threshold",
+      "unemploymentTitle": "Unemployment rate",
+      "unemploymentNote": "Share of the labour force without a job and looking for one, seasonally adjusted. It rises fast at the start of a recession and falls back slowly.",
+      "sahmTitle": "Sahm rule",
+      "sahmNote": "3-month average of unemployment minus its lowest in the previous 12 months. In the United States, crossing 0.5 points (dashed line) has always meant a recession had already started; elsewhere it is a marker, not a proven rule.",
+      "growthTitle": "GDP growth over a year",
+      "growthNote": "Output of the economy in real terms (without price rises), quarter by quarter, compared with the same quarter a year earlier. Below 0, the economy is shrinking.",
+      "forYou": {
+        "alert": "The Sahm rule is above its threshold right now: {zones}. A good time to check your emergency fund and how secure your income is.",
+        "calm": "No area is above the Sahm rule threshold right now: no recession signal from jobs.",
+        "cushionLow": "Your cash covers {months} months of spending (from {budget}): under 3 months is short if your income stops.",
+        "cushionMid": "Your cash covers {months} months of spending (from {budget}): within the usual 3 to 6 months; more if your job is fragile.",
+        "cushionHigh": "Your cash covers {months} months of spending (from {budget}): enough to ride out a loss of income, beyond the usual 6 months.",
+        "cushionUnknown": "With the portfolio and budget tabs, this page would show how many months of spending your cash covers (as in {budget})."
+      },
+      "limits": [
+        "Unemployment: OECD, ILO definition, monthly; China and Thailand: yearly ILO estimate (World Bank). Growth: OECD, quarterly; Thailand and the world: World Bank, yearly.",
+        "The Sahm rule was built on the United States; elsewhere unemployment reacts more slowly and it gives more false alarms.",
+        "First growth figures are often revised in the following quarters."
       ]
     }
   },

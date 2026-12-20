@@ -8,6 +8,7 @@
   - title, note : textes déjà traduits ;
   - lines : [{ zone, name, points: [[période, valeur]] }] ; une zone sans valeur n'y est pas ;
   - freq : 'M' | 'Q' | 'A' ; zero : trait à 0 ; reference : { value, label }, repère en pointillés (cible de 2 %) ;
+  - unit : 'percent' (un taux) ou 'points' (un écart : pente de la courbe, règle de Sahm) ;
   - missing : zones sans valeur, nommées sous le graphique (« Pas de valeur pour : Thaïlande »).
   Slot `after` : un repère sous le graphique (lecture, seuil).
 -->
@@ -49,6 +50,7 @@ const props = defineProps({
   freq: { type: String, default: 'M' },
   zero: { type: Boolean, default: false },
   reference: { type: Object, default: null },
+  unit: { type: String, default: 'percent' },
   missing: { type: Array, default: () => [] },
 })
 
@@ -60,6 +62,6 @@ const views = computed(() => [
   { value: 'table', label: t('chartUi.table') },
 ])
 
-const option = computed(() => zoneLinesOption(props.lines, { freq: props.freq, zero: props.zero, reference: props.reference }))
-const table = computed(() => zoneLinesTable(props.lines, { freq: props.freq, periodTitle: t('macroBoard.period') }))
+const option = computed(() => zoneLinesOption(props.lines, { freq: props.freq, zero: props.zero, reference: props.reference, unit: props.unit }))
+const table = computed(() => zoneLinesTable(props.lines, { freq: props.freq, periodTitle: t('macroBoard.period'), unit: props.unit }))
 </script>

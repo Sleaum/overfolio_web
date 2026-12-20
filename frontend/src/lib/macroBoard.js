@@ -137,6 +137,30 @@ export function spreadPoints(a, b) {
   return (a ?? []).filter(([period]) => other.has(period)).map(([period, value]) => [period, value - other.get(period)])
 }
 
+/** Seuil de la règle de Sahm, en points : au-dessus, une récession a presque toujours déjà commencé (États-Unis). */
+export const SAHM_THRESHOLD = 0.5
+
+/**
+ * Règle de Sahm, mois par mois : moyenne du chômage sur 3 mois, moins la plus basse de ces moyennes sur les 12 mois
+ * d'avant. `points` : chômage mensuel. Un mois qui manque coupe le calcul : il reprend 15 mois plus tard.
+ */
+export function sahmPoints(points) {
+  const out = []
+  const averages = [] // [période, moyenne sur 3 mois] des mois qui se suivent
+  for (let i = 0; i < (points?.length ?? 0); i += 1) {
+    if (i > 0 && shiftPeriod(points[i - 1][0], 1) !== points[i][0]) averages.length = 0
+    const window = points.slice(Math.max(0, i - 2), i + 1)
+    const follows = window.length === 3 && shiftPeriod(window[0][0], 2) === points[i][0]
+    if (!follows) continue
+    averages.push([points[i][0], window.reduce((sum, [, value]) => sum + value, 0) / 3])
+    if (averages.length > 12) {
+      const before = averages.slice(-13, -1).map(([, value]) => value)
+      out.push([points[i][0], averages[averages.length - 1][1] - Math.min(...before)])
+    }
+  }
+  return out
+}
+
 /** Moyenne des `count` dernières valeurs, ou null s'il y en a moins. */
 export function averageOfLast(points, count) {
   if (!points || points.length < count) return null
