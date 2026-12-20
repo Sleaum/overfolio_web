@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
-import { averageOfLast, doublingYears, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
+import { averageOfLast, cyclePhase, doublingYears, recessionSignals, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
 
 // Espaces insécables des nombres et des pourcentages -> espaces simples
 const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ')
@@ -99,6 +99,7 @@ describe('rubrique Macro : graphiques', () => {
   it('axe sous 0 quand une valeur est négative', () => {
     const option = zoneLinesOption([{ zone: 'US', name: 'US', points: [['2026-10-01', -1.4]] }])
     expect(option.yAxis.min).toBe(-2)
+    expect(zoneLinesOption([{ zone: 'US', name: 'US', points: [['2026-10-01', 100.9]] }], { unit: 'index' }).yAxis.scale).toBe(true)
   })
 
   it('tableau : la période la plus récente en premier, « – » sans valeur', () => {
@@ -131,5 +132,27 @@ describe('rubrique Macro : règle de Sahm', () => {
     const gap = unemployment.filter(([period]) => period !== '2025-06-01')
     expect(sahmPoints(gap)).toEqual([])
     expect(sahmPoints([])).toEqual([])
+  })
+})
+
+describe('rubrique Macro : cycle et baromètre', () => {
+  const cli = (a, b) => [['2026-09-01', a], ['2026-10-01', b]]
+
+  it('phase du cycle d’après l’indicateur avancé', () => {
+    expect(cyclePhase(cli(100.5, 100.8)).phase).toBe('expansion')
+    expect(cyclePhase(cli(100.8, 100.5)).phase).toBe('slowdown')
+    expect(cyclePhase(cli(99.5, 99.2)).phase).toBe('contraction')
+    expect(cyclePhase(cli(99.2, 99.5)).phase).toBe('recovery')
+    expect(cyclePhase(cli(99.5, 99.5)).phase).toBe('recovery') // stable : compte comme une hausse
+    expect(cyclePhase([['2026-10-01', 100]])).toBeNull()
+  })
+
+  it('baromètre : signaux allumés, inconnus, niveau', () => {
+    const calm = recessionSignals({ cli: cli(100.5, 100.8), rate10: [['2026-10-01', 4]], rate3: [['2026-10-01', 3]], consumer: [['2026-10-01', 101]] })
+    expect(calm.signals.map((signal) => signal.on)).toEqual([false, null, false, false])
+    expect([calm.count, calm.known, calm.level]).toEqual([0, 3, 'calm'])
+    const alert = recessionSignals({ cli: cli(99.5, 99.2), rate10: [['2026-10-01', 3]], rate3: [['2026-10-01', 4]], consumer: [['2026-10-01', 97]] })
+    expect([alert.count, alert.level]).toEqual([3, 'alert'])
+    expect(recessionSignals({ consumer: [['2026-10-01', 97]] }).level).toBe('watch')
   })
 })

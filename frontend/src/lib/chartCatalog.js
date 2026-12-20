@@ -157,6 +157,14 @@ export const MACRO_CATALOG = [
       own('macro-labor-growth', 'macroBoard.labor.growthTitle'),
     ],
   },
+  {
+    key: 'leading',
+    charts: [
+      own('macro-leading-cli', 'macroBoard.leading.cliTitle'),
+      own('macro-leading-business', 'macroBoard.leading.businessTitle'),
+      own('macro-leading-consumer', 'macroBoard.leading.consumerTitle'),
+    ],
+  },
 ].map((page) => ({ ...page, title: MENU_NAMES[`mac_${page.key}`] }))
 
 /** Rubriques de chaque page de Resources : les formats qu'elle propose (dans l'ordre de RESOURCE_FORMATS). */

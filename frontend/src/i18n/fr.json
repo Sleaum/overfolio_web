@@ -98,7 +98,8 @@
     "macroRates": "Taux d’intérêt",
     "ownerMacro": "Graphiques de Macro",
     "macroInflation": "Inflation",
-    "macroLabor": "Emploi et croissance"
+    "macroLabor": "Emploi et croissance",
+    "macroLeading": "Indicateurs avancés"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -3182,6 +3183,55 @@
         "Chômage : OCDE, au sens du Bureau international du travail, mensuel ; Chine et Thaïlande : estimation annuelle de l’OIT (Banque mondiale). Croissance : OCDE, trimestrielle ; Thaïlande et monde : Banque mondiale, annuelle.",
         "La règle de Sahm a été établie sur les États-Unis ; ailleurs, le chômage réagit plus lentement et elle donne plus de fausses alertes.",
         "Les premiers chiffres de croissance sont souvent révisés les trimestres suivants."
+      ]
+    },
+    "phases": {
+      "expansion": "Expansion",
+      "slowdown": "Ralentissement",
+      "contraction": "Contraction",
+      "recovery": "Reprise"
+    },
+    "leading": {
+      "title": "Indicateurs avancés",
+      "lead": "Ce qui annonce la suite : l’indicateur avancé de l’OCDE, qui précède les retournements de l’activité de six à neuf mois, la confiance des entreprises et des ménages, et un baromètre de récession qui réunit quatre signaux. Données publiques, relues une fois par jour.",
+      "barometerTitle": "Baromètre de récession",
+      "barometerNote": "Quatre signaux par zone : rouge s’il est allumé, vert s’il est éteint, gris sans donnée. Aucun : calme ; un : à surveiller ; deux ou plus : alerte. Aucun signal ne prévoit une récession à coup sûr.",
+      "levels": {
+        "calm": "Calme",
+        "watch": "À surveiller",
+        "alert": "Alerte"
+      },
+      "signals": {
+        "cli": "Indicateur avancé en contraction (sous 100 et en baisse)",
+        "sahm": "Règle de Sahm à 0,5 point ou plus",
+        "curve": "Courbe des taux inversée (10 ans sous 3 mois)",
+        "consumer": "Confiance des ménages sous sa moyenne"
+      },
+      "signalStates": {
+        "on": "allumé",
+        "off": "éteint",
+        "unknown": "pas de donnée"
+      },
+      "latestNote": "Indices centrés sur 100, leur moyenne de long terme : au-dessus, mieux que d’habitude ; en dessous, moins bien. La phase du cycle se lit avec l’indicateur avancé : son niveau face à 100 et son sens sur un mois.",
+      "columns": {
+        "cli": "Indicateur avancé",
+        "cliChange": "Sur un mois",
+        "phase": "Phase du cycle",
+        "business": "Confiance des entreprises",
+        "consumer": "Confiance des ménages"
+      },
+      "euroNote": "Zone euro : l’OCDE ne calcule pas d’indicateur avancé pour elle, celui des quatre grands pays européens (Allemagne, France, Italie, Royaume-Uni) en tient lieu. La Thaïlande n’a pas ces indicateurs à l’OCDE.",
+      "trend": "Moyenne de long terme",
+      "cliTitle": "Indicateur avancé (OCDE)",
+      "cliNote": "Un indice qui réunit des séries qui tournent avant l’économie (commandes, permis de construire, Bourse, écart de taux, confiance). Il annonce les retournements de six à neuf mois à l’avance, avec des fausses alertes.",
+      "businessTitle": "Confiance des entreprises",
+      "businessNote": "Ce que disent les chefs d’entreprise de leur activité et de leurs commandes, dans les enquêtes de l’industrie. Elle tourne en général avant la production.",
+      "consumerTitle": "Confiance des ménages",
+      "consumerNote": "Ce que pensent les ménages de leur situation et de l’économie. Basse, elle annonce souvent une consommation plus prudente.",
+      "limits": [
+        "Source : OCDE (indicateurs composites avancés), indices corrigés de l’amplitude, centrés sur 100.",
+        "Les derniers mois de l’indicateur avancé sont révisés quand de nouvelles données arrivent ; une phase peut changer après coup.",
+        "Le baromètre est un repère simple : ses quatre signaux ont précédé ou accompagné la plupart des récessions passées, mais ils se trompent aussi."
       ]
     }
   },

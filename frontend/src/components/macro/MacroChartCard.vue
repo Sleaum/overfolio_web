@@ -8,7 +8,7 @@
   - title, note : textes déjà traduits ;
   - lines : [{ zone, name, points: [[période, valeur]] }] ; une zone sans valeur n'y est pas ;
   - freq : 'M' | 'Q' | 'A' ; zero : trait à 0 ; reference : { value, label }, repère en pointillés (cible de 2 %) ;
-  - unit : 'percent' (un taux) ou 'points' (un écart : pente de la courbe, règle de Sahm) ;
+  - unit : 'percent' (un taux), 'points' (un écart : pente de la courbe, règle de Sahm) ou 'index' (indice centré sur 100) ;
   - missing : zones sans valeur, nommées sous le graphique (« Pas de valeur pour : Thaïlande »).
   Slot `after` : un repère sous le graphique (lecture, seuil).
 -->
