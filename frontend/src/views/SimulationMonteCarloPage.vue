@@ -1,6 +1,8 @@
 <!--
   Page « Monte Carlo » de la rubrique Simulation (/simulation, menu à gauche : SimulationLayout.vue) : simulation de
-  Monte-Carlo du patrimoine net, avec la probabilité d'atteindre ton objectif. Calculs dans lib/simulation.js, exécutés dans un Web Worker (lib/simulation.worker.js).
+  Monte-Carlo du patrimoine net, avec la probabilité d'atteindre ton objectif, puis « Après ton objectif : vivre de ton
+  capital » (la phase de retrait : trois stratégies, taux sûr, risque de séquence ; lib/withdrawals.js). Calculs dans
+  lib/simulation.js, exécutés dans un Web Worker (lib/simulation.worker.js).
   Point de départ lu dans la base : portfolio (montants par type d'actif et dettes), inout (versement moyen, facultatif),
   history (objectifs, facultatif). Toutes les hypothèses se modifient dans la page et sont retenues par le navigateur.
   Montants dans la devise d'affichage de l'en-tête (lib/displayCurrency.js) : les tables arrivent converties, et les
@@ -73,6 +75,66 @@
             </p>
           </template>
         </div>
+      </section>
+
+      <!-- Après ton objectif : vivre de ton capital (phase de retrait, lib/withdrawals.js) -->
+      <section v-if="settings.goalDate" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-retraits" data-testid="mc-withdrawals">
+        <header class="border-b border-line px-4 py-4 sm:px-6">
+          <h2 id="titre-retraits" class="text-h3 text-ink">{{ t('simulationPage.withdrawals.title') }}</h2>
+          <p class="mt-1 max-w-3xl text-ink-2">
+            {{ t('simulationPage.withdrawals.lead', { date: goalLabel, years: formatNumber(settings.withdrawalYears) }) }}
+            <span v-if="computingWithdrawals" class="ml-1 text-ink-3">{{ t('simulationPage.computing') }}</span>
+          </p>
+        </header>
+        <div class="grid gap-x-6 gap-y-5 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+          <NumberField id="sim-retrait" v-model="settings.withdrawalRate" :label="t('simulationPage.withdrawals.rate')" suffix="%" :step="0.1" :hint="t('simulationPage.withdrawals.rateHint')" />
+          <NumberField id="sim-duree" v-model="settings.withdrawalYears" :label="t('simulationPage.withdrawals.years')" :suffix="t('simulationPage.withdrawals.yearsUnit')" :step="5" :hint="t('simulationPage.withdrawals.yearsHint')" />
+          <div>
+            <p class="text-sm font-medium text-ink">{{ t('simulationPage.withdrawals.strategy') }}</p>
+            <SegmentedControl v-model="settings.withdrawalStrategy" class="mt-1" :options="STRATEGY_OPTIONS" :label="t('simulationPage.withdrawals.strategy')" />
+            <p class="mt-1 text-sm text-ink-3">{{ t(`simulationPage.withdrawals.strategies.${settings.withdrawalStrategy}.hint`) }}</p>
+          </div>
+        </div>
+        <div v-if="!withdrawals" role="status" class="mx-4 mb-6 flex h-40 items-center justify-center rounded-lg bg-wash text-ink-2 motion-safe:animate-pulse sm:mx-6">
+          {{ t('simulationPage.computingRuns', { runs: formatNumber(WITHDRAWAL_RUNS) }) }}
+        </div>
+        <template v-else>
+          <div class="border-t border-line px-4 py-4 sm:px-6" aria-live="polite">
+            <p class="text-ink" data-testid="mc-withdrawals-start">{{ startText }}</p>
+            <p class="mt-2 font-semibold text-ink" data-testid="mc-withdrawals-safe">{{ safeText }}</p>
+            <p v-if="withdrawals.sequence" class="mt-2 text-ink-2" data-testid="mc-withdrawals-sequence">{{ sequenceText }}</p>
+          </div>
+          <!-- Les trois stratégies sur les mêmes tirages -->
+          <div class="overflow-x-auto border-t border-line">
+            <table class="w-full min-w-[44rem] border-collapse text-sm">
+              <caption class="sr-only">{{ t('simulationPage.withdrawals.tableCaption', { years: formatNumber(settings.withdrawalYears) }) }}</caption>
+              <thead>
+                <tr class="border-b border-line-strong text-left text-xs font-semibold text-ink-3">
+                  <th scope="col" class="px-4 py-3 sm:px-6">{{ t('simulationPage.withdrawals.cols.strategy') }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ t('simulationPage.withdrawals.cols.success', { years: formatNumber(settings.withdrawalYears) }) }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ t('simulationPage.withdrawals.cols.income') }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ t('simulationPage.withdrawals.cols.low') }}</th>
+                  <th scope="col" class="px-4 py-3 text-right sm:px-6">{{ t('simulationPage.withdrawals.cols.final') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in strategyRows" :key="row.key" class="border-b border-line last:border-b-0" :class="row.key === settings.withdrawalStrategy ? 'bg-accent-wash' : ''">
+                  <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink sm:px-6">{{ row.name }}</th>
+                  <td class="px-3 py-2.5 text-right font-semibold tabular-nums" :class="row.tone">{{ row.success }}</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ row.income }}</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ row.low }}</td>
+                  <td class="px-4 py-2.5 text-right tabular-nums text-ink sm:px-6">{{ row.final }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="border-t border-line px-4 py-3 text-xs text-ink-3 sm:px-6">{{ t('simulationPage.withdrawals.tableHelp', { currency: currencyLabel() }) }}</p>
+          <!-- Éventail du capital placé pendant la retraite, pour la stratégie choisie -->
+          <div v-if="isChartVisible('simulation-monteCarlo-withdrawals')" class="border-t border-line p-4 sm:p-6">
+            <p class="text-sm font-medium text-ink">{{ t('simulationPage.withdrawals.fanTitle', { strategy: t(`simulationPage.withdrawals.strategies.${settings.withdrawalStrategy}.name`) }) }}</p>
+            <BaseChart class="mt-2" :option="withdrawalOption" :height="340" :min-width="560" :label="withdrawalSummary" />
+          </div>
+        </template>
       </section>
 
       <!-- Hypothèses -->
@@ -180,7 +242,7 @@ import DataTableView from '../components/charts/DataTableView.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import { DataError } from '../lib/aggregate.js'
 import { fanOption } from '../lib/charts/simulationFan.js'
-import { capitalize, currencyLabel, currencySymbol, formatAmount, formatDateLong, formatMonthYear, formatNumber, percent } from '../lib/format.js'
+import { capitalize, currencyLabel, currencySymbol, formatAmount, formatDateLong, formatMonthYear, formatNumber, percent, percentPrecise } from '../lib/format.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
 import ConversionNote from '../components/ConversionNote.vue'
 import GoalSaveButton from '../components/simulation/GoalSaveButton.vue'
@@ -189,6 +251,7 @@ import { averageContribution, monthsBetween, readPortfolio } from '../lib/simula
 import { RUNS, loadMonteCarloSettings, monteCarloDefaults, monteCarloParams, monteCarloProposed } from '../lib/monteCarloSettings.js'
 import { writePreference } from '../lib/preferences.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
+import { SEQUENCE_YEARS, STRATEGIES, WITHDRAWAL_RUNS } from '../lib/withdrawals.js'
 
 const { t } = useI18n()
 
@@ -203,6 +266,7 @@ const VIEWS = [
 const cellInput =
   'w-24 rounded-md border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 const runsLabel = formatNumber(RUNS)
+const STRATEGY_OPTIONS = STRATEGIES.map((value) => ({ value, label: t(`simulationPage.withdrawals.strategies.${value}.name`) }))
 
 // Champ numérique avec libellé, unité et aide
 const NumberField = defineComponent({
@@ -307,28 +371,61 @@ const params = computed(() => (status.value === 'ready' ? monteCarloParams(start
 
 const result = ref(null)
 const computing = ref(false)
+const withdrawals = ref(null)
+const computingWithdrawals = ref(false)
 let worker = null
-let lastId = 0
+const lastId = { fan: 0, withdrawals: 0 }
+let nextId = 0
 let timer = null
+let withdrawalTimer = null
+
+// Une réponse n'est prise que si c'est la dernière demandée de son calcul (`kind`)
+function onMessage(event) {
+  const { id, kind, error: failure, result: value } = event.data
+  if (id !== lastId[kind]) return
+  if (kind === 'withdrawals') computingWithdrawals.value = false
+  else computing.value = false
+  if (failure) console.error(failure)
+  else if (kind === 'withdrawals') withdrawals.value = value
+  else result.value = value
+}
+
+function post(kind, message) {
+  const id = ++nextId
+  lastId[kind] = id
+  try {
+    worker ??= new Worker(new URL('../lib/simulation.worker.js', import.meta.url), { type: 'module' })
+    worker.onmessage = onMessage
+    worker.postMessage({ id, kind, ...JSON.parse(JSON.stringify(message)) })
+    return true
+  } catch (err) {
+    console.error(err)
+    return false
+  }
+}
 
 function run(p) {
   if (!p) return
-  computing.value = true
-  const id = ++lastId
-  try {
-    worker ??= new Worker(new URL('../lib/simulation.worker.js', import.meta.url), { type: 'module' })
-    worker.onmessage = (event) => {
-      if (event.data.id !== lastId) return // une réponse plus récente est attendue
-      computing.value = false
-      if (event.data.error) console.error(event.data.error)
-      else result.value = event.data.result
-    }
-    worker.postMessage({ id, params: JSON.parse(JSON.stringify(p)) })
-  } catch (err) {
-    computing.value = false
-    console.error(err)
-  }
+  computing.value = post('fan', { params: p })
 }
+
+// Phase de retrait : taux de retrait et durée, sur les mêmes hypothèses
+const retirement = computed(() => ({
+  rate: Math.min(0.2, Math.max(0, Number(settings.withdrawalRate) || 0) / 100),
+  years: Math.min(60, Math.max(1, Math.round(Number(settings.withdrawalYears) || 30))),
+}))
+function runWithdrawals(p, r) {
+  if (!p) return
+  computingWithdrawals.value = post('withdrawals', { params: p, retirement: r })
+}
+watch(
+  [params, retirement],
+  ([p, r]) => {
+    clearTimeout(withdrawalTimer)
+    withdrawalTimer = setTimeout(() => runWithdrawals(p, r), withdrawals.value ? 500 : 150)
+  },
+  { deep: true },
+)
 
 watch(
   params,
@@ -341,6 +438,7 @@ watch(
 )
 onBeforeUnmount(() => {
   clearTimeout(timer)
+  clearTimeout(withdrawalTimer)
   worker?.terminate()
 })
 
@@ -423,6 +521,66 @@ const table = computed(() => ({
   numeric: [false, true, true, true, true, true],
   rows: points.value.map((point) => [point.label, ...point.values.map((value) => formatAmount(value))]),
 }))
+
+/* ---------- Après l'objectif ---------- */
+
+const goalYear = computed(() => Number((settings.goalDate || '').slice(0, 4)))
+const startText = computed(() => {
+  const [p10, , p50] = withdrawals.value.start
+  return t('simulationPage.withdrawals.start', {
+    date: goalLabel.value,
+    median: formatAmount(p50),
+    low: formatAmount(p10),
+    rate: percent(retirement.value.rate),
+    income: formatAmount(p50 * retirement.value.rate),
+  })
+})
+const safeText = computed(() => {
+  const safe = withdrawals.value.safe
+  const years = formatNumber(retirement.value.years)
+  if (safe === null) return t('simulationPage.withdrawals.safeNone', { years })
+  return t('simulationPage.withdrawals.safe', { years, rate: percentPrecise(safe), income: formatAmount(withdrawals.value.start[2] * safe) })
+})
+const sequenceText = computed(() =>
+  t('simulationPage.withdrawals.sequence', {
+    years: formatNumber(SEQUENCE_YEARS),
+    worst: percent(withdrawals.value.sequence.worst),
+    rest: percent(withdrawals.value.sequence.rest),
+  }),
+)
+const strategyRows = computed(() =>
+  STRATEGIES.map((key) => {
+    const s = withdrawals.value.strategies[key]
+    return {
+      key,
+      name: t(`simulationPage.withdrawals.strategies.${key}.name`),
+      success: percent(s.success),
+      tone: s.success >= 0.9 ? 'text-success' : s.success < 0.75 ? 'text-danger' : 'text-ink',
+      income: formatAmount(s.incomeMedian),
+      low: formatAmount(s.incomeLow),
+      final: formatAmount(s.finalMedian),
+    }
+  }),
+)
+const withdrawalPoints = computed(() => {
+  if (!withdrawals.value) return []
+  const strategy = withdrawals.value.strategies[settings.withdrawalStrategy] ?? withdrawals.value.strategies.fixed
+  return [
+    { label: String(goalYear.value), month: 0, values: withdrawals.value.start },
+    ...strategy.fan.map((values, k) => ({ label: String(goalYear.value + k + 1), month: (k + 1) * 12, values })),
+  ]
+})
+const withdrawalOption = computed(() => fanOption(withdrawalPoints.value, null))
+const withdrawalSummary = computed(() => {
+  const strategy = withdrawals.value?.strategies[settings.withdrawalStrategy]
+  if (!strategy) return ''
+  return t('simulationPage.withdrawals.summary', {
+    strategy: t(`simulationPage.withdrawals.strategies.${settings.withdrawalStrategy}.name`),
+    years: formatNumber(retirement.value.years),
+    success: percent(strategy.success),
+    median: formatAmount(strategy.finalMedian),
+  })
+})
 
 const contributionHint = computed(() => {
   if (proposed.value?.source.contribution === 'profile') return t('simulationPage.hint.contributionProfile')

@@ -1096,6 +1096,46 @@
       "nominal": "Counted in nominal {currency}.",
       "goalFromProfile": "Your goal, kept on your account. {unit}",
       "contributionProfile": "Your goal’s contribution, kept on your account."
+    },
+    "withdrawals": {
+      "title": "After your goal: living off your capital",
+      "lead": "On your goal date ({date}), you stop contributing and live off your investments (the asset types your contributions go to, not your home) for {years} years. Amounts in today’s value.",
+      "rate": "First-year withdrawal rate",
+      "rateHint": "Share of your invested capital withdrawn the first year. 4%: the 4% rule.",
+      "years": "Duration",
+      "yearsUnit": "years",
+      "yearsHint": "How long your capital must last: 30 years for a classic retirement, 50 for an early FIRE.",
+      "strategy": "Strategy shown",
+      "strategies": {
+        "fixed": {
+          "name": "Fixed amount",
+          "hint": "The same withdrawal each year, raised with inflation: a stable income, but the capital can run out."
+        },
+        "percent": {
+          "name": "Share of capital",
+          "hint": "Each year, the same percentage of the capital: it never runs out, but your income follows the markets."
+        },
+        "guardrails": {
+          "name": "Guardrails",
+          "hint": "An amount raised with inflation, cut by 10% when it weighs too much on the capital, raised by 10% when it weighs little."
+        }
+      },
+      "start": "Invested capital on your goal date ({date}): {median} median, {low} in the worst 10% of cases. At {rate}, your median first withdrawal is {income} a year.",
+      "safe": "With your assumptions, a fixed withdrawal lasts {years} years in 95% of cases up to {rate} of your capital the first year, i.e. {income} a year at the median capital.",
+      "safeNone": "With your assumptions, even a 0.5% fixed withdrawal doesn’t last {years} years in 95% of cases.",
+      "sequence": "Sequence risk: when your first {years} years of retirement are among the worst 20%, your fixed withdrawal lasts in {worst} of cases, versus {rest} otherwise. A crash at the start weighs far more than one ten years later.",
+      "tableCaption": "The three withdrawal strategies over {years} years, on the same paths",
+      "cols": {
+        "strategy": "Strategy",
+        "success": "Lasts {years} years",
+        "income": "Average income per year (median)",
+        "low": "Leanest year (worst 10%)",
+        "final": "Final capital (median)"
+      },
+      "tableHelp": "Income and capital in today’s {currency}. “Lasts”: the invested capital never hits zero. The share of capital always lasts: look at its leanest year instead.",
+      "fanTitle": "Your invested capital during retirement: {strategy}",
+      "chartName": "Capital during retirement",
+      "summary": "{strategy}: your capital lasts {years} years in {success} of cases; median final capital {median}, in today’s value."
     }
   },
   "simulationLayout": {
