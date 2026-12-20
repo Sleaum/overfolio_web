@@ -2558,6 +2558,18 @@
     ],
     "footer": "Les chiffres viennent des onglets history et inout de ta feuille. Pour les mettre à jour, utilise le bouton Tout actualiser de la page {sheet}."
   },
+  "fireSpending": {
+    "title": "Ce que coûte une dépense",
+    "amount": "Montant ({currency})",
+    "when": "Quand",
+    "once": "Une fois",
+    "monthly": "Chaque mois",
+    "days": "{n} jour | {n} jours",
+    "resultOnce": "Dépenser {amount} une fois repousse ton indépendance de {delay}.",
+    "resultMonthly": "Dépenser {amount} de plus chaque mois porte ton nombre FIRE à {number} et repousse ton indépendance de {delay}.",
+    "empty": "Indique un montant pour voir ce qu’il coûte en temps.",
+    "never": "Avec cette dépense, tu n’atteins plus ton nombre FIRE avant 100 ans."
+  },
   "annualReview": {
     "lead": "Ton année en un coup d’œil : ton patrimoine d’une fin d’année à l’autre, d’où vient la variation, et ce que tes placements ont rapporté face à un ETF. En net, comme Performance.",
     "loading": "Chargement de ton bilan…",
