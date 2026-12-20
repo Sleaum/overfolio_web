@@ -102,7 +102,8 @@
     "macroLeading": "Leading indicators",
     "macroOverview": "Economic outlook",
     "macroMarkets": "Markets",
-    "macroMegatrends": "Megatrends"
+    "macroMegatrends": "Megatrends",
+    "macroCalendar": "Central bank calendar"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -3352,6 +3353,34 @@
         "Population and ageing: World Bank (estimates and projections, based on the United Nations medium scenario). GDP in dollars: World Bank. Government debt and share of world GDP: IMF (World Economic Outlook), forecasts included.",
         "An area’s weight in world stock markets is not its weight in GDP: the United States weighs far more in world indices than in the economy.",
         "Projections are scenarios, not certainties."
+      ]
+    },
+    "calendar": {
+      "title": "Central bank calendar",
+      "lead": "When the ECB, the Federal Reserve and the Bank of Thailand decide on their rates: the next decision of each, then every known date, month by month.",
+      "outdated": "Every date on this page has passed: the calendar, checked on {date}, needs updating with the ones the central banks have published since.",
+      "nextTitle": "Next decisions",
+      "banks": {
+        "ecb": "European Central Bank",
+        "fed": "Federal Reserve (United States)",
+        "bot": "Bank of Thailand"
+      },
+      "today": "Today",
+      "inDays": "In {days} day | In {days} days",
+      "projections": "with new projections",
+      "noDecision": "strategy meeting, no rate decision",
+      "noDate": "No known date yet.",
+      "currentRate": "Policy rate: {rate} ({month}).",
+      "lastUp": "Last rise: {month}.",
+      "lastDown": "Last cut: {month}.",
+      "listTitle": "All decisions",
+      "listNote": "Day the decision is announced (the second day of a two-day meeting), copied from the official calendars on {date}. A bank can decide between meetings in an emergency.",
+      "past": "past",
+      "china": "China: the People’s Bank of China has no meeting calendar; its loan prime rates (LPR) are published on the 20th of each month (the next business day if it is a holiday).",
+      "officialTitle": "Official calendars",
+      "limits": [
+        "Dates copied from each central bank’s official pages; a calendar can change (the Federal Reserve revised its 2027 one in November 2026).",
+        "Policy rates: BIS, value on the last business day of the month; a recent decision may not be in it yet."
       ]
     }
   },

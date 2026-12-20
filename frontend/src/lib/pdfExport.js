@@ -44,6 +44,7 @@ export function sitePages() {
     '/macro/leading',
     '/macro/markets',
     '/macro/megatrends',
+    '/macro/calendar',
     '/newpage',
   ]
 }

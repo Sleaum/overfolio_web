@@ -102,7 +102,8 @@
     "macroLeading": "Indicateurs avancés",
     "macroOverview": "La conjoncture",
     "macroMarkets": "Marchés",
-    "macroMegatrends": "Grandes tendances"
+    "macroMegatrends": "Grandes tendances",
+    "macroCalendar": "Calendrier des banques centrales"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -3352,6 +3353,34 @@
         "Population et vieillissement : Banque mondiale (estimations et projections, d’après les Nations unies, scénario moyen). PIB en dollars : Banque mondiale. Dette publique et part du PIB mondial : FMI (Perspectives de l’économie mondiale), prévisions comprises.",
         "Le poids d’une zone dans les Bourses mondiales n’est pas son poids dans le PIB : les États-Unis pèsent bien plus dans les indices mondiaux que dans l’économie.",
         "Les projections sont des scénarios, pas des certitudes."
+      ]
+    },
+    "calendar": {
+      "title": "Calendrier des banques centrales",
+      "lead": "Quand la BCE, la Réserve fédérale et la Banque de Thaïlande décident de leurs taux : la prochaine décision de chacune, puis toutes les dates connues, mois par mois.",
+      "outdated": "Toutes les dates de cette page sont passées : le calendrier, vérifié le {date}, est à mettre à jour avec ceux que les banques centrales ont publiés depuis.",
+      "nextTitle": "Prochaines décisions",
+      "banks": {
+        "ecb": "Banque centrale européenne",
+        "fed": "Réserve fédérale (États-Unis)",
+        "bot": "Banque de Thaïlande"
+      },
+      "today": "Aujourd’hui",
+      "inDays": "Dans {days} jour | Dans {days} jours",
+      "projections": "avec de nouvelles projections",
+      "noDecision": "réunion sur la stratégie, sans décision de taux",
+      "noDate": "Pas encore de date connue.",
+      "currentRate": "Taux directeur : {rate} ({month}).",
+      "lastUp": "Dernière hausse : {month}.",
+      "lastDown": "Dernière baisse : {month}.",
+      "listTitle": "Toutes les décisions",
+      "listNote": "Jour de l’annonce de la décision (le second jour d’une réunion sur deux jours), recopié des calendriers officiels le {date}. Une banque peut décider entre deux réunions en cas d’urgence.",
+      "past": "passée",
+      "china": "Chine : la Banque populaire de Chine n’a pas de calendrier de réunions ; ses taux de référence des prêts (LPR) sont publiés le 20 de chaque mois (le jour ouvré suivant si c’est un jour férié).",
+      "officialTitle": "Calendriers officiels",
+      "limits": [
+        "Dates recopiées des pages officielles de chaque banque centrale ; un calendrier peut être modifié (la Réserve fédérale a revu le sien pour 2027 en novembre 2026).",
+        "Taux directeurs : BRI, valeur du dernier jour ouvré du mois ; une décision récente peut ne pas y être encore."
       ]
     }
   },
