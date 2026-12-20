@@ -2650,7 +2650,12 @@
       "optionHint": "Your spouse chooses at the time of death: compare the options here.",
       "optionOnlyQuarter": "One of your children is not from the couple: without a gift to the surviving spouse, your spouse receives 1/4 in full ownership.",
       "will": "Will in favour of your partner",
-      "willHint": "Without a will, your PACS partner inherits nothing. With one, they can receive the share the law leaves free, tax-free."
+      "willHint": "Without a will, your PACS partner inherits nothing. With one, they can receive the share the law leaves free, tax-free.",
+      "grandchildren": "Your grandchildren",
+      "grandchildrenHint": "For gifts: they don't inherit from you directly.",
+      "grandchild": "Grandchild {n}",
+      "removeGrandchild": "Remove grandchild {n}",
+      "addGrandchild": "Add a grandchild"
     },
     "options": {
       "quarter": "1/4 in full ownership",
@@ -2702,7 +2707,7 @@
       "noParents": "Without children, your parents are assumed to have died: if they are alive, each receives 1/4 and your spouse the rest.",
       "noWill": "Without a will, your PACS partner receives nothing: your children inherit everything.",
       "disabled": "A child with a disability has an extra allowance of {amount}.",
-      "declared": "Today's values, before notary fees and without past gifts.",
+      "declared": "Today's values, before notary fees. Your gifts of less than 15 years using the allowance reduce each child's allowance.",
       "dutreil": "Your shares under a Dutreil pact ({value}) count for {rate} less, that is {cut}.",
       "insurance": "Each heir's tax includes the tax on their life insurance, including {tax} under article 990 I; premiums paid after age 70 are added to their taxed share.",
       "insuranceFree": "Your life insurance pays nothing under article 990 I: each beneficiary stays under their allowance, or is exempt. Premiums paid after age 70 are added to their taxed share."
@@ -2761,6 +2766,49 @@
     "dutreil": {
       "title": "Dutreil pact",
       "text": "{share} of the value of your shares is exempt if you commit to keep them: {collective} years together (collective commitment), then {individual} years each (individual commitment). Since the 2026 budget law, the company's luxury assets (pleasure boats, luxury cars, hunting…) no longer benefit from the exemption. The rules only apply to a company with a real business: check with your notary."
+    },
+    "gifts": {
+      "title": "Gift calendar",
+      "lead": "Giving during your lifetime means using allowances that renew: {allowance} to each child and {grandchild} to each grandchild every {years} years, plus {cash} as a family cash gift. A gift of less than {years} years using the allowance reduces the one available at death.",
+      "birthYear": "Your year of birth",
+      "birthYearHint": "The same as on the FIRE page.",
+      "age": "You are {age}. The same year as on the FIRE page.",
+      "horizon": "Up to what age",
+      "horizonHint": "Empty: {age}. The calendar stops there, and the comparison assumes death at that age.",
+      "past": "Gifts you have already made",
+      "pastHint": "Kept on your account. They decide what is still available, and when it renews.",
+      "noPeople": "Add your children or grandchildren in Your family to record a gift.",
+      "date": "Date",
+      "to": "To whom",
+      "kind": "Scheme",
+      "amount": "Amount (in euros)",
+      "removeGift": "Remove gift {n}",
+      "addGift": "Add a gift",
+      "kinds": {
+        "allowance": "Allowance",
+        "familyCash": "Family cash gift",
+        "housing": "New home"
+      },
+      "needAge": "Enter your year of birth to see the calendar: a family cash gift requires being under 80.",
+      "needPeople": "Add your children or grandchildren in Your family to see the calendar.",
+      "today": "What you can give tax-free today",
+      "person": "Beneficiary",
+      "next": "Next date in the calendar",
+      "nextAt": "{date}: {amount}",
+      "housing": "Until {end}: {amount} more, tax-free, to each child or grandchild who buys a new home or carries out an energy renovation of their main home within 6 months, up to {cap} received per beneficiary. Not in the calendar: it needs a housing project.",
+      "bare": "By keeping the usufruct, you only give the bare ownership: at {age}, the usufruct is worth {usufruct}, so the {allowance} allowance covers assets worth {value} per child. When you die, the usufruct joins it tax-free.",
+      "chartTitle": "What you can give tax-free until age {age}",
+      "chartLead": "Giving everything the allowance and the family cash gift allow, as soon as possible and at each renewal, up to what you own outside your home: {total} in total.",
+      "chartSummary": "{total} given tax-free by age {age}.",
+      "chartTotal": "Total",
+      "compareTitle": "Giving on the calendar, or passing everything on at death (at {age})",
+      "compareLead": "On your wealth today, without returns: what your heirs would pay in each case, and what your family receives in total.",
+      "atDeath": "Pass everything on at death",
+      "planned": "Give on the calendar",
+      "given": "Given tax-free",
+      "family": "Received by your family",
+      "saving": "The calendar saves {amount} in tax.",
+      "noSaving": "The calendar changes nothing to the tax: your wealth stays under the allowances."
     }
   },
   "annualReview": {
@@ -3555,7 +3603,8 @@
       "fireIncome": "Income against your expenses (FIRE)",
       "firePensions": "Pension by retirement age (FIRE)",
       "estateChildren": "Inheritance tax by number of children (Estate)",
-      "estateAssets": "By asset: in the estate, outside it, special rules (Estate)"
+      "estateAssets": "By asset: in the estate, outside it, special rules (Estate)",
+      "estateGifts": "Gift calendar (Estate)"
     }
   },
   "budgetSavings": {

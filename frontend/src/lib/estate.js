@@ -107,9 +107,34 @@ export function devolution({ status = 'single', children = [], lastSurvivor = fa
   return { option, options: choices, spouse, children: kids, note }
 }
 
+/** Années de rappel des donations : une donation de moins de 15 ans réduit l'abattement de la succession. */
+export const RECALL_YEARS = 15
+
+/** "AAAA-MM-JJ" décalé de `years` ans (le 29 février devient le 28). */
+export function shiftYears(iso, years) {
+  const [y, m, d] = iso.split('-').map(Number)
+  const day = m === 2 && d === 29 ? 28 : d
+  return `${y + years}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/**
+ * Abattement déjà pris par tes donations au titre de l'abattement (`kind` 'allowance'), dans les 15 ans avant `date` :
+ * { 'child-0': montant… }. Les dons exonérés (don familial, logement) ne le réduisent pas.
+ */
+export function allowanceUsedAt(gifts = [], date) {
+  const from = shiftYears(date, -RECALL_YEARS)
+  const used = {}
+  for (const gift of gifts) {
+    if (gift.kind !== 'allowance' || !gift.to || !gift.date || gift.date <= from || gift.date > date) continue
+    used[gift.to] = (used[gift.to] ?? 0) + (gift.amount ?? 0)
+  }
+  return used
+}
+
 /**
  * Réglages de la page (profil estate) et patrimoine -> paramètres de `succession`. `totals` : assetTotals de
- * lib/estateAssets.js (en euros : estate, residence, dutreil, insurance) ; `today` : AAAA-MM-JJ.
+ * lib/estateAssets.js (en euros : estate, residence, dutreil, insurance) ; `today` : AAAA-MM-JJ. Tes donations de
+ * moins de 15 ans (profil gifts) réduisent l'abattement de chaque enfant (`allowanceUsed`).
  */
 export function estateParams(settings, { totals, today }) {
   const year = Number(today.slice(0, 4))
@@ -128,6 +153,7 @@ export function estateParams(settings, { totals, today }) {
     spouseOption: settings.spouseOption ?? null,
     lastSurvivor: status === 'married' && Boolean(settings.lastSurvivor),
     will: status === 'pacs' && Boolean(settings.will),
+    allowanceUsed: allowanceUsedAt(settings.gifts ?? [], today),
     today,
   }
 }
@@ -148,7 +174,8 @@ const add = (map, key, value) => map.set(key, (map.get(key) ?? 0) + value)
 /**
  * Ta succession aujourd'hui, et ton assurance vie. Paramètres (estateParams) : `estate` (ce qui est dans la
  * succession, ta part), `residence` et `dutreil` (la part de `estate` qui est ta résidence principale, tes parts sous
- * pacte Dutreil), `insurance` ([{ key, value, after70, beneficiaries }] : chaque contrat), la famille.
+ * pacte Dutreil), `insurance` ([{ key, value, after70, beneficiaries }] : chaque contrat), la famille, et
+ * `allowanceUsed` (abattement déjà pris par des donations de moins de 15 ans, par enfant : allowanceUsedAt).
  * Renvoie { reason } quand elle ne se calcule pas : 'noEstate' (rien à transmettre), 'outOfScope' (voir devolution),
  * 'spouseAge' (l'usufruit demande l'année de naissance du conjoint). Sinon :
  * - `estate`, `insurance`, `transmitted` (les deux) ;
@@ -161,7 +188,7 @@ const add = (map, key, value) => map.set(key, (map.get(key) ?? 0) + value)
  * - `contracts` : [{ key, value, after70, tax990, taxable757 }] (pour répartir les droits par ligne) ;
  * - `estateTax`, `insuranceTax`, `tax`, `net`, `rate` : pour tout ce qui est transmis.
  */
-export function succession({ estate = 0, residence = 0, dutreil = 0, insurance = [], status, children = [], spouseAge = null, spouseOption, lastSurvivor, will, today, proposed = false }) {
+export function succession({ estate = 0, residence = 0, dutreil = 0, insurance = [], status, children = [], spouseAge = null, spouseOption, lastSurvivor, will, allowanceUsed = {}, today, proposed = false }) {
   const options = { date: today, proposed }
   const inEstate = Math.max(0, estate)
   const contracts = insurance.map((contract) => {
@@ -223,7 +250,8 @@ export function succession({ estate = 0, residence = 0, dutreil = 0, insurance =
   children.forEach((child, index) => {
     const key = `child-${index}`
     const share = (dev.children.full + dev.children.bare * (1 - usufruct)) / count
-    const allowance = rule('fr.directLine.allowance', options) + (child.disabled ? rule('fr.disabled.allowance', options) : 0)
+    const own = Math.max(0, rule('fr.directLine.allowance', options) - (allowanceUsed[key] ?? 0))
+    const allowance = own + (child.disabled ? rule('fr.disabled.allowance', options) : 0)
     const taxable = Math.max(0, base * share + taxable757(key) - allowance)
     heirs.push(
       finish({ key, kind: 'child', index, share, received: inEstate * share, insurance: insuranceOf(key), allowance, taxable, estateTax: bracketTax(taxable, brackets), insuranceTax: tax990(key) }),

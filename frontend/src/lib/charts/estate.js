@@ -1,11 +1,12 @@
 // Graphiques de Models > Estate (views/ModelsEstatePage.vue), montants dans la devise d'affichage :
 // - droits selon le nombre d'enfants : la même succession avec 1 à 5 enfants (taxByChildren de lib/estate.js), droits
 //   en barres (ton nombre d'enfants dans une autre nuance) et taux réel en courbe grise, sur un second axe ;
-// - par actif : ce qui est dans la succession, hors succession et à part, empilé par type d'actif.
+// - par actif : ce qui est dans la succession, hors succession et à part, empilé par type d'actif ;
+// - calendrier de donations : le cumul donné sans droits, année par année, empilé par bénéficiaire.
 
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, axisPercent, formatAmount, percent } from '../format.js'
-import { BLUE, CONTEXT, NAVY, assignAssetColors, chartInk } from '../palette.js'
+import { BLUE, CONTEXT, NAVY, assignAssetColors, blues, chartInk } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
 /** `rows` : [{ count, tax, rate, perChild }] (montants déjà dans la devise d'affichage) ; `mine` : ton nombre d'enfants. */
@@ -92,6 +93,46 @@ export function estateAssetsOption(groups, ink = chartInk()) {
       barMaxWidth: 36,
       itemStyle: { color: colors.get(asset)?.color ?? CONTEXT },
       data: groups.map((group) => group.items.filter((item) => item.asset === asset).reduce((sum, item) => sum + item.value, 0) || null),
+    })),
+    textStyle: { color: ink.ink2 },
+  }
+}
+
+/**
+ * Calendrier de donations : ce que tu as donné sans droits, en cumul, année par année, empilé par bénéficiaire.
+ * `byYear` : [{ year, values: { clé: cumul } }] (devise d'affichage) ; `people` : [{ key, label }].
+ */
+export function estateGiftsOption(byYear, people, ink = chartInk()) {
+  const colors = blues(people.length)
+  const totals = byYear.map((row) => people.reduce((sum, person) => sum + (row.values[person.key] ?? 0), 0))
+  const max = Math.max(...totals, 1)
+  return {
+    ...baseOption(),
+    grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+    legend: legendTop(people.map((person) => person.label), { line: true }),
+    tooltip: tooltipBox({
+      trigger: 'axis',
+      formatter: (params) => {
+        const index = params[0]?.dataIndex ?? 0
+        const row = byYear[index]
+        return tooltipHtml(String(row.year), [
+          ...people.map((person, k) => ({ color: colors[k], label: person.label, value: formatAmount(row.values[person.key] ?? 0) })),
+          { label: t('estatePage.gifts.chartTotal'), value: formatAmount(totals[index]), strong: true, gap: true },
+        ])
+      },
+    }),
+    xAxis: categoryAxis(byYear.map((row) => String(row.year)), { boundaryGap: false }),
+    yAxis: valueAxis(axisAmountFormatter(max), { min: 0 }),
+    series: people.map((person, k) => ({
+      name: person.label,
+      type: 'line',
+      stack: 'total',
+      step: 'end',
+      showSymbol: false,
+      lineStyle: { width: 1.5, color: colors[k] },
+      itemStyle: { color: colors[k] },
+      areaStyle: { color: colors[k], opacity: 0.25 },
+      data: byYear.map((row) => row.values[person.key] ?? 0),
     })),
     textStyle: { color: ink.ink2 },
   }

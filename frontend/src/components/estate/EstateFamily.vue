@@ -1,7 +1,8 @@
 <!--
   Models > Estate, « Ta famille » (views/ModelsEstatePage.vue) : ta situation, la part du patrimoine qui t'appartient,
   ton conjoint ou partenaire, tes enfants (année de naissance, enfant commun, situation de handicap), la donation au
-  dernier vivant et l'option de ton conjoint, ou le testament en faveur de ton partenaire de PACS. Gardés sur ton compte
+  dernier vivant et l'option de ton conjoint, ou le testament en faveur de ton partenaire de PACS, et tes petits-enfants
+  (pour les donations ; retirer quelqu'un retire ses donations : removeBeneficiary). Gardés sur ton compte
   (profil estate, lib/estateSettings.js). Les options du conjoint viennent de spouseOptions (lib/estate.js).
 -->
 <template>
@@ -85,6 +86,31 @@
       <AppButton class="mt-3" variant="secondary" size="sm" :disabled="children.length >= MAX_CHILDREN" data-testid="estate-add-child" @click="addChild">{{ t('estatePage.family.addChild') }}</AppButton>
     </fieldset>
 
+    <!-- Tes petits-enfants (pour les donations) -->
+    <fieldset class="border-t border-line p-4 sm:p-6" data-testid="estate-grandchildren">
+      <legend class="sr-only">{{ t('estatePage.family.grandchildren') }}</legend>
+      <p class="text-sm font-semibold text-ink" aria-hidden="true">{{ t('estatePage.family.grandchildren') }}</p>
+      <p class="mt-1 text-sm text-ink-3">{{ t('estatePage.family.grandchildrenHint') }}</p>
+      <ul v-if="grandchildren.length" class="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+        <li v-for="(grandchild, index) in grandchildren" :key="index" class="flex items-center gap-3">
+          <label :for="`estate-petit-enfant-${index}`" class="text-sm text-ink-2">{{ t('estatePage.family.grandchild', { n: index + 1 }) }}</label>
+          <input
+            :id="`estate-petit-enfant-${index}`"
+            type="number"
+            min="1900"
+            :max="thisYear"
+            step="1"
+            :value="grandchild.birthYear ?? ''"
+            :placeholder="t('estatePage.family.birthYear')"
+            :class="[INPUT, 'w-28']"
+            @change="setGrandchild(index, parseNumber($event.target.value, 1900, thisYear, 1))"
+          />
+          <AppButton variant="secondary" size="sm" :aria-label="t('estatePage.family.removeGrandchild', { n: index + 1 })" @click="removeGrandchild(index)">{{ t('estatePage.family.remove') }}</AppButton>
+        </li>
+      </ul>
+      <AppButton class="mt-3" variant="secondary" size="sm" :disabled="grandchildren.length >= MAX_GRANDCHILDREN" @click="addGrandchild">{{ t('estatePage.family.addGrandchild') }}</AppButton>
+    </fieldset>
+
     <!-- Conjoint : donation au dernier vivant et option ; partenaire de PACS : testament -->
     <div v-if="status === 'married' && children.length" class="grid gap-x-6 gap-y-4 border-t border-line p-4 sm:grid-cols-2 sm:p-6">
       <label class="inline-flex cursor-pointer items-start gap-2 text-sm text-ink">
@@ -122,6 +148,7 @@ import AppButton from '../ui/AppButton.vue'
 import AppSelect from '../ui/AppSelect.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import { MAX_CHILDREN, STATUSES, spouseOptions } from '../../lib/estate.js'
+import { MAX_GRANDCHILDREN, removeBeneficiary } from '../../lib/estateGifts.js'
 import { estateError, estateSettings, updateEstate } from '../../lib/estateSettings.js'
 
 const { t } = useI18n()
@@ -162,5 +189,18 @@ function setChild(index, patch) {
   update({ children: next })
 }
 const addChild = () => update({ children: [...children.value, {}] })
-const removeChild = (index) => update({ children: children.value.filter((_, i) => i !== index) })
+// Retirer un enfant retire aussi ses donations, et renumérote celles des suivants
+const removeChild = (index) =>
+  update({ children: children.value.filter((_, i) => i !== index), gifts: nullIfEmpty(removeBeneficiary(settings.value.gifts, 'child', index)) })
+
+const grandchildren = computed(() => settings.value.grandchildren ?? [])
+const setGrandchild = (index, birthYear) =>
+  update({ grandchildren: grandchildren.value.map((grandchild, i) => (i === index ? (birthYear === null ? {} : { birthYear }) : grandchild)) })
+const addGrandchild = () => update({ grandchildren: [...grandchildren.value, {}] })
+const removeGrandchild = (index) =>
+  update({
+    grandchildren: nullIfEmpty(grandchildren.value.filter((_, i) => i !== index)),
+    gifts: nullIfEmpty(removeBeneficiary(settings.value.gifts, 'grandchild', index)),
+  })
+const nullIfEmpty = (list) => (list.length ? list : null)
 </script>
