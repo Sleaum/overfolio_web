@@ -5,7 +5,8 @@
   (lib/usageWealth.js : ta résidence et ta voiture ne te versent rien), en monnaie d'aujourd'hui.
   1. Tes hypothèses : dépenses annuelles (vide : celles de l'onglet budget), taux de retrait, épargne mensuelle,
      rendement, inflation, année de naissance, âge de la retraite, revenu d'un temps partiel.
-  2. Ton nombre FIRE : dépenses / taux de retrait, ta progression, les paliers Lean, FIRE et Fat avec leur date.
+  2. Ton nombre FIRE : dépenses / taux de retrait, ta progression, les paliers Lean, FIRE et Fat avec leur date ; puis
+     ce que tes revenus couvrent déjà (components/fire/FireIncome.vue, onglet income).
   3. Ta date d'indépendance : la phrase, deux leviers (épargner plus, dépenser moins), la trajectoire (lib/charts/fire.js),
      et, avec les revenus de l'onglet budget, les années selon ton taux d'épargne.
   4. Coast FIRE et Barista FIRE.
@@ -99,6 +100,9 @@
         </div>
       </section>
 
+      <!-- Ce que tes revenus couvrent déjà : onglet income, 12 derniers mois (components/fire/FireIncome.vue) -->
+      <FireIncome :expenses="expenses.value" :today="today" />
+
       <!-- 3. Ta date d'indépendance -->
       <section aria-labelledby="titre-date" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="fire-date">
         <div class="border-b border-line px-4 py-4 sm:px-6">
@@ -178,6 +182,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../components/charts/BaseChart.vue'
+import FireIncome from '../components/fire/FireIncome.vue'
 import { useTable } from '../composables/useTable.js'
 import { useTheme } from '../composables/useTheme.js'
 import { budgetSavings } from '../lib/budgetSavings.js'
