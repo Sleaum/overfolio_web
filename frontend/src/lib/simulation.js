@@ -114,7 +114,7 @@ function student(random) {
   return (normal(random) / Math.sqrt(chi2 / DF)) * STUDENT_SCALE
 }
 
-const TABLE_SIZE = 1 << 16
+export const TABLE_SIZE = 1 << 16
 const tables = new Map()
 
 /**
@@ -122,7 +122,7 @@ const tables = new Map()
  * case au hasard. C'est 10 fois plus rapide que de tirer chaque choc, et la table est assez grande pour que la
  * distribution soit respectée (moyenne 0 et variance 1 ajustées exactement).
  */
-function shockTable(fatTails) {
+export function shockTable(fatTails) {
   const key = fatTails ? 'student' : 'normal'
   if (tables.has(key)) return tables.get(key)
   const random = randomGenerator(fatTails ? 2024 : 1989)
@@ -136,7 +136,7 @@ function shockTable(fatTails) {
 }
 
 /** Centile p (0..1) d'un tableau trié. */
-function quantile(sorted, p) {
+export function quantile(sorted, p) {
   if (!sorted.length) return 0
   const index = (sorted.length - 1) * p
   const low = Math.floor(index)

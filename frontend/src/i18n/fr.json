@@ -1098,6 +1098,46 @@
       "nominal": "Compté en {currency} courants.",
       "goalFromProfile": "Ton objectif, gardé sur ton compte. {unit}",
       "contributionProfile": "Le versement de ton objectif, gardé sur ton compte."
+    },
+    "withdrawals": {
+      "title": "Après ton objectif : vivre de ton capital",
+      "lead": "À la date de ton objectif ({date}), tu arrêtes de verser et tu vis de tes placements (les types d’actifs où vont tes versements, pas ta résidence) pendant {years} ans. Montants en valeur d’aujourd’hui.",
+      "rate": "Taux de retrait la première année",
+      "rateHint": "Part de ton capital placé retirée la première année. 4 % : la règle des 4 %.",
+      "years": "Durée",
+      "yearsUnit": "ans",
+      "yearsHint": "Combien de temps ton capital doit tenir : 30 ans pour une retraite classique, 50 pour un FIRE jeune.",
+      "strategy": "Stratégie montrée",
+      "strategies": {
+        "fixed": {
+          "name": "Montant fixe",
+          "hint": "Le même retrait chaque année, relevé de l’inflation : un revenu stable, mais le capital peut s’épuiser."
+        },
+        "percent": {
+          "name": "Part du capital",
+          "hint": "Chaque année, le même pourcentage du capital : il ne s’épuise jamais, mais ton revenu suit les marchés."
+        },
+        "guardrails": {
+          "name": "Garde-fous",
+          "hint": "Un montant relevé de l’inflation, baissé de 10 % quand il pèse trop sur le capital, monté de 10 % quand il pèse peu."
+        }
+      },
+      "start": "Capital placé à la date de ton objectif ({date}) : {median} en médiane, {low} dans les 10 % de cas les moins bons. À {rate}, ton premier retrait médian est de {income} par an.",
+      "safe": "Avec tes hypothèses, un retrait fixe tient {years} ans dans 95 % des cas jusqu’à {rate} de ton capital la première année, soit {income} par an au capital médian.",
+      "safeNone": "Avec tes hypothèses, même un retrait fixe de 0,5 % ne tient pas {years} ans dans 95 % des cas.",
+      "sequence": "Le risque de séquence : quand tes {years} premières années de retraite sont parmi les 20 % pires, ton retrait fixe tient dans {worst} des cas, contre {rest} sinon. Une crise au début pèse bien plus qu’une crise dix ans plus tard.",
+      "tableCaption": "Les trois stratégies de retrait sur {years} ans, sur les mêmes trajectoires",
+      "cols": {
+        "strategy": "Stratégie",
+        "success": "Tient {years} ans",
+        "income": "Revenu moyen par an (médiane)",
+        "low": "Année la plus maigre (10 % pires cas)",
+        "final": "Capital final (médiane)"
+      },
+      "tableHelp": "Revenus et capital en {currency} d’aujourd’hui. « Tient » : le capital placé ne tombe jamais à zéro. La part du capital tient toujours : regarde plutôt son année la plus maigre.",
+      "fanTitle": "Ton capital placé pendant la retraite : {strategy}",
+      "chartName": "Capital pendant la retraite",
+      "summary": "{strategy} : ton capital tient {years} ans dans {success} des cas ; capital final médian {median}, en valeur d’aujourd’hui."
     }
   },
   "simulationLayout": {

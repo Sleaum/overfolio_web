@@ -80,7 +80,10 @@ export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((ch
 
 /** Graphiques des pages de Simulation, page par page (dans l'ordre du menu). Masqué : toute sa carte disparaît. */
 export const SIMULATION_CATALOG = [
-  { key: 'monteCarlo', charts: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle')] },
+  {
+    key: 'monteCarlo',
+    charts: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle'), own('simulation-monteCarlo-withdrawals', 'simulationPage.withdrawals.chartName')],
+  },
   { key: 'scenarios', charts: [own('simulation-scenarios-curves', 'scenariosPage.chart.title')] },
   { key: 'stress', charts: [own('simulation-stress-crises', 'stressPage.chart.title')] },
   { key: 'backtest', charts: [own('simulation-backtest-curves', 'chartVisibility.items.backtestCurves')] },

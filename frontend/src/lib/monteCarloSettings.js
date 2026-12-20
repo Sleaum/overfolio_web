@@ -11,6 +11,7 @@ import { convertLatest } from './displayCurrency.js'
 import { proposedGoal } from './goal.js'
 import { readPreference } from './preferences.js'
 import { assumptionFor, averageContribution, monthsBetween, readGoals } from './simulation.js'
+import { WITHDRAWAL_DEFAULTS } from './withdrawals.js'
 
 /** Nombre de trajectoires tirées (Simulation > Monte Carlo et Annual review). */
 export const RUNS = 5000
@@ -61,6 +62,10 @@ export function monteCarloDefaults(start, proposed, currency) {
     currency, // devise des montants ci-dessous
     goalAmount,
     goalDate,
+    // Après l'objectif (lib/withdrawals.js) : taux de retrait (%), durée (années), stratégie montrée
+    withdrawalRate: WITHDRAWAL_DEFAULTS.rate,
+    withdrawalYears: WITHDRAWAL_DEFAULTS.years,
+    withdrawalStrategy: WITHDRAWAL_DEFAULTS.strategy,
     assets: Object.fromEntries(
       start.assets.map((asset) => {
         const a = assumptionFor(asset.name)
