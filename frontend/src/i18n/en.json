@@ -2146,6 +2146,8 @@
     "compare": {
       "title": "Today and your target",
       "target": "Target {year}",
+      "financialToday": "Financial today",
+      "financialTarget": "Financial, {year} target",
       "noData": "The portfolio table isn't in the database yet: the comparison and the plan will appear after a sync.",
       "emptyTarget": "Set at least one share to see your target.",
       "tableCaption": "Gap between your allocation today and your target, by category",
@@ -2158,8 +2160,15 @@
         "todayAmount": "Amount today",
         "targetAmount": "Target amount {year}"
       },
-      "moveHint": "Target amount: your target share × the final sum of {year}, that is your wealth today plus your contributions until then ({monthly} a month, {added} in total) and the compound interest, minus your withdrawals. “To invest or sell”: target amount minus today's amount, + to invest, − to sell. The plan below spreads these moves year by year.",
-      "total": "Total"
+      "moveHint": "Target amount: your target share × the final sum of {year}, that is your financial wealth today plus your contributions until then ({monthly} a month, {added} in total) and the compound interest, minus your withdrawals. “To invest or sell”: target amount minus today's amount, + to invest, − to sell. The plan below spreads these moves year by year.",
+      "total": "Total",
+      "totalFinancial": "Financial total",
+      "sides": {
+        "label": "Financial wealth, personal-use assets and total: {when}",
+        "financialHint": "The ring: what your target allocates",
+        "usageToday": "Outside the target: you don’t rebalance your home",
+        "usageTarget": "Outside the target, kept at today’s value"
+      }
     },
     "plan": {
       "title": "Action plan until {year}",

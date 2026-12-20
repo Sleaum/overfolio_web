@@ -2146,6 +2146,8 @@
     "compare": {
       "title": "Aujourd'hui et ta cible",
       "target": "Cible {year}",
+      "financialToday": "Financier aujourd'hui",
+      "financialTarget": "Financier, cible {year}",
       "noData": "La table portfolio n'est pas encore dans la base : la comparaison et le plan apparaîtront après une synchronisation.",
       "emptyTarget": "Règle au moins une part pour voir ta cible.",
       "tableCaption": "Écart entre ta répartition d'aujourd'hui et ta cible, par catégorie",
@@ -2158,8 +2160,15 @@
         "todayAmount": "Montant aujourd'hui",
         "targetAmount": "Montant cible {year}"
       },
-      "moveHint": "Montant cible : ta part cible × la somme finale de {year}, c'est-à-dire ton patrimoine d'aujourd'hui plus tes versements jusque-là ({monthly} par mois, soit {added}) et les intérêts composés, moins tes retraits. « À investir ou vendre » : montant cible moins montant d'aujourd'hui, + à investir, − à vendre. Le plan ci-dessous répartit ces mouvements année par année.",
-      "total": "Total"
+      "moveHint": "Montant cible : ta part cible × la somme finale de {year}, c'est-à-dire ton patrimoine financier d'aujourd'hui plus tes versements jusque-là ({monthly} par mois, soit {added}) et les intérêts composés, moins tes retraits. « À investir ou vendre » : montant cible moins montant d'aujourd'hui, + à investir, − à vendre. Le plan ci-dessous répartit ces mouvements année par année.",
+      "total": "Total",
+      "totalFinancial": "Total financier",
+      "sides": {
+        "label": "Patrimoine financier, d'usage et total : {when}",
+        "financialHint": "L'anneau : ce que ta cible répartit",
+        "usageToday": "Hors cible : on ne rééquilibre pas sa résidence",
+        "usageTarget": "Hors cible, gardé à sa valeur d'aujourd'hui"
+      }
     },
     "plan": {
       "title": "Plan d'actions jusqu'en {year}",
