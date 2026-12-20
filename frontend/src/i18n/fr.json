@@ -2260,6 +2260,20 @@
       "withdrawals": "Retraits cumulés"
     }
   },
+  "fireIncome": {
+    "title": "Ce que tes revenus couvrent déjà",
+    "lead": "Les revenus de tes placements (onglet income : dividendes, loyers, intérêts…) rapportés à tes dépenses : la part de ta vie qu’ils paient déjà.",
+    "none": "Pas de revenus sur les 12 derniers mois : ajoute à ta feuille un onglet income (une ligne par revenu reçu : Date, Type, Amount) pour voir ce qu’ils couvrent.",
+    "barLabel": "Part de tes dépenses couverte par tes revenus",
+    "sentence": "Tes revenus de {from} à {to} ({total}) couvrent cette part de tes dépenses ({expenses} par an).",
+    "before": "Un an plus tôt : {share} ({total}).",
+    "chart": {
+      "title": "Tes revenus mois par mois",
+      "income": "Revenus",
+      "expenses": "Tes dépenses d’un mois",
+      "summary": "Revenus des 12 derniers mois, mois par mois, face à tes dépenses d’un mois : ils en couvrent {share}."
+    }
+  },
   "firePage": {
     "lead": "Le jour où tes placements paient tes dépenses : ton nombre FIRE, où tu en es, quand tu y arrives et ce qui t’en rapproche. Sur ton seul patrimoine financier : ta résidence et ta voiture ne te versent rien.",
     "disclaimer": "Des projections simples, pas un conseil en investissement : tes rendements, l’inflation et tes dépenses réels varieront.",
@@ -3284,7 +3298,8 @@
       "targetGrowth": "Patrimoine année par année",
       "classicPies": "Camemberts des portefeuilles",
       "firePath": "Trajectoire vers ton nombre FIRE",
-      "fireSavings": "Taux d’épargne et années jusqu’à l’indépendance"
+      "fireSavings": "Taux d’épargne et années jusqu’à l’indépendance",
+      "fireIncome": "Revenus face à tes dépenses (FIRE)"
     }
   },
   "budgetSavings": {

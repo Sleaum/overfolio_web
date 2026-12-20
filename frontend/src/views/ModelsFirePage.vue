@@ -1,5 +1,6 @@
 <!--
   Page « FIRE » de la rubrique Models (/models/fire, menu à gauche : ModelsLayout.vue) : ton indépendance financière.
+  Sous le nombre FIRE : ce que tes revenus couvrent déjà (components/fire/FireIncome.vue, onglet income).
   Calculs : lib/fire.js ; réglages gardés sur le profil (lib/fireSettings.js), rendement et épargne mensuelle partagés
   avec ton objectif (lib/goal.js : Target, Simulation). Toujours en net, sur le seul patrimoine financier
   (lib/usageWealth.js : ta résidence et ta voiture ne te versent rien), en monnaie d'aujourd'hui.
@@ -100,6 +101,9 @@
         </div>
       </section>
 
+      <!-- Ce que tes revenus couvrent déjà : onglet income, 12 derniers mois (components/fire/FireIncome.vue) -->
+      <FireIncome :expenses="expenses.value" :today="today" />
+
       <!-- 3. Ta date d'indépendance -->
       <section aria-labelledby="titre-date" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="fire-date">
         <div class="border-b border-line px-4 py-4 sm:px-6">
@@ -195,6 +199,7 @@ import BaseChart from '../components/charts/BaseChart.vue'
 import FireBridge from '../components/fire/FireBridge.vue'
 import { useTable } from '../composables/useTable.js'
 import { useTheme } from '../composables/useTheme.js'
+import FireIncome from '../components/fire/FireIncome.vue'
 import { budgetSavings } from '../lib/budgetSavings.js'
 import { firePathOption, savingsCurveOption } from '../lib/charts/fire.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
