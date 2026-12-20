@@ -93,7 +93,8 @@
     "ownerSimulation": "Graphiques de Simulation",
     "ownerModels": "Graphiques de Models",
     "ownerResources": "Rubriques de Resources",
-    "annualReview": "Bilan de l’année"
+    "annualReview": "Bilan de l’année",
+    "modelsEstate": "Transmission du patrimoine"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -195,7 +196,8 @@
     "invalid_usage_subtypes": "Sous-types de patrimoine d’usage non valables.",
     "invalid_goal": "Objectif non valable.",
     "invalid_annual_notes": "Notes non valables.",
-    "invalid_fire": "Réglages FIRE non valables."
+    "invalid_fire": "Réglages FIRE non valables.",
+    "invalid_estate": "Réglages de transmission non valables."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -2610,6 +2612,105 @@
     "empty": "Indique un montant pour voir ce qu’il coûte en temps.",
     "never": "Avec cette dépense, tu n’atteins plus ton nombre FIRE avant 100 ans."
   },
+  "estatePage": {
+    "lead": "Ce que recevraient tes proches si tu décédais aujourd’hui, combien de droits ils paieraient, et comment les réduire.",
+    "disclaimer": "Des chiffres d’après les règles françaises vérifiées le {date}, pas un conseil : un notaire reste celui qui valide ta situation.",
+    "saveError": "L’enregistrement a échoué : {message}",
+    "noData": "La table portfolio n’est pas encore dans la base : la page s’affichera après une synchronisation (page GoogleSheet).",
+    "noRate": "Pas de taux de change pour {currency} : les règles sont en euros, la page ne peut pas calculer. Choisis l’euro dans le menu du compte, ou réessaie plus tard.",
+    "status": {
+      "single": "Célibataire",
+      "married": "Mariage",
+      "pacs": "PACS"
+    },
+    "family": {
+      "title": "Ta famille",
+      "lead": "Gardée sur ton compte. C’est elle qui décide qui hérite, et de quoi.",
+      "status": "Ta situation",
+      "share": "Part du patrimoine qui t’appartient",
+      "shareHint": "Vide : 100 %. Mets 50 si tout ce que montre ta feuille est commun avec ton conjoint.",
+      "spouseBirthYear": {
+        "married": "Année de naissance de ton conjoint",
+        "pacs": "Année de naissance de ton partenaire"
+      },
+      "spouseBirthYearHint": "Pour évaluer un usufruit selon son âge.",
+      "children": "Tes enfants",
+      "noChildren": "Aucun enfant indiqué.",
+      "child": "Enfant {n}",
+      "birthYear": "Année",
+      "childBirthYear": "Année de naissance de l’enfant {n}",
+      "common": "Enfant du couple",
+      "disabled": "En situation de handicap",
+      "remove": "Retirer",
+      "removeChild": "Retirer l’enfant {n}",
+      "addChild": "Ajouter un enfant",
+      "lastSurvivor": "Donation au dernier vivant",
+      "lastSurvivorHint": "Un acte chez le notaire qui donne plus de choix à ton conjoint.",
+      "option": "Ce que choisit ton conjoint",
+      "optionHint": "Ton conjoint choisit au moment du décès : compare les options ici.",
+      "optionOnlyQuarter": "Un de tes enfants n’est pas du couple : sans donation au dernier vivant, ton conjoint reçoit 1/4 en pleine propriété.",
+      "will": "Testament en faveur de ton partenaire",
+      "willHint": "Sans testament, ton partenaire de PACS n’hérite de rien. Avec, il peut recevoir la part que la loi laisse libre, sans droits."
+    },
+    "options": {
+      "quarter": "1/4 en pleine propriété",
+      "usufruct": "Tout en usufruit",
+      "available": "La quotité disponible en pleine propriété",
+      "mixed": "1/4 en pleine propriété et 3/4 en usufruit"
+    },
+    "succession": {
+      "title": "Ta succession aujourd’hui",
+      "lead": "Sur ton patrimoine net d’aujourd’hui, {wealth}, actifs moins dettes.",
+      "leadShare": "Sur ta part, {share} % de ton patrimoine net de {wealth}, soit {estate}.",
+      "estate": "Transmis",
+      "tax": "Droits de succession",
+      "rate": "Soit {rate} de ce qui est transmis",
+      "net": "Reste à tes héritiers",
+      "caption": "Ce que reçoit chaque héritier et les droits qu’il paie",
+      "heir": "Héritier",
+      "what": "Reçoit",
+      "received": "Valeur",
+      "allowance": "Abattement",
+      "heirTax": "Droits",
+      "heirRate": "Taux réel",
+      "heirNet": "Net",
+      "exempt": "Exonéré"
+    },
+    "heirs": {
+      "spouse": "Ton conjoint",
+      "partner": "Ton partenaire"
+    },
+    "what": {
+      "full": "Pleine propriété",
+      "bare": "Nue-propriété",
+      "usufruct": "Usufruit de tout",
+      "mixed": "1/4 en pleine propriété, 3/4 en usufruit",
+      "share": "{share} en pleine propriété"
+    },
+    "reasons": {
+      "noEstate": "Ton patrimoine net est nul ou négatif : il n’y a rien à transmettre.",
+      "outOfScope": "Sans conjoint, partenaire avec testament ni enfant, ce sont tes parents, frères, sœurs ou neveux qui héritent, avec d’autres règles que la page ne calcule pas. Indique ta famille ci-dessus.",
+      "spouseAge": "Ton conjoint reçoit de l’usufruit : indique son année de naissance pour l’évaluer."
+    },
+    "notes": {
+      "residence": "Ta résidence principale ({residence}) compte {rate} de moins, soit {cut} : on suppose qu’elle est occupée par ton conjoint, ton partenaire ou un enfant mineur ou handicapé.",
+      "noResidenceCut": "Ta résidence principale compte pour sa pleine valeur : d’après tes réglages, personne de ta famille ne l’occupe avec toi.",
+      "usufruct": "L’usufruit de ton conjoint vaut {share} de la pleine propriété à {age} ans (article 669 du CGI). À son décès, il s’éteint sans droits : tes enfants deviennent pleins propriétaires.",
+      "noParents": "Sans enfant, on suppose que tes parents ne sont plus là : s’ils le sont, chacun reçoit 1/4 et ton conjoint le reste.",
+      "noWill": "Sans testament, ton partenaire de PACS ne reçoit rien : tes enfants héritent de tout.",
+      "disabled": "Un enfant en situation de handicap a {amount} d’abattement en plus.",
+      "declared": "Valeurs du jour, sans frais de notaire ni donations passées ; ton assurance vie est comptée comme le reste de ton patrimoine."
+    },
+    "children": {
+      "title": "Droits selon le nombre d’enfants",
+      "lead": "La même succession avec 1 à 5 enfants : chacun a son abattement, donc la part taxée de chacun baisse. Ton nombre d’enfants est en plus foncé.",
+      "tax": "Droits",
+      "rate": "Taux réel",
+      "count": "{count} enfant | {count} enfants",
+      "perChild": "Net par enfant",
+      "summary": "Droits de {one} avec un enfant, de {five} avec cinq."
+    }
+  },
   "annualReview": {
     "lead": "Ton année en un coup d’œil : ton patrimoine d’une fin d’année à l’autre, d’où vient la variation, et ce que tes placements ont rapporté face à un ETF. En net, comme Performance.",
     "loading": "Chargement de ton bilan…",
@@ -3400,7 +3501,8 @@
       "firePath": "Trajectoire vers ton nombre FIRE",
       "fireSavings": "Taux d’épargne et années jusqu’à l’indépendance",
       "fireIncome": "Revenus face à tes dépenses (FIRE)",
-      "firePensions": "Retraite selon l’âge de départ (FIRE)"
+      "firePensions": "Retraite selon l’âge de départ (FIRE)",
+      "estateChildren": "Droits selon le nombre d’enfants (Estate)"
     }
   },
   "budgetSavings": {

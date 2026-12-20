@@ -146,13 +146,14 @@ const routes: RouteRecordRaw[] = [
   {
     // Rubrique Models : menu à gauche (ModelsLayout.vue), Classic (/models, les portefeuilles modèles) et
     // Target (/models/target, ta répartition cible et le plan pour l'atteindre), FIRE (/models/fire, ton indépendance
-    // financière)
+    // financière), Estate (/models/estate, la transmission de ton patrimoine)
     path: '/models',
     component: () => import('../views/ModelsLayout.vue'),
     children: [
       { path: '', name: 'Models', component: () => import('../views/ModelsClassicPage.vue'), meta: { titleKey: 'pages.models' } },
       { path: 'target', name: 'ModelsTarget', component: () => import('../views/ModelsTargetPage.vue'), meta: { titleKey: 'pages.modelsTarget' } },
       { path: 'fire', name: 'ModelsFire', component: () => import('../views/ModelsFirePage.vue'), meta: { titleKey: 'pages.modelsFire' } },
+      { path: 'estate', name: 'ModelsEstate', component: () => import('../views/ModelsEstatePage.vue'), meta: { titleKey: 'pages.modelsEstate' } },
     ],
   },
   // Anciennes adresses : la même page à sa nouvelle adresse, avec sa requête et son ancre

@@ -2,7 +2,7 @@
   Bouton Brut / Net (lib/amounts.js), en haut du menu des rubriques Charts et Models : montants bruts (tes actifs)
   ou nets (actifs moins dettes), avec une phrase qui dit ce que le choix change. Choix gardé par le navigateur.
   `page` : clé de la page ouverte (menu de Charts ou de Models). Sur une page que le bouton ne change pas
-  (FIXED_AMOUNT_PAGES : Performance, Strategy, Volatility, Budget, FIRE), le bouton laisse la place à une phrase qui
+  (FIXED_AMOUNT_PAGES : Performance, Strategy, Volatility, Budget, FIRE, Estate), le bouton laisse la place à une phrase qui
   dit pourquoi.
 -->
 <template>

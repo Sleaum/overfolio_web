@@ -374,3 +374,48 @@ class FireTests(SignedInTestCase):
         ):
             response = self.put({"fire": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_fire"), bad)
+
+
+class EstateTests(SignedInTestCase):
+    """Réglages de Models > Estate : PUT /api/profile/ {"estate": {...}} (schéma : estate.py)."""
+
+    url = "/api/profile/"
+
+    def put(self, body):
+        return self.client.put(self.url, json.dumps(body), content_type="application/json")
+
+    def test_estate_is_saved_and_cleared(self):
+        self.assertEqual(self.client.get(self.url).json()["estate"], {})
+        # Famille fictive
+        estate = {
+            "status": "married",
+            "share": 50,
+            "spouseBirthYear": 1980,
+            "spouseOption": "usufruct",
+            "lastSurvivor": False,
+            "children": [{"birthYear": 2010, "common": True}, {"birthYear": 2014, "common": False, "disabled": True}],
+        }
+        self.assertEqual(self.put({"estate": estate}).json()["estate"], estate)
+        # Une valeur null est retirée ; {} efface tout
+        self.assertEqual(self.put({"estate": {"status": "single", "share": None}}).json()["estate"], {"status": "single"})
+        self.assertEqual(self.put({"estate": {}}).json()["estate"], {})
+
+    def test_invalid_estate(self):
+        for bad in (
+            [],
+            {"other": 1},
+            {"status": "divorced"},
+            {"status": 1},
+            {"share": 120},
+            {"share": True},
+            {"spouseBirthYear": 1980.5},
+            {"spouseOption": "all"},
+            {"lastSurvivor": "yes"},
+            {"children": {}},
+            {"children": [{"birthYear": 1800}]},
+            {"children": [{"name": "A"}]},
+            {"children": [{"common": 1}]},
+            {"children": [{} for _ in range(11)]},
+        ):
+            response = self.put({"estate": bad})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_estate"), bad)

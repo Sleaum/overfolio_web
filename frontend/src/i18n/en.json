@@ -93,7 +93,8 @@
     "ownerSimulation": "Simulation charts",
     "ownerModels": "Models charts",
     "ownerResources": "Resources sections",
-    "annualReview": "Annual review"
+    "annualReview": "Annual review",
+    "modelsEstate": "Passing on your wealth"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -195,7 +196,8 @@
     "invalid_usage_subtypes": "Invalid personal-use sub-types.",
     "invalid_goal": "Invalid goal.",
     "invalid_annual_notes": "Invalid notes.",
-    "invalid_fire": "Invalid FIRE settings."
+    "invalid_fire": "Invalid FIRE settings.",
+    "invalid_estate": "Invalid estate settings."
   },
   "data": {
     "unknown": "Not specified",
@@ -2610,6 +2612,105 @@
     "empty": "Enter an amount to see what it costs in time.",
     "never": "With this spending, you no longer reach your FIRE number within 100 years."
   },
+  "estatePage": {
+    "lead": "What your family would receive if you died today, how much inheritance tax they would pay, and how to reduce it.",
+    "disclaimer": "Figures based on French rules checked on {date}, not advice: a notary is the one to confirm your situation.",
+    "saveError": "Saving failed: {message}",
+    "noData": "The portfolio table isn't in the database yet: the page will appear after a sync (GoogleSheet page).",
+    "noRate": "No exchange rate for {currency}: the rules are in euros, so the page can't calculate. Choose the euro in the account menu, or try again later.",
+    "status": {
+      "single": "Single",
+      "married": "Married",
+      "pacs": "PACS"
+    },
+    "family": {
+      "title": "Your family",
+      "lead": "Kept on your account. It decides who inherits, and what.",
+      "status": "Your situation",
+      "share": "Share of the wealth that is yours",
+      "shareHint": "Empty: 100%. Enter 50 if everything in your sheet is shared with your spouse.",
+      "spouseBirthYear": {
+        "married": "Your spouse's year of birth",
+        "pacs": "Your partner's year of birth"
+      },
+      "spouseBirthYearHint": "To value a usufruct by age.",
+      "children": "Your children",
+      "noChildren": "No children entered.",
+      "child": "Child {n}",
+      "birthYear": "Year",
+      "childBirthYear": "Year of birth of child {n}",
+      "common": "Child of the couple",
+      "disabled": "Has a disability",
+      "remove": "Remove",
+      "removeChild": "Remove child {n}",
+      "addChild": "Add a child",
+      "lastSurvivor": "Gift to the surviving spouse",
+      "lastSurvivorHint": "A deed signed at a notary's that gives your spouse more choices.",
+      "option": "What your spouse chooses",
+      "optionHint": "Your spouse chooses at the time of death: compare the options here.",
+      "optionOnlyQuarter": "One of your children is not from the couple: without a gift to the surviving spouse, your spouse receives 1/4 in full ownership.",
+      "will": "Will in favour of your partner",
+      "willHint": "Without a will, your PACS partner inherits nothing. With one, they can receive the share the law leaves free, tax-free."
+    },
+    "options": {
+      "quarter": "1/4 in full ownership",
+      "usufruct": "Usufruct of everything",
+      "available": "The disposable portion in full ownership",
+      "mixed": "1/4 in full ownership and 3/4 in usufruct"
+    },
+    "succession": {
+      "title": "Your estate today",
+      "lead": "On your net worth today, {wealth}, assets minus debts.",
+      "leadShare": "On your share, {share}% of your net worth of {wealth}, that is {estate}.",
+      "estate": "Passed on",
+      "tax": "Inheritance tax",
+      "rate": "That is {rate} of what is passed on",
+      "net": "Left to your heirs",
+      "caption": "What each heir receives and the tax they pay",
+      "heir": "Heir",
+      "what": "Receives",
+      "received": "Value",
+      "allowance": "Allowance",
+      "heirTax": "Tax",
+      "heirRate": "Effective rate",
+      "heirNet": "Net",
+      "exempt": "Exempt"
+    },
+    "heirs": {
+      "spouse": "Your spouse",
+      "partner": "Your partner"
+    },
+    "what": {
+      "full": "Full ownership",
+      "bare": "Bare ownership",
+      "usufruct": "Usufruct of everything",
+      "mixed": "1/4 in full ownership, 3/4 in usufruct",
+      "share": "{share} in full ownership"
+    },
+    "reasons": {
+      "noEstate": "Your net worth is zero or negative: there is nothing to pass on.",
+      "outOfScope": "Without a spouse, a partner with a will or children, your parents, brothers, sisters or nephews inherit, under other rules the page doesn't calculate. Enter your family above.",
+      "spouseAge": "Your spouse receives a usufruct: enter their year of birth to value it."
+    },
+    "notes": {
+      "residence": "Your main home ({residence}) counts for {rate} less, that is {cut}: it is assumed to be lived in by your spouse, your partner or a minor child or a child with a disability.",
+      "noResidenceCut": "Your main home counts at full value: according to your settings, no family member lives there with you.",
+      "usufruct": "Your spouse's usufruct is worth {share} of full ownership at age {age} (article 669 of the French tax code). When your spouse dies, it ends tax-free: your children become full owners.",
+      "noParents": "Without children, your parents are assumed to have died: if they are alive, each receives 1/4 and your spouse the rest.",
+      "noWill": "Without a will, your PACS partner receives nothing: your children inherit everything.",
+      "disabled": "A child with a disability has an extra allowance of {amount}.",
+      "declared": "Today's values, before notary fees and without past gifts; your life insurance is counted like the rest of your wealth."
+    },
+    "children": {
+      "title": "Inheritance tax by number of children",
+      "lead": "The same estate with 1 to 5 children: each child has their own allowance, so each one's taxed share goes down. Your number of children is darker.",
+      "tax": "Tax",
+      "rate": "Effective rate",
+      "count": "{count} child | {count} children",
+      "perChild": "Net per child",
+      "summary": "Tax of {one} with one child, {five} with five."
+    }
+  },
   "annualReview": {
     "lead": "Your year at a glance: your wealth from one year end to the next, where the change came from, and what your investments returned against an ETF. Net, like Performance.",
     "loading": "Loading your review…",
@@ -3400,7 +3501,8 @@
       "firePath": "Path to your FIRE number",
       "fireSavings": "Savings rate and years to independence",
       "fireIncome": "Income against your expenses (FIRE)",
-      "firePensions": "Pension by retirement age (FIRE)"
+      "firePensions": "Pension by retirement age (FIRE)",
+      "estateChildren": "Inheritance tax by number of children (Estate)"
     }
   },
   "budgetSavings": {
