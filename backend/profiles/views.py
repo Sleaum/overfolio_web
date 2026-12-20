@@ -168,25 +168,31 @@ def _number(value, low, high):
     return not isinstance(value, bool) and isinstance(value, (int, float)) and low <= value <= high
 
 
-def _clean_shares(value):
-    """{nom: pourcentage de 0 à 100} -> même chose, nom nettoyé ; None si non valable."""
+def _clean_shares(value, high=100):
+    """{nom: pourcentage de 0 à 100 (ou montant de 0 à `high`)} -> même chose, nom nettoyé ; None si non valable."""
     if not isinstance(value, dict) or len(value) > MAX_TARGET_ITEMS:
         return None
     cleaned = {}
     for name, share in value.items():
         key = str(name).strip()
-        if not key or len(key) > MAX_NAME_LENGTH or not _number(share, 0, 100):
+        if not key or len(key) > MAX_NAME_LENGTH or not _number(share, 0, high):
             return None
         cleaned[key] = round(float(share), 2)
     return cleaned
 
 
+# Patrimoine d'usage visé : montant par type d'actif au plus, inflation en % par an
+MAX_USAGE_AMOUNT = 1e11
+USAGE_INFLATION = (-5, 20)
+
+
 def _clean_target(value):
     """
     Cible reçue -> {year, basis, types, classes, monthly, rate, monthlyEnd, withdrawal, withdrawalStart,
-    withdrawalGrowth, usage, usageAmount} ; {} pour l'effacer ; None si non valable. `usage` : répartition visée du
-    patrimoine d'usage, par type d'actif (mêmes règles que `types`) ; `usageAmount` : patrimoine d'usage visé (0 à 1e11 ;
-    None = sa valeur d'aujourd'hui). `rate` : rendement annuel moyen en % (intérêts composés
+    withdrawalGrowth, usageTargets, usageInflation, usageYear} ; {} pour l'effacer ; None si non valable.
+    `usageTargets` : patrimoine d'usage visé, un montant en monnaie d'aujourd'hui par type d'actif (0 à 1e11 ; absent =
+    son montant d'aujourd'hui) ; `usageInflation` : inflation en % par an pour l'ajuster (-5 à 20, None = aucune) ;
+    `usageYear` : son année cible (None = celle de la cible). `rate` : rendement annuel moyen en % (intérêts composés
     de Models > Target), de -20 à 50 ; `monthlyEnd` : dernière année de versements ; `withdrawal` : retrait par an (0 à
     1e9) ; `withdrawalStart` : première année de retrait ; `withdrawalGrowth` : hausse annuelle du retrait en %, de -10
     à 20. Chacun peut être None.
@@ -197,7 +203,8 @@ def _clean_target(value):
         return {}
     year, basis, monthly = value.get("year"), value.get("basis"), value.get("monthly")
     types, classes = _clean_shares(value.get("types", {})), _clean_shares(value.get("classes", {}))
-    usage, usage_amount = _clean_shares(value.get("usage", {})), value.get("usageAmount")
+    usage_targets = _clean_shares(value.get("usageTargets", {}), MAX_USAGE_AMOUNT)
+    usage_inflation, usage_year = value.get("usageInflation"), value.get("usageYear")
     if not (isinstance(year, int) and _number(year, *TARGET_YEARS)) or basis not in TARGET_BASES:
         return None
     rate = value.get("rate")
@@ -205,7 +212,9 @@ def _clean_target(value):
         return None
     if not (rate is None or _number(rate, -20, 50)):
         return None
-    if usage is None or not (usage_amount is None or _number(usage_amount, 0, 1e11)):
+    if usage_targets is None or not (usage_inflation is None or _number(usage_inflation, *USAGE_INFLATION)):
+        return None
+    if not (usage_year is None or (isinstance(usage_year, int) and _number(usage_year, *TARGET_YEARS))):
         return None
     # Fin des versements, retrait annuel, première année de retrait, hausse annuelle du retrait
     flows = {
@@ -217,7 +226,8 @@ def _clean_target(value):
     if any(v is not None and not ok(v) for v, ok in flows.values()):
         return None
     cleaned = {"year": year, "basis": basis, "types": types, "classes": classes, "monthly": monthly, "rate": rate}
-    return {**cleaned, **{key: v for key, (v, _) in flows.items()}, "usage": usage, "usageAmount": usage_amount}
+    usage = {"usageTargets": usage_targets, "usageInflation": usage_inflation, "usageYear": usage_year}
+    return {**cleaned, **{key: v for key, (v, _) in flows.items()}, **usage}
 
 
 CURRENCY_CODE = re.compile(r"^[A-Z]{3}$")

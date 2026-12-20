@@ -2145,12 +2145,16 @@
       "financialPart": "{name} · financial",
       "usagePart": "{name} · personal use",
       "financialLead": "What your target allocates, to 100%: your investments and cash.",
-      "usageLead": "Set like the financial part: a target amount and its split. Not in the action plan: your contributions only go to the financial part. The list follows your choice of what counts as personal use.",
-      "usageAmount": "Personal-use assets targeted in {year} ({currency})",
-      "usageAmountHint": "Empty: today’s value, {amount}.",
-      "usageFromCurrent": "Start from my current personal use",
-      "usageTitle": "Target split of personal-use assets",
-      "usageEmpty": "Set at least one share to see the gap in your personal-use assets."
+      "usageLead": "For each personal-use asset type, the amount you aim for, in today’s {currency} (empty: today’s amount). The site adjusts it for inflation up to the target year. Not in the action plan: your contributions only go to the financial part. The list follows your choice of what counts as personal use.",
+      "usageTitle": "Targeted personal-use assets, by asset type",
+      "usageInflation": "Inflation",
+      "usageInflationHint": "Empty: none. The ECB aims for 2% a year.",
+      "usageYear": "Target year",
+      "usageYearHint": "Empty: {year}, your target’s year.",
+      "usageReset": "Back to today’s amounts",
+      "usageInputA11y": "{name}: target amount in today’s {currency}",
+      "usageInflatedRow": "{amount} in {year}",
+      "usageTotal": "Total: {today} today · {wanted} targeted in today’s value · {inflated} in {year}"
     },
     "compare": {
       "title": "Today and your target",
@@ -2168,7 +2172,9 @@
         "move": "To invest or sell by {year}",
         "todayAmount": "Amount today",
         "targetAmount": "Target amount {year}",
-        "usageMove": "To add or remove by {year}"
+        "usageWanted": "Target (today’s {currency})",
+        "usageGap": "Gap",
+        "usageInflated": "Target in {year}, with inflation"
       },
       "moveHint": "Target amount: your target share × the final sum of {year}, that is your financial wealth today plus your contributions until then ({monthly} a month, {added} in total) and the compound interest, minus your withdrawals. “To invest or sell”: target amount minus today's amount, + to invest, − to sell. The plan below spreads these moves year by year.",
       "total": "Total",
@@ -2178,11 +2184,11 @@
         "financialHint": "The ring: what your target allocates",
         "usageToday": "Outside the target: you don’t rebalance your home",
         "usageTarget": "Outside the target, kept at today’s value",
-        "usageTargetSet": "Your target amount, outside the financial target"
+        "usageTargetSet": "Your target, adjusted for inflation until {year}"
       },
-      "usageTableCaption": "Gap between your personal-use assets today and their target, by asset type",
+      "usageTableCaption": "Personal-use assets: today, target in today’s value, gap, and target adjusted for inflation to the target year, by asset type",
       "totalUsage": "Personal-use total",
-      "usageHint": "Target amount: your share × your targeted personal-use assets ({amount}). The action plan only covers the financial part."
+      "usageHint": "Target amounts in today’s {currency}; the last column adjusts them for inflation ({rate}% a year until {year}, i.e. × {factor}). The action plan only covers the financial part."
     },
     "plan": {
       "title": "Action plan until {year}",

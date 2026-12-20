@@ -6,8 +6,9 @@
 // Forme : { year, basis: 'types' | 'classes', types: { type: % }, classes: { classe: % }, monthly: nombre | null,
 //          rate: rendement annuel moyen en % (intérêts composés) | null, monthlyEnd: dernière année de versements | null,
 //          withdrawal: retrait par an | null, withdrawalStart: première année de retrait | null,
-//          withdrawalGrowth: hausse annuelle du retrait en % | null (3 %), usage: { type: % } (répartition visée du
-//          patrimoine d'usage), usageAmount: patrimoine d'usage visé | null (sa valeur d'aujourd'hui) }.
+//          withdrawalGrowth: hausse annuelle du retrait en % | null (3 %), usageTargets: { type: montant } (patrimoine
+//          d'usage visé, en monnaie d'aujourd'hui ; absent : celui d'aujourd'hui), usageInflation: % par an | null
+//          (aucune), usageYear: année cible de l'usage | null (celle de la cible) }.
 
 import { computed } from 'vue'
 import { displayCurrency } from './displayCurrency.js'
@@ -26,8 +27,9 @@ const EMPTY = () => ({
   withdrawal: null,
   withdrawalStart: null,
   withdrawalGrowth: null,
-  usage: {},
-  usageAmount: null,
+  usageTargets: {},
+  usageInflation: null,
+  usageYear: null,
 })
 
 function normalize(value) {
@@ -44,8 +46,9 @@ function normalize(value) {
     withdrawal: typeof value.withdrawal === 'number' ? value.withdrawal : null,
     withdrawalStart: Number.isInteger(value.withdrawalStart) ? value.withdrawalStart : null,
     withdrawalGrowth: typeof value.withdrawalGrowth === 'number' ? value.withdrawalGrowth : null,
-    usage: { ...(value.usage ?? {}) },
-    usageAmount: typeof value.usageAmount === 'number' ? value.usageAmount : null,
+    usageTargets: { ...(value.usageTargets ?? {}) },
+    usageInflation: typeof value.usageInflation === 'number' ? value.usageInflation : null,
+    usageYear: Number.isInteger(value.usageYear) ? value.usageYear : null,
   }
 }
 

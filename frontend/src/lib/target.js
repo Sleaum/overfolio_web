@@ -214,7 +214,8 @@ export function targetAmounts({ amounts, target, fromYear, toYear, ...flows }) {
 
 /**
  * Aujourd'hui et à l'année visée : patrimoine financier (les anneaux, ce que la cible répartit), patrimoine d'usage
- * (résidence, voiture… : `usageTarget`, le montant d'usage visé, sinon sa valeur d'aujourd'hui) et total.
+ * (résidence, voiture… : `usageTarget`, le montant d'usage visé ajusté de l'inflation, sinon sa valeur d'aujourd'hui)
+ * et total.
  * Renvoie { today: { financial, usage, total }, target } ; `target` est null sans somme finale (`financialTarget`).
  */
 export function wealthSides({ financialToday, financialTarget = null, usage = 0, usageTarget = null }) {
@@ -226,21 +227,25 @@ export function wealthSides({ financialToday, financialTarget = null, usage = 0,
 }
 
 /**
- * Patrimoine d'usage visé : sa répartition (`target`, % par type d'actif) appliquée au montant visé (`amount`, sinon
- * le total d'aujourd'hui). Pas de versements ni de rendement : le plan d'actions ne compte que le financier.
- * Renvoie { total, rows: { type: { today, wanted, diff } } } (diff = visé − aujourd'hui, + à ajouter, − à retirer).
+ * Patrimoine d'usage visé : pour chaque type d'actif, le montant visé en monnaie d'aujourd'hui (`targets` ; absent :
+ * celui d'aujourd'hui), puis ce montant ajusté de l'inflation (`inflation`, % par an ; vide : aucune) de `fromYear` à
+ * `toYear`. Pas de versements : le plan d'actions ne compte que le financier.
+ * Renvoie { year, factor, today, wanted, inflated, rows: { type: { today, wanted, set, diff, inflated } } } (diff =
+ * visé − aujourd'hui, en monnaie d'aujourd'hui ; set : montant saisi).
  */
-export function usageTargetAmounts({ amounts, target, amount = null }) {
-  const keys = [...new Set([...Object.keys(amounts), ...Object.keys(target)])]
-  const today = keys.reduce((sum, key) => sum + (amounts[key] ?? 0), 0)
-  const total = amount ?? today
+export function usageGoal({ amounts, targets = {}, inflation = null, fromYear, toYear }) {
+  const keys = [...new Set([...Object.keys(amounts), ...Object.keys(targets)])]
+  const factor = (1 + (Number(inflation) || 0) / 100) ** Math.max(0, toYear - fromYear)
   const rows = Object.fromEntries(
     keys.map((key) => {
-      const wanted = ((Number(target[key]) || 0) / 100) * total
-      return [key, { today: amounts[key] ?? 0, wanted, diff: wanted - (amounts[key] ?? 0) }]
+      const today = amounts[key] ?? 0
+      const set = typeof targets[key] === 'number'
+      const wanted = set ? targets[key] : today
+      return [key, { today, wanted, set, diff: wanted - today, inflated: wanted * factor }]
     }),
   )
-  return { total, rows }
+  const sum = (field) => keys.reduce((total, key) => total + rows[key][field], 0)
+  return { year: toYear, factor, today: sum('today'), wanted: sum('wanted'), inflated: sum('inflated'), rows }
 }
 
 /**
