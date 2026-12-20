@@ -2362,7 +2362,7 @@
       },
       "pension": {
         "label": "Estimated pension ({currency}/month)",
-        "hint": "Your pension at the age entered, in today’s value: for the bridge to retirement."
+        "hint": "Your pension at the age entered, in today’s value: for the bridge to retirement. Empty: the one in your retirement-age table below, at that age."
       }
     },
     "number": {
@@ -2471,6 +2471,44 @@
       "title": "If you had to stop today",
       "text": "You would need {need}, versus {number} for your FIRE number without a pension.",
       "already": "From today"
+    }
+  },
+  "firePensions": {
+    "title": "Your pension by retirement age",
+    "lead": "Copy your estimates: a net amount per month for each retirement age, as given by",
+    "amounts": "Net amount per month ({currency})",
+    "addAge": "Add an age",
+    "clear": "Clear all",
+    "start": "Earliest retirement date",
+    "startHint": "The month you can retire at {age}. Empty: January of that year.",
+    "yield": "Return on the amounts invested (% a year)",
+    "yieldHint": "Empty: {rate}%. Above inflation: amounts are in today’s value.",
+    "horizon": "Up to what age",
+    "horizonHint": "Empty: {age}.",
+    "needStart": "Enter your earliest retirement date, or your year of birth in Your assumptions.",
+    "needAmounts": "Enter at least one amount to see the curves.",
+    "chart": {
+      "title": "What you would receive in total, month after month",
+      "lead": "Solid line: the total received from each retirement age. Dashed: those amounts invested as they come, at {rate}% a year.",
+      "age": "{age}",
+      "row": "{total} · invested {invested}",
+      "tooltipTitle": "{date} · age {age}",
+      "legendNote": "Solid: received · dashed: invested at {rate}%",
+      "summary": "Total received month after month for {count} retirement ages, up to age {age}, and those amounts invested at {rate}% a year."
+    },
+    "table": {
+      "caption": "For each retirement age: amount per month, start, total received, total invested and the age it catches up with the earliest retirement",
+      "age": "Retirement at",
+      "monthly": "Per month",
+      "start": "From",
+      "total": "Received by {age}",
+      "invested": "Invested at {rate}%",
+      "catchUp": "Catches up with retiring at {age}",
+      "catchUpRow": "{total} · invested: {invested}",
+      "atAge": "at {age}",
+      "atAgeMonths": "at {age} and {months} months",
+      "never": "not before {age}",
+      "note": "Retiring later pays more each month but starts later: the catch-up age says from when the later retirement has received more. Invested, the first pensions of an earlier retirement have more time to grow: catching up comes later. Estimates in today’s value, without tax or indexation."
     }
   },
   "performancePage": {
@@ -3359,7 +3397,8 @@
       "classicPies": "Portfolio pie charts",
       "firePath": "Path to your FIRE number",
       "fireSavings": "Savings rate and years to independence",
-      "fireIncome": "Income against your expenses (FIRE)"
+      "fireIncome": "Income against your expenses (FIRE)",
+      "firePensions": "Pension by retirement age (FIRE)"
     }
   },
   "budgetSavings": {

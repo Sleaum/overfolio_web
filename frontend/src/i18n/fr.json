@@ -2362,7 +2362,7 @@
       },
       "pension": {
         "label": "Pension estimée ({currency}/mois)",
-        "hint": "Ta retraite à l’âge indiqué, en valeur d’aujourd’hui : pour le pont jusqu’à la retraite."
+        "hint": "Ta retraite à l’âge indiqué, en valeur d’aujourd’hui : pour le pont jusqu’à la retraite. Vide : celle de ta table des âges de départ, plus bas, à cet âge."
       }
     },
     "number": {
@@ -2471,6 +2471,44 @@
       "title": "S’il fallait arrêter aujourd’hui",
       "text": "Il te faudrait {need}, contre {number} pour ton nombre FIRE sans pension.",
       "already": "Dès aujourd’hui"
+    }
+  },
+  "firePensions": {
+    "title": "Ta retraite selon l’âge de départ",
+    "lead": "Recopie tes estimations : un montant net par mois pour chaque âge de départ, comme les donne",
+    "amounts": "Montant net par mois ({currency})",
+    "addAge": "Ajouter un âge",
+    "clear": "Tout effacer",
+    "start": "Premier départ possible",
+    "startHint": "Le mois de ton départ à {age} ans (« Votre 1er âge de départ est… »). Vide : janvier de cette année-là.",
+    "yield": "Rendement des sommes placées (% par an)",
+    "yieldHint": "Vide : {rate} %. Au-delà de l’inflation : les montants sont en valeur d’aujourd’hui.",
+    "horizon": "Jusqu’à quel âge",
+    "horizonHint": "Vide : {age} ans.",
+    "needStart": "Indique ton premier départ possible, ou ton année de naissance dans Tes hypothèses.",
+    "needAmounts": "Indique au moins un montant pour voir les courbes.",
+    "chart": {
+      "title": "Ce que tu toucherais au total, mois après mois",
+      "lead": "Trait plein : le total touché depuis chaque âge de départ. Pointillés : ces sommes placées au fur et à mesure, à {rate} % par an.",
+      "age": "{age} ans",
+      "row": "{total} · placé {invested}",
+      "tooltipTitle": "{date} · {age} ans",
+      "legendNote": "Trait plein : touché · pointillés : placé à {rate} %",
+      "summary": "Total touché mois après mois pour {count} âges de départ, jusqu’à {age} ans, et ces sommes placées à {rate} % par an."
+    },
+    "table": {
+      "caption": "Pour chaque âge de départ : montant par mois, départ, total touché, total placé et âge où il rattrape le plus jeune départ",
+      "age": "Départ",
+      "monthly": "Par mois",
+      "start": "À partir de",
+      "total": "Touché à {age} ans",
+      "invested": "Placé à {rate} %",
+      "catchUp": "Rattrape le départ à {age} ans",
+      "catchUpRow": "{total} · placé : {invested}",
+      "atAge": "à {age} ans",
+      "atAgeMonths": "à {age} ans et {months} mois",
+      "never": "pas avant {age} ans",
+      "note": "Partir plus tard paie plus chaque mois, mais commence plus tard : l’âge de rattrapage dit à partir de quand le départ tardif a touché davantage. Placées, les premières pensions d’un départ plus jeune ont plus de temps pour fructifier : le rattrapage arrive plus tard. Estimations en valeur d’aujourd’hui, sans impôt ni revalorisation."
     }
   },
   "performancePage": {
@@ -3359,7 +3397,8 @@
       "classicPies": "Camemberts des portefeuilles",
       "firePath": "Trajectoire vers ton nombre FIRE",
       "fireSavings": "Taux d’épargne et années jusqu’à l’indépendance",
-      "fireIncome": "Revenus face à tes dépenses (FIRE)"
+      "fireIncome": "Revenus face à tes dépenses (FIRE)",
+      "firePensions": "Retraite selon l’âge de départ (FIRE)"
     }
   },
   "budgetSavings": {
