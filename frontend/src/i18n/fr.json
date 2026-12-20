@@ -2141,7 +2141,11 @@
       "withdrawalAfter": "Les retraits commencent en {start}, après {year} : ils ne changent pas le montant visé.",
       "withdrawalHint": "{first} retirés en {start}, puis +{growth} % chaque année : {last} en {year}.",
       "goalShared": "Année, versement mensuel et rendement : ceux de ton objectif, gardé sur ton compte et partagé avec Simulation (Monte Carlo, Scenarios…). Les changer ici change ton objectif.",
-      "goalNew": "Année, versement mensuel et rendement sont gardés dans ton objectif, sur ton compte : Simulation (Monte Carlo, Scenarios…) les reprendra."
+      "goalNew": "Année, versement mensuel et rendement sont gardés dans ton objectif, sur ton compte : Simulation (Monte Carlo, Scenarios…) les reprendra.",
+      "financialPart": "{name} · financier",
+      "usagePart": "{name} · usage",
+      "financialLead": "Ce que ta cible répartit, à 100 % : tes placements et tes liquidités.",
+      "usageLead": "Hors cible : on ne rééquilibre pas sa résidence. La répartition suit ton choix de ce qui compte comme usage."
     },
     "compare": {
       "title": "Aujourd'hui et ta cible",
@@ -3143,6 +3147,7 @@
     "follows": "Suit {sub} : même compte ({envelope}). Le mettre en financier l’en détache.",
     "followsLine": "Suit {sub} : même ligne. Le mettre en financier l’en détache.",
     "followsPart": "En partie : {text}",
+    "byTicker": "D’usage par son ticker : une devise ou rien, pas de cotation (ta résidence). Le mettre en financier l’en sort.",
     "warnFinancial": "D’habitude financier : un placement ou des liquidités",
     "warnUsage": "D’habitude usage : un bien que tu utilises",
     "noSub": "Sans sous-type",

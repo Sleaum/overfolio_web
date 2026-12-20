@@ -76,13 +76,13 @@
                 {{ item.sub || t('usageWealth.noSub') }}
                 <!-- Sur téléphone, ce qu'il contient et le choix passent sous son nom -->
                 <span class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ contents(item) }}</span>
-                <span v-if="item.follows" class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ followText(item) }}</span>
+                <span v-if="item.follows || item.byTicker" class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ followText(item) }}</span>
                 <UsageChoice class="mt-2 md:hidden" :side="item.side" :label="t('usageWealth.choiceLabel', { name: item.sub || t('usageWealth.noSub') })" @choose="(side) => choose([item], side)" />
                 <span v-if="item.warn" class="mt-1 block text-xs font-normal text-warning md:hidden">{{ t(item.usual === 'financial' ? 'usageWealth.warnFinancial' : 'usageWealth.warnUsage') }}</span>
               </th>
               <td class="hidden px-3 py-2.5 align-top text-ink-2 md:table-cell">
                 {{ contents(item) }}
-                <span v-if="item.follows" class="mt-0.5 block text-xs text-ink-3">{{ followText(item) }}</span>
+                <span v-if="item.follows || item.byTicker" class="mt-0.5 block text-xs text-ink-3">{{ followText(item) }}</span>
               </td>
               <td class="whitespace-nowrap px-3 py-2.5 text-right align-top tabular-nums text-ink">{{ formatAmount(item.amount) }}</td>
               <td class="hidden px-4 py-2 text-right align-top md:table-cell">
@@ -117,7 +117,7 @@ import UsageChoice from './UsageChoice.vue'
 import { formatAmount } from '../lib/format.js'
 import { usageRings } from '../lib/usageRings.js'
 import { usageTable } from '../lib/usageTable.js'
-import { setUsagePairs, usagePairsOf, usageSetting, usageSubtypes } from '../lib/usageWealth.js'
+import { choosePairs, usageSetting, usageSubtypes } from '../lib/usageWealth.js'
 
 const { t } = useI18n()
 
@@ -142,23 +142,17 @@ const ringList = computed(() => [
 const contents = (item) =>
   `${t('usageWealth.lines', { count: item.count }, item.count)}${item.examples.length ? ` · ${item.examples.join(', ')}${item.more ? '…' : ''}` : ''}`
 // « Suit property : même compte (rp). » ; « En partie : … » quand une partie seulement de ses lignes le suit
+// « D'usage par son ticker (une devise, pas une cotation) » : real estate sans cotation, ta résidence (usageOwner, règle 4)
 const followText = (item) => {
+  if (!item.follows) return t('usageWealth.byTicker')
   const { sub, envelope, part } = item.follows
   const text = t(envelope ? 'usageWealth.follows' : 'usageWealth.followsLine', { sub, envelope })
   return part ? t('usageWealth.followsPart', { text }) : text
 }
 
 // Choisir un type d'actif choisit tous ses sous-types ; le choix se garde par paire « type d'actif › sous-type ». Un
-// sous-type qui suit un bien d'usage, mis en financier, s'en détache (setUsagePairs, `follows`), sauf si son bien
-// change avec lui (un type d'actif choisi en entier)
-const keyOf = (asset, sub) => `${asset}›${sub}`.toLowerCase()
-const choose = (items, side) => {
-  const chosen = new Set(items.map((item) => keyOf(item.asset, item.sub)))
-  const pairs = items.map((item) => ({
-    asset: item.asset,
-    sub: item.sub,
-    follows: Boolean(item.follows) && !chosen.has(keyOf(item.follows.asset, item.follows.sub)),
-  }))
-  usageSetting.set(setUsagePairs(usageSubtypes.value, usagePairsOf(props.portfolio), pairs, side === 'usage'))
-}
+// sous-type qui resterait d'usage par une autre règle (même compte qu'un bien, ticker sans cotation), mis en
+// financier, en est détaché (choosePairs)
+const choose = (items, side) =>
+  usageSetting.set(choosePairs(props.portfolio, usageSubtypes.value, items.map((item) => ({ asset: item.asset, sub: item.sub })), side === 'usage'))
 </script>

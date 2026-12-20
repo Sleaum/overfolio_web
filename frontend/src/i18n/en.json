@@ -2141,7 +2141,11 @@
       "withdrawalAfter": "Withdrawals start in {start}, after {year}: they do not change the target amount.",
       "withdrawalHint": "{first} withdrawn in {start}, then +{growth}% every year: {last} in {year}.",
       "goalShared": "Year, monthly contribution and return: those of your goal, kept on your account and shared with Simulation (Monte Carlo, Scenarios…). Changing them here changes your goal.",
-      "goalNew": "Year, monthly contribution and return are kept in your goal, on your account: Simulation (Monte Carlo, Scenarios…) will use them."
+      "goalNew": "Year, monthly contribution and return are kept in your goal, on your account: Simulation (Monte Carlo, Scenarios…) will use them.",
+      "financialPart": "{name} · financial",
+      "usagePart": "{name} · personal use",
+      "financialLead": "What your target allocates, to 100%: your investments and cash.",
+      "usageLead": "Outside the target: you don’t rebalance your home. The split follows your choice of what counts as personal use."
     },
     "compare": {
       "title": "Today and your target",
@@ -3143,6 +3147,7 @@
     "follows": "Follows {sub}: same account ({envelope}). Setting it to financial detaches it.",
     "followsLine": "Follows {sub}: same line. Setting it to financial detaches it.",
     "followsPart": "Partly: {text}",
+    "byTicker": "Personal use from its ticker: a currency or nothing, no market price (your home). Setting it to financial takes it out.",
     "warnFinancial": "Usually financial: an investment or cash",
     "warnUsage": "Usually personal use: something you use",
     "noSub": "No sub-type",
