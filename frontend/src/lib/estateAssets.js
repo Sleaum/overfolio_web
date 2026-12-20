@@ -112,7 +112,7 @@ export function assetTotals(lines, { share = 1, contracts = {} } = {}) {
 export function lineTaxes(lines, { share = 1 } = {}, result) {
   const taxes = new Map()
   if (!result?.heirs) return taxes
-  const dutreilRate = rule('fr.dutreil.exemption', { date: result.today })
+  const dutreilRate = rule('fr.dutreil.exemption', { date: result.today, proposed: result.proposed })
   const declared = new Map()
   let total = 0
   const contracts = new Map((result.contracts ?? []).map((contract) => [contract.key, contract]))

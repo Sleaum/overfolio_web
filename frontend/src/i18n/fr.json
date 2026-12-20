@@ -2809,6 +2809,90 @@
       "family": "Reçu par ta famille",
       "saving": "Le calendrier fait économiser {amount} de droits.",
       "noSaving": "Le calendrier ne change rien aux droits : ton patrimoine reste sous les abattements."
+    },
+    "proposedBanner": "Calculs avec les règles en discussion, pas celles en vigueur : décoche la case dans Risques pour revenir aux règles d’aujourd’hui.",
+    "risks": {
+      "title": "Risques",
+      "lead": "Les points faibles de ta transmission : ce qui pourrait coûter plus cher, bloquer tes proches, ou changer avec la loi.",
+      "none": "Les risques s’affichent quand ta succession peut se calculer.",
+      "levels": {
+        "ok": "Bon",
+        "watch": "À surveiller",
+        "alert": "À traiter"
+      },
+      "liquidity": {
+        "title": "Payer les droits",
+        "noTax": "Pas de droits de succession à payer.",
+        "ok": "{liquid} se vendent vite dans ta succession, pour {tax} de droits : de quoi les payer sans vendre un bien.",
+        "watch": "{liquid} se vendent vite dans ta succession, pour {tax} de droits : c’est juste, les droits sont dus dans les 6 mois.",
+        "alert": "Seulement {liquid} se vendent vite dans ta succession, pour {tax} de droits : tes héritiers devront vendre un bien, ou emprunter, dans les 6 mois."
+      },
+      "indivision": {
+        "title": "Indivision",
+        "none": "Pas d’immobilier dans ta succession.",
+        "ok": "Un seul héritier pour ton immobilier : pas d’indivision.",
+        "watch": "{realEstate} d’immobilier à partager entre {count} enfants : sans accord, ils le possèdent ensemble, et chacun peut demander à vendre.",
+        "alert": "{realEstate} d’immobilier, {share} de ta succession, à partager entre {count} enfants : un testament-partage ou une donation-partage évite l’indivision."
+      },
+      "concentration": {
+        "title": "Concentration",
+        "ok": "Ta plus grosse ligne, {name}, pèse {share} de ce que tu transmets.",
+        "watch": "{name} pèse {share} de ce que tu transmets : ta transmission dépend beaucoup d’elle.",
+        "alert": "{name} pèse {share} de ce que tu transmets : une baisse de sa valeur, ou un bien difficile à vendre, change tout."
+      },
+      "crypto": {
+        "title": "Cryptos",
+        "none": "Pas de cryptos.",
+        "ok": "Tes proches savent comment accéder à tes cryptos ({crypto}).",
+        "watch": "{crypto} de cryptos : vérifie que tes proches sauraient y accéder (démarche ci-dessous).",
+        "alert": "{crypto} de cryptos : sans instructions d’accès, elles sont perdues pour tes proches. Coche la démarche quand c’est fait."
+      },
+      "steps": {
+        "title": "Démarches",
+        "done": "Faite",
+        "reviewed": "Dernière revue",
+        "stale": "À revoir : plus de {years} ans",
+        "note": "Gardées sur ton compte. Une démarche se revoit tous les 3 ans, ou à chaque changement de famille.",
+        "lastSurvivor": {
+          "done": "Faite (Ta famille)",
+          "missing": "Pas faite (Ta famille)"
+        },
+        "items": {
+          "will": {
+            "name": "Testament",
+            "hint": "Indispensable pour un partenaire de PACS, utile pour répartir ou protéger."
+          },
+          "clause": {
+            "name": "Clause bénéficiaire de l’assurance vie",
+            "hint": "Elle désigne qui reçoit chaque contrat : à relire après une naissance, un mariage, un divorce."
+          },
+          "protection": {
+            "name": "Mandat de protection future",
+            "hint": "Qui gère tes biens si tu ne peux plus le faire."
+          },
+          "cryptoAccess": {
+            "name": "Accès à tes cryptos",
+            "hint": "Où sont les instructions d’accès, jamais les clés elles-mêmes."
+          },
+          "lastSurvivor": {
+            "name": "Donation au dernier vivant",
+            "hint": "Elle donne plus de choix à ton conjoint."
+          }
+        }
+      },
+      "law": {
+        "title": "Risque législatif",
+        "none": "Aucune règle en discussion connue du site.",
+        "lead": "Des règles en discussion pourraient changer tes chiffres :",
+        "rules": {
+          "insuranceAllowance": "Assurance vie : {amount} sans droits par bénéficiaire au lieu de {current}, voté par le Sénat le 25 novembre 2026 (projet de loi de finances pour 2027).",
+          "familyCash": "Don familial d’argent : {amount} au lieu de {current}, proposé par le gouvernement dans le projet de loi de finances pour 2027."
+        },
+        "effect": "Avec elles, tes droits d’aujourd’hui passeraient de {now} à {then}.",
+        "toggle": "Calculer toute la page avec les règles en discussion",
+        "toggleHint": "Gardé sur ton compte. Un bandeau en haut de la page le rappelle.",
+        "noEffect": "Elles ne changeraient pas tes droits d’aujourd’hui ({now}), mais peut-être tes donations."
+      }
     }
   },
   "annualReview": {

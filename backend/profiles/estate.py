@@ -46,6 +46,10 @@ ESTATE_SCHEMA = {
     ),
     # Âge jusqu'où suivre le calendrier de donations et comparer (vide : 90)
     "horizonAge": ("int", 50, 110),
+    # Démarches (testament, clause bénéficiaire, mandat de protection future, accès aux cryptos) : faite, dernière revue
+    "checks": ("map", 10, 20, ("object", {"done": ("bool",), "reviewed": ("date",)})),
+    # Calculer avec les règles en discussion (Risques)
+    "proposed": ("bool",),
     # Régime choisi pour une ligne de portfolio (clé « enveloppe|nom ») quand il diffère de celui par défaut
     "assetRegimes": ("map", 300, 200, ("choice", ("estate", "residence", "lifeInsurance", "dutreil", "notMine"))),
     # Chaque contrat d'assurance vie (clé : son enveloppe) : primes versées après 70 ans (en euros), bénéficiaires

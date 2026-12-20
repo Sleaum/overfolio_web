@@ -2809,6 +2809,90 @@
       "family": "Received by your family",
       "saving": "The calendar saves {amount} in tax.",
       "noSaving": "The calendar changes nothing to the tax: your wealth stays under the allowances."
+    },
+    "proposedBanner": "Calculated with the rules under discussion, not those in force: untick the box in Risks to go back to today's rules.",
+    "risks": {
+      "title": "Risks",
+      "lead": "The weak points of your estate plan: what could cost more, block your family, or change with the law.",
+      "none": "Risks appear once your estate can be calculated.",
+      "levels": {
+        "ok": "Good",
+        "watch": "Keep an eye on",
+        "alert": "To deal with"
+      },
+      "liquidity": {
+        "title": "Paying the tax",
+        "noTax": "No inheritance tax to pay.",
+        "ok": "{liquid} in your estate can be sold quickly, for {tax} of tax: enough to pay it without selling a property.",
+        "watch": "{liquid} in your estate can be sold quickly, for {tax} of tax: it's tight, the tax is due within 6 months.",
+        "alert": "Only {liquid} in your estate can be sold quickly, for {tax} of tax: your heirs will have to sell a property, or borrow, within 6 months."
+      },
+      "indivision": {
+        "title": "Joint ownership",
+        "none": "No real estate in your estate.",
+        "ok": "A single heir for your real estate: no joint ownership.",
+        "watch": "{realEstate} of real estate to share between {count} children: without an agreement, they own it together, and each can ask to sell.",
+        "alert": "{realEstate} of real estate, {share} of your estate, to share between {count} children: a will or gift that divides it avoids joint ownership."
+      },
+      "concentration": {
+        "title": "Concentration",
+        "ok": "Your largest line, {name}, is {share} of what you pass on.",
+        "watch": "{name} is {share} of what you pass on: your estate depends a lot on it.",
+        "alert": "{name} is {share} of what you pass on: a fall in its value, or an asset that is hard to sell, changes everything."
+      },
+      "crypto": {
+        "title": "Crypto",
+        "none": "No crypto.",
+        "ok": "Your family knows how to access your crypto ({crypto}).",
+        "watch": "{crypto} of crypto: check that your family could access it (step below).",
+        "alert": "{crypto} of crypto: without access instructions, it is lost to your family. Tick the step once done."
+      },
+      "steps": {
+        "title": "Steps",
+        "done": "Done",
+        "reviewed": "Last reviewed",
+        "stale": "To review: more than {years} years",
+        "note": "Kept on your account. Review a step every 3 years, or whenever your family changes.",
+        "lastSurvivor": {
+          "done": "Done (Your family)",
+          "missing": "Not done (Your family)"
+        },
+        "items": {
+          "will": {
+            "name": "Will",
+            "hint": "Essential for a PACS partner, useful to share out or protect."
+          },
+          "clause": {
+            "name": "Life insurance beneficiary clause",
+            "hint": "It names who receives each contract: reread it after a birth, a marriage, a divorce."
+          },
+          "protection": {
+            "name": "Lasting power of attorney",
+            "hint": "Who manages your assets if you can no longer do so."
+          },
+          "cryptoAccess": {
+            "name": "Access to your crypto",
+            "hint": "Where the access instructions are, never the keys themselves."
+          },
+          "lastSurvivor": {
+            "name": "Gift to the surviving spouse",
+            "hint": "It gives your spouse more choices."
+          }
+        }
+      },
+      "law": {
+        "title": "Legislative risk",
+        "none": "No rule under discussion known to the site.",
+        "lead": "Rules under discussion could change your figures:",
+        "rules": {
+          "insuranceAllowance": "Life insurance: {amount} tax-free per beneficiary instead of {current}, voted by the Senate on 25 November 2026 (2027 budget bill).",
+          "familyCash": "Family cash gift: {amount} instead of {current}, proposed by the government in the 2027 budget bill."
+        },
+        "effect": "With them, your tax today would go from {now} to {then}.",
+        "toggle": "Calculate the whole page with the rules under discussion",
+        "toggleHint": "Kept on your account. A banner at the top of the page reminds you.",
+        "noEffect": "They wouldn't change your tax today ({now}), but they might change your gifts."
+      }
     }
   },
   "annualReview": {

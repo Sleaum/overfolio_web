@@ -11,6 +11,8 @@
      tes contrats d'assurance vie, et les droits qu'entraîne chaque ligne.
   4. Calendrier de donations (components/estate/EstateGifts.vue, lib/estateGifts.js) : tes donations, ce que tu peux
      donner sans droits, le calendrier jusqu'à tes 90 ans, et ce qu'il change face à une transmission au décès.
+  5. Risques (components/estate/EstateRisks.vue, lib/estateRisks.js) : liquidité, indivision, concentration, cryptos,
+     démarches et risque législatif. Avec « calculer avec les règles en discussion », un bandeau le rappelle en haut.
 -->
 <template>
   <div>
@@ -18,6 +20,7 @@
       <h1 class="text-h2 text-ink">{{ t('pages.modelsEstate') }}</h1>
       <p class="mt-3 text-lead text-ink-2">{{ t('estatePage.lead') }}</p>
       <p class="mt-2 text-sm text-ink-3">{{ t('estatePage.disclaimer', { date: formatDateLong(RULES_CHECKED) }) }}</p>
+      <p v-if="estateSettings.proposed" class="mt-3 rounded-lg bg-wash px-4 py-3 text-sm font-medium text-warning" data-testid="estate-proposed-banner">{{ t('estatePage.proposedBanner') }}</p>
     </header>
 
     <EstateFamily />
@@ -31,6 +34,7 @@
       <EstateSuccession :params="params" :result="result" :to-display="toDisplay" :wealth="wealth" :share="estateSettings.share ?? 100" />
       <EstateAssets :lines="lines" :result="result" :share="share" :to-display="toDisplay" :to-eur="toEur" :birth-year="fireSettings.birthYear ?? null" />
       <EstateGifts :totals="totals" :to-display="toDisplay" />
+      <EstateRisks :lines="lines" :params="params" :result="result" :share="share" :to-display="toDisplay" :to-eur="toEur" />
     </template>
   </div>
 </template>
@@ -41,6 +45,7 @@ import { useI18n } from 'vue-i18n'
 import EstateAssets from '../components/estate/EstateAssets.vue'
 import EstateFamily from '../components/estate/EstateFamily.vue'
 import EstateGifts from '../components/estate/EstateGifts.vue'
+import EstateRisks from '../components/estate/EstateRisks.vue'
 import EstateSuccession from '../components/estate/EstateSuccession.vue'
 import { useTable } from '../composables/useTable.js'
 import { convertLatest, displayCurrency } from '../lib/displayCurrency.js'

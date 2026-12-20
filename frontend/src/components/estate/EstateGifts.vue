@@ -186,6 +186,8 @@ const theme = useTheme()
 const INPUT = 'rounded-lg border border-line-strong bg-paper px-3 py-2 text-sm tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 const today = new Date().toISOString().slice(0, 10)
 const thisYear = Number(today.slice(0, 4))
+// Règles du jour, ou celles en discussion si tu as choisi de simuler avec (Risques)
+const rules = computed(() => ({ date: today, proposed: Boolean(estateSettings.value.proposed) }))
 
 const settings = computed(() => estateSettings.value)
 const gifts = computed(() => settings.value.gifts ?? [])
@@ -194,9 +196,9 @@ const donorAge = computed(() => (donorBirthYear.value === null ? null : thisYear
 const horizonAge = computed(() => settings.value.horizonAge ?? DEFAULT_HORIZON)
 
 const leadValues = computed(() => ({
-  allowance: formatAmount(props.toDisplay(rule('fr.directLine.allowance', { date: today }))),
-  grandchild: formatAmount(props.toDisplay(rule('fr.grandchild.allowance', { date: today }))),
-  cash: formatAmount(props.toDisplay(rule('fr.gift.familyCash', { date: today }).amount)),
+  allowance: formatAmount(props.toDisplay(rule('fr.directLine.allowance', rules.value))),
+  grandchild: formatAmount(props.toDisplay(rule('fr.grandchild.allowance', rules.value))),
+  cash: formatAmount(props.toDisplay(rule('fr.gift.familyCash', rules.value).amount)),
   years: RECALL_YEARS,
 }))
 
@@ -237,7 +239,7 @@ const people = computed(() =>
     return { ...person, label: person.birthYear ? `${name} (${person.birthYear})` : name }
   }),
 )
-const housing = computed(() => ruleOf('fr.gift.housing', { date: today }))
+const housing = computed(() => ruleOf('fr.gift.housing', rules.value))
 const plan = computed(() =>
   giftPlan({
     beneficiaries: people.value,
@@ -246,18 +248,19 @@ const plan = computed(() =>
     today,
     horizonAge: horizonAge.value,
     budget: Math.max(0, props.totals.estate - (props.totals.residence ?? 0) - (props.totals.dutreil ?? 0)),
+    proposed: rules.value.proposed,
   }),
 )
 const availableRows = computed(() =>
   people.value.map((person) => {
-    const free = availableAt({ beneficiary: person, gifts: gifts.value, donorBirthYear: donorBirthYear.value, date: today })
+    const free = availableAt({ beneficiary: person, gifts: gifts.value, donorBirthYear: donorBirthYear.value, date: today, proposed: rules.value.proposed })
     // Prochaine date du calendrier pour lui, après aujourd'hui
     const next = plan.value?.gifts.find((gift) => gift.to === person.key && gift.date > today)
     return { ...person, free, next: next ? t('estatePage.gifts.nextAt', { date: formatMonthYear(next.date), amount: formatAmount(props.toDisplay(next.amount)) }) : '–' }
   }),
 )
-const childAllowance = computed(() => rule('fr.directLine.allowance', { date: today }))
-const reach = computed(() => (donorAge.value !== null && settings.value.children?.length ? bareOwnershipReach(childAllowance.value, donorAge.value, { date: today }) : null))
+const childAllowance = computed(() => rule('fr.directLine.allowance', rules.value))
+const reach = computed(() => (donorAge.value !== null && settings.value.children?.length ? bareOwnershipReach(childAllowance.value, donorAge.value, rules.value) : null))
 
 /* ---------- Calendrier et comparaison ---------- */
 

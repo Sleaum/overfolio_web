@@ -133,12 +133,9 @@ export function bareOwnershipReach(allowance, donorAge, options) {
  * (droits en moins), familyAtDeath, familyPlanned (ce que reçoit ta famille : succession nette, et donations) } ;
  * null sans calendrier ou quand la succession ne se calcule pas.
  */
-export function compareGiving({ settings, totals, plan, proposed = false }) {
+export function compareGiving({ settings, totals, plan }) {
   if (!plan) return null
-  const at = (gifts, estateTotals) => {
-    const params = estateParams({ ...settings, gifts }, { totals: estateTotals, today: plan.horizon })
-    return succession({ ...params, proposed })
-  }
+  const at = (gifts, estateTotals) => succession(estateParams({ ...settings, gifts }, { totals: estateTotals, today: plan.horizon }))
   const atDeath = at(settings.gifts ?? [], totals)
   const estate = Math.max(0, totals.estate - plan.total)
   const planned = at([...(settings.gifts ?? []), ...plan.gifts], {
