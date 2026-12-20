@@ -171,6 +171,7 @@ overfolio/
 │       │   ├── FlowSummary.vue     # Flow : chiffres clés de la période (début, fin, versements nets, gain et performance), en net
 │       │   ├── DemoBanner.vue      # bandeau du mode démo en haut de Charts : profil affiché, Quitter la démo
 │       │   ├── PageState.vue       # états d'une page ou d'un graphique : chargement, table illisible, données inadaptées, rien à afficher
+│       │   ├── fire/FireSpending.vue # Models > FIRE : ce que coûte une dépense (une fois ou chaque mois) en temps d'indépendance
 │       │   ├── SectionLayout.vue   # rubriques à menu (Charts, Models, Simulation) : menu à gauche, onglets défilants sur mobile
 │       │   ├── AmountModeToggle.vue # bouton Brut / Net et sa phrase d'aide, en haut du menu de Charts et Models ; sur une page qu'il ne change pas, une phrase à sa place
 │       │   ├── AssetColorSettings.vue # « Couleurs des actifs », sous le menu de GoogleSheet : une teinte par type d'actif, pour tous les graphiques
@@ -270,6 +271,7 @@ overfolio/
 │           ├── returns.js          # calculs de la page Performance : patrimoine net, versements, TWR, IRR, perte maximale, volatilité, Sharpe
 │           ├── budgetSavings.js    # Budget : revenus, épargne (blocs Savings ou Épargne), dépenses, liquidités de portfolio, mois couverts
 │           ├── flowSummary.js      # Flow : chiffres clés de la période, avec les calculs de Performance (lib/returns.js)
+│           ├── fireSpending.js     # Models > FIRE : de combien une dépense repousse ta date d'indépendance
 │           ├── strategy.js         # calculs de la page Strategy
 │           ├── models.js           # Models > Classic : portefeuilles, répartitions, couleurs, comparaison avec ton patrimoine
 │           ├── target.js           # Models > Target : catégories (libellés, couleurs), répartition actuelle, écart d'aujourd'hui (aussi sur Snapshot), plan « versements puis ventes »
@@ -2048,7 +2050,7 @@ Sous « Aujourd'hui et ta cible », un triangle (`components/TriangleCard.vue`, 
 
 ### Indépendance financière (Models > FIRE)
 
-La page `/models/fire` (`views/ModelsFirePage.vue`, calculs dans `lib/fire.js`, testés dans `tests/fire.test.js`) dit quand tes placements pourront payer tes dépenses. Toujours en net (le bouton Brut / Net laisse la place à une phrase : `FIXED_AMOUNT_PAGES`), sur le **seul patrimoine financier** (`splitUsage` de `lib/usageWealth.js` : ta résidence et ta voiture ne te versent rien ; sans colonne `Sub Asset`, tout le patrimoine net), et **en monnaie d'aujourd'hui** : la projection prend le rendement réel, (1 + rendement) / (1 + inflation) − 1, avec l'épargne placée chaque mois.
+La page `/models/fire` (`views/ModelsFirePage.vue`, calculs dans `lib/fire.js`, testés dans `tests/fire.test.js`) dit quand tes placements pourront payer tes dépenses. Toujours en net (le bouton Brut / Net laisse la place à une phrase : `FIXED_AMOUNT_PAGES`), sur le **seul patrimoine financier** (`splitUsage` de `lib/usageWealth.js` : ta résidence et ta voiture ne te versent rien ; sans colonne `Sub Asset`, tout le patrimoine net), et **en monnaie d'aujourd'hui** : la projection prend le rendement réel, (1 + rendement) / (1 + inflation) − 1, avec l'épargne placée chaque mois. Sous les leviers, **« Ce que coûte une dépense »** (`components/fire/FireSpending.vue`, `spendingCost` de `lib/fireSpending.js`) : un montant, une fois (ton capital d'aujourd'hui baisse d'autant) ou chaque mois (tes dépenses et ton nombre FIRE montent, ton épargne baisse d'autant), et de combien il repousse ta date d'indépendance, en jours jusqu'à deux mois, sinon en mois et années (durées avec leur fraction de mois, `timeTo`). Rien n'est gardé.
 
 | Bloc | Contenu |
 |---|---|
@@ -2313,6 +2315,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `envelopeAreas.test.js` | `lib/charts/envelopes.js` | Zones par enveloppe : ETF réparti selon son indice (la France regroupe l'action et la part de l'ETF), pays regroupés, sans composition la colonne `Area` |
 | `returns.test.js` | `lib/returns.js` | Page Performance : patrimoine net de `history` (objectifs écartés, dernier relevé du mois, positions actuelles à leur date, paires type - sous-type et paire écartée), versements de `inout`, mensualité de prêt (intérêts = coût), début de période, XIRR, TWR indépendant des versements, Dietz modifiée, perte maximale et retour au sommet, volatilité et Sharpe à partir de 6 rendements, années incomplètes |
 | `budgetSavings.test.js` | `lib/budgetSavings.js` | Budget : blocs d'épargne reconnus par leur nom, revenus, épargne sans double compte, liquidités de portfolio, mois couverts |
+| `fireSpending.test.js` | `lib/fireSpending.js` | Models > FIRE : durée avec sa fraction de mois, coût d'une dépense une fois (en jours) et chaque mois (nombre FIRE plus haut, épargne plus basse), sans montant, jamais atteint |
 | `memberPages.test.js` | `App.vue`, routeur, rubrique GoogleSheet | **Contrat des droits** : le site entier est monté (happy-dom, `@vue/test-utils`) avec un compte membre et un faux serveur ; GoogleSheet (Connection, Tutorial, Demo) et `/abonnement` s'ouvrent sans renvoi, et chaque requête est une route « member » de `backend/core/member_routes.json`. Sauté dans l'image Docker du frontend (fichier hors contexte) |
 | `language.test.js` | `lib/language.js` | Langue du profil d'un compte connecté appliquée, vide = langue du navigateur, profil du site ignoré pour un visiteur, langue inconnue refusée |
 | `formatChange.test.js` | `lib/format.js` | Écriture des variations : une décimale, deux sous 1 %, signe moins, zéro sans signe, écart en montant masqué par Privacy |

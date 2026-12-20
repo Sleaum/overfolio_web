@@ -2474,6 +2474,18 @@
     ],
     "footer": "The figures come from the history and inout tabs of your sheet. To update them, use the Refresh all button on the {sheet} page."
   },
+  "fireSpending": {
+    "title": "What a purchase costs",
+    "amount": "Amount ({currency})",
+    "when": "When",
+    "once": "Once",
+    "monthly": "Every month",
+    "days": "{n} day | {n} days",
+    "resultOnce": "Spending {amount} once pushes back your independence by {delay}.",
+    "resultMonthly": "Spending {amount} more every month raises your FIRE number to {number} and pushes back your independence by {delay}.",
+    "empty": "Enter an amount to see what it costs in time.",
+    "never": "With this spending, you no longer reach your FIRE number within 100 years."
+  },
   "annualReview": {
     "lead": "Your year at a glance: your wealth from one year end to the next, where the change came from, and what your investments returned against an ETF. Net, like Performance.",
     "loading": "Loading your review…",

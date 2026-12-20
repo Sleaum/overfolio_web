@@ -121,6 +121,15 @@
               </p>
             </li>
           </ul>
+          <!-- Ce que coûte une dépense, une fois ou chaque mois (components/fire/FireSpending.vue) -->
+          <FireSpending
+            :financial="financial"
+            :expenses="expenses.value"
+            :monthly="monthly.value"
+            :rate="rate"
+            :inflation="inflation"
+            :withdrawal-rate="withdrawalRate"
+          />
           <!-- Trajectoire -->
           <div v-if="isChartVisible('models-fire-path')" class="mt-8">
             <p class="text-sm font-medium text-ink">{{ t('firePage.path.title') }}</p>
@@ -185,6 +194,7 @@ import { firePathOption, savingsCurveOption } from '../lib/charts/fire.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
 import { FIRE_DEFAULTS, firePath, firePlan, savingsRateCurve } from '../lib/fire.js'
 import { FIRE_LIMITS, fireError, fireSettings, updateFire } from '../lib/fireSettings.js'
+import FireSpending from '../components/fire/FireSpending.vue'
 import { currencyLabel, formatAmount, formatDecimal, formatMonthKey, formatNumber, percent } from '../lib/format.js'
 import { goalFor, profileGoal, updateGoal } from '../lib/goal.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
