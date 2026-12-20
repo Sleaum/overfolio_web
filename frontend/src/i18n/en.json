@@ -101,7 +101,8 @@
     "macroLabor": "Jobs and growth",
     "macroLeading": "Leading indicators",
     "macroOverview": "Economic outlook",
-    "macroMarkets": "Markets"
+    "macroMarkets": "Markets",
+    "macroMegatrends": "Megatrends"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -3075,7 +3076,8 @@
       "bis": "BIS (Bank for International Settlements)",
       "eurostat": "Eurostat",
       "worldbank": "World Bank",
-      "yahoo": "Yahoo Finance"
+      "yahoo": "Yahoo Finance",
+      "imf": "IMF (International Monetary Fund)"
     },
     "points": "{value} pt",
     "zones": {
@@ -3309,6 +3311,47 @@
         "Closing prices from Yahoo Finance (indices without dividends; gold and oil: nearest futures; dollar: index against the euro, yen, pound, Canadian dollar, Swedish krona and Swiss franc).",
         "Yahoo Finance unreachable: the prices already stored are used, and the page says so.",
         "Markets’ past does not tell their future; this is not investment advice."
+      ]
+    },
+    "megatrends": {
+      "title": "Megatrends",
+      "lead": "What changes slowly but weighs for decades: population ageing, each area’s weight in the world economy, government debt. And where your stocks sit against that weight. From 1960 to the projections for 2050.",
+      "demographyTitle": "Demography",
+      "demographyNote": "Population in {now} and projection for {later}, and the number of people aged 65 and over per 100 people aged 15 to 64: the higher it gets, the fewer workers there are to fund pensions and health care.",
+      "columns": {
+        "population": "Population {year}",
+        "change": "Change",
+        "ratio": "65+ per 100 working-age, {year}",
+        "mine": "Your stocks",
+        "world": "World GDP {year}",
+        "gap": "Gap"
+      },
+      "millions": "{value} M",
+      "populationTitle": "Population, set to 100 in 2000",
+      "populationNote": "What each population has become and will become since 2000: above 100, it has grown. After the current year, projections (United Nations medium scenario).",
+      "ageingTitle": "Older people per 100 people of working age",
+      "ageingNote": "Number of people aged 65 and over per 100 people aged 15 to 64, from 1960 to 2050 (projections after the current year).",
+      "weightTitle": "Weight in the world economy",
+      "weightNote": "Each area’s share of world GDP, at purchasing power parity (the same basket of goods costs the same everywhere), with IMF forecasts for the coming years.",
+      "debtTitle": "Government debt",
+      "debtNote": "General government gross debt as a % of GDP, with IMF forecasts. High debt leaves less room in a crisis and can weigh on rates and taxes.",
+      "debtMark": "100% of GDP",
+      "exposureTitle": "Your stocks against each area’s weight",
+      "exposureNote": "Your stocks ({total}) split by area, ETFs by the countries of their index as on Strategy, against each area’s weight in world GDP in dollars. A gap is not a mistake: it is a choice worth knowing.",
+      "exposureNone": "With the portfolio tab and some stocks (Asset column), this section would compare their split by area with each area’s weight in the world economy ({sheet} page).",
+      "exposureHint": "“The rest”: other countries, and lines filed by region (World, Europe…) or without Area. Country detail: {strategy} page.",
+      "buckets": {
+        "US": "United States",
+        "FR": "France",
+        "EA": "Rest of the euro area",
+        "CN": "China",
+        "TH": "Thailand",
+        "OTHER": "The rest"
+      },
+      "limits": [
+        "Population and ageing: World Bank (estimates and projections, based on the United Nations medium scenario). GDP in dollars: World Bank. Government debt and share of world GDP: IMF (World Economic Outlook), forecasts included.",
+        "An area’s weight in world stock markets is not its weight in GDP: the United States weighs far more in world indices than in the economy.",
+        "Projections are scenarios, not certainties."
       ]
     }
   },

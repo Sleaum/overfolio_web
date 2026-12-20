@@ -40,7 +40,7 @@ class Update:
 def _fetch(job):
     response = requests.get(job["url"], timeout=TIMEOUT, headers=HEADERS)
     response.raise_for_status()
-    return response.json() if job["format"] == "json" else response.text
+    return response.text if job["format"] == "sdmx" else response.json()
 
 
 def _save(points):

@@ -36,6 +36,7 @@ export const MENU_NAMES = {
   mac_labor: 'Labor',
   mac_leading: 'Leading',
   mac_markets: 'Markets',
+  mac_megatrends: 'Megatrends',
   // Menu de la rubrique Charts (GraphiquesLayout.vue, lib/charts/index.js)
   flow: 'Flow',
   snapshot: 'Snapshot',

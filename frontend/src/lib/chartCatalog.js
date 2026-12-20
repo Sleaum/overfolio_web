@@ -170,6 +170,15 @@ export const MACRO_CATALOG = [
     key: 'markets',
     charts: [own('macro-markets-equities', 'macroBoard.markets.equitiesTitle'), own('macro-markets-others', 'macroBoard.markets.othersTitle')],
   },
+  {
+    key: 'megatrends',
+    charts: [
+      own('macro-megatrends-population', 'macroBoard.megatrends.populationTitle'),
+      own('macro-megatrends-ageing', 'macroBoard.megatrends.ageingTitle'),
+      own('macro-megatrends-weight', 'macroBoard.megatrends.weightTitle'),
+      own('macro-megatrends-debt', 'macroBoard.megatrends.debtTitle'),
+    ],
+  },
 ].map((page) => ({ ...page, title: MENU_NAMES[`mac_${page.key}`] }))
 
 /** Rubriques de chaque page de Resources : les formats qu'elle propose (dans l'ordre de RESOURCE_FORMATS). */
