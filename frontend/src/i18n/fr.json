@@ -2959,6 +2959,47 @@
         "treaty": "La France et la Thaïlande n’ont pas de convention pour les successions (la leur ne vise que les impôts sur le revenu) : la France déduit seulement l’impôt payé à l’étranger sur les biens situés hors de France.",
         "gifts": "Donations en Thaïlande : {family} par an sans impôt de tes parents, enfants ou conjoint, puis {rate}."
       }
+    },
+    "structures": {
+      "title": "Montages",
+      "lead": "Une société ou un trust pour transmettre : ce que chacun apporte, ce qu’il coûte, et, pour une société, si l’économie de droits le paie.",
+      "parts": {
+        "brings": "Ce que ça apporte",
+        "costs": "Ce que ça coûte",
+        "limits": "Contraintes"
+      },
+      "sci": {
+        "name": "SCI avec démembrement",
+        "brings": "Ton immobilier dans une société civile : tu en restes le gérant et gardes les revenus (l’usufruit), tes enfants reçoivent la nue-propriété des parts, taxée selon ton âge. À ton décès, ils deviennent pleins propriétaires sans droits. Les parts se donnent petit à petit et évitent l’indivision.",
+        "costs": "Statuts, immatriculation, comptabilité et déclarations chaque année, honoraires éventuels : à chiffrer avec un notaire ou un expert-comptable.",
+        "limits": "Ta résidence principale détenue par une SCI perd l’abattement de 20 %. Un montage qui n’aurait qu’un but fiscal peut être remis en cause (abus de droit). Les décisions suivent les statuts."
+      },
+      "holding": {
+        "name": "Société civile de portefeuille (family office)",
+        "brings": "Tes placements regroupés dans une société : tu en restes le gérant, tu donnes la nue-propriété des parts à tes enfants petit à petit, et la gestion reste unique, sans indivision. Le même principe que la SCI, pour des placements financiers.",
+        "costs": "Création, comptabilité et déclarations chaque année, et des revenus imposés selon le régime de la société : à chiffrer avec un expert-comptable.",
+        "limits": "Un contrat d’assurance vie ne s’y apporte pas. Un family office au sens strict, une équipe qui gère pour la famille, ne se justifie que pour un très gros patrimoine. Abus de droit si le seul but est fiscal."
+      },
+      "trust": {
+        "name": "Trust",
+        "brings": "Des biens confiés à un administrateur (trustee) qui les gère pour des bénéficiaires, selon tes instructions : utile pour une famille dans plusieurs pays, ou des bénéficiaires à protéger.",
+        "costs": "Un administrateur professionnel et des juristes, chaque année, dans un pays qui connaît le trust : le droit français ne le prévoit pas.",
+        "limits": "Vu de France, il ne fait pas économiser de droits : un bénéficiaire identifié paie au barème de son lien de parenté, sinon {rate}. Déclaration dans le mois de chaque constitution, modification ou extinction, et valeur déclarée chaque année, sous peine d’amende."
+      },
+      "amount": "Montant placé (en euros)",
+      "cost": "Coût par an (en euros)",
+      "amountHint": {
+        "sci": "Vide : ton immobilier dans la succession, hors résidence principale (ta part).",
+        "holding": "Vide : tes placements financiers dans la succession (ta part), hors assurance vie."
+      },
+      "needData": "Il faut des enfants dans Ta famille et un montant à placer.",
+      "bare": "Nue-propriété donnée (usufruit à {usufruct})",
+      "giftTax": "Droits de donation aujourd’hui",
+      "saving": "Droits économisés",
+      "years": "Le montage coûte {cost} par an : les droits économisés le paient pendant {years} ans.",
+      "noSaving": "Pas d’économie de droits : tes abattements couvrent déjà cette part.",
+      "noCost": "Indique son coût par an pour savoir combien d’années l’économie le paie.",
+      "note": "Sur ton patrimoine d’aujourd’hui, en supposant un décès dans les 15 ans (l’abattement pris par la donation manque alors à la succession), sans décote sur la valeur des parts ni rendement. À valider avec un notaire."
     }
   },
   "annualReview": {

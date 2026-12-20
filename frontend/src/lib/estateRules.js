@@ -112,6 +112,11 @@ export const RULES = [
   { id: 'fr.territory.heir', value: { years: 6, outOf: 10 }, source: 'CGI, art. 750 ter' },
   // Les droits payés à l'étranger sur des biens situés hors de France s'imputent sur les droits dus en France
   { id: 'fr.territory.credit', value: true, source: 'CGI, art. 784 A' },
+  // Trust vu de France : barème selon le lien de parenté pour un bénéficiaire identifié ; 60 % sinon (bénéficiaires non
+  // identifiés ou non apparentés, biens restés dans le trust)
+  { id: 'fr.trust', value: { unidentified: 0.6 }, source: 'CGI, art. 792-0 bis' },
+  // Trust : déclaration dans le mois de chaque constitution, modification ou extinction, et valeur déclarée chaque année
+  { id: 'fr.trust.reporting', value: { eventMonths: 1, annual: true }, source: 'CGI, art. 1649 AB' },
   // Thaïlande : impôt payé par chaque héritier sur ce qu'il reçoit d'un même défunt au-delà de 100 millions de bahts, à
   // 5 % pour ascendants et descendants, 10 % pour les autres ; conjoint marié exonéré. Montants en bahts
   { id: 'th.inheritance', value: { threshold: 100000000, family: 0.05, others: 0.1 }, source: 'Inheritance Tax Act B.E. 2558 (2015)' },

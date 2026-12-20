@@ -2959,6 +2959,47 @@
         "treaty": "France and Thailand have no treaty for inheritances (theirs only covers income taxes): France only deducts the tax paid abroad on assets located outside France.",
         "gifts": "Gifts in Thailand: {family} a year tax-free from your parents, children or spouse, then {rate}."
       }
+    },
+    "structures": {
+      "title": "Structures",
+      "lead": "A company or a trust to pass on your wealth: what each brings, what it costs, and, for a company, whether the tax saved pays for it.",
+      "parts": {
+        "brings": "What it brings",
+        "costs": "What it costs",
+        "limits": "Constraints"
+      },
+      "sci": {
+        "name": "Property company (SCI) with split ownership",
+        "brings": "Your real estate in a non-trading company: you stay its manager and keep the income (the usufruct), your children receive the bare ownership of the shares, taxed according to your age. When you die, they become full owners tax-free. Shares can be given little by little and avoid joint ownership.",
+        "costs": "Articles of association, registration, accounts and filings every year, possible fees: get a quote from a notary or an accountant.",
+        "limits": "Your main home held through an SCI loses the 20% allowance. A structure whose only purpose is tax can be challenged (abuse of law). Decisions follow the articles of association."
+      },
+      "holding": {
+        "name": "Investment holding company (family office)",
+        "brings": "Your investments grouped in a company: you stay its manager, you give the bare ownership of the shares to your children little by little, and management stays in one place, without joint ownership. The same principle as the SCI, for financial investments.",
+        "costs": "Setup, accounts and filings every year, and income taxed under the company's own regime: get a quote from an accountant.",
+        "limits": "A life insurance contract can't be put into it. A family office in the strict sense, a team managing for the family, only makes sense for very large wealth. Abuse of law if the only purpose is tax."
+      },
+      "trust": {
+        "name": "Trust",
+        "brings": "Assets entrusted to a trustee who manages them for beneficiaries, following your instructions: useful for a family in several countries, or beneficiaries who need protecting.",
+        "costs": "A professional trustee and lawyers, every year, in a country that recognises trusts: French law doesn't provide for them.",
+        "limits": "Seen from France, it doesn't save tax: an identified beneficiary pays the rate for their family tie, otherwise {rate}. Each setup, change or end must be declared within a month, and the value every year, or fines apply."
+      },
+      "amount": "Amount placed (in euros)",
+      "cost": "Cost per year (in euros)",
+      "amountHint": {
+        "sci": "Empty: your real estate in the estate, excluding your main home (your share).",
+        "holding": "Empty: your financial investments in the estate (your share), excluding life insurance."
+      },
+      "needData": "You need children in Your family and an amount to place.",
+      "bare": "Bare ownership given (usufruct at {usufruct})",
+      "giftTax": "Gift tax today",
+      "saving": "Tax saved",
+      "years": "The structure costs {cost} a year: the tax saved pays for it for {years} years.",
+      "noSaving": "No tax saved: your allowances already cover this share.",
+      "noCost": "Enter its cost per year to see how many years the saving pays for it.",
+      "note": "On your wealth today, assuming death within 15 years (the allowance used by the gift is then missing from the estate), with no discount on the shares' value and no returns. Check with a notary."
     }
   },
   "annualReview": {

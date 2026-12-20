@@ -15,7 +15,9 @@
      démarches et risque législatif. Avec « calculer avec les règles en discussion », un bandeau le rappelle en haut.
   6. Selon le pays (components/estate/EstateCountries.vue, lib/estate/countries/) : la même succession en France et en
      Thaïlande, selon où vit chacun.
-  7. Dossier de transmission (components/estate/EstateDossier.vue) : interlocuteurs, documents, accès aux cryptos
+  7. Montages (components/estate/EstateStructures.vue, lib/estateStructures.js) : SCI, société civile de portefeuille,
+     trust ; ce que rapporte la donation de la nue-propriété des parts face au coût annuel.
+  8. Dossier de transmission (components/estate/EstateDossier.vue) : interlocuteurs, documents, accès aux cryptos
      (jamais de secret), et la feuille à imprimer ou enregistrer en PDF pour tes proches.
 -->
 <template>
@@ -40,6 +42,7 @@
       <EstateGifts :totals="totals" :to-display="toDisplay" />
       <EstateRisks :lines="lines" :params="params" :result="result" :share="share" :to-display="toDisplay" :to-eur="toEur" />
       <EstateCountries :result="result" :to-display="toDisplay" />
+      <EstateStructures :lines="lines" :params="params" :share="share" :to-display="toDisplay" :to-eur="toEur" />
       <EstateDossier :lines="lines" :result="result" :to-display="toDisplay" />
     </template>
   </div>
@@ -54,6 +57,7 @@ import EstateDossier from '../components/estate/EstateDossier.vue'
 import EstateFamily from '../components/estate/EstateFamily.vue'
 import EstateGifts from '../components/estate/EstateGifts.vue'
 import EstateRisks from '../components/estate/EstateRisks.vue'
+import EstateStructures from '../components/estate/EstateStructures.vue'
 import EstateSuccession from '../components/estate/EstateSuccession.vue'
 import { useTable } from '../composables/useTable.js'
 import { convertLatest, displayCurrency } from '../lib/displayCurrency.js'

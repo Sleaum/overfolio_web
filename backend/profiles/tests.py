@@ -405,6 +405,7 @@ class EstateTests(SignedInTestCase):
             "documents": "Coffre de la banque",
             "cryptoWhere": "Enveloppe scellée chez le notaire",
             "countries": {"me": "FR", "child-0": "TH"},
+            "structures": {"sci": {"amount": 300000, "cost": 2000}},
         }
         self.assertEqual(self.put({"estate": estate}).json()["estate"], estate)
         # Une valeur null est retirée ; {} efface tout
@@ -451,6 +452,8 @@ class EstateTests(SignedInTestCase):
             {"contacts": [{"contact": "a" * 40}]},
             {"countries": {"me": "US"}},
             {"countries": {str(i): "FR" for i in range(13)}},
+            {"structures": {"sci": {"cost": -1}}},
+            {"structures": {"sci": {"fees": 1}}},
         ):
             response = self.put({"estate": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_estate"), bad)
