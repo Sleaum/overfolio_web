@@ -2489,12 +2489,14 @@
     "needAmounts": "Indique au moins un montant pour voir les courbes.",
     "chart": {
       "title": "Ce que tu toucherais au total, mois après mois",
-      "lead": "Trait plein : le total touché depuis chaque âge de départ. Pointillés : ces sommes placées au fur et à mesure, à {rate} % par an.",
+      "lead": "Trait plein : le total touché depuis chaque âge de départ coché. Pointillés : ces sommes placées au fur et à mesure, à {rate} % par an.",
       "age": "{age} ans",
       "row": "{total} · placé {invested}",
       "tooltipTitle": "{date} · {age} ans",
       "legendNote": "Trait plein : touché · pointillés : placé à {rate} %",
-      "summary": "Total touché mois après mois pour {count} âges de départ, jusqu’à {age} ans, et ces sommes placées à {rate} % par an."
+      "summary": "Total touché mois après mois pour {count} âges de départ, jusqu’à {age} ans, et ces sommes placées à {rate} % par an.",
+      "show": "Âges affichés sur le graphique",
+      "noneShown": "Coche au moins un âge pour voir ses courbes."
     },
     "table": {
       "caption": "Pour chaque âge de départ : montant par mois, départ, total touché, total placé et âge où il rattrape le plus jeune départ",

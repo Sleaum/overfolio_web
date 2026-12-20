@@ -338,6 +338,7 @@ class FireTests(SignedInTestCase):
             "pensionStart": "2049-05",
             "pensionYield": 3,
             "pensionHorizon": 90,
+            "pensionHidden": [67],
         }
         self.assertEqual(self.put({"fire": fire}).json()["fire"], fire)
         self.assertEqual(self.put({"fire": {"expenses": None}}).json()["fire"], {"expenses": None})
@@ -366,6 +367,10 @@ class FireTests(SignedInTestCase):
             {"pensionStart": 2049},
             {"pensionYield": 40},
             {"pensionHorizon": 150},
+            {"pensionHidden": [30]},
+            {"pensionHidden": ["65"]},
+            {"pensionHidden": [True]},
+            {"pensionHidden": 65},
         ):
             response = self.put({"fire": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_fire"), bad)

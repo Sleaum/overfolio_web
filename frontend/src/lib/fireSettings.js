@@ -4,7 +4,8 @@
 //   partTime: revenu mensuel d'un temps partiel (Barista FIRE), pension: pension mensuelle estimée (le pont jusqu'à la
 //   retraite), pensions: { âge: montant mensuel } (retraite selon l'âge de départ, d'après info-retraite.fr),
 //   pensionStart: date du premier départ (AAAA-MM), pensionYield: rendement des sommes placées (% par an, vide : 3),
-//   pensionHorizon: jusqu'à quel âge (vide : 90) } ; chaque valeur peut manquer.
+//   pensionHorizon: jusqu'à quel âge (vide : 90), pensionHidden: âges décochés sur le graphique (les autres sont
+//   affichés) } ; chaque valeur peut manquer.
 // Le rendement et l'épargne mensuelle sont ceux de ton objectif (lib/goal.js), partagés avec Target et Simulation.
 
 import { createProfileSetting } from './profileSetting.js'
@@ -45,13 +46,19 @@ export function cleanFire(raw) {
   const fire = {}
   for (const [key, value] of Object.entries(raw)) {
     if (value === null || value === undefined) {
-      if (!FIRE_LIMITS[key] && key !== 'pensions' && key !== 'pensionStart') return null
+      if (!FIRE_LIMITS[key] && !['pensions', 'pensionStart', 'pensionHidden'].includes(key)) return null
       continue
     }
     if (key === 'pensions') {
       const pensions = cleanPensions(value)
       if (!pensions) return null
       fire.pensions = pensions
+      continue
+    }
+    if (key === 'pensionHidden') {
+      if (!Array.isArray(value) || value.length > PENSION_AGES.count) return null
+      if (!value.every((age) => Number.isInteger(age) && age >= PENSION_AGES.min && age <= PENSION_AGES.max)) return null
+      fire.pensionHidden = [...new Set(value)].sort((a, b) => a - b)
       continue
     }
     if (key === 'pensionStart') {

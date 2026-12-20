@@ -156,6 +156,15 @@ FIRE_PENSION_AGES = (40, 80)
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
+def _clean_hidden_ages(value):
+    """[65, 69] -> mêmes âges (40 à 80 ans, entiers, sans doublon, triés) ; None si non valables."""
+    if not isinstance(value, list) or len(value) > FIRE_PENSIONS_MAX:
+        return None
+    if not all(isinstance(age, int) and not isinstance(age, bool) and FIRE_PENSION_AGES[0] <= age <= FIRE_PENSION_AGES[1] for age in value):
+        return None
+    return sorted(set(value))
+
+
 def _clean_pensions(value):
     """{"64": 1500, …} -> mêmes paires (âge en texte, montant mensuel 0 à 1e7) ; None si non valables."""
     if not isinstance(value, dict) or len(value) > FIRE_PENSIONS_MAX:
@@ -172,8 +181,9 @@ def _clean_pensions(value):
 
 def _clean_fire(value):
     """Réglages FIRE reçus -> mêmes clés (présentes seulement) ; {} les efface ; None si non valables. Nombres de
-    FIRE_FIELDS ; `pensions` : montant mensuel par âge de départ ; `pensionStart` : date du premier départ (AAAA-MM)."""
-    if not isinstance(value, dict) or not value.keys() <= FIRE_FIELDS.keys() | {"pensions", "pensionStart"}:
+    FIRE_FIELDS ; `pensions` : montant mensuel par âge de départ ; `pensionStart` : date du premier départ (AAAA-MM) ;
+    `pensionHidden` : âges de départ décochés sur le graphique (les autres sont affichés)."""
+    if not isinstance(value, dict) or not value.keys() <= FIRE_FIELDS.keys() | {"pensions", "pensionStart", "pensionHidden"}:
         return None
     fire = {}
     for key, raw in value.items():
@@ -182,6 +192,12 @@ def _clean_fire(value):
             if raw is not None and pensions is None:
                 return None
             fire[key] = pensions
+            continue
+        if key == "pensionHidden":
+            hidden = _clean_hidden_ages(raw) if raw is not None else None
+            if raw is not None and hidden is None:
+                return None
+            fire[key] = hidden
             continue
         if key == "pensionStart":
             if raw is not None and not (isinstance(raw, str) and MONTH.match(raw)):
