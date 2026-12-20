@@ -16,9 +16,10 @@ function periodsOf(lines) {
 
 /**
  * Courbes d'un indicateur, une par zone. `lines` : [{ zone, name, points: [[période, valeur]] }] (zones sans valeur
- * déjà écartées) ; `freq` : 'M' | 'Q' | 'A' ; `zero` : trait à 0 (écart de taux : sous 0, courbe inversée).
+ * déjà écartées) ; `freq` : 'M' | 'Q' | 'A' ; `zero` : trait à 0 (écart de taux : sous 0, courbe inversée) ;
+ * `reference` : { value, label } : un repère en pointillés (cible d'inflation de 2 %), son nom au bout.
  */
-export function zoneLinesOption(lines, { freq = 'M', zero = false } = {}, ink = chartInk()) {
+export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = null } = {}, ink = chartInk()) {
   const periods = periodsOf(lines)
   const values = lines.map((line) => new Map(line.points))
   const all = lines.flatMap((line) => line.points.map(([, value]) => value))
@@ -55,14 +56,17 @@ export function zoneLinesOption(lines, { freq = 'M', zero = false } = {}, ink = 
       data: periods.map((period) => values[i].get(period) ?? null),
       lineStyle: { width: 2, color: ZONE_COLORS[line.zone], type: ZONE_DASHES[line.zone] },
       itemStyle: { color: ZONE_COLORS[line.zone] },
-      ...(zero && i === 0
+      ...((zero || reference) && i === 0
         ? {
             markLine: {
               silent: true,
               symbol: 'none',
-              data: [{ yAxis: 0 }],
-              lineStyle: { color: ink.ink2, type: 'solid', width: 1 },
-              label: { show: false },
+              data: [
+                ...(zero ? [{ yAxis: 0, lineStyle: { color: ink.ink2, type: 'solid', width: 1 }, label: { show: false } }] : []),
+                ...(reference
+                  ? [{ yAxis: reference.value, lineStyle: { color: ink.ink2, type: 'dashed', width: 1 }, label: { show: true, position: 'insideEndTop', formatter: reference.label, color: ink.ink2, fontSize: 12 } }]
+                  : []),
+              ],
             },
           }
         : {}),

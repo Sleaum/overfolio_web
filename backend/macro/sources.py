@@ -2,13 +2,18 @@
 Indicateurs macroéconomiques de la rubrique Macro : où les lire et comment les lire.
 
 Sources publiques, sans clé ni compte :
-- OCDE (sdmx.oecd.org, SDMX-CSV) : taux de marché à 3 mois, à 10 ans et au jour le jour (DF_FINMARK) ;
+- OCDE (sdmx.oecd.org, SDMX-CSV) : taux de marché à 3 mois, à 10 ans et au jour le jour (DF_FINMARK), inflation
+  des États-Unis et de la Chine (DF_PRICES_ALL) ;
 - BRI, Banque des règlements internationaux (stats.bis.org, SDMX-CSV) : taux directeurs des banques centrales
-  (WS_CBPOL), valeur du dernier jour ouvré du mois.
+  (WS_CBPOL), valeur du dernier jour ouvré du mois ;
+- Eurostat (ec.europa.eu, SDMX-CSV) : inflation harmonisée (IPCH) de la zone euro et de la France, sur un an ;
+- Banque mondiale (api.worldbank.org, JSON) : séries annuelles, pour les zones que les autres ne couvrent pas
+  (Thaïlande) et le monde.
 
 Un « job » est une requête : il donne une ou plusieurs séries, zone par zone. Zones du site : EA (zone euro), FR,
-US, CN, TH. Une zone qu'une source ne couvre pas n'a pas de valeur (la page le dit). Les lignes sont lues par le
-nom de leurs colonnes (en-tête SDMX-CSV), pas par leur place : une colonne ajoutée par la source ne gêne pas.
+US, CN, TH, et WLD (le monde) pour les séries annuelles. Une zone qu'une source ne couvre pas n'a pas de valeur (la
+page le dit). Les lignes sont lues par le nom de leurs colonnes (en-tête SDMX-CSV), pas par leur place : une colonne
+ajoutée par la source ne gêne pas.
 """
 import csv
 import datetime
@@ -20,15 +25,35 @@ START = "2000-01"  # début de l'historique demandé
 OECD = "https://sdmx.oecd.org/public/rest/data/"
 OECD_QUERY = f"?startPeriod={START}&dimensionAtObservation=AllDimensions&format=csvfile"
 BIS = "https://stats.bis.org/api/v2/data/dataflow/BIS/"
+EUROSTAT = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/"
+WORLD_BANK = "https://api.worldbank.org/v2/country/"
+# Banque mondiale : zones du site (EMU : zone euro, WLD : le monde)
+WB_AREAS = {"EMU": "EA", "FRA": "FR", "USA": "US", "CHN": "CN", "THA": "TH", "WLD": "WLD"}
+
+
+def world_bank(indicator, series):
+    """Requête d'un indicateur annuel de la Banque mondiale, pour toutes les zones du site et le monde."""
+    return {
+        "source": "worldbank",
+        "url": f"{WORLD_BANK}{';'.join(WB_AREAS)}/indicator/{indicator}?format=json&date={START[:4]}:2100&per_page=2000",
+        "format": "json",
+        "freq": "A",
+        "series": series,
+        "areas": WB_AREAS,
+    }
+
 
 # Page de chaque source, pour la citer (son nom est traduit par le site : macroBoard.sourceNames)
 SOURCES = {
     "oecd": {"url": "https://data-explorer.oecd.org/"},
     "bis": {"url": "https://data.bis.org/topics/CBPOL"},
+    "eurostat": {"url": "https://ec.europa.eu/eurostat/web/hicp/database"},
+    "worldbank": {"url": "https://data.worldbank.org/"},
 }
 
 # `series` : une clé fixe, ou (colonne, {code de la source: clé}) quand une requête donne plusieurs séries.
-# `areas` : code de zone de la source -> zone du site ; les autres lignes sont ignorées.
+# `areas` : code de zone de la source -> zone du site ; les autres lignes sont ignorées. `area_column` : colonne de la
+# zone quand ce n'est pas REF_AREA (Eurostat : geo).
 JOBS = {
     "oecd_rates": {
         "source": "oecd",
@@ -46,6 +71,27 @@ JOBS = {
         "series": "policy_rate",
         "areas": {"US": "US", "XM": "EA", "CN": "CN", "TH": "TH"},
     },
+    # Inflation sur un an, d'ensemble et sous-jacente (hors énergie et alimentation) : États-Unis et Chine à l'OCDE
+    # (indice national), zone euro et France chez Eurostat (indice harmonisé)
+    "oecd_prices": {
+        "source": "oecd",
+        "url": OECD + "OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/USA+CHN.M.N.CPI.PA._T+_TXCP01_NRG.N.GY" + OECD_QUERY,
+        "format": "sdmx",
+        "freq": "M",
+        "series": ("EXPENDITURE", {"_T": "inflation", "_TXCP01_NRG": "inflation_core"}),
+        "areas": {"USA": "US", "CHN": "CN"},
+    },
+    "eurostat_hicp": {
+        "source": "eurostat",
+        "url": EUROSTAT + f"prc_hicp_manr/M.RCH_A.CP00+TOT_X_NRG_FOOD.EA+FR?startPeriod={START}&format=SDMX-CSV",
+        "format": "sdmx",
+        "freq": "M",
+        "series": ("COICOP", {"CP00": "inflation", "TOT_X_NRG_FOOD": "inflation_core"}),
+        "areas": {"EA": "EA", "FR": "FR"},
+        "area_column": "GEO",
+    },
+    # Inflation annuelle (moyenne de l'année) : la Thaïlande, que les sources mensuelles ne couvrent pas, et le monde
+    "wb_inflation": world_bank("FP.CPI.TOTL.ZG", "inflation_annual"),
 }
 
 
@@ -54,8 +100,21 @@ def _series_of(job):
     return [spec] if isinstance(spec, str) else list(spec[1].values())
 
 
-# Série -> {job, freq, source}
-SERIES = {key: {"job": name, "freq": job["freq"], "source": job["source"]} for name, job in JOBS.items() for key in _series_of(job)}
+def _catalog():
+    """Série -> {jobs: requêtes qui la donnent, freq, sources} ; une série a la même fréquence dans toutes ses requêtes."""
+    series = {}
+    for name, job in JOBS.items():
+        for key in _series_of(job):
+            item = series.setdefault(key, {"jobs": [], "freq": job["freq"], "sources": []})
+            if item["freq"] != job["freq"]:
+                raise ValueError(f"{key} : deux fréquences")
+            item["jobs"].append(name)
+            if job["source"] not in item["sources"]:
+                item["sources"].append(job["source"])
+    return series
+
+
+SERIES = _catalog()
 
 _YEAR = re.compile(r"^(\d{4})$")
 _QUARTER = re.compile(r"^(\d{4})-?Q([1-4])$")
@@ -91,12 +150,13 @@ def parse_sdmx_csv(text, job):
     reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
     columns = {name.split(":")[0].strip().upper(): name for name in reader.fieldnames or []}
     spec = job["series"]
-    wanted = ["REF_AREA", "TIME_PERIOD", "OBS_VALUE"] + ([] if isinstance(spec, str) else [spec[0]])
+    area_column = job.get("area_column", "REF_AREA")
+    wanted = [area_column, "TIME_PERIOD", "OBS_VALUE"] + ([] if isinstance(spec, str) else [spec[0]])
     if any(name not in columns for name in wanted):
         raise ValueError("colonnes SDMX absentes")
     days = {}
     for row in reader:
-        area = job["areas"].get((row[columns["REF_AREA"]] or "").strip())
+        area = job["areas"].get((row[columns[area_column]] or "").strip())
         series = spec if isinstance(spec, str) else spec[1].get((row[columns[spec[0]]] or "").strip())
         value = _number(row[columns["OBS_VALUE"]])
         if not area or not series or value is None:
@@ -112,4 +172,25 @@ def parse_sdmx_csv(text, job):
     return {key: {period: value for period, (_, value) in points.items()} for key, points in days.items()}
 
 
-PARSERS = {"sdmx": parse_sdmx_csv}
+def parse_world_bank(payload, job):
+    """
+    Réponse JSON de la Banque mondiale ([métadonnées, [observations]]) -> {(série, zone): {1er janvier: valeur}}.
+    Années sans valeur ignorées. Lève ValueError si la réponse n'a pas cette forme (message d'erreur de l'API).
+    """
+    if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
+        raise ValueError("réponse Banque mondiale inattendue")
+    points = {}
+    for item in payload[1]:
+        area = job["areas"].get(str(item.get("countryiso3code") or (item.get("country") or {}).get("id") or ""))
+        value = _number(item.get("value")) if item.get("value") is not None else None
+        if not area or value is None:
+            continue
+        try:
+            period = parse_period(str(item.get("date")))
+        except ValueError:
+            continue
+        points.setdefault((job["series"], area), {})[period] = value
+    return points
+
+
+PARSERS = {"sdmx": parse_sdmx_csv, "json": parse_world_bank}

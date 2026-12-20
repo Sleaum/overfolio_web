@@ -1,7 +1,7 @@
 <!--
   Rubrique « Macro » (/macro) : menu à gauche, page choisie à droite. Indicateurs macroéconomiques publics, zone par
   zone (zone euro, France, États-Unis, Chine, Thaïlande) : Rates (/macro/rates, taux directeurs, taux de marché et
-  pente de la courbe). /macro mène à Rates. Noms des entrées toujours en anglais (i18n/menu.js).
+  pente de la courbe), Inflation (/macro/inflation, hausse des prix et taux réels). /macro mène à Rates. Noms des entrées toujours en anglais (i18n/menu.js).
   Données : lib/macroBoard.js (GET /api/macro/). Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
 <template>
@@ -14,5 +14,8 @@ import { MENU_NAMES } from '../i18n/menu.js'
 
 const WIDTH = { column: 'lg:w-48', content: 'page-container' }
 
-const MENU = [{ key: 'rates', to: '/macro/rates', title: MENU_NAMES.mac_rates }]
+const MENU = [
+  { key: 'rates', to: '/macro/rates', title: MENU_NAMES.mac_rates },
+  { key: 'inflation', to: '/macro/inflation', title: MENU_NAMES.mac_inflation },
+]
 </script>

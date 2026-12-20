@@ -31,6 +31,7 @@ export const MENU_NAMES = {
   // Rubrique Macro (MacroLayout.vue) : son nom, puis ses entrées (préfixe mac_ : « macro » est déjà Macro factors)
   macroSection: 'Macro',
   mac_rates: 'Rates',
+  mac_inflation: 'Inflation',
   // Menu de la rubrique Charts (GraphiquesLayout.vue, lib/charts/index.js)
   flow: 'Flow',
   snapshot: 'Snapshot',

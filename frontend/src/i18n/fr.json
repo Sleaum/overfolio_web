@@ -96,7 +96,8 @@
     "annualReview": "Bilan de l’année",
     "modelsEstate": "Transmission du patrimoine",
     "macroRates": "Taux d’intérêt",
-    "ownerMacro": "Graphiques de Macro"
+    "ownerMacro": "Graphiques de Macro",
+    "macroInflation": "Inflation"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -3067,7 +3068,9 @@
     "readOn": "relue le {date}",
     "sourceNames": {
       "oecd": "OCDE",
-      "bis": "BRI (Banque des règlements internationaux)"
+      "bis": "BRI (Banque des règlements internationaux)",
+      "eurostat": "Eurostat",
+      "worldbank": "Banque mondiale"
     },
     "points": "{value} pt",
     "zones": {
@@ -3075,7 +3078,8 @@
       "FR": "France",
       "US": "États-Unis",
       "CN": "Chine",
-      "TH": "Thaïlande"
+      "TH": "Thaïlande",
+      "WLD": "Monde"
     },
     "rates": {
       "title": "Taux d’intérêt",
@@ -3108,6 +3112,41 @@
         "Taux directeurs : BRI, valeur du dernier jour ouvré du mois. Taux de marché : OCDE, moyenne du mois.",
         "Pour la zone euro, le taux directeur est celui que la BRI retient pour la BCE ; le taux au jour le jour est celui du marché interbancaire.",
         "Ces chiffres décrivent l’économie, pas ton portefeuille : ce ne sont pas des conseils d’investissement."
+      ]
+    },
+    "inflation": {
+      "title": "Inflation",
+      "lead": "La hausse des prix sur un an, zone par zone : l’inflation d’ensemble, l’inflation sous-jacente (sans l’énergie ni l’alimentation, qui bougent le plus), et ce qu’il reste du taux directeur une fois l’inflation retirée. Données publiques, relues une fois par jour.",
+      "latestNote": "Hausse des prix sur douze mois, au dernier mois publié. Moyenne sur 10 ans : celle des 120 derniers mois. Taux directeur réel : le taux directeur moins l’inflation du même mois (pour la France, le taux de la BCE moins l’inflation française).",
+      "columns": {
+        "period": "Mois",
+        "headline": "Inflation",
+        "change": "Sur un an",
+        "core": "Sous-jacente",
+        "average": "Moyenne 10 ans",
+        "real": "Taux directeur réel"
+      },
+      "thailandNote": "Thaïlande : moyenne de l’année (Banque mondiale), les sources mensuelles ne la couvrent pas ; sa moyenne porte sur 10 ans. {world}",
+      "world": "Dans le monde : {rate} en {year}.",
+      "target": "Cible de 2 %",
+      "headlineTitle": "Inflation sur un an",
+      "headlineNote": "Hausse des prix à la consommation sur douze mois. Les banques centrales de la zone euro et des États-Unis visent 2 % (trait en pointillés). Zone euro et France : indice harmonisé d’Eurostat ; États-Unis et Chine : indice national, à l’OCDE.",
+      "coreTitle": "Inflation sous-jacente",
+      "coreNote": "La même, sans l’énergie ni l’alimentation : elle bouge moins et montre la tendance que suivent les banques centrales. Pas de valeur pour la Chine à l’OCDE.",
+      "realTitle": "Taux directeurs réels",
+      "realNote": "Taux directeur moins inflation du même mois. Sous 0, l’argent rapporte moins que la hausse des prix : la banque centrale soutient l’économie. Au-dessus, elle la freine.",
+      "forYou": {
+        "none": "Pas encore d’inflation connue pour la zone de ta devise d’affichage.",
+        "cash": "Tes liquidités ({cash}) perdent environ {loss} de pouvoir d’achat par an au rythme actuel ({rate}, {zone}), si elles ne rapportent rien.",
+        "fireLow": "Ton hypothèse d’inflation dans {fire} ({mine}) est sous la moyenne des 10 dernières années ({average}, {zone}) : ton nombre FIRE est peut-être trop optimiste.",
+        "fireHigh": "Ton hypothèse d’inflation dans {fire} ({mine}) est au-dessus de la moyenne des 10 dernières années ({average}, {zone}) : une marge de prudence.",
+        "fireClose": "Ton hypothèse d’inflation dans {fire} ({mine}) est proche de la moyenne des 10 dernières années ({average}, {zone}).",
+        "doubling": "À {rate} par an, les prix doublent en {years} ans environ."
+      },
+      "limits": [
+        "Zone euro et France : indice des prix à la consommation harmonisé (Eurostat) ; États-Unis et Chine : indice national (OCDE) ; Thaïlande et monde : moyenne de l’année (Banque mondiale). Les indices ne mesurent pas tout à fait la même chose d’un pays à l’autre.",
+        "L’inflation sous-jacente exclut l’énergie et l’alimentation (zone euro, France : aussi l’alcool et le tabac).",
+        "Ton inflation à toi dépend de ce que tu achètes : un loyer, un plein d’essence ou des frais de scolarité pèsent plus ou moins que dans l’indice."
       ]
     }
   },

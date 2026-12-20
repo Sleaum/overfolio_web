@@ -96,7 +96,8 @@
     "annualReview": "Annual review",
     "modelsEstate": "Passing on your wealth",
     "macroRates": "Interest rates",
-    "ownerMacro": "Macro charts"
+    "ownerMacro": "Macro charts",
+    "macroInflation": "Inflation"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -3067,7 +3068,9 @@
     "readOn": "read on {date}",
     "sourceNames": {
       "oecd": "OECD",
-      "bis": "BIS (Bank for International Settlements)"
+      "bis": "BIS (Bank for International Settlements)",
+      "eurostat": "Eurostat",
+      "worldbank": "World Bank"
     },
     "points": "{value} pt",
     "zones": {
@@ -3075,7 +3078,8 @@
       "FR": "France",
       "US": "United States",
       "CN": "China",
-      "TH": "Thailand"
+      "TH": "Thailand",
+      "WLD": "World"
     },
     "rates": {
       "title": "Interest rates",
@@ -3108,6 +3112,41 @@
         "Policy rates: BIS, value on the last business day of the month. Market rates: OECD, monthly average.",
         "For the euro area, the policy rate is the one the BIS uses for the ECB; the overnight rate is the interbank market rate.",
         "These figures describe the economy, not your portfolio: they are not investment advice."
+      ]
+    },
+    "inflation": {
+      "title": "Inflation",
+      "lead": "How much prices rose over a year, area by area: headline inflation, core inflation (without energy and food, which move the most), and what is left of the policy rate once inflation is taken out. Public data, read again once a day.",
+      "latestNote": "Price rise over twelve months, in the latest published month. 10-year average: the last 120 months. Real policy rate: the policy rate minus inflation in the same month (for France, the ECB rate minus French inflation).",
+      "columns": {
+        "period": "Month",
+        "headline": "Inflation",
+        "change": "Over a year",
+        "core": "Core",
+        "average": "10-year average",
+        "real": "Real policy rate"
+      },
+      "thailandNote": "Thailand: yearly average (World Bank), as the monthly sources do not cover it; its average covers 10 years. {world}",
+      "world": "Worldwide: {rate} in {year}.",
+      "target": "2% target",
+      "headlineTitle": "Inflation over a year",
+      "headlineNote": "Rise in consumer prices over twelve months. The euro area and US central banks aim for 2% (dashed line). Euro area and France: Eurostat’s harmonised index; United States and China: national index, from the OECD.",
+      "coreTitle": "Core inflation",
+      "coreNote": "The same without energy and food: it moves less and shows the trend central banks follow. No value for China at the OECD.",
+      "realTitle": "Real policy rates",
+      "realNote": "Policy rate minus inflation in the same month. Below 0, money earns less than prices rise: the central bank supports the economy. Above, it slows it down.",
+      "forYou": {
+        "none": "No known inflation yet for the area of your display currency.",
+        "cash": "Your cash ({cash}) loses about {loss} of purchasing power a year at the current pace ({rate}, {zone}), if it earns nothing.",
+        "fireLow": "Your inflation assumption in {fire} ({mine}) is below the average of the last 10 years ({average}, {zone}): your FIRE number may be too optimistic.",
+        "fireHigh": "Your inflation assumption in {fire} ({mine}) is above the average of the last 10 years ({average}, {zone}): a safety margin.",
+        "fireClose": "Your inflation assumption in {fire} ({mine}) is close to the average of the last 10 years ({average}, {zone}).",
+        "doubling": "At {rate} a year, prices double in about {years} years."
+      },
+      "limits": [
+        "Euro area and France: harmonised index of consumer prices (Eurostat); United States and China: national index (OECD); Thailand and the world: yearly average (World Bank). The indices do not measure quite the same thing from one country to another.",
+        "Core inflation leaves out energy and food (euro area, France: also alcohol and tobacco).",
+        "Your own inflation depends on what you buy: rent, fuel or school fees weigh more or less than in the index."
       ]
     }
   },
