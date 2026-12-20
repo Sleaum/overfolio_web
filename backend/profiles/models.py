@@ -57,7 +57,8 @@ class Profile(models.Model):
     # taux de retrait en % (null = 4), "inflation": % par an (null = 2), "birthYear": année de naissance, "pensionAge":
     # âge de la retraite (null = 64), "partTime": revenu mensuel d'un temps partiel (Barista FIRE), "pension": pension
     # mensuelle estimée (pont jusqu'à la retraite), "pensions": {"64": montant mensuel} (retraite selon l'âge de
-    # départ), "pensionStart": "AAAA-MM", "pensionYield": % par an, "pensionHorizon": âge de fin} ; chaque valeur peut
+    # départ), "pensionStart": "AAAA-MM", "pensionYield": % par an, "pensionHorizon": âge de fin, "pensionHidden": âges
+    # décochés sur le graphique} ; chaque valeur peut
     # manquer ou être null. Validé par _clean_fire (views.py).
     fire = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le

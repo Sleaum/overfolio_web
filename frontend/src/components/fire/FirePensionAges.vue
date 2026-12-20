@@ -4,7 +4,9 @@
   pensions, pensionStart, pensionYield, pensionHorizon). Le graphique (lib/charts/firePensions.js) : mois par mois, le
   total touché depuis chaque âge de départ (trait plein) et ce total placé au fur et à mesure au rendement choisi
   (pointillés) ; le tableau : total à l'âge de fin, placé, et l'âge où chaque départ rattrape le plus jeune
-  (lib/firePensions.js). Props : `birthYear`, `pensionAge` (premier âge proposé), pour les valeurs par défaut.
+  (lib/firePensions.js). Au-dessus du graphique, une case à cocher par âge : tous affichés au départ, les âges décochés
+  sont gardés sur ton compte (pensionHidden). Props : `birthYear`, `pensionAge` (premier âge proposé), pour les valeurs
+  par défaut.
 -->
 <template>
   <section aria-labelledby="titre-ages-depart" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="fire-pensions">
@@ -81,7 +83,19 @@
       <div v-if="isChartVisible('models-fire-pensions')" class="border-t border-line p-4 sm:p-6">
         <p class="text-sm font-medium text-ink">{{ t('firePensions.chart.title') }}</p>
         <p class="mt-1 text-sm text-ink-3">{{ t('firePensions.chart.lead', { rate: formatDecimal(yieldRate) }) }}</p>
-        <BaseChart class="mt-2" :option="option" :height="380" :min-width="560" :label="summaryText" />
+        <!-- Âges affichés : tous cochés au départ, choix gardé sur ton compte (profil fire.pensionHidden) -->
+        <fieldset class="mt-3" data-testid="fire-pensions-shown">
+          <legend class="sr-only">{{ t('firePensions.chart.show') }}</legend>
+          <div class="flex flex-wrap gap-x-5 gap-y-2">
+            <label v-for="curve in data.curves" :key="curve.age" class="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
+              <input type="checkbox" class="h-4 w-4 accent-accent" :checked="!hidden.includes(curve.age)" @change="toggle(curve.age, $event.target.checked)" />
+              <span class="h-1 w-4 rounded-full" :style="{ backgroundColor: seriesColor(colors[curve.age]) }" aria-hidden="true"></span>
+              {{ t('firePensions.chart.age', { age: curve.age }) }}
+            </label>
+          </div>
+        </fieldset>
+        <p v-if="!shownCount" class="mt-4 rounded-lg bg-wash p-4 text-sm text-ink-2">{{ t('firePensions.chart.noneShown') }}</p>
+        <BaseChart v-else class="mt-2" :option="option" :height="380" :min-width="560" :label="summaryText" />
       </div>
       <div class="overflow-x-auto border-t border-line">
         <table class="w-full min-w-[46rem] border-collapse text-sm" data-testid="fire-pensions-table">
@@ -119,12 +133,12 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '../ui/AppButton.vue'
 import BaseChart from '../charts/BaseChart.vue'
 import { useTheme } from '../../composables/useTheme.js'
-import { firePensionsOption } from '../../lib/charts/firePensions.js'
+import { firePensionsOption, pensionColors } from '../../lib/charts/firePensions.js'
 import { PENSION_DEFAULTS, pensionCurves } from '../../lib/firePensions.js'
 import { PENSION_AGES, fireSettings, updateFire } from '../../lib/fireSettings.js'
 import { currencyLabel, formatAmount, formatDecimal, formatMonthKey } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
-import { chartInk } from '../../lib/palette.js'
+import { chartInk, seriesColor } from '../../lib/palette.js'
 
 const props = defineProps({
   birthYear: { type: Number, default: null },
@@ -154,8 +168,20 @@ const yieldRate = computed(() => fireSettings.value.pensionYield ?? PENSION_DEFA
 const horizon = computed(() => Math.max(firstAge.value + 1, fireSettings.value.pensionHorizon ?? PENSION_DEFAULTS.horizon))
 
 const data = computed(() => pensionCurves({ pensions: pensions.value, start: start.value, horizon: horizon.value, yieldRate: yieldRate.value }))
-const option = computed(() => firePensionsOption(data.value, formatDecimal(yieldRate.value), chartInk(theme.isDark.value ? 'dark' : 'light')))
-const summaryText = computed(() => t('firePensions.chart.summary', { count: data.value.curves.length, age: horizon.value, rate: formatDecimal(yieldRate.value) }))
+// Âges décochés (profil fire.pensionHidden) : rien de décoché au départ, tous les âges sont affichés
+const hidden = computed(() => fireSettings.value.pensionHidden ?? [])
+const colors = computed(() => pensionColors(data.value?.curves ?? []))
+const shownCount = computed(() => (data.value?.curves ?? []).filter((curve) => !hidden.value.includes(curve.age)).length)
+function toggle(age, shown) {
+  const next = new Set(hidden.value)
+  if (shown) next.delete(age)
+  else next.add(age)
+  updateFire({ pensionHidden: next.size ? [...next].sort((a, b) => a - b) : null })
+}
+const option = computed(() =>
+  firePensionsOption(data.value, formatDecimal(yieldRate.value), chartInk(theme.isDark.value ? 'dark' : 'light'), hidden.value),
+)
+const summaryText = computed(() => t('firePensions.chart.summary', { count: shownCount.value, age: horizon.value, rate: formatDecimal(yieldRate.value) }))
 
 /** « à 79 ans et 8 mois » ; « pas avant 90 ans ». */
 function catchUpText(row) {

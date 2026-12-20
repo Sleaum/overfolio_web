@@ -41,3 +41,18 @@ describe('retraite selon l’âge de départ', () => {
     expect(placed.summary[1].catchUp).toBeCloseTo(flat.summary[1].catchUp, 10)
   })
 })
+
+describe('âges affichés sur le graphique', () => {
+  it('les âges décochés ne sont pas tracés ; chaque âge garde sa couleur', async () => {
+    const { firePensionsOption, pensionColors } = await import('../src/lib/charts/firePensions.js')
+    const data = pensionCurves({ pensions: { 62: 1000, 64: 1300, 66: 1500 }, start: '2040-01', horizon: 80, yieldRate: 3 })
+    const all = firePensionsOption(data, '3', undefined, [])
+    const some = firePensionsOption(data, '3', undefined, [64])
+    expect(all.series).toHaveLength(6) // touché et placé, pour trois âges
+    expect(some.series).toHaveLength(4)
+    expect(some.series.map((s) => s.name)).not.toContain(all.series[2].name)
+    const colors = pensionColors(data.curves)
+    expect(some.series[2].lineStyle.color).toBe(colors[66])
+    expect(all.legend).toBeUndefined()
+  })
+})

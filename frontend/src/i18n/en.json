@@ -2489,12 +2489,14 @@
     "needAmounts": "Enter at least one amount to see the curves.",
     "chart": {
       "title": "What you would receive in total, month after month",
-      "lead": "Solid line: the total received from each retirement age. Dashed: those amounts invested as they come, at {rate}% a year.",
+      "lead": "Solid line: the total received from each ticked retirement age. Dashed: those amounts invested as they come, at {rate}% a year.",
       "age": "{age}",
       "row": "{total} · invested {invested}",
       "tooltipTitle": "{date} · age {age}",
       "legendNote": "Solid: received · dashed: invested at {rate}%",
-      "summary": "Total received month after month for {count} retirement ages, up to age {age}, and those amounts invested at {rate}% a year."
+      "summary": "Total received month after month for {count} retirement ages, up to age {age}, and those amounts invested at {rate}% a year.",
+      "show": "Ages shown on the chart",
+      "noneShown": "Tick at least one age to see its curves."
     },
     "table": {
       "caption": "For each retirement age: amount per month, start, total received, total invested and the age it catches up with the earliest retirement",
