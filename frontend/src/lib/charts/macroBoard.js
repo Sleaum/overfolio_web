@@ -14,13 +14,17 @@ const asPercent = (value) => percentPrecise(value / 100)
 const WRITERS = { percent: asPercent, points: formatPoints, index: formatDecimal2 }
 const AXES = { percent: axisPercent, points: formatDecimal, index: formatDecimal }
 
+/** Couleur et tracé d'une courbe : ceux de sa zone, sauf s'ils sont donnés (`color`, `dash` : une courbe sans zone). */
+const colorOf = (line) => line.color ?? ZONE_COLORS[line.zone]
+const dashOf = (line) => line.dash ?? ZONE_DASHES[line.zone]
+
 /** Périodes de toutes les courbes, sans doublon, dans l'ordre. */
 function periodsOf(lines) {
   return [...new Set(lines.flatMap((line) => line.points.map(([period]) => period)))].sort()
 }
 
 /**
- * Courbes d'un indicateur, une par zone. `lines` : [{ zone, name, points: [[période, valeur]] }] (zones sans valeur
+ * Courbes d'un indicateur, une par zone. `lines` : [{ zone, name, points: [[période, valeur]], color?, dash? }] (zones sans valeur
  * déjà écartées) ; `freq` : 'M' | 'Q' | 'A' ; `zero` : trait à 0 (écart de taux : sous 0, courbe inversée) ;
  * `reference` : { value, label } : un repère en pointillés (cible d'inflation de 2 %), son nom au bout ;
  * `unit` : 'percent' (taux), 'points' (écart) ou 'index' (indice centré sur 100).
@@ -46,7 +50,7 @@ export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = n
         const rows = lines
           .map((line, i) => ({ line, value: values[i].get(period) }))
           .filter(({ value }) => value !== undefined)
-          .map(({ line, value }) => ({ color: ZONE_COLORS[line.zone], label: line.name, value: write(value), strong: false }))
+          .map(({ line, value }) => ({ color: colorOf(line), label: line.name, value: write(value), strong: false }))
         return tooltipHtml(periodLabel(period, freq), rows)
       },
     }),
@@ -61,8 +65,8 @@ export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = n
       showSymbol: false,
       connectNulls: true,
       data: periods.map((period) => values[i].get(period) ?? null),
-      lineStyle: { width: 2, color: ZONE_COLORS[line.zone], type: ZONE_DASHES[line.zone] },
-      itemStyle: { color: ZONE_COLORS[line.zone] },
+      lineStyle: { width: 2, color: colorOf(line), type: dashOf(line) },
+      itemStyle: { color: colorOf(line) },
       ...((zero || reference) && i === 0
         ? {
             markLine: {

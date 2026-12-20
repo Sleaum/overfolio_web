@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cycleClockOption, zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
-import { averageOfLast, cyclePhase, cycleTrail, doublingYears, lastMove, phaseChange, recessionSignals, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
+import { averageOfLast, cyclePhase, cycleTrail, doublingYears, lastMove, marketStats, phaseChange, rebased, recessionSignals, shareBelow, vixMood, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
 
 // Espaces insécables des nombres et des pourcentages -> espaces simples
 const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ')
@@ -186,5 +186,42 @@ describe('rubrique Macro : vue d’ensemble', () => {
     expect(option.series[0].markLine.data).toEqual([{ xAxis: 0 }, { yAxis: 0 }])
     expect(option.graphic.map((item) => item.style.text)).toEqual(['R', 'E', 'C', 'S'])
     expect(option.xAxis.min).toBe(-option.xAxis.max)
+  })
+})
+
+describe('rubrique Macro : marchés', () => {
+  // 260 séances fictives : de 100 à 359, puis une baisse à 300
+  const daily = Array.from({ length: 260 }, (_, i) => {
+    const day = new Date(Date.UTC(2026, 0, 1) + i * 86400000).toISOString().slice(0, 10)
+    return [day, i === 259 ? 300 : 100 + i]
+  })
+  const weekly = [['2025-06-06', 80], ['2025-12-26', 400], ...daily.filter((_, i) => i % 7 === 6)]
+
+  it('repères d’un marché : un an, tendance, plus haut, place sur un an', () => {
+    const stats = marketStats({ daily, weekly })
+    expect(stats.day).toBe('2026-09-17')
+    expect(stats.value).toBe(300)
+    expect(stats.change1y).toBeCloseTo(300 / 80 - 1, 10) // dernier cours connu il y a un an ou plus : juin 2025
+    const average = daily.slice(-200).reduce((sum, [, close]) => sum + close, 0) / 200
+    expect(stats.trend).toBeCloseTo(300 / average - 1, 10)
+    expect(stats.drawdown).toBeCloseTo(300 / 400 - 1, 10) // plus haut : décembre 2025, dans les cours hebdomadaires
+    expect([stats.low, stats.high]).toEqual([100, 358])
+    expect(stats.position).toBeCloseTo(200 / 258, 10)
+    expect(marketStats({ daily: [], weekly: [] })).toBeNull()
+  })
+
+  it('moins de 200 séances : pas de tendance', () => {
+    expect(marketStats({ daily: daily.slice(0, 50), weekly: [] }).trend).toBeNull()
+  })
+
+  it('VIX : humeur et place dans l’historique', () => {
+    expect([vixMood(12), vixMood(18), vixMood(28), vixMood(40)]).toEqual(['calm', 'normal', 'stress', 'panic'])
+    expect(shareBelow(20, [['a', 10], ['b', 15], ['c', 25], ['d', 30]])).toBe(0.5)
+    expect(shareBelow(20, [])).toBeNull()
+  })
+
+  it('courbes ramenées à 100 au début de la période', () => {
+    expect(rebased([['2026-01-02', 50], ['2026-02-06', 60], ['2026-03-06', 75]], '2026-02-01')).toEqual([['2026-02-06', 100], ['2026-03-06', 125]])
+    expect(rebased([], '')).toEqual([])
   })
 })

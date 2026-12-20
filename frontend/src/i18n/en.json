@@ -100,7 +100,8 @@
     "macroInflation": "Inflation",
     "macroLabor": "Jobs and growth",
     "macroLeading": "Leading indicators",
-    "macroOverview": "Economic outlook"
+    "macroOverview": "Economic outlook",
+    "macroMarkets": "Markets"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -3073,7 +3074,8 @@
       "oecd": "OECD",
       "bis": "BIS (Bank for International Settlements)",
       "eurostat": "Eurostat",
-      "worldbank": "World Bank"
+      "worldbank": "World Bank",
+      "yahoo": "Yahoo Finance"
     },
     "points": "{value} pt",
     "zones": {
@@ -3263,6 +3265,50 @@
       "limits": [
         "Each figure comes from the page that details it (Rates, Inflation, Labor, Leading), with its sources and limits. Without a monthly or quarterly value, the yearly one (hover over a figure to see its period).",
         "The cycle phase and the barometer are simple markers, not forecasts; they are not investment advice."
+      ]
+    },
+    "markets": {
+      "title": "Markets",
+      "lead": "Where markets stand: the main stock indices of each area, fear as measured by the VIX, gold, oil and the dollar. Closing prices, read again at most once an hour.",
+      "latestNote": "Latest close (hover over it for its day). Trend: the gap to the average of the last 200 sessions, above in an underlying rise. From the high: the gap to the highest close since 2000. Over a year: where it sits between the low (0%) and the high (100%) of the last twelve months.",
+      "columns": {
+        "market": "Market",
+        "last": "Latest price",
+        "change1y": "Over a year",
+        "trend": "Trend (200 sessions)",
+        "drawdown": "From the high",
+        "position": "Range over a year"
+      },
+      "names": {
+        "sp500": "S&P 500",
+        "eurostoxx50": "Euro Stoxx 50",
+        "cac40": "CAC 40",
+        "shanghai": "Shanghai Composite",
+        "set": "SET (Stock Exchange of Thailand)",
+        "vix": "VIX",
+        "gold": "Gold (ounce, in dollars)",
+        "brent": "Brent oil (barrel, in dollars)",
+        "dollar": "Dollar (against six currencies)"
+      },
+      "noPrice": "No price yet: Yahoo Finance could not be read yet.",
+      "vixTitle": "Fear in the markets (VIX)",
+      "moods": {
+        "calm": "Calm",
+        "normal": "Normal",
+        "stress": "Tense",
+        "panic": "Panic"
+      },
+      "vixNote": "The volatility options expect on the S&P 500 over the next 30 days, in % a year: under 15, calm; above 30, strong swings are expected. On {day}, higher than {share} of weeks since 2000.",
+      "equitiesTitle": "Stock indices",
+      "othersTitle": "Gold, oil and the dollar",
+      "rebasedNote": "Set to 100 at the start of the period, one close per week: compare how they moved, not their levels. Indices without dividends, each in its own currency.",
+      "valuationTitle": "What about valuation?",
+      "valuationNote": "A ratio such as the cyclically adjusted P/E (Shiller CAPE) would say whether stocks are expensive compared with their earnings. No free, keyless source publishes it every day: the page does not show it rather than make it up. The gap to the high and the trend say where prices stand, not whether they are fair.",
+      "stressNote": "To see what a sharp fall would do to your portfolio:",
+      "limits": [
+        "Closing prices from Yahoo Finance (indices without dividends; gold and oil: nearest futures; dollar: index against the euro, yen, pound, Canadian dollar, Swedish krona and Swiss franc).",
+        "Yahoo Finance unreachable: the prices already stored are used, and the page says so.",
+        "Markets’ past does not tell their future; this is not investment advice."
       ]
     }
   },

@@ -100,7 +100,8 @@
     "macroInflation": "Inflation",
     "macroLabor": "Emploi et croissance",
     "macroLeading": "Indicateurs avancés",
-    "macroOverview": "La conjoncture"
+    "macroOverview": "La conjoncture",
+    "macroMarkets": "Marchés"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -3073,7 +3074,8 @@
       "oecd": "OCDE",
       "bis": "BRI (Banque des règlements internationaux)",
       "eurostat": "Eurostat",
-      "worldbank": "Banque mondiale"
+      "worldbank": "Banque mondiale",
+      "yahoo": "Yahoo Finance"
     },
     "points": "{value} pt",
     "zones": {
@@ -3263,6 +3265,50 @@
       "limits": [
         "Chaque chiffre vient de la page qui le détaille (Rates, Inflation, Labor, Leading), avec ses sources et ses limites. Sans valeur mensuelle ou trimestrielle, la valeur annuelle (survole un chiffre pour voir sa période).",
         "La phase du cycle et le baromètre sont des repères simples, pas des prévisions ; ce ne sont pas des conseils d’investissement."
+      ]
+    },
+    "markets": {
+      "title": "Marchés",
+      "lead": "Où en sont les marchés : les grands indices boursiers de chaque zone, la peur mesurée par le VIX, l’or, le pétrole et le dollar. Cours de clôture, relus au plus une fois par heure.",
+      "latestNote": "Dernière clôture (survole-la pour son jour). Tendance : l’écart à la moyenne des 200 dernières séances, au-dessus en hausse de fond. Depuis le plus haut : l’écart au plus haut connu depuis 2000. Sur un an : la place entre le plus bas (0 %) et le plus haut (100 %) des douze derniers mois.",
+      "columns": {
+        "market": "Marché",
+        "last": "Dernier cours",
+        "change1y": "Sur un an",
+        "trend": "Tendance (200 séances)",
+        "drawdown": "Depuis le plus haut",
+        "position": "Place sur un an"
+      },
+      "names": {
+        "sp500": "S&P 500",
+        "eurostoxx50": "Euro Stoxx 50",
+        "cac40": "CAC 40",
+        "shanghai": "Shanghai Composite",
+        "set": "SET (Bourse de Thaïlande)",
+        "vix": "VIX",
+        "gold": "Or (once, en dollars)",
+        "brent": "Pétrole Brent (baril, en dollars)",
+        "dollar": "Dollar (face à six devises)"
+      },
+      "noPrice": "Pas encore de cours : Yahoo Finance n’a pas encore pu être lu.",
+      "vixTitle": "La peur sur les marchés (VIX)",
+      "moods": {
+        "calm": "Calme",
+        "normal": "Normal",
+        "stress": "Tendu",
+        "panic": "Panique"
+      },
+      "vixNote": "La volatilité que les options attendent sur le S&P 500 pour les 30 prochains jours, en % par an : sous 15, calme ; au-dessus de 30, de fortes secousses sont attendues. Le {day}, plus haut que {share} des semaines depuis 2000.",
+      "equitiesTitle": "Indices boursiers",
+      "othersTitle": "Or, pétrole et dollar",
+      "rebasedNote": "Ramenés à 100 au début de la période, une clôture par semaine : on compare leurs évolutions, pas leurs niveaux. Indices sans les dividendes, chacun dans sa monnaie.",
+      "valuationTitle": "Et la valorisation ?",
+      "valuationNote": "Un ratio comme le PER ajusté du cycle (CAPE de Shiller) dirait si les actions sont chères face à leurs bénéfices. Aucune source libre et sans clé ne le publie chaque jour : la page ne le montre pas plutôt que de l’inventer. L’écart au plus haut et la tendance disent où en sont les prix, pas s’ils sont justes.",
+      "stressNote": "Pour voir ce qu’une forte baisse ferait à ton portefeuille :",
+      "limits": [
+        "Cours de clôture de Yahoo Finance (indices sans dividendes, or et pétrole : contrats à terme les plus proches, dollar : indice face à l’euro, au yen, à la livre, au dollar canadien, à la couronne suédoise et au franc suisse).",
+        "Yahoo Finance injoignable : les cours en base servent, la page le dit.",
+        "Le passé des marchés ne dit pas leur avenir ; ce ne sont pas des conseils d’investissement."
       ]
     }
   },

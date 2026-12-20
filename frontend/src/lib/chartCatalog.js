@@ -166,6 +166,10 @@ export const MACRO_CATALOG = [
       own('macro-leading-consumer', 'macroBoard.leading.consumerTitle'),
     ],
   },
+  {
+    key: 'markets',
+    charts: [own('macro-markets-equities', 'macroBoard.markets.equitiesTitle'), own('macro-markets-others', 'macroBoard.markets.othersTitle')],
+  },
 ].map((page) => ({ ...page, title: MENU_NAMES[`mac_${page.key}`] }))
 
 /** Rubriques de chaque page de Resources : les formats qu'elle propose (dans l'ordre de RESOURCE_FORMATS). */

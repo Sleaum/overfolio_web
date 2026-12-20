@@ -7,8 +7,8 @@
 
 import { reactive, ref } from 'vue'
 import { t } from '../i18n/index.js'
-import { getMacro } from './api.js'
-import { formatDecimal2, formatMonthYear, percentPrecise } from './format.js'
+import { getMacro, getMacroMarkets } from './api.js'
+import { formatDateShort, formatDecimal2, formatMonthYear, percentPrecise } from './format.js'
 import { blues } from './palette.js'
 import { readPreference, writePreference } from './preferences.js'
 
@@ -21,8 +21,9 @@ export const ZONE_COLORS = Object.fromEntries(ZONES.map((zone, i) => [zone, SHAD
 /** Tracé de chaque zone (lineStyle.type d'ECharts), pour les distinguer sans la couleur ; la légende le reprend. */
 export const ZONE_DASHES = { EA: 'solid', FR: [10, 4, 2, 4], US: 'dashed', CN: 'dotted', TH: [16, 5] }
 
-/** Libellé d'une période selon la fréquence de la série : « oct. 2026 », « T3 2026 », « 2026 ». */
+/** Libellé d'une période selon la fréquence de la série : « oct. 2026 », « T3 2026 », « 2026 », « 18 déc. 2026 » (jour). */
 export function periodLabel(period, freq = 'M') {
+  if (freq === 'D') return formatDateShort(period)
   const [year, month] = period.split('-').map(Number)
   if (freq === 'A') return String(year)
   if (freq === 'Q') return t('macroBoard.quarter', { quarter: Math.floor((month - 1) / 3) + 1, year })
@@ -103,6 +104,34 @@ export function clearMacroCache() {
   for (const key of Object.keys(cache.series)) delete cache.series[key]
   for (const key of Object.keys(cache.sources)) delete cache.sources[key]
   cache.error = ''
+}
+
+/**
+ * Marchés de la page Markets (GET /api/macro/markets/), gardés pour la visite comme les séries : { status, message,
+ * markets, warning, reload }.
+ */
+let marketsCache = null
+export function useMacroMarkets() {
+  const state = reactive({ status: 'loading', message: '', markets: [], warning: '' })
+  async function load() {
+    state.status = 'loading'
+    try {
+      marketsCache ??= getMacroMarkets().catch((error) => {
+        marketsCache = null
+        throw error
+      })
+      const body = await marketsCache
+      state.markets = body.markets ?? []
+      state.warning = body.error ?? ''
+      state.status = 'ready'
+    } catch (error) {
+      state.message = error instanceof Error ? error.message : String(error)
+      state.status = 'error'
+    }
+  }
+  load()
+  // Source citée en bas de la page (son nom : macroBoard.sourceNames.yahoo)
+  return Object.assign(state, { reload: load, sources: { yahoo: { url: 'https://finance.yahoo.com/' } } })
 }
 
 // ---- Calculs
@@ -225,6 +254,57 @@ export function recessionSignals({ cli = [], unemployment = [], rate10 = [], rat
   const count = signals.filter((signal) => signal.on).length
   const known = signals.filter((signal) => signal.on !== null).length
   return { signals, count, known, level: count >= 2 ? 'alert' : count === 1 ? 'watch' : 'calm' }
+}
+
+/** Jour "AAAA-MM-JJ" décalé de `days` jours. */
+function shiftDay(day, days) {
+  const date = new Date(`${day}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
+/**
+ * Repères d'un marché d'après ses clôtures (`daily` : les 400 derniers jours, `weekly` : une par semaine depuis 2000) :
+ * { day, value, change1y, trend (écart à la moyenne des 200 dernières séances), drawdown (écart au plus haut connu),
+ * low, high, position (place entre le plus bas et le plus haut d'un an, de 0 à 1) }, fractions ; null sans cours.
+ */
+export function marketStats({ daily = [], weekly = [] }) {
+  const last = latestPoint(daily) ?? latestPoint(weekly)
+  if (!last) return null
+  const [day, value] = last
+  const yearAgo = shiftDay(day, -365)
+  const before = [...daily, ...weekly].filter(([d]) => d <= yearAgo).sort(([a], [b]) => (a < b ? -1 : 1)).pop()
+  const recent = daily.length >= 200 ? daily.slice(-200) : null
+  const average = recent ? recent.reduce((sum, [, close]) => sum + close, 0) / recent.length : null
+  const peak = Math.max(...daily.map(([, close]) => close), ...weekly.map(([, close]) => close))
+  const year = daily.filter(([d]) => d > yearAgo).map(([, close]) => close)
+  const low = year.length ? Math.min(...year) : null
+  const high = year.length ? Math.max(...year) : null
+  return {
+    day,
+    value,
+    change1y: before ? value / before[1] - 1 : null,
+    trend: average ? value / average - 1 : null,
+    drawdown: peak > 0 ? value / peak - 1 : null,
+    low,
+    high,
+    position: high !== null && high > low ? (value - low) / (high - low) : null,
+  }
+}
+
+/** Part des semaines depuis 2000 où la valeur était plus basse qu'aujourd'hui (VIX : plus calme), de 0 à 1 ; null sans historique. */
+export function shareBelow(value, weekly) {
+  return weekly?.length ? weekly.filter(([, close]) => close < value).length / weekly.length : null
+}
+
+/** Humeur du marché d'après le VIX : calme sous 15, normale sous 25, tendue sous 35, panique au-delà. */
+export const vixMood = (vix) => (vix < 15 ? 'calm' : vix < 25 ? 'normal' : vix < 35 ? 'stress' : 'panic')
+
+/** Clôtures depuis `start` ("AAAA-MM-JJ", '' : toutes), ramenées à 100 au premier point. */
+export function rebased(points, start) {
+  const kept = since(points, start)
+  const base = kept[0]?.[1]
+  return base > 0 ? kept.map(([day, close]) => [day, (close / base) * 100]) : []
 }
 
 /** Moyenne des `count` dernières valeurs, ou null s'il y en a moins. */

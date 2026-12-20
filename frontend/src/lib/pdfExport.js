@@ -42,6 +42,7 @@ export function sitePages() {
     '/macro/inflation',
     '/macro/labor',
     '/macro/leading',
+    '/macro/markets',
     '/newpage',
   ]
 }

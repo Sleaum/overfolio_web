@@ -6,6 +6,9 @@ from django.utils import timezone
 
 from core.testing import SignedInTestCase
 
+from benchmarks.models import BenchmarkPrice
+
+from .markets import MARKETS, market_series, update_markets, weekly
 from .models import MacroFetch, MacroPoint
 from .sources import JOBS, SERIES, parse_period, parse_sdmx_csv, parse_world_bank
 from .update import update_macro
@@ -234,3 +237,35 @@ class MacroViewTests(SignedInTestCase):
     def test_signed_in_only(self):
         self.client.logout()
         self.assertEqual(self.client.get("/api/macro/?series=rate_10y").status_code, 401)
+
+
+class MarketsTests(SignedInTestCase):
+    def test_weekly_keeps_the_last_close_of_each_week(self):
+        rows = [(datetime.date(2026, 12, 14), 1.0), (datetime.date(2026, 12, 18), 2.0), (datetime.date(2026, 12, 21), 3.0)]
+        self.assertEqual(weekly(rows), [["2026-12-18", 2.0], ["2026-12-21", 3.0]])
+
+    def test_daily_and_weekly_closes(self):
+        today = datetime.date(2026, 12, 20)
+        for day, close in ((datetime.date(2001, 3, 2), 1200.0), (datetime.date(2026, 12, 17), 6000.0), (datetime.date(2026, 12, 18), 6050.0)):
+            BenchmarkPrice.objects.create(symbol="^GSPC", date=day, close=close, currency="USD")
+        sp500 = next(item for item in market_series(today) if item["key"] == "sp500")
+        self.assertEqual(sp500["currency"], "USD")
+        self.assertEqual(sp500["daily"], [["2026-12-17", 6000.0], ["2026-12-18", 6050.0]])  # 2001 : trop ancien
+        self.assertEqual(sp500["weekly"], [["2001-03-02", 1200.0], ["2026-12-18", 6050.0]])
+        self.assertEqual(next(item for item in market_series(today) if item["key"] == "gold")["daily"], [])
+
+    @override_settings(MACRO_FETCH=True)
+    def test_yahoo_errors_become_macro_codes(self):
+        def fail(symbol, update, **kwargs):
+            update.errors[symbol] = "benchmarks_unreachable"
+
+        with mock.patch("macro.markets.update_symbol", side_effect=fail) as fetch:
+            self.assertEqual(update_markets(), "macro_unreachable")
+        self.assertEqual(fetch.call_count, len(MARKETS))
+
+    def test_switched_off_in_tests(self):
+        with mock.patch("macro.markets.update_symbol") as fetch:
+            body = self.client.get("/api/macro/markets/").json()
+        fetch.assert_not_called()
+        self.assertEqual(body["error"], "")
+        self.assertEqual([item["key"] for item in body["markets"]], list(MARKETS))

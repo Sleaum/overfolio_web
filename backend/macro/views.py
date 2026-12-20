@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view
 
 from core.errors import error_response
 
+from .markets import market_series, update_markets
 from .models import MacroFetch, MacroPoint
 from .sources import JOBS, SERIES, SOURCES
 from .update import update_macro
@@ -37,3 +38,14 @@ def macro(request):
         stamp = updated.isoformat() if updated else None
         sources[code] = {**SOURCES[code], "updated": min(filter(None, [known, stamp]), default=None)}
     return JsonResponse({"series": series, "sources": sources, "error": update.error})
+
+
+@api_view(["GET"])  # accès complet, comme GET /api/macro/
+def markets(request):
+    """
+    GET /api/macro/markets/ : indices boursiers, volatilité, or, pétrole et dollar de la page Markets
+    ({"markets": [{key, symbol, kind, zone, currency, daily, weekly}], "error"}). Cours relus chez Yahoo au passage
+    (au plus une fois par heure par symbole) ; Yahoo injoignable : les cours en base servent, `error` le dit.
+    """
+    error = update_markets()
+    return JsonResponse({"markets": market_series(), "error": error})
