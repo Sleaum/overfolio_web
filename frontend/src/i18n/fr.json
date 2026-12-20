@@ -2145,12 +2145,16 @@
       "financialPart": "{name} · financier",
       "usagePart": "{name} · usage",
       "financialLead": "Ce que ta cible répartit, à 100 % : tes placements et tes liquidités.",
-      "usageLead": "Réglable comme le financier : un montant visé et sa répartition. Hors plan d’actions : tes versements ne vont qu’au financier. La liste suit ton choix de ce qui compte comme usage.",
-      "usageAmount": "Patrimoine d’usage visé en {year} ({currency})",
-      "usageAmountHint": "Vide : sa valeur d’aujourd’hui, {amount}.",
-      "usageFromCurrent": "Partir de mon usage actuel",
-      "usageTitle": "Répartition visée du patrimoine d’usage",
-      "usageEmpty": "Règle au moins une part pour voir l’écart de ton patrimoine d’usage."
+      "usageLead": "Pour chaque type d’actif d’usage, le montant que tu vises, en {currency} d’aujourd’hui (vide : celui d’aujourd’hui). Le site l’ajuste de l’inflation jusqu’à l’année cible. Hors plan d’actions : tes versements ne vont qu’au financier. La liste suit ton choix de ce qui compte comme usage.",
+      "usageTitle": "Patrimoine d’usage visé, par type d’actif",
+      "usageInflation": "Inflation",
+      "usageInflationHint": "Vide : aucune. La BCE vise 2 % par an.",
+      "usageYear": "Année cible",
+      "usageYearHint": "Vide : {year}, celle de ta cible.",
+      "usageReset": "Revenir aux montants d’aujourd’hui",
+      "usageInputA11y": "{name} : montant visé en {currency} d’aujourd’hui",
+      "usageInflatedRow": "{amount} en {year}",
+      "usageTotal": "Total : {today} aujourd’hui · {wanted} visés en valeur d’aujourd’hui · {inflated} en {year}"
     },
     "compare": {
       "title": "Aujourd'hui et ta cible",
@@ -2168,7 +2172,9 @@
         "move": "À investir ou vendre d'ici {year}",
         "todayAmount": "Montant aujourd'hui",
         "targetAmount": "Montant cible {year}",
-        "usageMove": "À ajouter ou retirer d’ici {year}"
+        "usageWanted": "Visé ({currency} d’aujourd’hui)",
+        "usageGap": "Écart",
+        "usageInflated": "Visé en {year}, inflation comprise"
       },
       "moveHint": "Montant cible : ta part cible × la somme finale de {year}, c'est-à-dire ton patrimoine financier d'aujourd'hui plus tes versements jusque-là ({monthly} par mois, soit {added}) et les intérêts composés, moins tes retraits. « À investir ou vendre » : montant cible moins montant d'aujourd'hui, + à investir, − à vendre. Le plan ci-dessous répartit ces mouvements année par année.",
       "total": "Total",
@@ -2178,11 +2184,11 @@
         "financialHint": "L'anneau : ce que ta cible répartit",
         "usageToday": "Hors cible : on ne rééquilibre pas sa résidence",
         "usageTarget": "Hors cible, gardé à sa valeur d'aujourd'hui",
-        "usageTargetSet": "Ton montant visé, hors cible financière"
+        "usageTargetSet": "Ta cible, ajustée de l’inflation jusqu’en {year}"
       },
-      "usageTableCaption": "Écart entre ton patrimoine d’usage d’aujourd’hui et sa cible, par type d’actif",
+      "usageTableCaption": "Patrimoine d’usage : aujourd’hui, montant visé en valeur d’aujourd’hui, écart, et montant ajusté de l’inflation à l’année cible, par type d’actif",
       "totalUsage": "Total d’usage",
-      "usageHint": "Montant cible : ta part × ton patrimoine d’usage visé ({amount}). Le plan d’actions ne compte que le financier."
+      "usageHint": "Montants visés en {currency} d’aujourd’hui ; la dernière colonne les ajuste de l’inflation ({rate} % par an jusqu’en {year}, soit × {factor}). Le plan d’actions ne compte que le financier."
     },
     "plan": {
       "title": "Plan d'actions jusqu'en {year}",

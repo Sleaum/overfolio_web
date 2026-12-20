@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSES } from '../src/lib/models.js'
-import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, gapToday, maxGap, projectTotals, targetAmounts, targetSum, usageTargetAmounts, wealthSides, yearFlows } from '../src/lib/target.js'
+import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, gapToday, maxGap, projectTotals, targetAmounts, targetSum, usageGoal, wealthSides, yearFlows } from '../src/lib/target.js'
 import { portfolioCleanTable } from './fixtures/index.js'
 
 describe('buildPlan : versements puis ventes', () => {
@@ -321,17 +321,21 @@ describe('wealthSides : financier, usage et total', () => {
 })
 
 describe('patrimoine d’usage visé', () => {
-  it('montant saisi : la cible d’usage de wealthSides, et chaque part × ce montant', () => {
-    expect(wealthSides({ financialToday: 100000, financialTarget: 900000, usage: 40000, usageTarget: 300000 }).target).toEqual({ financial: 900000, usage: 300000, total: 1200000 })
-    const u = usageTargetAmounts({ amounts: { 'real estate': 30000, depreciating: 10000 }, target: { 'real estate': 90, depreciating: 10 }, amount: 300000 })
-    expect(u.total).toBe(300000)
-    expect(u.rows['real estate']).toEqual({ today: 30000, wanted: 270000, diff: 240000 })
-    expect(u.rows.depreciating).toEqual({ today: 10000, wanted: 30000, diff: 20000 })
+  it('montants en monnaie d’aujourd’hui, puis ajustés de l’inflation à l’année cible', () => {
+    const goal = usageGoal({ amounts: { 'real estate': 200000, depreciating: 20000 }, targets: { 'real estate': 300000 }, inflation: 2, fromYear: 2026, toYear: 2036 })
+    expect(goal.year).toBe(2036)
+    expect(goal.factor).toBeCloseTo(1.02 ** 10, 10)
+    expect(goal.rows['real estate']).toMatchObject({ today: 200000, wanted: 300000, set: true, diff: 100000 })
+    expect(goal.rows['real estate'].inflated).toBeCloseTo(300000 * 1.02 ** 10, 4)
+    // Sans montant saisi : celui d'aujourd'hui, ajusté lui aussi
+    expect(goal.rows.depreciating).toMatchObject({ wanted: 20000, set: false, diff: 0 })
+    expect(goal).toMatchObject({ today: 220000, wanted: 320000 })
+    expect(goal.inflated).toBeCloseTo(320000 * 1.02 ** 10, 4)
   })
 
-  it('sans montant : le total d’aujourd’hui, réparti autrement', () => {
-    const u = usageTargetAmounts({ amounts: { 'real estate': 30000, depreciating: 10000 }, target: { 'real estate': 50, depreciating: 50 } })
-    expect(u.total).toBe(40000)
-    expect(u.rows.depreciating.diff).toBe(10000)
+  it('sans inflation ni montant : la valeur d’aujourd’hui ; wealthSides prend le montant ajusté', () => {
+    const goal = usageGoal({ amounts: { 'real estate': 50000 }, fromYear: 2026, toYear: 2060 })
+    expect(goal).toMatchObject({ factor: 1, wanted: 50000, inflated: 50000 })
+    expect(wealthSides({ financialToday: 100000, financialTarget: 900000, usage: 40000, usageTarget: 300000 }).target).toEqual({ financial: 900000, usage: 300000, total: 1200000 })
   })
 })
