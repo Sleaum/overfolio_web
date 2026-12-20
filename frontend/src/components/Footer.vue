@@ -114,6 +114,7 @@ const columns = computed(() => {
         { to: '/charts', label: MENU_NAMES.charts },
         { to: '/simulation', label: MENU_NAMES.simulation },
         { to: '/models', label: MENU_NAMES.models },
+        { to: '/macro', label: MENU_NAMES.macroSection },
       ],
     },
     {

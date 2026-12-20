@@ -36,13 +36,13 @@ const routes: RouteRecordRaw[] = [
   { path: '/owner', name: 'Owner', component: () => import('../views/OwnerPage.vue'), meta: { titleKey: 'pages.owner' } },
   {
     // Rubrique Visibility (propriétaire seulement) : menu à gauche, ce que le site affiche ou masque pour tous
-    // (lib/hiddenCharts.js) : graphiques de Charts, de Simulation et de Models, rubriques de Resources. /visibility ouvre Charts.
+    // (lib/hiddenCharts.js) : graphiques de Charts, de Simulation, de Models et de Macro, rubriques de Resources. /visibility ouvre Charts.
     path: VISIBILITY_PATH,
     component: () => import('../views/VisibilityLayout.vue'),
     children: [
       { path: '', redirect: `${VISIBILITY_PATH}/charts` },
       { path: 'charts', name: 'Visibility-charts', component: () => import('../views/OwnerChartsPage.vue'), meta: { titleKey: 'pages.ownerCharts' } },
-      ...(['simulation', 'models', 'resources'] as const).map((kind) => ({
+      ...(['simulation', 'models', 'macro', 'resources'] as const).map((kind) => ({
         path: kind,
         name: `Visibility-${kind}`,
         component: () => import('../views/OwnerVisibilityPage.vue'),
@@ -141,6 +141,16 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../views/SimulationMethodPage.vue'),
         meta: { titleKey: `simMethods.${item.key}.title`, method: item.key },
       })),
+    ],
+  },
+  {
+    // Rubrique Macro : menu à gauche (MacroLayout.vue), indicateurs macroéconomiques publics zone par zone : Rates
+    // (/macro/rates, taux directeurs, taux de marché, pente de la courbe ; /macro y mène)
+    path: '/macro',
+    component: () => import('../views/MacroLayout.vue'),
+    children: [
+      { path: '', name: 'Macro', redirect: '/macro/rates' },
+      { path: 'rates', name: 'MacroRates', component: () => import('../views/MacroRatesPage.vue'), meta: { titleKey: 'pages.macroRates' } },
     ],
   },
   {

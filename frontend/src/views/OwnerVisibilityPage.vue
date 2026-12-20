@@ -1,6 +1,6 @@
 <!--
-  Pages Simulation, Models et Resources de la rubrique Visibility (/visibility/simulation, /visibility/models,
-  /visibility/resources, views/VisibilityLayout.vue) : propriétaire du site seulement, comme sa page Charts
+  Pages Simulation, Models, Macro et Resources de la rubrique Visibility (/visibility/simulation, /visibility/models,
+  /visibility/macro, /visibility/resources, views/VisibilityLayout.vue) : propriétaire du site seulement, comme sa page Charts
   (components/VisibilityEditor.vue).
   route.meta.visibility dit laquelle : chaque graphique des pages de Simulation ou de Models, ou chaque rubrique
   (livres, vidéos, plateformes, logiciels, sites) des pages de Resources (catalogues : lib/chartCatalog.js).
@@ -24,7 +24,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import VisibilityEditor from '../components/VisibilityEditor.vue'
-import { MODELS_CATALOG, RESOURCES_CATALOG, SIMULATION_CATALOG } from '../lib/chartCatalog.js'
+import { MACRO_CATALOG, MODELS_CATALOG, RESOURCES_CATALOG, SIMULATION_CATALOG } from '../lib/chartCatalog.js'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -32,6 +32,7 @@ const route = useRoute()
 const PAGES = {
   simulation: { catalog: SIMULATION_CATALOG, titleKey: 'ownerSimulation', countKey: 'chartVisibility.count' },
   models: { catalog: MODELS_CATALOG, titleKey: 'ownerModels', countKey: 'chartVisibility.count' },
+  macro: { catalog: MACRO_CATALOG, titleKey: 'ownerMacro', countKey: 'chartVisibility.count' },
   resources: { catalog: RESOURCES_CATALOG, titleKey: 'ownerResources', countKey: 'chartVisibility.sectionCount' },
 }
 

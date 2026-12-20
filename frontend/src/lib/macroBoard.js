@@ -1,0 +1,153 @@
+// Rubrique Macro (views/MacroLayout.vue) : indicateurs macroéconomiques publics (OCDE, BRI…), lus par
+// GET /api/macro/ (backend/macro : relus chez la source au plus une fois par jour, communs à tous les comptes).
+// Ici : les zones suivies (ordre, couleur, tracé), le chargement des séries (gardées pour la visite : une page déjà
+// vue ne redemande rien), la période affichée (préférence « macroBoard ») et les petits calculs (dernière valeur,
+// valeur un an plus tôt, écart entre deux séries).
+// Valeurs telles que la source les publie : taux et variations en points de pourcentage (4.25 = 4,25 %).
+
+import { reactive, ref } from 'vue'
+import { t } from '../i18n/index.js'
+import { getMacro } from './api.js'
+import { formatDecimal2, formatMonthYear, percentPrecise } from './format.js'
+import { blues } from './palette.js'
+import { readPreference, writePreference } from './preferences.js'
+
+/** Zones suivies, dans l'ordre des légendes et des tableaux. */
+export const ZONES = ['EA', 'FR', 'US', 'CN', 'TH']
+
+const SHADES = blues(ZONES.length)
+/** Couleur de chaque zone : une nuance de bleu (lib/palette.js), toujours la même d'un graphique à l'autre. */
+export const ZONE_COLORS = Object.fromEntries(ZONES.map((zone, i) => [zone, SHADES[i]]))
+/** Tracé de chaque zone (lineStyle.type d'ECharts), pour les distinguer sans la couleur ; la légende le reprend. */
+export const ZONE_DASHES = { EA: 'solid', FR: [10, 4, 2, 4], US: 'dashed', CN: 'dotted', TH: [16, 5] }
+
+/** Libellé d'une période selon la fréquence de la série : « oct. 2026 », « T3 2026 », « 2026 ». */
+export function periodLabel(period, freq = 'M') {
+  const [year, month] = period.split('-').map(Number)
+  if (freq === 'A') return String(year)
+  if (freq === 'Q') return t('macroBoard.quarter', { quarter: Math.floor((month - 1) / 3) + 1, year })
+  return formatMonthYear(period)
+}
+
+// ---- Période affichée
+
+/** Périodes proposées : années remontées depuis aujourd'hui (null : tout l'historique, depuis 2000). */
+export const SPANS = { '5y': 5, '10y': 10, all: null }
+const DEFAULT_SPAN = '10y'
+
+function readSpan() {
+  const value = readPreference('macroBoard')
+  return value && value in SPANS ? value : DEFAULT_SPAN
+}
+
+/** Période choisie, la même pour toutes les pages de Macro (préférence du navigateur « macroBoard »). */
+export const span = ref(readSpan())
+
+export function setSpan(value) {
+  if (!(value in SPANS)) return
+  span.value = value
+  writePreference('macroBoard', value)
+}
+
+/** Première période affichée ("AAAA-MM-JJ") pour la période `value`, ou '' (tout). */
+export function spanStart(value = span.value, today = new Date()) {
+  const years = SPANS[value]
+  if (!years) return ''
+  return `${today.getFullYear() - years}-${String(today.getMonth() + 1).padStart(2, '0')}-01`
+}
+
+/** Points [[période, valeur]] depuis `start` ("AAAA-MM-JJ" ; '' : tous). */
+export const since = (points, start) => (start ? (points ?? []).filter(([period]) => period >= start) : (points ?? []))
+
+// ---- Chargement
+
+const cache = reactive({ series: {}, sources: {}, error: '' })
+const pending = new Map()
+
+async function fetchSeries(keys) {
+  const body = await getMacro(keys)
+  Object.assign(cache.series, body.series ?? {})
+  Object.assign(cache.sources, body.sources ?? {})
+  if (body.error) cache.error = body.error
+}
+
+/**
+ * Charge les séries `keys` (celles déjà reçues pendant la visite ne sont pas redemandées). Renvoie un état réactif :
+ * { status: 'loading' | 'ready' | 'error', message, series: { clé: { freq, source, points: { zone: [[période, valeur]] } } },
+ * sources: { code: { name, url, updated } }, warning: code d'erreur de la source (valeurs en base utilisées) }.
+ */
+export function useMacroSeries(keys) {
+  const state = reactive({ status: 'loading', message: '', series: cache.series, sources: cache.sources, warning: '' })
+  async function load() {
+    const missing = keys.filter((key) => !(key in cache.series))
+    state.status = 'loading'
+    try {
+      if (missing.length) {
+        const id = missing.join(',')
+        if (!pending.has(id)) pending.set(id, fetchSeries(missing).finally(() => pending.delete(id)))
+        await pending.get(id)
+      }
+      state.warning = cache.error
+      state.status = 'ready'
+    } catch (error) {
+      state.message = error instanceof Error ? error.message : String(error)
+      state.status = 'error'
+    }
+  }
+  load()
+  return Object.assign(state, { reload: load })
+}
+
+/** Oublie les séries reçues (tests). */
+export function clearMacroCache() {
+  for (const key of Object.keys(cache.series)) delete cache.series[key]
+  for (const key of Object.keys(cache.sources)) delete cache.sources[key]
+  cache.error = ''
+}
+
+// ---- Calculs
+
+/** Dernier point [période, valeur], ou null. */
+export const latestPoint = (points) => (points?.length ? points[points.length - 1] : null)
+
+/** Période "AAAA-MM-JJ" décalée de `months` mois (négatif : plus tôt). */
+export function shiftPeriod(period, months) {
+  const [year, month] = period.split('-').map(Number)
+  const index = year * 12 + (month - 1) + months
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}-01`
+}
+
+/** Valeur de la période `period`, ou null. */
+export function valueAt(points, period) {
+  const found = (points ?? []).find(([p]) => p === period)
+  return found ? found[1] : null
+}
+
+/** Variation sur un an de la dernière valeur (en points) : { period, value, change } ou null s'il manque l'une des deux. */
+export function yearChange(points) {
+  const last = latestPoint(points)
+  if (!last) return null
+  const before = valueAt(points, shiftPeriod(last[0], -12))
+  return { period: last[0], value: last[1], change: before === null ? null : last[1] - before }
+}
+
+/** Écart a − b, période par période (seulement celles où les deux ont une valeur). */
+export function spreadPoints(a, b) {
+  const other = new Map(b ?? [])
+  return (a ?? []).filter(([period]) => other.has(period)).map(([period, value]) => [period, value - other.get(period)])
+}
+
+// ---- Écriture
+
+const MINUS = '\u2212'
+
+/** Valeur en points de pourcentage -> « 4,25 % » (deux décimales), ou « – ». */
+export const formatRate = (value) => (value === null || value === undefined ? '–' : percentPrecise(value / 100))
+
+/** Variation en points de pourcentage, toujours signée : « +0,25 pt », « −1,50 pt », « 0,00 pt » ; « – » sans valeur. */
+export function formatPoints(value) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '–'
+  const rounded = Math.round(value * 100) / 100
+  const sign = rounded > 0 ? '+' : rounded < 0 ? MINUS : ''
+  return t('macroBoard.points', { value: `${sign}${formatDecimal2(Math.abs(rounded))}` })
+}

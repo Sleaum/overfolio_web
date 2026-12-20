@@ -94,7 +94,9 @@
     "ownerModels": "Graphiques de Models",
     "ownerResources": "Rubriques de Resources",
     "annualReview": "Bilan de l’année",
-    "modelsEstate": "Transmission du patrimoine"
+    "modelsEstate": "Transmission du patrimoine",
+    "macroRates": "Taux d’intérêt",
+    "ownerMacro": "Graphiques de Macro"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -197,7 +199,10 @@
     "invalid_goal": "Objectif non valable.",
     "invalid_annual_notes": "Notes non valables.",
     "invalid_fire": "Réglages FIRE non valables.",
-    "invalid_estate": "Réglages de transmission non valables."
+    "invalid_estate": "Réglages de transmission non valables.",
+    "invalid_macro_series": "Indicateur macroéconomique inconnu.",
+    "macro_unreachable": "Une source des indicateurs n’a pas pu être relue : les dernières valeurs connues sont utilisées.",
+    "macro_invalid": "Une source a envoyé des indicateurs illisibles : les dernières valeurs connues sont utilisées."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -3046,6 +3051,66 @@
       }
     }
   },
+  "macroBoard": {
+    "quarter": "T{quarter} {year}",
+    "noValues": "Pas encore de valeur pour cet indicateur : la source n’a pas encore pu être lue.",
+    "missingZones": "Pas de valeur pour : {zones}.",
+    "period": "Période",
+    "zone": "Zone",
+    "span": "Période affichée",
+    "spans": {
+      "5y": "5 ans",
+      "10y": "10 ans",
+      "all": "Depuis 2000"
+    },
+    "sourcesTitle": "Sources et limites",
+    "readOn": "relue le {date}",
+    "sourceNames": {
+      "oecd": "OCDE",
+      "bis": "BRI (Banque des règlements internationaux)"
+    },
+    "points": "{value} pt",
+    "zones": {
+      "EA": "Zone euro",
+      "FR": "France",
+      "US": "États-Unis",
+      "CN": "Chine",
+      "TH": "Thaïlande"
+    },
+    "rates": {
+      "title": "Taux d’intérêt",
+      "lead": "Le prix de l’argent, zone par zone : le taux directeur fixé par la banque centrale, les taux de marché à 3 mois et à 10 ans, et l’écart entre les deux. Données publiques, relues une fois par jour.",
+      "latestTitle": "Les derniers chiffres",
+      "latestNote": "Dernière valeur publiée de chaque taux (survole-la pour voir son mois). « Sur un an » : de combien le taux directeur a bougé en douze mois.",
+      "columns": {
+        "policy": "Taux directeur",
+        "policyChange": "Sur un an",
+        "overnight": "Au jour le jour",
+        "short": "3 mois",
+        "long": "10 ans",
+        "slope": "Pente (10 ans − 3 mois)"
+      },
+      "franceNote": "La France n’a pas de taux directeur à elle : c’est celui de la Banque centrale européenne. La Thaïlande n’a que son taux directeur : l’OCDE ne publie pas ses taux de marché.",
+      "policyTitle": "Taux directeurs",
+      "policyNote": "Le taux auquel la banque centrale prête ou rémunère l’argent des banques : il pèse sur tous les autres taux, de ton épargne à ton crédit. Valeur du dernier jour ouvré de chaque mois.",
+      "longTitle": "Taux d’État à 10 ans",
+      "longNote": "Ce que rapporte un emprunt d’État à 10 ans, en moyenne sur le mois : la référence des crédits immobiliers et des obligations.",
+      "slopeTitle": "Pente de la courbe : 10 ans moins 3 mois",
+      "slopeNote": "Écart entre le taux à 10 ans et le taux à 3 mois. Sous 0, la courbe est inversée : prêter pour 3 mois rapporte plus que pour 10 ans, signe que le marché attend une baisse des taux, souvent avec un ralentissement.",
+      "forYouTitle": "Ce que ça veut dire pour toi",
+      "forYou": {
+        "cash": "Ton épargne en euros placée sans risque (fonds monétaire, compte rémunéré) rapporte à peu près le taux au jour le jour de la zone euro : {rate} en {month}, avant frais et impôts.",
+        "inverted": "Courbe inversée en ce moment : {zones}. Aux États-Unis, une courbe inversée a précédé la plupart des récessions depuis 50 ans, souvent avec un ou deux ans d’avance, mais pas à chaque fois.",
+        "notInverted": "Aucune courbe n’est inversée en ce moment : les taux à 10 ans sont au-dessus des taux à 3 mois, la situation habituelle.",
+        "bonds": "Un emprunt d’État à 10 ans rapporte {fr} en France et {us} aux États-Unis : c’est le rendement auquel comparer tes obligations et tes fonds en euros."
+      },
+      "limits": [
+        "Taux directeurs : BRI, valeur du dernier jour ouvré du mois. Taux de marché : OCDE, moyenne du mois.",
+        "Pour la zone euro, le taux directeur est celui que la BRI retient pour la BCE ; le taux au jour le jour est celui du marché interbancaire.",
+        "Ces chiffres décrivent l’économie, pas ton portefeuille : ce ne sont pas des conseils d’investissement."
+      ]
+    }
+  },
   "annualReview": {
     "lead": "Ton année en un coup d’œil : ton patrimoine d’une fin d’année à l’autre, d’où vient la variation, et ce que tes placements ont rapporté face à un ETF. En net, comme Performance.",
     "loading": "Chargement de ton bilan…",
@@ -3841,7 +3906,8 @@
       "estateAssets": "Par actif : dans la succession, hors succession, à part (Estate)",
       "estateGifts": "Calendrier de donations (Estate)",
       "estateGenerations": "Ton patrimoine sur deux générations (Estate)"
-    }
+    },
+    "intro_macro": "Choisis les graphiques des pages de Macro que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris ; le reste de la page ne change pas. Chaque changement est enregistré tout de suite."
   },
   "budgetSavings": {
     "title": "Ton épargne du mois",

@@ -168,6 +168,9 @@ export const getBenchmarks = ({ ids, currency, from }) =>
 
 /** Indices connus (MSCI World, S&P 500…) et leur composition par pays et par secteur (page Strategy, lib/funds.js). */
 export const getFunds = () => request('/api/funds/')
+
+/** Indicateurs de la rubrique Macro (backend/macro) : { series, sources, error }. */
+export const getMacro = (series) => request(`/api/macro/?${new URLSearchParams({ series: series.join(',') })}`)
 /** Relit chez iShares la composition des indices : même réponse que getFunds, avec `error` et `errors` par indice. */
 export const refreshFunds = () => request('/api/funds/refresh/', { method: 'POST' })
 

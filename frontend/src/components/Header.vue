@@ -143,6 +143,7 @@ const LINKS = [
   },
   { label: MENU_NAMES.simulation, to: '/simulation', under: ['/simulation'] },
   { label: MENU_NAMES.models, to: '/models', under: ['/models'] },
+  { label: MENU_NAMES.macroSection, to: '/macro', under: ['/macro'] },
   { label: MENU_NAMES.resources, to: '/resources', under: ['/resources'] },
 ]
 

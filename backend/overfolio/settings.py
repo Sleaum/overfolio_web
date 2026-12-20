@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     'fx',
     'benchmarks',  # cours des ETF de comparaison de la page Performance (Yahoo Finance)
     'funds',  # composition des ETF indiciels (pays, secteurs) de la page Strategy (iShares)
+    'macro',  # indicateurs macroéconomiques publics de la rubrique Macro (OCDE, BRI)
     'billing',
     'ownerpanel',
     'demo',  # feuilles de démo : profils types aux données fictives (page GoogleSheet > Demo)
@@ -253,3 +254,5 @@ REST_FRAMEWORK['NUM_PROXIES'] = int(os.getenv('TRUSTED_PROXIES', '1'))
 BENCHMARKS_FETCH = os.getenv('BENCHMARKS_FETCH', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
 # Composition des ETF indiciels (funds/ishares.py) : lue à la demande (bouton de la page Strategy, update_funds). False : jamais (tests)
 FUNDS_FETCH = os.getenv('FUNDS_FETCH', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
+# Indicateurs de la rubrique Macro (macro/update.py) : relus à la demande, au plus une fois par jour. False : jamais (tests)
+MACRO_FETCH = os.getenv('MACRO_FETCH', 'True').strip().lower() in ('1', 'true', 'yes', 'on')

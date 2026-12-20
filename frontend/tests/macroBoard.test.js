@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest'
+import { zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
+import { formatPoints, formatRate, latestPoint, periodLabel, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES } from '../src/lib/macroBoard.js'
+
+// Espaces insécables des nombres et des pourcentages -> espaces simples
+const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ')
+
+// Valeurs fictives, en points de pourcentage
+const TEN = [
+  ['2025-10-01', 4.0],
+  ['2026-09-01', 4.5],
+  ['2026-10-01', 4.2],
+]
+const THREE = [
+  ['2026-09-01', 4.8],
+  ['2026-10-01', 4.0],
+]
+
+describe('rubrique Macro : calculs', () => {
+  it('dernier point, valeur d’une période, décalage de mois', () => {
+    expect(latestPoint(TEN)).toEqual(['2026-10-01', 4.2])
+    expect(latestPoint([])).toBeNull()
+    expect(valueAt(TEN, '2026-09-01')).toBe(4.5)
+    expect(valueAt(TEN, '2026-08-01')).toBeNull()
+    expect(shiftPeriod('2026-10-01', -12)).toBe('2025-10-01')
+    expect(shiftPeriod('2026-01-01', -1)).toBe('2025-12-01')
+    expect(shiftPeriod('2026-12-01', 1)).toBe('2027-01-01')
+  })
+
+  it('variation sur un an : null s’il manque la valeur d’il y a douze mois', () => {
+    expect(yearChange(TEN)).toEqual({ period: '2026-10-01', value: 4.2, change: expect.closeTo(0.2, 10) })
+    expect(yearChange(THREE)).toEqual({ period: '2026-10-01', value: 4.0, change: null })
+    expect(yearChange([])).toBeNull()
+  })
+
+  it('écart entre deux séries : seulement les périodes communes', () => {
+    const slope = spreadPoints(TEN, THREE)
+    expect(slope.map(([period]) => period)).toEqual(['2026-09-01', '2026-10-01'])
+    expect(slope[0][1]).toBeCloseTo(-0.3, 10)
+    expect(slope[1][1]).toBeCloseTo(0.2, 10)
+  })
+
+  it('période affichée : début et filtre', () => {
+    const today = new Date(2026, 11, 20)
+    expect(spanStart('5y', today)).toBe('2021-12-01')
+    expect(spanStart('10y', today)).toBe('2016-12-01')
+    expect(spanStart('all', today)).toBe('')
+    expect(since(TEN, '2026-01-01')).toHaveLength(2)
+    expect(since(TEN, '')).toHaveLength(3)
+  })
+
+  it('écriture des taux, des écarts et des périodes', () => {
+    expect(plain(formatRate(4.25))).toBe('4,25 %')
+    expect(formatRate(null)).toBe('–')
+    expect(plain(formatPoints(0.25))).toBe('+0,25 pt')
+    expect(plain(formatPoints(-1.5))).toBe('\u22121,50 pt')
+    expect(plain(formatPoints(0.001))).toBe('0,00 pt')
+    expect(formatPoints(null)).toBe('–')
+    expect(periodLabel('2026-07-01', 'Q')).toBe('T3 2026')
+    expect(periodLabel('2026-01-01', 'A')).toBe('2026')
+    expect(periodLabel('2026-10-01')).toMatch(/oct\.? 2026/)
+  })
+
+  it('chaque zone a sa couleur et son tracé, tous différents', () => {
+    expect(new Set(ZONES.map((zone) => ZONE_COLORS[zone])).size).toBe(ZONES.length)
+    expect(new Set(ZONES.map((zone) => JSON.stringify(ZONE_DASHES[zone]))).size).toBe(ZONES.length)
+  })
+})
+
+describe('rubrique Macro : graphiques', () => {
+  const lines = [
+    { zone: 'FR', name: 'France', points: TEN },
+    { zone: 'US', name: 'États-Unis', points: THREE },
+  ]
+
+  it('une courbe par zone sur toutes les périodes, trou laissé vide', () => {
+    const option = zoneLinesOption(lines)
+    expect(option.xAxis.data).toHaveLength(3)
+    expect(option.series.map((serie) => serie.name)).toEqual(['France', 'États-Unis'])
+    expect(option.series[1].data).toEqual([null, 4.8, 4.0])
+    expect(option.series[0].lineStyle.color).toBe(ZONE_COLORS.FR)
+    expect(option.series[0].markLine).toBeUndefined()
+    expect(zoneLinesOption(lines, { zero: true }).series[0].markLine.data).toEqual([{ yAxis: 0 }])
+  })
+
+  it('axe sous 0 quand une valeur est négative', () => {
+    const option = zoneLinesOption([{ zone: 'US', name: 'US', points: [['2026-10-01', -1.4]] }])
+    expect(option.yAxis.min).toBe(-2)
+  })
+
+  it('tableau : la période la plus récente en premier, « – » sans valeur', () => {
+    const table = zoneLinesTable(lines, { periodTitle: 'Période' })
+    expect(table.columns).toEqual(['Période', 'France', 'États-Unis'])
+    expect(plain(table.rows[0][1])).toBe('4,20 %')
+    expect(table.rows[2][2]).toBe('–')
+    expect(table.numeric).toEqual([false, true, true])
+  })
+})
