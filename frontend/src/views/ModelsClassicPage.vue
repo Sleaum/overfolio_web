@@ -1,5 +1,5 @@
 <!--
-  Page « Classic » de la rubrique Models (/models, menu à gauche : ModelsLayout.vue) : les grands portefeuilles modèles.
+  Page « Classic » de la rubrique Models (/models/classic, menu à gauche : ModelsLayout.vue) : les grands portefeuilles modèles.
   1. Ton patrimoine face aux modèles : ta répartition par type d'actif (table portfolio), brute ou nette selon le bouton
      Brut / Net du menu de gauche (le même que celui de Charts), et les trois modèles les plus proches, comparés par
      famille (lib/models.js).

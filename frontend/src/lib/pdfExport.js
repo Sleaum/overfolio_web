@@ -36,7 +36,7 @@ export function sitePages() {
     '/models/target',
     '/models/fire',
     '/models/estate',
-    '/models',
+    '/models/classic',
     '/newpage',
   ]
 }
