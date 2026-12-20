@@ -149,6 +149,14 @@ export const MACRO_CATALOG = [
       own('macro-inflation-real', 'macroBoard.inflation.realTitle'),
     ],
   },
+  {
+    key: 'labor',
+    charts: [
+      own('macro-labor-unemployment', 'macroBoard.labor.unemploymentTitle'),
+      own('macro-labor-sahm', 'macroBoard.labor.sahmTitle'),
+      own('macro-labor-growth', 'macroBoard.labor.growthTitle'),
+    ],
+  },
 ].map((page) => ({ ...page, title: MENU_NAMES[`mac_${page.key}`] }))
 
 /** Rubriques de chaque page de Resources : les formats qu'elle propose (dans l'ordre de RESOURCE_FORMATS). */

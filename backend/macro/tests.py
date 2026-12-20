@@ -56,6 +56,17 @@ WORLD_BANK_JSON = [
 ]
 
 
+# Extrait d'une vraie réponse de l'OCDE (croissance trimestrielle) : la période s'écrit « 2026-Q3 »
+OECD_GROWTH_CSV = (
+    "DATAFLOW,FREQ,ADJUSTMENT,REF_AREA,SECTOR,COUNTERPART_SECTOR,TRANSACTION,INSTR_ASSET,ACTIVITY,EXPENDITURE,UNIT_MEASURE,"
+    "PRICE_BASE,TRANSFORMATION,TABLE_IDENTIFIER,TIME_PERIOD,OBS_VALUE,REF_YEAR_PRICE,BASE_PER,CONF_STATUS,DECIMALS,OBS_STATUS,"
+    "UNIT_MULT,CURRENCY\r\n"
+    "OECD.SDD.NAD:DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD(1.1),Q,Y,CHN,S1,S1,B1GQ,_Z,_Z,_Z,PC,L,GY,T0102,2026-Q3,4.5,,,F,1,A,0,_Z\r\n"
+    "OECD.SDD.NAD:DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD(1.1),Q,Y,FRA,S1,S1,B1GQ,_Z,_Z,_Z,PC,L,GY,T0102,2026-Q3,-0.240793314,,,F,1,A,0,_Z\r\n"
+    "OECD.SDD.NAD:DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD(1.1),Q,Y,EA,S1,S1,B1GQ,_Z,_Z,_Z,PC,L,GY,T0102,2026-Q2,1.202495004,,,F,1,A,0,_Z\r\n"
+)
+
+
 class ParseTests(TestCase):
     def test_periods(self):
         self.assertEqual(parse_period("2026"), datetime.date(2026, 1, 1))
@@ -100,6 +111,13 @@ class ParseTests(TestCase):
         self.assertEqual(points[("inflation", "FR")], {december: 0.7})
         self.assertEqual(points[("inflation_core", "FR")], {december: 1.3})
         self.assertEqual(len(points), 3)  # Allemagne : zone non suivie
+
+    def test_quarterly_growth(self):
+        points = parse_sdmx_csv(OECD_GROWTH_CSV, JOBS["oecd_growth"])
+        self.assertEqual(points[("growth", "CN")], {datetime.date(2026, 7, 1): 4.5})
+        self.assertAlmostEqual(points[("growth", "FR")][datetime.date(2026, 7, 1)], -0.240793314)
+        self.assertEqual(points[("growth", "EA")], {datetime.date(2026, 4, 1): 1.202495004})
+        self.assertIn("startPeriod=2000-Q1", JOBS["oecd_growth"]["url"])
 
     def test_world_bank(self):
         points = parse_world_bank(WORLD_BANK_JSON, JOBS["wb_inflation"])

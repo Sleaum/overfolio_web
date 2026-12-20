@@ -3,11 +3,15 @@
 // Valeurs en points de pourcentage (4.25 = 4,25 %).
 
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
-import { axisPercent, percentPrecise } from '../format.js'
-import { periodLabel, ZONE_COLORS, ZONE_DASHES } from '../macroBoard.js'
+import { axisPercent, formatDecimal, percentPrecise } from '../format.js'
+import { formatPoints, periodLabel, ZONE_COLORS, ZONE_DASHES } from '../macroBoard.js'
 import { chartInk } from '../palette.js'
 
 const asPercent = (value) => percentPrecise(value / 100)
+
+// Unité des valeurs : un taux (« 4,25 % ») ou un écart en points (« +0,70 pt » : pente de la courbe, règle de Sahm)
+const WRITERS = { percent: asPercent, points: formatPoints }
+const AXES = { percent: axisPercent, points: formatDecimal }
 
 /** Périodes de toutes les courbes, sans doublon, dans l'ordre. */
 function periodsOf(lines) {
@@ -17,9 +21,11 @@ function periodsOf(lines) {
 /**
  * Courbes d'un indicateur, une par zone. `lines` : [{ zone, name, points: [[période, valeur]] }] (zones sans valeur
  * déjà écartées) ; `freq` : 'M' | 'Q' | 'A' ; `zero` : trait à 0 (écart de taux : sous 0, courbe inversée) ;
- * `reference` : { value, label } : un repère en pointillés (cible d'inflation de 2 %), son nom au bout.
+ * `reference` : { value, label } : un repère en pointillés (cible d'inflation de 2 %), son nom au bout ;
+ * `unit` : 'percent' (taux) ou 'points' (écart).
  */
-export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = null } = {}, ink = chartInk()) {
+export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = null, unit = 'percent' } = {}, ink = chartInk()) {
+  const write = WRITERS[unit]
   const periods = periodsOf(lines)
   const values = lines.map((line) => new Map(line.points))
   const all = lines.flatMap((line) => line.points.map(([, value]) => value))
@@ -39,7 +45,7 @@ export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = n
         const rows = lines
           .map((line, i) => ({ line, value: values[i].get(period) }))
           .filter(({ value }) => value !== undefined)
-          .map(({ line, value }) => ({ color: ZONE_COLORS[line.zone], label: line.name, value: asPercent(value), strong: false }))
+          .map(({ line, value }) => ({ color: ZONE_COLORS[line.zone], label: line.name, value: write(value), strong: false }))
         return tooltipHtml(periodLabel(period, freq), rows)
       },
     }),
@@ -47,7 +53,7 @@ export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = n
       periods.map((period) => periodLabel(period, freq)),
       { boundaryGap: false },
     ),
-    yAxis: valueAxis(axisPercent, low < 0 ? { min: Math.floor(low) } : {}),
+    yAxis: valueAxis(AXES[unit], low < 0 ? { min: Math.floor(low) } : {}),
     series: lines.map((line, i) => ({
       name: line.name,
       type: 'line',
@@ -75,7 +81,8 @@ export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = n
 }
 
 /** Version tableau des mêmes courbes : la période la plus récente en premier. */
-export function zoneLinesTable(lines, { freq = 'M', periodTitle }) {
+export function zoneLinesTable(lines, { freq = 'M', periodTitle, unit = 'percent' }) {
+  const write = WRITERS[unit]
   const periods = periodsOf(lines).reverse()
   const values = lines.map((line) => new Map(line.points))
   return {
@@ -83,7 +90,7 @@ export function zoneLinesTable(lines, { freq = 'M', periodTitle }) {
     numeric: [false, ...lines.map(() => true)],
     rows: periods.map((period) => [
       periodLabel(period, freq),
-      ...values.map((map) => (map.has(period) ? asPercent(map.get(period)) : '–')),
+      ...values.map((map) => (map.has(period) ? write(map.get(period)) : '–')),
     ]),
   }
 }

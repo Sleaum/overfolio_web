@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
-import { averageOfLast, doublingYears, formatPoints, formatRate, latestPoint, periodLabel, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
+import { averageOfLast, doublingYears, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
 
 // Espaces insécables des nombres et des pourcentages -> espaces simples
 const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ')
@@ -107,5 +107,29 @@ describe('rubrique Macro : graphiques', () => {
     expect(plain(table.rows[0][1])).toBe('4,20 %')
     expect(table.rows[2][2]).toBe('–')
     expect(table.numeric).toEqual([false, true, true])
+    expect(plain(zoneLinesTable(lines, { periodTitle: 'Période', unit: 'points' }).rows[0][1])).toBe('+4,20 pt')
+  })
+})
+
+describe('rubrique Macro : règle de Sahm', () => {
+  // Chômage fictif : 4 % pendant 15 mois, puis 4,3, 4,6 et 4,9 %
+  const months = Array.from({ length: 18 }, (_, i) => `${2025 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-01`)
+  const unemployment = months.map((period, i) => [period, i < 15 ? 4 : 4 + 0.3 * (i - 14)])
+
+  it('moyenne sur 3 mois moins la plus basse des 12 mois d’avant', () => {
+    const sahm = sahmPoints(unemployment)
+    expect(sahm[0][0]).toBe('2026-03-01') // 3 mois pour la première moyenne, puis 12 moyennes avant
+    expect(sahm[0][1]).toBe(0)
+    expect(sahm[1][1]).toBeCloseTo(0.1, 10) // avril : 4, 4 et 4,3 %
+    const last = sahm[sahm.length - 1]
+    expect(last[0]).toBe('2026-06-01')
+    expect(last[1]).toBeCloseTo((4.3 + 4.6 + 4.9) / 3 - 4, 10)
+    expect(last[1]).toBeGreaterThanOrEqual(SAHM_THRESHOLD)
+  })
+
+  it('un mois manquant coupe le calcul', () => {
+    const gap = unemployment.filter(([period]) => period !== '2025-06-01')
+    expect(sahmPoints(gap)).toEqual([])
+    expect(sahmPoints([])).toEqual([])
   })
 })

@@ -97,7 +97,8 @@
     "modelsEstate": "Transmission du patrimoine",
     "macroRates": "Taux d’intérêt",
     "ownerMacro": "Graphiques de Macro",
-    "macroInflation": "Inflation"
+    "macroInflation": "Inflation",
+    "macroLabor": "Emploi et croissance"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -3147,6 +3148,40 @@
         "Zone euro et France : indice des prix à la consommation harmonisé (Eurostat) ; États-Unis et Chine : indice national (OCDE) ; Thaïlande et monde : moyenne de l’année (Banque mondiale). Les indices ne mesurent pas tout à fait la même chose d’un pays à l’autre.",
         "L’inflation sous-jacente exclut l’énergie et l’alimentation (zone euro, France : aussi l’alcool et le tabac).",
         "Ton inflation à toi dépend de ce que tu achètes : un loyer, un plein d’essence ou des frais de scolarité pèsent plus ou moins que dans l’indice."
+      ]
+    },
+    "labor": {
+      "title": "Emploi et croissance",
+      "lead": "Le chômage et la croissance de l’économie, zone par zone, et la règle de Sahm : une hausse rapide du chômage qui a signalé chaque récession américaine depuis 1970. Données publiques, relues une fois par jour.",
+      "latestNote": "Dernier chiffre publié (survole le chômage pour voir son mois). Règle de Sahm : la moyenne du chômage sur 3 mois moins la plus basse des 12 mois d’avant ; en rouge à partir de 0,5 point. Croissance : PIB en volume, comparé à la même période un an plus tôt.",
+      "columns": {
+        "unemployment": "Chômage",
+        "change": "Sur un an",
+        "sahm": "Règle de Sahm",
+        "growthPeriod": "Période",
+        "growth": "Croissance"
+      },
+      "annualNote": "Chine et Thaïlande : chômage estimé par l’Organisation internationale du travail, en moyenne annuelle (Banque mondiale), et croissance annuelle pour la Thaïlande. {world}",
+      "world": "Dans le monde : chômage de {unemployment}, croissance de {growth} en {year}.",
+      "threshold": "Seuil de 0,5 point",
+      "unemploymentTitle": "Taux de chômage",
+      "unemploymentNote": "Part de la population active sans emploi et qui en cherche un, corrigée des variations saisonnières. Il monte vite au début d’une récession et redescend lentement.",
+      "sahmTitle": "Règle de Sahm",
+      "sahmNote": "Moyenne du chômage sur 3 mois moins la plus basse des 12 mois d’avant. Aux États-Unis, passer 0,5 point (trait en pointillés) a toujours voulu dire qu’une récession avait déjà commencé ; ailleurs, c’est un repère, pas une règle éprouvée.",
+      "growthTitle": "Croissance du PIB sur un an",
+      "growthNote": "Production de l’économie en volume (sans la hausse des prix), trimestre par trimestre, comparée au même trimestre un an plus tôt. Sous 0, l’économie se contracte.",
+      "forYou": {
+        "alert": "La règle de Sahm passe le seuil en ce moment : {zones}. Moment de vérifier ton épargne de précaution et la solidité de tes revenus.",
+        "calm": "Aucune zone ne passe le seuil de la règle de Sahm en ce moment : pas de signal de récession par l’emploi.",
+        "cushionLow": "Tes liquidités couvrent {months} mois de dépenses (d’après {budget}) : moins de 3 mois, c’est court si ton revenu s’arrête.",
+        "cushionMid": "Tes liquidités couvrent {months} mois de dépenses (d’après {budget}) : dans la fourchette habituelle de 3 à 6 mois ; plus si ton emploi est fragile.",
+        "cushionHigh": "Tes liquidités couvrent {months} mois de dépenses (d’après {budget}) : de quoi tenir une perte de revenu, au-delà des 6 mois habituels.",
+        "cushionUnknown": "Avec les onglets portfolio et budget, cette page dirait combien de mois de dépenses couvrent tes liquidités (comme {budget})."
+      },
+      "limits": [
+        "Chômage : OCDE, au sens du Bureau international du travail, mensuel ; Chine et Thaïlande : estimation annuelle de l’OIT (Banque mondiale). Croissance : OCDE, trimestrielle ; Thaïlande et monde : Banque mondiale, annuelle.",
+        "La règle de Sahm a été établie sur les États-Unis ; ailleurs, le chômage réagit plus lentement et elle donne plus de fausses alertes.",
+        "Les premiers chiffres de croissance sont souvent révisés les trimestres suivants."
       ]
     }
   },
