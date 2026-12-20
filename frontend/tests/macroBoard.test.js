@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
-import { averageOfLast, cyclePhase, doublingYears, recessionSignals, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
+import { cycleClockOption, zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
+import { averageOfLast, cyclePhase, cycleTrail, doublingYears, lastMove, phaseChange, recessionSignals, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
 
 // Espaces insécables des nombres et des pourcentages -> espaces simples
 const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ')
@@ -154,5 +154,37 @@ describe('rubrique Macro : cycle et baromètre', () => {
     const alert = recessionSignals({ cli: cli(99.5, 99.2), rate10: [['2026-10-01', 3]], rate3: [['2026-10-01', 4]], consumer: [['2026-10-01', 97]] })
     expect([alert.count, alert.level]).toEqual([3, 'alert'])
     expect(recessionSignals({ consumer: [['2026-10-01', 97]] }).level).toBe('watch')
+  })
+})
+
+describe('rubrique Macro : vue d’ensemble', () => {
+  const cli = [['2026-07-01', 100.2], ['2026-08-01', 100.4], ['2026-09-01', 100.3], ['2026-10-01', 99.9]]
+
+  it('traînée de l’horloge : écart à 100 et variation sur un mois', () => {
+    const trail = cycleTrail(cli, 2)
+    expect(trail.map(([, , period]) => period)).toEqual(['2026-09-01', '2026-10-01'])
+    expect(trail[1][0]).toBeCloseTo(-0.1, 10)
+    expect(trail[1][1]).toBeCloseTo(-0.4, 10)
+    expect(cycleTrail(cli)).toHaveLength(3) // le premier mois n'a pas de variation
+    expect(cycleTrail([])).toEqual([])
+  })
+
+  it('dernier mouvement d’un taux et changement de phase', () => {
+    const policy = [['2026-07-01', 2.25], ['2026-08-01', 2.0], ['2026-09-01', 2.0], ['2026-10-01', 2.0]]
+    expect(lastMove(policy)).toEqual({ period: '2026-08-01', from: 2.25, to: 2.0 })
+    expect(lastMove([['2026-07-01', 2], ['2026-08-01', 2]])).toBeNull()
+    expect(phaseChange(cli)).toEqual({ period: '2026-10-01', before: 'slowdown', now: 'contraction' })
+    expect(phaseChange(cli.slice(0, 3))).toEqual({ period: '2026-09-01', before: 'expansion', now: 'slowdown' })
+    expect(phaseChange(cli.slice(0, 2))).toBeNull()
+  })
+
+  it('horloge : une courbe par zone, le dernier mois en gros point, la croix des quarts', () => {
+    const labels = { expansion: 'E', slowdown: 'S', contraction: 'C', recovery: 'R', level: 'L', change: 'V', levelAxis: 'X' }
+    const option = cycleClockOption([{ zone: 'US', name: 'États-Unis', points: cycleTrail(cli) }], labels)
+    expect(option.series[0].data).toHaveLength(3)
+    expect(option.series[0].symbolSize(null, { dataIndex: 2 })).toBeGreaterThan(option.series[0].symbolSize(null, { dataIndex: 0 }))
+    expect(option.series[0].markLine.data).toEqual([{ xAxis: 0 }, { yAxis: 0 }])
+    expect(option.graphic.map((item) => item.style.text)).toEqual(['R', 'E', 'C', 'S'])
+    expect(option.xAxis.min).toBe(-option.xAxis.max)
   })
 })

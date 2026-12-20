@@ -133,6 +133,7 @@ export const MODELS_CATALOG = [
 
 /** Graphiques des pages de Macro ; titre de chaque page : son entrée du menu (préfixe mac_). */
 export const MACRO_CATALOG = [
+  { key: 'overview', charts: [own('macro-overview-clock', 'macroBoard.overview.clockTitle')] },
   {
     key: 'rates',
     charts: [

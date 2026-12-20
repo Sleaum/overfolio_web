@@ -37,6 +37,7 @@ export function sitePages() {
     '/models/fire',
     '/models/estate',
     '/models/classic',
+    '/macro/overview',
     '/macro/rates',
     '/macro/inflation',
     '/macro/labor',

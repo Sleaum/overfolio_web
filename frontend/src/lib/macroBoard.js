@@ -176,6 +176,33 @@ export function cyclePhase(points) {
   return { phase, period, value, change }
 }
 
+/**
+ * Trajectoire récente de l'indicateur avancé pour l'horloge du cycle : les `months` derniers mois,
+ * [[écart à 100, variation sur un mois, période], …] (le plus ancien d'abord).
+ */
+export function cycleTrail(points, months = 6) {
+  const out = []
+  for (let i = Math.max(1, (points?.length ?? 0) - months); i < (points?.length ?? 0); i += 1) {
+    out.push([points[i][1] - 100, points[i][1] - points[i - 1][1], points[i][0]])
+  }
+  return out
+}
+
+/** Dernier changement de valeur (un taux directeur qui bouge) : { period, from, to } ou null s'il n'a jamais bougé. */
+export function lastMove(points) {
+  for (let i = (points?.length ?? 0) - 1; i > 0; i -= 1) {
+    if (Math.abs(points[i][1] - points[i - 1][1]) > 1e-9) return { period: points[i][0], from: points[i - 1][1], to: points[i][1] }
+  }
+  return null
+}
+
+/** Phase du mois d'avant et de ce mois : { period, before, now } si la phase vient de changer, sinon null. */
+export function phaseChange(points) {
+  const now = cyclePhase(points)
+  const before = cyclePhase(points?.slice(0, -1))
+  return now && before && now.phase !== before.phase ? { period: now.period, before: before.phase, now: now.phase } : null
+}
+
 /** Phases du cycle, dans l'ordre où elles se suivent. */
 export const PHASES = ['expansion', 'slowdown', 'contraction', 'recovery']
 

@@ -144,12 +144,14 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    // Rubrique Macro : menu à gauche (MacroLayout.vue), indicateurs macroéconomiques publics zone par zone : Rates
-    // (/macro/rates, taux directeurs, taux de marché, pente de la courbe ; /macro y mène), Inflation (/macro/inflation), Labor (/macro/labor), Leading (/macro/leading)
+    // Rubrique Macro : menu à gauche (MacroLayout.vue), indicateurs macroéconomiques publics zone par zone : Overview
+    // (/macro/overview, la conjoncture en un coup d'œil ; /macro y mène), Rates (/macro/rates, taux directeurs, taux de
+    // marché, pente de la courbe), Inflation (/macro/inflation), Labor (/macro/labor), Leading (/macro/leading)
     path: '/macro',
     component: () => import('../views/MacroLayout.vue'),
     children: [
-      { path: '', name: 'Macro', redirect: '/macro/rates' },
+      { path: '', name: 'Macro', redirect: '/macro/overview' },
+      { path: 'overview', name: 'MacroOverview', component: () => import('../views/MacroOverviewPage.vue'), meta: { titleKey: 'pages.macroOverview' } },
       { path: 'rates', name: 'MacroRates', component: () => import('../views/MacroRatesPage.vue'), meta: { titleKey: 'pages.macroRates' } },
       { path: 'inflation', name: 'MacroInflation', component: () => import('../views/MacroInflationPage.vue'), meta: { titleKey: 'pages.macroInflation' } },
       { path: 'labor', name: 'MacroLabor', component: () => import('../views/MacroLaborPage.vue'), meta: { titleKey: 'pages.macroLabor' } },

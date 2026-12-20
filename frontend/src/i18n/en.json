@@ -99,7 +99,8 @@
     "ownerMacro": "Macro charts",
     "macroInflation": "Inflation",
     "macroLabor": "Jobs and growth",
-    "macroLeading": "Leading indicators"
+    "macroLeading": "Leading indicators",
+    "macroOverview": "Economic outlook"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -3232,6 +3233,36 @@
         "Source: OECD (composite leading indicators), amplitude-adjusted indices centred on 100.",
         "The latest months of the leading indicator are revised as new data comes in; a phase can change afterwards.",
         "The barometer is a simple marker: its four signals came before or with most past recessions, but they are also wrong at times."
+      ]
+    },
+    "overview": {
+      "title": "The economy at a glance",
+      "lead": "Where each economy stands: its place in the cycle, the recession barometer light, and its key figures. Click a figure for its page. Public data, read again once a day.",
+      "clockTitle": "Cycle clock",
+      "clockNote": "Each area by its leading indicator: to the right, above its long-term trend; at the top, rising over a month. The large dot is the latest month, the trail the five before. An economy usually turns clockwise: recovery, expansion, slowdown, contraction.",
+      "levelAxis": "Gap to trend (leading indicator minus 100)",
+      "phase": "Cycle phase: {phase}",
+      "zonesTitle": "Area by area",
+      "figures": {
+        "policy": "Policy rate",
+        "inflation": "Inflation",
+        "unemployment": "Unemployment",
+        "growth": "Growth"
+      },
+      "changesTitle": "What changed recently",
+      "noChanges": "Nothing notable: no policy rate moved in the last 3 months, no change of phase, no Sahm rule alert.",
+      "changes": {
+        "rateUp": "{zone}: policy rate raised by {points} in {month}, to {rate}.",
+        "rateDown": "{zone}: policy rate cut by {points} in {month}, to {rate}.",
+        "phase": "{zone}: moved into {phase} in {month}, according to the leading indicator.",
+        "sahm": "{zone}: Sahm rule at {value} in {month}, above the 0.5-point threshold."
+      },
+      "furtherTitle": "Going further",
+      "regimes": "your portfolio simulated in a market that switches between expansion and crisis.",
+      "factors": "your portfolio simulated with inflation, growth and rates.",
+      "limits": [
+        "Each figure comes from the page that details it (Rates, Inflation, Labor, Leading), with its sources and limits. Without a monthly or quarterly value, the yearly one (hover over a figure to see its period).",
+        "The cycle phase and the barometer are simple markers, not forecasts; they are not investment advice."
       ]
     }
   },
