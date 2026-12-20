@@ -70,6 +70,15 @@ export const RULES = [
   // Assurance vie, primes versées après 70 ans : 30 500 € d'abattement pour tous les bénéficiaires, puis les primes
   // (pas les gains) entrent dans la succession, au barème de chacun
   { id: 'fr.insurance.after70.allowance', value: 30500, source: 'CGI, art. 757 B' },
+  // Donations : abattement de 31 865 € d'un grand-parent à chaque petit-enfant (100 000 € d'un parent à chaque enfant :
+  // fr.directLine.allowance), renouvelés tous les 15 ans ; même barème que la succession
+  { id: 'fr.grandchild.allowance', value: 31865, source: 'CGI, art. 790 B' },
+  // Don familial de sommes d'argent : 31 865 € de plus tous les 15 ans, sans droits, d'un donateur de moins de 80 ans à
+  // un enfant ou petit-enfant majeur
+  { id: 'fr.gift.familyCash', value: { amount: 31865, donorUnder: 80, adultFrom: 18 }, source: 'CGI, art. 790 G' },
+  // Don d'argent pour un logement neuf ou une rénovation énergétique : 100 000 € par donateur, 300 000 € par bénéficiaire,
+  // jusqu'au 31 décembre 2026
+  { id: 'fr.gift.housing', value: { amount: 100000, perRecipient: 300000 }, source: 'CGI, art. 790 A bis', from: '2025-02-15', to: '2026-12-31' },
   // Pacte Dutreil : 75 % de la valeur des parts exonérés (hors actifs somptuaires depuis la loi de finances pour 2026)
   { id: 'fr.dutreil.exemption', value: 0.75, source: 'CGI, art. 787 B' },
   // Engagements de conservation, en années : collectif puis individuel (4 ans avant la loi de finances pour 2026)

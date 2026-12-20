@@ -9,6 +9,8 @@
      (succession, assurance vie), et les droits selon le nombre d'enfants.
   3. Par actif (components/estate/EstateAssets.vue) : le régime de chaque ligne de portfolio (lib/estateAssets.js),
      tes contrats d'assurance vie, et les droits qu'entraîne chaque ligne.
+  4. Calendrier de donations (components/estate/EstateGifts.vue, lib/estateGifts.js) : tes donations, ce que tu peux
+     donner sans droits, le calendrier jusqu'à tes 90 ans, et ce qu'il change face à une transmission au décès.
 -->
 <template>
   <div>
@@ -28,6 +30,7 @@
     <template v-else>
       <EstateSuccession :params="params" :result="result" :to-display="toDisplay" :wealth="wealth" :share="estateSettings.share ?? 100" />
       <EstateAssets :lines="lines" :result="result" :share="share" :to-display="toDisplay" :to-eur="toEur" :birth-year="fireSettings.birthYear ?? null" />
+      <EstateGifts :totals="totals" :to-display="toDisplay" />
     </template>
   </div>
 </template>
@@ -37,6 +40,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EstateAssets from '../components/estate/EstateAssets.vue'
 import EstateFamily from '../components/estate/EstateFamily.vue'
+import EstateGifts from '../components/estate/EstateGifts.vue'
 import EstateSuccession from '../components/estate/EstateSuccession.vue'
 import { useTable } from '../composables/useTable.js'
 import { convertLatest, displayCurrency } from '../lib/displayCurrency.js'
@@ -70,11 +74,12 @@ const share = computed(() => (estateSettings.value.share ?? 100) / 100)
 const toEur = (amount) => convertLatest(amount, displayCurrency.value, 'EUR')
 const toDisplay = (eur) => convertLatest(eur, 'EUR', displayCurrency.value) ?? 0
 
-const params = computed(() => {
+// Ce qui est dans la succession, ta résidence, tes parts Dutreil et tes contrats d'assurance vie, en euros
+const totals = computed(() => {
   if (wealth.value === null || toEur(1) === null) return null
   const linesEur = lines.value.map((line) => ({ ...line, value: toEur(line.value) }))
-  const totals = assetTotals(linesEur, { share: share.value, contracts: estateSettings.value.insurance ?? {} })
-  return estateParams(estateSettings.value, { totals, today })
+  return assetTotals(linesEur, { share: share.value, contracts: estateSettings.value.insurance ?? {} })
 })
+const params = computed(() => (totals.value ? estateParams(estateSettings.value, { totals: totals.value, today }) : null))
 const result = computed(() => (params.value ? succession(params.value) : null))
 </script>

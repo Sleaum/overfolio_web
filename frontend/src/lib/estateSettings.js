@@ -18,6 +18,11 @@ export const ESTATE_SCHEMA = {
   lastSurvivor: ['bool'], // donation au dernier vivant
   will: ['bool'], // testament en faveur du partenaire de PACS
   children: ['list', 10, ['object', { birthYear: YEAR, common: ['bool'], disabled: ['bool'] }]],
+  grandchildren: ['list', 30, ['object', { birthYear: YEAR }]],
+  // Donations déjà faites : date, bénéficiaire (« child-0 », « grandchild-1 »…), montant en euros, dispositif
+  gifts: ['list', 100, ['object', { date: ['date'], to: ['text', 20], amount: ['number', 0, 1e10], kind: ['choice', ['allowance', 'familyCash', 'housing']] }]],
+  // Âge jusqu'où suivre le calendrier de donations et comparer (vide : 90)
+  horizonAge: ['int', 50, 110],
   // Régime choisi pour une ligne de portfolio (clé « enveloppe|nom ») quand il diffère de celui par défaut
   assetRegimes: ['map', 300, 200, ['choice', ['estate', 'residence', 'lifeInsurance', 'dutreil', 'notMine']]],
   // Chaque contrat d'assurance vie (clé : son enveloppe) : primes versées après 70 ans (en euros), bénéficiaires

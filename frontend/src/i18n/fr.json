@@ -2650,7 +2650,12 @@
       "optionHint": "Ton conjoint choisit au moment du décès : compare les options ici.",
       "optionOnlyQuarter": "Un de tes enfants n’est pas du couple : sans donation au dernier vivant, ton conjoint reçoit 1/4 en pleine propriété.",
       "will": "Testament en faveur de ton partenaire",
-      "willHint": "Sans testament, ton partenaire de PACS n’hérite de rien. Avec, il peut recevoir la part que la loi laisse libre, sans droits."
+      "willHint": "Sans testament, ton partenaire de PACS n’hérite de rien. Avec, il peut recevoir la part que la loi laisse libre, sans droits.",
+      "grandchildren": "Tes petits-enfants",
+      "grandchildrenHint": "Pour les donations : ils n’héritent pas directement de toi.",
+      "grandchild": "Petit-enfant {n}",
+      "removeGrandchild": "Retirer le petit-enfant {n}",
+      "addGrandchild": "Ajouter un petit-enfant"
     },
     "options": {
       "quarter": "1/4 en pleine propriété",
@@ -2702,7 +2707,7 @@
       "noParents": "Sans enfant, on suppose que tes parents ne sont plus là : s’ils le sont, chacun reçoit 1/4 et ton conjoint le reste.",
       "noWill": "Sans testament, ton partenaire de PACS ne reçoit rien : tes enfants héritent de tout.",
       "disabled": "Un enfant en situation de handicap a {amount} d’abattement en plus.",
-      "declared": "Valeurs du jour, sans frais de notaire ni donations passées.",
+      "declared": "Valeurs du jour, sans frais de notaire. Tes donations de moins de 15 ans, au titre de l’abattement, réduisent celui de chaque enfant.",
       "dutreil": "Tes parts sous pacte Dutreil ({value}) comptent {rate} de moins, soit {cut}.",
       "insurance": "Les droits de chaque héritier comprennent ceux de son assurance vie, dont {tax} au titre de l’article 990 I ; les primes versées après 70 ans s’ajoutent à sa part taxée.",
       "insuranceFree": "Ton assurance vie ne paie rien au titre de l’article 990 I : chaque bénéficiaire reste sous son abattement, ou il est exonéré. Les primes versées après 70 ans s’ajoutent à sa part taxée."
@@ -2761,6 +2766,49 @@
     "dutreil": {
       "title": "Pacte Dutreil",
       "text": "{share} de la valeur de tes parts sont exonérés si vous vous engagez à les garder : {collective} ans ensemble (engagement collectif), puis {individual} ans chacun (engagement individuel). Depuis la loi de finances pour 2026, les biens somptuaires de la société (bateaux de plaisance, voitures de luxe, chasse…) ne profitent plus de l’exonération. Le régime ne vaut que pour une entreprise qui a une vraie activité : à voir avec ton notaire."
+    },
+    "gifts": {
+      "title": "Calendrier de donations",
+      "lead": "Donner de ton vivant, c’est profiter d’abattements qui se rechargent : {allowance} à chaque enfant et {grandchild} à chaque petit-enfant tous les {years} ans, plus {cash} en don familial d’argent. Une donation de moins de {years} ans au titre de l’abattement réduit celui de la succession.",
+      "birthYear": "Ton année de naissance",
+      "birthYearHint": "La même que sur la page FIRE.",
+      "age": "Tu as {age} ans. La même année que sur la page FIRE.",
+      "horizon": "Jusqu’à quel âge",
+      "horizonHint": "Vide : {age} ans. Le calendrier s’arrête là, et la comparaison suppose un décès à cet âge.",
+      "past": "Tes donations déjà faites",
+      "pastHint": "Gardées sur ton compte. Elles décident de ce qui reste disponible, et de quand ça se recharge.",
+      "noPeople": "Ajoute tes enfants ou petits-enfants dans Ta famille pour noter une donation.",
+      "date": "Date",
+      "to": "À qui",
+      "kind": "Dispositif",
+      "amount": "Montant (en euros)",
+      "removeGift": "Retirer la donation {n}",
+      "addGift": "Ajouter une donation",
+      "kinds": {
+        "allowance": "Abattement",
+        "familyCash": "Don familial d’argent",
+        "housing": "Logement neuf"
+      },
+      "needAge": "Indique ton année de naissance pour voir le calendrier : le don familial d’argent demande d’avoir moins de 80 ans.",
+      "needPeople": "Ajoute tes enfants ou petits-enfants dans Ta famille pour voir le calendrier.",
+      "today": "Ce que tu peux donner sans droits aujourd’hui",
+      "person": "Bénéficiaire",
+      "next": "Prochaine date du calendrier",
+      "nextAt": "{date} : {amount}",
+      "housing": "Jusqu’au {end} : {amount} de plus, sans droits, à chaque enfant ou petit-enfant qui achète un logement neuf ou fait une rénovation énergétique de sa résidence principale dans les 6 mois, dans la limite de {cap} reçus par bénéficiaire. Hors du calendrier : il faut un projet de logement.",
+      "bare": "En gardant l’usufruit, tu ne donnes que la nue-propriété : à {age} ans, l’usufruit vaut {usufruct}, donc l’abattement de {allowance} couvre des biens d’une valeur de {value} par enfant. À ton décès, l’usufruit le rejoint sans droits.",
+      "chartTitle": "Ce que tu peux donner sans droits jusqu’à tes {age} ans",
+      "chartLead": "En donnant tout ce que permettent l’abattement et le don familial, dès que possible et à chaque recharge, dans la limite de ce que tu possèdes hors résidence : {total} au total.",
+      "chartSummary": "{total} donnés sans droits d’ici tes {age} ans.",
+      "chartTotal": "Total",
+      "compareTitle": "Donner selon le calendrier, ou tout transmettre au décès (à {age} ans)",
+      "compareLead": "Sur ton patrimoine d’aujourd’hui, sans rendement : ce que paieraient tes héritiers dans chaque cas, et ce que reçoit ta famille au total.",
+      "atDeath": "Tout transmettre au décès",
+      "planned": "Donner selon le calendrier",
+      "given": "Donné sans droits",
+      "family": "Reçu par ta famille",
+      "saving": "Le calendrier fait économiser {amount} de droits.",
+      "noSaving": "Le calendrier ne change rien aux droits : ton patrimoine reste sous les abattements."
     }
   },
   "annualReview": {
@@ -3555,7 +3603,8 @@
       "fireIncome": "Revenus face à tes dépenses (FIRE)",
       "firePensions": "Retraite selon l’âge de départ (FIRE)",
       "estateChildren": "Droits selon le nombre d’enfants (Estate)",
-      "estateAssets": "Par actif : dans la succession, hors succession, à part (Estate)"
+      "estateAssets": "Par actif : dans la succession, hors succession, à part (Estate)",
+      "estateGifts": "Calendrier de donations (Estate)"
     }
   },
   "budgetSavings": {
