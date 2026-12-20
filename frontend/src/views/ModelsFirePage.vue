@@ -11,6 +11,8 @@
      et, avec les revenus de l'onglet budget, les années selon ton taux d'épargne.
   4. Coast FIRE et Barista FIRE.
   5. Le pont jusqu'à la retraite (components/fire/FireBridge.vue), avec la pension estimée.
+  6. Ta retraite selon l'âge de départ (components/fire/FirePensionAges.vue) : estimations d'info-retraite.fr, cumul
+     touché et placé, âge où un départ tardif rattrape le plus jeune.
 -->
 <template>
   <div>
@@ -200,6 +202,9 @@
         :birth-year="fireSettings.birthYear ?? null"
         :today="today"
       />
+
+      <!-- 6. Ta retraite selon l'âge de départ : estimations d'info-retraite.fr, cumul touché et placé (components/fire/FirePensionAges.vue) -->
+      <FirePensionAges :birth-year="fireSettings.birthYear ?? null" :pension-age="pensionAge" />
     </template>
   </div>
 </template>
@@ -209,6 +214,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../components/charts/BaseChart.vue'
 import FireBridge from '../components/fire/FireBridge.vue'
+import FirePensionAges from '../components/fire/FirePensionAges.vue'
 import { useTable } from '../composables/useTable.js'
 import { useTheme } from '../composables/useTheme.js'
 import FireIncome from '../components/fire/FireIncome.vue'

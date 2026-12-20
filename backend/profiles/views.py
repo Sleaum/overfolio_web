@@ -147,15 +147,47 @@ FIRE_FIELDS = {
     "pensionAge": (40, 80, True),
     "partTime": (0, 1e8, False),
     "pension": (0, 1e7, False),
+    "pensionYield": (-5, 20, False),
+    "pensionHorizon": (60, 120, True),
 }
+# Retraite selon l'âge de départ : au plus 20 âges (40 à 80 ans), un montant mensuel chacun ; date du premier départ
+FIRE_PENSIONS_MAX = 20
+FIRE_PENSION_AGES = (40, 80)
+MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+def _clean_pensions(value):
+    """{"64": 1500, …} -> mêmes paires (âge en texte, montant mensuel 0 à 1e7) ; None si non valables."""
+    if not isinstance(value, dict) or len(value) > FIRE_PENSIONS_MAX:
+        return None
+    pensions = {}
+    for age, amount in value.items():
+        if not isinstance(age, str) or not age.isdigit() or not FIRE_PENSION_AGES[0] <= int(age) <= FIRE_PENSION_AGES[1]:
+            return None
+        if not _number(amount, 0, 1e7):
+            return None
+        pensions[str(int(age))] = amount
+    return pensions
 
 
 def _clean_fire(value):
-    """Réglages FIRE reçus -> mêmes clés (présentes seulement) ; {} les efface ; None si non valables."""
-    if not isinstance(value, dict) or not value.keys() <= FIRE_FIELDS.keys():
+    """Réglages FIRE reçus -> mêmes clés (présentes seulement) ; {} les efface ; None si non valables. Nombres de
+    FIRE_FIELDS ; `pensions` : montant mensuel par âge de départ ; `pensionStart` : date du premier départ (AAAA-MM)."""
+    if not isinstance(value, dict) or not value.keys() <= FIRE_FIELDS.keys() | {"pensions", "pensionStart"}:
         return None
     fire = {}
     for key, raw in value.items():
+        if key == "pensions":
+            pensions = None if raw is None else _clean_pensions(raw)
+            if raw is not None and pensions is None:
+                return None
+            fire[key] = pensions
+            continue
+        if key == "pensionStart":
+            if raw is not None and not (isinstance(raw, str) and MONTH.match(raw)):
+                return None
+            fire[key] = raw
+            continue
         low, high, whole = FIRE_FIELDS[key]
         if raw is not None and (not _number(raw, low, high) or (whole and not isinstance(raw, int))):
             return None

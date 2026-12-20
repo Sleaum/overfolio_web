@@ -116,6 +116,7 @@ export const MODELS_CATALOG = [
       own('models-fire-income', 'chartVisibility.items.fireIncome'),
       own('models-fire-path', 'chartVisibility.items.firePath'),
       own('models-fire-savings', 'chartVisibility.items.fireSavings'),
+      own('models-fire-pensions', 'chartVisibility.items.firePensions'),
     ],
   },
   { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },

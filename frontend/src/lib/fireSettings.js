@@ -2,7 +2,9 @@
 // { expenses: dépenses annuelles (vide : celles de l'onglet budget), withdrawalRate: taux de retrait en % (vide : 4),
 //   inflation: % par an (vide : 2), birthYear: année de naissance, pensionAge: âge de la retraite (vide : 64),
 //   partTime: revenu mensuel d'un temps partiel (Barista FIRE), pension: pension mensuelle estimée (le pont jusqu'à la
-//   retraite) } ; chaque valeur peut manquer.
+//   retraite), pensions: { âge: montant mensuel } (retraite selon l'âge de départ, d'après info-retraite.fr),
+//   pensionStart: date du premier départ (AAAA-MM), pensionYield: rendement des sommes placées (% par an, vide : 3),
+//   pensionHorizon: jusqu'à quel âge (vide : 90) } ; chaque valeur peut manquer.
 // Le rendement et l'épargne mensuelle sont ceux de ton objectif (lib/goal.js), partagés avec Target et Simulation.
 
 import { createProfileSetting } from './profileSetting.js'
@@ -16,6 +18,24 @@ export const FIRE_LIMITS = {
   pensionAge: { min: 40, max: 80, whole: true },
   partTime: { min: 0, max: 1e8 },
   pension: { min: 0, max: 1e7 },
+  pensionYield: { min: -5, max: 20 },
+  pensionHorizon: { min: 60, max: 120, whole: true },
+}
+
+/** Retraite selon l'âge de départ : au plus 20 âges, de 40 à 80 ans, un montant mensuel chacun (0 à 10 millions). */
+export const PENSION_AGES = { min: 40, max: 80, count: 20 }
+
+/** {"64": 1500, …} -> mêmes paires (âge en texte), ou null si elles ne sont pas valables. */
+function cleanPensions(raw) {
+  if (typeof raw !== 'object' || Array.isArray(raw) || Object.keys(raw).length > PENSION_AGES.count) return null
+  const pensions = {}
+  for (const [age, amount] of Object.entries(raw)) {
+    const n = Number(age)
+    if (!/^\d+$/.test(age) || n < PENSION_AGES.min || n > PENSION_AGES.max) return null
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0 || amount > 1e7) return null
+    pensions[String(n)] = amount
+  }
+  return pensions
 }
 
 /** Réglages reçus (profil ou choix) -> réglages propres (vides retirés), ou null s'ils ne sont pas valables. */
@@ -24,9 +44,23 @@ export function cleanFire(raw) {
   if (typeof raw !== 'object' || Array.isArray(raw)) return null
   const fire = {}
   for (const [key, value] of Object.entries(raw)) {
+    if (value === null || value === undefined) {
+      if (!FIRE_LIMITS[key] && key !== 'pensions' && key !== 'pensionStart') return null
+      continue
+    }
+    if (key === 'pensions') {
+      const pensions = cleanPensions(value)
+      if (!pensions) return null
+      fire.pensions = pensions
+      continue
+    }
+    if (key === 'pensionStart') {
+      if (typeof value !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return null
+      fire.pensionStart = value
+      continue
+    }
     const limit = FIRE_LIMITS[key]
     if (!limit) return null
-    if (value === null || value === undefined) continue
     if (typeof value !== 'number' || !Number.isFinite(value) || value < limit.min || value > limit.max) return null
     if (limit.whole && !Number.isInteger(value)) return null
     fire[key] = value

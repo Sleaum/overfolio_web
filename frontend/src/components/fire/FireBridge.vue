@@ -2,7 +2,8 @@
   Models > FIRE, « Le pont jusqu'à la retraite » (views/ModelsFirePage.vue) : avant l'âge de la retraite, ton capital
   paie toutes tes dépenses ; après, il ne complète que ce que ta pension ne couvre pas. La date à laquelle tu peux
   arrêter, comparée au seul nombre FIRE, et le détail (bridgePlan de lib/fire.js). La pension estimée est un réglage
-  FIRE du profil (lib/fireSettings.js) ; sans elle ou sans année de naissance, une phrase la demande.
+  FIRE du profil (lib/fireSettings.js), sinon le montant de ta table des âges de départ (FirePensionAges.vue) à l'âge de
+  la retraite ; sans pension ou sans année de naissance, une phrase la demande.
 -->
 <template>
   <section aria-labelledby="titre-pont" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="fire-bridge">
@@ -65,7 +66,9 @@ const props = defineProps({
 const { t } = useI18n()
 
 const number = computed(() => fireNumber(props.expenses, props.withdrawalRate))
-const plan = computed(() => bridgePlan({ ...props, pension: fireSettings.value.pension ?? null }))
+// Pension : celle de Tes hypothèses, sinon celle de ta table des âges de départ (FirePensionAges) à l'âge de la retraite
+const pension = computed(() => fireSettings.value.pension ?? fireSettings.value.pensions?.[String(props.pensionAge)] ?? null)
+const plan = computed(() => bridgePlan({ ...props, pension: pension.value }))
 
 /** « 14 ans et 3 mois », « 8 mois », « 3 ans » (mêmes textes que la page). */
 function duration(months) {
