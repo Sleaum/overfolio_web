@@ -15,6 +15,7 @@ urlpatterns = [
     path('api/fx/', include('fx.urls')),
     path('api/benchmarks/', include('benchmarks.urls')),  # ETF de comparaison de la page Performance
     path('api/funds/', include('funds.urls')),  # composition des ETF indiciels de la page Strategy
+    path('api/macro/', include('macro.urls')),  # indicateurs macroéconomiques de la rubrique Macro
     path('api/auth/', include('accounts.urls')),
     path('api/billing/', include('billing.urls')),  # abonnement Stripe : checkout, portal, webhook
     path('api/owner/', include('ownerpanel.urls')),  # page Admin du propriétaire : lecture seule

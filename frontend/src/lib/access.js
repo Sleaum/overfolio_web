@@ -5,9 +5,9 @@
 //   membres        GoogleSheet (/googlesheet, /googlesheet/tutorial, /googlesheet/monthly-copy, /googlesheet/demo) et abonnement (/abonnement) : compte
 //                  connecté, même sans accès complet, pour brancher sa feuille et vérifier qu'Overfolio la lit bien ;
 //                  et Charts en mode démo (lib/demo.js) : les feuilles de démo seulement, jamais la sienne ;
-//   accès complet  tout le reste (Charts, Simulation, Models…) ;
+//   accès complet  tout le reste (Charts, Simulation, Models, Macro…) ;
 //   propriétaire   page Admin (/owner) et rubrique Visibility (/visibility/charts, /visibility/simulation,
-//                  /visibility/models, /visibility/resources) : seulement le propriétaire du site (OWNER_EMAILS),
+//                  /visibility/models, /visibility/macro, /visibility/resources) : seulement le propriétaire du site (OWNER_EMAILS),
 //                  les autres vont à l'accueil.
 //
 // Le serveur refuse de toute façon l'API à qui n'a pas le droit (401, 402 subscription_required) : la garde du
@@ -18,9 +18,9 @@ import { DEMO_PATH, isChartsPath } from './demo.js'
 
 export const SUBSCRIPTION_PATH = '/abonnement'
 export const OWNER_PATH = '/owner'
-// Rubrique Visibility (views/VisibilityLayout.vue) : /visibility/charts, /simulation, /models, /resources
+// Rubrique Visibility (views/VisibilityLayout.vue) : /visibility/charts, /simulation, /models, /macro, /resources
 export const VISIBILITY_PATH = '/visibility'
-export const VISIBILITY_KINDS = ['charts', 'simulation', 'models', 'resources']
+export const VISIBILITY_KINDS = ['charts', 'simulation', 'models', 'macro', 'resources']
 
 /** Vrai pour une page du propriétaire seulement : Admin et toute la rubrique Visibility. */
 export const isOwnerPath = (path) => path === OWNER_PATH || path === VISIBILITY_PATH || path.startsWith(`${VISIBILITY_PATH}/`)

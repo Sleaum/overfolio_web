@@ -94,7 +94,9 @@
     "ownerModels": "Models charts",
     "ownerResources": "Resources sections",
     "annualReview": "Annual review",
-    "modelsEstate": "Passing on your wealth"
+    "modelsEstate": "Passing on your wealth",
+    "macroRates": "Interest rates",
+    "ownerMacro": "Macro charts"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -197,7 +199,10 @@
     "invalid_goal": "Invalid goal.",
     "invalid_annual_notes": "Invalid notes.",
     "invalid_fire": "Invalid FIRE settings.",
-    "invalid_estate": "Invalid estate settings."
+    "invalid_estate": "Invalid estate settings.",
+    "invalid_macro_series": "Unknown macroeconomic indicator.",
+    "macro_unreachable": "One source of the indicators could not be read again: the latest known values are used.",
+    "macro_invalid": "One source sent unreadable indicators: the latest known values are used."
   },
   "data": {
     "unknown": "Not specified",
@@ -3046,6 +3051,66 @@
       }
     }
   },
+  "macroBoard": {
+    "quarter": "Q{quarter} {year}",
+    "noValues": "No value yet for this indicator: the source could not be read yet.",
+    "missingZones": "No value for: {zones}.",
+    "period": "Period",
+    "zone": "Area",
+    "span": "Period shown",
+    "spans": {
+      "5y": "5 years",
+      "10y": "10 years",
+      "all": "Since 2000"
+    },
+    "sourcesTitle": "Sources and limits",
+    "readOn": "read on {date}",
+    "sourceNames": {
+      "oecd": "OECD",
+      "bis": "BIS (Bank for International Settlements)"
+    },
+    "points": "{value} pt",
+    "zones": {
+      "EA": "Euro area",
+      "FR": "France",
+      "US": "United States",
+      "CN": "China",
+      "TH": "Thailand"
+    },
+    "rates": {
+      "title": "Interest rates",
+      "lead": "The price of money, area by area: the policy rate set by the central bank, 3-month and 10-year market rates, and the gap between them. Public data, read again once a day.",
+      "latestTitle": "Latest figures",
+      "latestNote": "Latest published value of each rate (hover over it to see its month). “Over a year”: how much the policy rate moved in twelve months.",
+      "columns": {
+        "policy": "Policy rate",
+        "policyChange": "Over a year",
+        "overnight": "Overnight",
+        "short": "3 months",
+        "long": "10 years",
+        "slope": "Slope (10 years − 3 months)"
+      },
+      "franceNote": "France has no policy rate of its own: it is the European Central Bank’s. Thailand only has its policy rate: the OECD does not publish its market rates.",
+      "policyTitle": "Policy rates",
+      "policyNote": "The rate at which the central bank lends to banks or pays on their money: it weighs on every other rate, from your savings to your loan. Value on the last business day of each month.",
+      "longTitle": "10-year government rates",
+      "longNote": "What a 10-year government bond pays, on average over the month: the benchmark for mortgages and bonds.",
+      "slopeTitle": "Yield curve slope: 10 years minus 3 months",
+      "slopeNote": "Gap between the 10-year rate and the 3-month rate. Below 0 the curve is inverted: lending for 3 months pays more than for 10 years, a sign the market expects rates to fall, often along with a slowdown.",
+      "forYouTitle": "What it means for you",
+      "forYou": {
+        "cash": "Your euro savings held without risk (money market fund, interest-bearing account) earn roughly the euro area overnight rate: {rate} in {month}, before fees and taxes.",
+        "inverted": "Inverted curve right now: {zones}. In the United States, an inverted curve has come before most recessions of the last 50 years, often one or two years ahead, but not every time.",
+        "notInverted": "No curve is inverted right now: 10-year rates are above 3-month rates, the usual situation.",
+        "bonds": "A 10-year government bond pays {fr} in France and {us} in the United States: that is the yield to compare your bonds and euro funds with."
+      },
+      "limits": [
+        "Policy rates: BIS, value on the last business day of the month. Market rates: OECD, monthly average.",
+        "For the euro area, the policy rate is the one the BIS uses for the ECB; the overnight rate is the interbank market rate.",
+        "These figures describe the economy, not your portfolio: they are not investment advice."
+      ]
+    }
+  },
   "annualReview": {
     "lead": "Your year at a glance: your wealth from one year end to the next, where the change came from, and what your investments returned against an ETF. Net, like Performance.",
     "loading": "Loading your review…",
@@ -3841,7 +3906,8 @@
       "estateAssets": "By asset: in the estate, outside it, special rules (Estate)",
       "estateGifts": "Gift calendar (Estate)",
       "estateGenerations": "Your wealth over two generations (Estate)"
-    }
+    },
+    "intro_macro": "Choose which charts the Macro pages show. A hidden chart disappears for every account, yours included; the rest of the page stays the same. Each change is saved right away."
   },
   "budgetSavings": {
     "title": "Your savings this month",

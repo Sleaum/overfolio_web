@@ -1,0 +1,18 @@
+<!--
+  Rubrique « Macro » (/macro) : menu à gauche, page choisie à droite. Indicateurs macroéconomiques publics, zone par
+  zone (zone euro, France, États-Unis, Chine, Thaïlande) : Rates (/macro/rates, taux directeurs, taux de marché et
+  pente de la courbe). /macro mène à Rates. Noms des entrées toujours en anglais (i18n/menu.js).
+  Données : lib/macroBoard.js (GET /api/macro/). Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
+-->
+<template>
+  <SectionLayout :title="MENU_NAMES.macroSection" :items="MENU" :width="WIDTH" />
+</template>
+
+<script setup>
+import SectionLayout from '../components/SectionLayout.vue'
+import { MENU_NAMES } from '../i18n/menu.js'
+
+const WIDTH = { column: 'lg:w-48', content: 'page-container' }
+
+const MENU = [{ key: 'rates', to: '/macro/rates', title: MENU_NAMES.mac_rates }]
+</script>

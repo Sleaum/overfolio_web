@@ -1,5 +1,5 @@
 // Catalogues des éléments que le propriétaire peut masquer pour tous, page par page : graphiques de Charts (page
-// /visibility/charts), de Simulation et de Models (/visibility/simulation, /visibility/models),
+// /visibility/charts), de Simulation, de Models et de Macro (/visibility/simulation, /visibility/models, /visibility/macro),
 // rubriques des pages de Resources (« Resources visibility »). Chaque élément a un identifiant stable
 // (lib/hiddenCharts.js) et un titre dans la langue active.
 
@@ -75,7 +75,7 @@ export const CHART_CATALOG = [
 export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((chart) => chart.id))
 
 
-// ---- Rubrique Visibility : pages Simulation, Models et Resources (/visibility/simulation, /models, /resources)
+// ---- Rubrique Visibility : pages Simulation, Models, Macro et Resources (/visibility/simulation, /models, /macro, /resources)
 // Même liste de masqués que Charts (lib/hiddenCharts.js) ; identifiants préfixés par la rubrique et la page.
 
 /** Graphiques des pages de Simulation, page par page (dans l'ordre du menu). Masqué : toute sa carte disparaît. */
@@ -131,6 +131,17 @@ export const MODELS_CATALOG = [
   { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
 ].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
 
+/** Graphiques des pages de Macro ; titre de chaque page : son entrée du menu (préfixe mac_). */
+export const MACRO_CATALOG = [
+  {
+    key: 'rates',
+    charts: [
+      own('macro-rates-policy', 'macroBoard.rates.policyTitle'),
+      own('macro-rates-long', 'macroBoard.rates.longTitle'),
+      own('macro-rates-slope', 'macroBoard.rates.slopeTitle'),
+    ],
+  },
+].map((page) => ({ ...page, title: MENU_NAMES[`mac_${page.key}`] }))
 
 /** Rubriques de chaque page de Resources : les formats qu'elle propose (dans l'ordre de RESOURCE_FORMATS). */
 export const RESOURCES_CATALOG = RESOURCE_ASSETS.map((asset) => ({
