@@ -1,18 +1,18 @@
 // Règles de transmission connues du site (Models > Estate), toutes ici, datées. La page affiche la date à laquelle
 // elles ont été vérifiées (RULES_CHECKED) ; les montants sont en euros pour la France.
 //
-// Chaque règle : { id, value, source, from?, to?, status? }
+// Chaque règle : { id, value, source, from?, to?, status?, key? }
 // - `from` / `to` : premier et dernier jour où la règle s'applique (AAAA-MM-JJ) ; absents : sans limite connue ;
 // - `status` : 'inForce' (par défaut) ou 'proposed' (en discussion : votée par une seule chambre, projet de loi…).
 //   Une règle en discussion ne s'applique que si on le demande (`proposed: true`) : elle passe alors avant celle en
-//   vigueur.
+//   vigueur. `key` : son nom dans les textes de la page (estatePage.risks.proposed.<key>), pour une règle en discussion.
 // Sources : Code général des impôts (CGI) et Code civil, sur legifrance.gouv.fr ; impots.gouv.fr ; service-public.fr.
 // Vérifier chaque chiffre avant de le changer : les lois de finances les modifient chaque année.
 
 /** Jour où les règles ci-dessous ont été vérifiées. */
 export const RULES_CHECKED = '2026-12-20'
 
-/** @type {Array<{ id: string, value: any, source: string, from?: string, to?: string, status?: string }>} */
+/** @type {Array<{ id: string, value: any, source: string, from?: string, to?: string, status?: string, key?: string }>} */
 export const RULES = [
   // Abattement de chaque enfant, par parent (renouvelé tous les 15 ans pour les donations)
   { id: 'fr.directLine.allowance', value: 100000, source: 'CGI, art. 779 I' },
@@ -67,6 +67,21 @@ export const RULES = [
     },
     source: 'CGI, art. 990 I',
   },
+  // En discussion : abattement de 100 000 € par bénéficiaire, voté par le Sénat le 25 novembre 2026 (projet de loi de
+  // finances pour 2027)
+  {
+    id: 'fr.insurance.before70',
+    status: 'proposed',
+    key: 'insuranceAllowance',
+    value: {
+      allowance: 100000,
+      brackets: [
+        [700000, 0.2],
+        [null, 0.3125],
+      ],
+    },
+    source: 'Projet de loi de finances pour 2027, vote du Sénat du 25 novembre 2026',
+  },
   // Assurance vie, primes versées après 70 ans : 30 500 € d'abattement pour tous les bénéficiaires, puis les primes
   // (pas les gains) entrent dans la succession, au barème de chacun
   { id: 'fr.insurance.after70.allowance', value: 30500, source: 'CGI, art. 757 B' },
@@ -76,6 +91,14 @@ export const RULES = [
   // Don familial de sommes d'argent : 31 865 € de plus tous les 15 ans, sans droits, d'un donateur de moins de 80 ans à
   // un enfant ou petit-enfant majeur
   { id: 'fr.gift.familyCash', value: { amount: 31865, donorUnder: 80, adultFrom: 18 }, source: 'CGI, art. 790 G' },
+  // En discussion : 50 000 € au lieu de 31 865 €, proposé par le gouvernement dans le projet de loi de finances pour 2027
+  {
+    id: 'fr.gift.familyCash',
+    status: 'proposed',
+    key: 'familyCash',
+    value: { amount: 50000, donorUnder: 80, adultFrom: 18 },
+    source: 'Projet de loi de finances pour 2027, proposition du gouvernement',
+  },
   // Don d'argent pour un logement neuf ou une rénovation énergétique : 100 000 € par donateur, 300 000 € par bénéficiaire,
   // jusqu'au 31 décembre 2026
   { id: 'fr.gift.housing', value: { amount: 100000, perRecipient: 300000 }, source: 'CGI, art. 790 A bis', from: '2025-02-15', to: '2026-12-31' },
@@ -95,6 +118,11 @@ const inRange = (rule, date) => (!rule.from || rule.from <= date) && (!rule.to |
 export function ruleOf(id, { date = new Date().toISOString().slice(0, 10), proposed = false } = {}) {
   const found = RULES.filter((rule) => rule.id === id && inRange(rule, date))
   return (proposed && found.find((rule) => rule.status === 'proposed')) || found.find((rule) => rule.status !== 'proposed') || null
+}
+
+/** Règles en discussion qui pourraient s'appliquer le `date` (Risques de Models > Estate). */
+export function proposedRules(date = new Date().toISOString().slice(0, 10)) {
+  return RULES.filter((rule) => rule.status === 'proposed' && (!rule.to || date <= rule.to))
 }
 
 /**

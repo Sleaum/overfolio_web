@@ -140,6 +140,8 @@ const theme = useTheme()
 const INPUT = 'rounded-lg border border-line-strong bg-paper px-3 py-1.5 text-sm tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 const BENEFICIARIES = ['children', 'spouse', 'half']
 const today = new Date().toISOString().slice(0, 10)
+// Règles du jour, ou celles en discussion si tu as choisi de simuler avec (Risques)
+const rules = computed(() => ({ date: today, proposed: Boolean(estateSettings.value.proposed) }))
 
 /* ---------- Régimes ---------- */
 
@@ -208,13 +210,13 @@ function setContract(key, patch) {
 }
 
 const insuranceRules = computed(() => {
-  const before = rule('fr.insurance.before70', { date: today })
+  const before = rule('fr.insurance.before70', rules.value)
   return {
     allowance: formatAmount(props.toDisplay(before.allowance)),
     rate: percent(before.brackets[0][1]),
     top: percentPrecise(before.brackets[1][1]),
     threshold: formatAmount(props.toDisplay(before.brackets[0][0])),
-    after70: formatAmount(props.toDisplay(rule('fr.insurance.after70.allowance', { date: today }))),
+    after70: formatAmount(props.toDisplay(rule('fr.insurance.after70.allowance', rules.value))),
   }
 })
 const ageHint = computed(() => {
@@ -226,7 +228,7 @@ const ageHint = computed(() => {
 /* ---------- Dutreil ---------- */
 
 const dutreilRules = computed(() => {
-  const commitment = rule('fr.dutreil.commitment', { date: today })
-  return { share: percent(rule('fr.dutreil.exemption', { date: today })), collective: commitment.collective, individual: commitment.individual }
+  const commitment = rule('fr.dutreil.commitment', rules.value)
+  return { share: percent(rule('fr.dutreil.exemption', rules.value)), collective: commitment.collective, individual: commitment.individual }
 })
 </script>

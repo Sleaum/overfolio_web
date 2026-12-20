@@ -399,6 +399,8 @@ class EstateTests(SignedInTestCase):
             "grandchildren": [{"birthYear": 2040}],
             "gifts": [{"date": "2025-03-01", "to": "child-0", "amount": 50000, "kind": "allowance"}],
             "horizonAge": 90,
+            "checks": {"will": {"done": True, "reviewed": "2026-01-15"}},
+            "proposed": True,
         }
         self.assertEqual(self.put({"estate": estate}).json()["estate"], estate)
         # Une valeur null est retirée ; {} efface tout
@@ -434,6 +436,10 @@ class EstateTests(SignedInTestCase):
             {"gifts": [{"amount": -5}]},
             {"gifts": [{"to": "x" * 21}]},
             {"horizonAge": 120},
+            {"checks": {"will": {"done": "yes"}}},
+            {"checks": {"will": {"reviewed": "15/01/2026"}}},
+            {"checks": {str(i): {} for i in range(11)}},
+            {"proposed": 1},
         ):
             response = self.put({"estate": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_estate"), bad)

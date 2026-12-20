@@ -134,7 +134,8 @@ export function allowanceUsedAt(gifts = [], date) {
 /**
  * Réglages de la page (profil estate) et patrimoine -> paramètres de `succession`. `totals` : assetTotals de
  * lib/estateAssets.js (en euros : estate, residence, dutreil, insurance) ; `today` : AAAA-MM-JJ. Tes donations de
- * moins de 15 ans (profil gifts) réduisent l'abattement de chaque enfant (`allowanceUsed`).
+ * moins de 15 ans (profil gifts) réduisent l'abattement de chaque enfant (`allowanceUsed`) ; `proposed` : avec les
+ * règles en discussion (profil proposed).
  */
 export function estateParams(settings, { totals, today }) {
   const year = Number(today.slice(0, 4))
@@ -154,6 +155,7 @@ export function estateParams(settings, { totals, today }) {
     lastSurvivor: status === 'married' && Boolean(settings.lastSurvivor),
     will: status === 'pacs' && Boolean(settings.will),
     allowanceUsed: allowanceUsedAt(settings.gifts ?? [], today),
+    proposed: Boolean(settings.proposed),
     today,
   }
 }
@@ -298,6 +300,7 @@ export function succession({ estate = 0, residence = 0, dutreil = 0, insurance =
     net: transmitted - tax,
     rate: tax / transmitted,
     today,
+    proposed,
   }
 }
 

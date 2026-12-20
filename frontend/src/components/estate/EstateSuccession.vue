@@ -135,7 +135,7 @@ const notes = computed(() => {
   if (r.insurance > 0) list.push(r.insuranceTax > 0 ? t('estatePage.notes.insurance', { tax: formatAmount(props.toDisplay(r.insuranceTax)) }) : t('estatePage.notes.insuranceFree'))
   if (r.usufruct > 0) list.push(t('estatePage.notes.usufruct', { age: props.params.spouseAge, share: percent(r.usufruct) }))
   if (r.devolution.note) list.push(t(`estatePage.notes.${r.devolution.note}`))
-  if (props.params.children.some((child) => child.disabled)) list.push(t('estatePage.notes.disabled', { amount: formatAmount(props.toDisplay(rule('fr.disabled.allowance', { date: props.params.today }))) }))
+  if (props.params.children.some((child) => child.disabled)) list.push(t('estatePage.notes.disabled', { amount: formatAmount(props.toDisplay(rule('fr.disabled.allowance', { date: props.params.today, proposed: props.params.proposed }))) }))
   list.push(t('estatePage.notes.declared'))
   return list
 })
