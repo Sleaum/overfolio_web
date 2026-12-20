@@ -107,6 +107,17 @@ export const RULES = [
   // Engagements de conservation, en années : collectif puis individuel (4 ans avant la loi de finances pour 2026)
   { id: 'fr.dutreil.commitment', value: { collective: 2, individual: 4 }, source: 'CGI, art. 787 B', to: '2026-02-20' },
   { id: 'fr.dutreil.commitment', value: { collective: 2, individual: 6 }, source: 'CGI, art. 787 B (loi de finances pour 2026)', from: '2026-02-21' },
+  // Qui la France taxe : tout ce que laisse un défunt domicilié en France ; sinon ses biens situés en France, et tout ce
+  // que reçoit un héritier domicilié en France 6 ans au moins sur les 10 dernières années
+  { id: 'fr.territory.heir', value: { years: 6, outOf: 10 }, source: 'CGI, art. 750 ter' },
+  // Les droits payés à l'étranger sur des biens situés hors de France s'imputent sur les droits dus en France
+  { id: 'fr.territory.credit', value: true, source: 'CGI, art. 784 A' },
+  // Thaïlande : impôt payé par chaque héritier sur ce qu'il reçoit d'un même défunt au-delà de 100 millions de bahts, à
+  // 5 % pour ascendants et descendants, 10 % pour les autres ; conjoint marié exonéré. Montants en bahts
+  { id: 'th.inheritance', value: { threshold: 100000000, family: 0.05, others: 0.1 }, source: 'Inheritance Tax Act B.E. 2558 (2015)' },
+  // Thaïlande : donations sans impôt jusqu'à 20 millions de bahts par an de tes parents, enfants ou conjoint
+  // (10 millions des autres), puis 5 %
+  { id: 'th.gift', value: { family: 20000000, others: 10000000, rate: 0.05 }, source: 'Revenue Code (Thaïlande)' },
 ]
 
 const inRange = (rule, date) => (!rule.from || rule.from <= date) && (!rule.to || date <= rule.to)

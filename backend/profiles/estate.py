@@ -76,6 +76,8 @@ ESTATE_SCHEMA = {
     ),
     "documents": ("note", 2000),
     "cryptoWhere": ("note", 500),
+    # Pays de résidence fiscale : toi (« me »), ton conjoint (« spouse »), chaque enfant (« child-0 »…) ; vide : France
+    "countries": ("map", 12, 20, ("choice", ("FR", "TH"))),
     # Régime choisi pour une ligne de portfolio (clé « enveloppe|nom ») quand il diffère de celui par défaut
     "assetRegimes": ("map", 300, 200, ("choice", ("estate", "residence", "lifeInsurance", "dutreil", "notMine"))),
     # Chaque contrat d'assurance vie (clé : son enveloppe) : primes versées après 70 ans (en euros), bénéficiaires
