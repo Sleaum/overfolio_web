@@ -8,6 +8,7 @@ from fx.rates import ISO_CODES
 from core.errors import error_response
 from core.access import SignedIn
 
+from .estate import clean_estate
 from .services import current_profile
 
 # Au plus 200 types d'actifs, nom de 100 caractères au plus, couleur au format #rrggbb
@@ -30,6 +31,7 @@ def _serialize(profile):
         "goal": profile.goal or {},
         "annual_notes": profile.annual_notes or {},
         "fire": profile.fire or {},
+        "estate": profile.estate or {},
         "privacy": profile.privacy,
         "language": profile.language or "",
         "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
@@ -342,6 +344,7 @@ def profile_detail(request):
       {"annual_notes": {"2025": "…"}}     tes décisions pour l'année suivante, une note par année (Annual review ;
                                           remplacées en entier, une note vide est retirée) ;
       {"fire": {"expenses": 30000, …}}    réglages de Models > FIRE (voir _clean_fire ; {} = effacés) ;
+      {"estate": {"status": "married", …}} réglages de Models > Estate (voir estate.py ; {} = effacés) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).
@@ -350,7 +353,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "estate", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -418,6 +421,12 @@ def profile_detail(request):
                 return error_response("Réglages FIRE non valables", "invalid_fire", 400)
             profile.fire = fire
             fields.append("fire")
+        if "estate" in body:
+            estate = clean_estate(body.get("estate"))
+            if estate is None:
+                return error_response("Réglages de transmission non valables", "invalid_estate", 400)
+            profile.estate = estate
+            fields.append("estate")
         if "privacy" in body:
             if not isinstance(body.get("privacy"), bool):
                 return error_response("Choix Privacy non valable", "invalid_privacy", 400)

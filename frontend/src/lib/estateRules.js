@@ -1,0 +1,76 @@
+// Règles de transmission connues du site (Models > Estate), toutes ici, datées. La page affiche la date à laquelle
+// elles ont été vérifiées (RULES_CHECKED) ; les montants sont en euros pour la France.
+//
+// Chaque règle : { id, value, source, from?, to?, status? }
+// - `from` / `to` : premier et dernier jour où la règle s'applique (AAAA-MM-JJ) ; absents : sans limite connue ;
+// - `status` : 'inForce' (par défaut) ou 'proposed' (en discussion : votée par une seule chambre, projet de loi…).
+//   Une règle en discussion ne s'applique que si on le demande (`proposed: true`) : elle passe alors avant celle en
+//   vigueur.
+// Sources : Code général des impôts (CGI) et Code civil, sur legifrance.gouv.fr ; impots.gouv.fr ; service-public.fr.
+// Vérifier chaque chiffre avant de le changer : les lois de finances les modifient chaque année.
+
+/** Jour où les règles ci-dessous ont été vérifiées. */
+export const RULES_CHECKED = '2026-12-20'
+
+/** @type {Array<{ id: string, value: any, source: string, from?: string, to?: string, status?: string }>} */
+export const RULES = [
+  // Abattement de chaque enfant, par parent (renouvelé tous les 15 ans pour les donations)
+  { id: 'fr.directLine.allowance', value: 100000, source: 'CGI, art. 779 I' },
+  // Abattement en plus pour une personne handicapée, cumulable
+  { id: 'fr.disabled.allowance', value: 159325, source: 'CGI, art. 779 II' },
+  // Barème en ligne directe : [plafond de la tranche (null : sans plafond), taux]
+  {
+    id: 'fr.directLine.brackets',
+    value: [
+      [8072, 0.05],
+      [12109, 0.1],
+      [15932, 0.15],
+      [552324, 0.2],
+      [902838, 0.3],
+      [1805677, 0.4],
+      [null, 0.45],
+    ],
+    source: 'CGI, art. 777, tableau I',
+  },
+  // Résidence principale occupée par le conjoint, le partenaire de PACS ou un enfant mineur ou protégé : 20 % de moins
+  { id: 'fr.residence.cut', value: 0.2, source: 'CGI, art. 764 bis' },
+  // Valeur de l'usufruit selon l'âge de l'usufruitier : [moins de … ans (null : au-delà), part de la pleine propriété]
+  {
+    id: 'fr.usufruct.scale',
+    value: [
+      [21, 0.9],
+      [31, 0.8],
+      [41, 0.7],
+      [51, 0.6],
+      [61, 0.5],
+      [71, 0.4],
+      [81, 0.3],
+      [91, 0.2],
+      [null, 0.1],
+    ],
+    source: 'CGI, art. 669',
+  },
+  // Réserve héréditaire des enfants : 1/2 avec un enfant, 2/3 avec deux, 3/4 avec trois ou plus
+  { id: 'fr.reserve', value: [1 / 2, 2 / 3, 3 / 4], source: 'Code civil, art. 913' },
+  // Droits du conjoint sans testament : 1/4 en pleine propriété, ou tout en usufruit si tous les enfants sont communs
+  { id: 'fr.spouse.legal', value: 1 / 4, source: 'Code civil, art. 757' },
+]
+
+const inRange = (rule, date) => (!rule.from || rule.from <= date) && (!rule.to || date <= rule.to)
+
+/**
+ * Règle `id` qui s'applique le `date` (AAAA-MM-JJ, aujourd'hui par défaut) : celle en vigueur, ou, avec `proposed`,
+ * celle en discussion s'il y en a une. null si aucune ne s'applique.
+ */
+export function ruleOf(id, { date = new Date().toISOString().slice(0, 10), proposed = false } = {}) {
+  const found = RULES.filter((rule) => rule.id === id && inRange(rule, date))
+  return (proposed && found.find((rule) => rule.status === 'proposed')) || found.find((rule) => rule.status !== 'proposed') || null
+}
+
+/**
+ * Valeur de la règle `id` (voir ruleOf), ou null.
+ * @returns {any}
+ */
+export function rule(id, options) {
+  return ruleOf(id, options)?.value ?? null
+}

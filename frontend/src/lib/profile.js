@@ -16,6 +16,7 @@ import { usageSetting } from './usageWealth.js'
 import { goalSetting } from './goal.js'
 import { annualNotesSetting } from './annualNotes.js'
 import { fireSetting } from './fireSettings.js'
+import { estateSetting } from './estateSettings.js'
 import { volatilityWindows } from './volatilityWindows.js'
 import { themeSetting } from '../composables/useTheme.js'
 
@@ -35,6 +36,7 @@ export const SETTINGS = [
   goalSetting, // ton objectif (Simulation)
   annualNotesSetting, // tes décisions pour l'année suivante (Annual review)
   fireSetting, // réglages de Models > FIRE
+  estateSetting, // réglages de Models > Estate (ta famille, ta transmission)
 ]
 
 export async function loadProfile() {

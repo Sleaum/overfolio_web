@@ -61,6 +61,9 @@ class Profile(models.Model):
     # décochés sur le graphique} ; chaque valeur peut
     # manquer ou être null. Validé par _clean_fire (views.py).
     fire = models.JSONField(default=dict, blank=True)
+    # Réglages de Models > Estate (la transmission de ton patrimoine) : ta famille, et ce que chaque étape de la page
+    # ajoute. Schéma et validation : estate.py (ESTATE_SCHEMA, le même que frontend/src/lib/estateSettings.js).
+    estate = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le
     # garde dans son navigateur (lib/preferences.js)
     privacy = models.BooleanField(default=False)
