@@ -326,7 +326,7 @@ class FireTests(SignedInTestCase):
 
     def test_fire_is_saved_and_cleared(self):
         self.assertEqual(self.client.get(self.url).json()["fire"], {})
-        fire = {"expenses": 30000, "withdrawalRate": 3.5, "inflation": 2, "birthYear": 1985, "pensionAge": 64, "partTime": 1200}
+        fire = {"expenses": 30000, "withdrawalRate": 3.5, "inflation": 2, "birthYear": 1985, "pensionAge": 64, "partTime": 1200, "pension": 1500}
         self.assertEqual(self.put({"fire": fire}).json()["fire"], fire)
         self.assertEqual(self.put({"fire": {"expenses": None}}).json()["fire"], {"expenses": None})
         self.assertEqual(self.put({"fire": {}}).json()["fire"], {})
@@ -344,6 +344,8 @@ class FireTests(SignedInTestCase):
             {"birthYear": 1800},
             {"pensionAge": 90},
             {"partTime": -5},
+            {"pension": -1},
+            {"pension": "1500"},
         ):
             response = self.put({"fire": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_fire"), bad)

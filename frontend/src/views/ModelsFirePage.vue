@@ -9,6 +9,7 @@
   3. Ta date d'indépendance : la phrase, deux leviers (épargner plus, dépenser moins), la trajectoire (lib/charts/fire.js),
      et, avec les revenus de l'onglet budget, les années selon ton taux d'épargne.
   4. Coast FIRE et Barista FIRE.
+  5. Le pont jusqu'à la retraite (components/fire/FireBridge.vue), avec la pension estimée.
 -->
 <template>
   <div>
@@ -170,6 +171,19 @@
           </article>
         </div>
       </section>
+
+      <!-- 5. Le pont jusqu'à la retraite : pension estimée, capital nécessaire avant et après (components/fire/FireBridge.vue) -->
+      <FireBridge
+        :financial="financial"
+        :expenses="expenses.value"
+        :monthly="monthly.value"
+        :rate="rate"
+        :inflation="inflation"
+        :withdrawal-rate="withdrawalRate"
+        :pension-age="pensionAge"
+        :birth-year="fireSettings.birthYear ?? null"
+        :today="today"
+      />
     </template>
   </div>
 </template>
@@ -178,6 +192,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../components/charts/BaseChart.vue'
+import FireBridge from '../components/fire/FireBridge.vue'
 import { useTable } from '../composables/useTable.js'
 import { useTheme } from '../composables/useTheme.js'
 import { budgetSavings } from '../lib/budgetSavings.js'
@@ -374,6 +389,17 @@ const fields = computed(() => [
     max: FIRE_LIMITS.partTime.max,
     step: 50,
     set: setFire('partTime', 1),
+  },
+  {
+    id: 'fire-pension',
+    label: t('firePage.settings.pension.label', { currency: currencyLabel() }),
+    value: fireSettings.value.pension,
+    placeholder: '',
+    hint: t('firePage.settings.pension.hint'),
+    min: 0,
+    max: FIRE_LIMITS.pension.max,
+    step: 50,
+    set: setFire('pension', 1),
   },
 ])
 
