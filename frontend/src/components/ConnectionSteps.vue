@@ -2,7 +2,8 @@
   Suivi des étapes de la page GoogleSheet › Connection (sous le menu de gauche, envoyé là par views/SourcePage.vue) : barre de progression
   « Étape n sur 4 », puis les quatre étapes reliées par un trait (lib/connectionSteps.js) : rond vert coché quand
   l'étape est faite (avec son résultat), rond bleu pour l'étape en cours, gris pour celles d'après. Chaque étape mène à
-  son bloc de la page. En bas : la prochaine étape, ou « tes données sont en base ».
+  son bloc de la page. En bas : la prochaine étape, ou « tes données sont en base ». Un chargement d'un jour d'avant
+  n'est plus à jour : l'actualisation redevient l'étape en cours (« Pas à jour : chargé le … »).
 -->
 <template>
   <nav :aria-label="t('connectionSteps.label')" class="rounded-xl border border-line bg-paper p-4 shadow-soft">
@@ -83,8 +84,12 @@ function summary(step) {
   const { info } = step
   const excel = info.method === 'excel'
   if (step.status !== 'done') {
-    // Raison précise (accès retiré, fichier manquant…) : elle remplace le texte habituel, même pour une étape à venir
-    if (info.reason) return step.status === 'current' ? t('connectionSteps.inProgress', { text: t(`connectionSteps.reasons.${info.reason}`) }) : t(`connectionSteps.reasons.${info.reason}`)
+    // Raison précise (accès retiré, fichier manquant, chargement d'un jour d'avant…) : elle remplace le texte habituel,
+    // même pour une étape à venir
+    if (info.reason) {
+      const text = t(`connectionSteps.reasons.${info.reason}`, { date: info.date ? formatDateTime(info.date) : '' })
+      return step.status === 'current' && info.reason !== 'stale' ? t('connectionSteps.inProgress', { text }) : text
+    }
     const todo = step.key === 'file' && excel ? t('connectionSteps.steps.fileExcel.todo') : t(`connectionSteps.steps.${step.key}.todo`)
     return step.status === 'current' ? t('connectionSteps.inProgress', { text: todo }) : todo
   }

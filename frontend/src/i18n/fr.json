@@ -3030,7 +3030,8 @@
       "googleAuthorize": "Clique sur « Choisir ma feuille »",
       "googleRevoked": "Accès retiré : choisis de nouveau ta feuille",
       "excelMissing": "Fichier introuvable : importe-le de nouveau",
-      "otherDocument": "Des onglets en base viennent d’une autre feuille : actualise"
+      "otherDocument": "Des onglets en base viennent d’une autre feuille : actualise",
+      "stale": "Pas à jour : chargé le {date}. Clique sur « Tout actualiser »"
     }
   },
   "chartVisibility": {

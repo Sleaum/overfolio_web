@@ -352,9 +352,13 @@ onMounted(start)
 const config = ref(null) // dernière configuration lue ou enregistrée (suivi des étapes)
 const method = ref('') // mode choisi dans le formulaire, même pas encore enregistré
 
-// Suivi des étapes à gauche : mode, feuille ou fichier, onglets, actualisation (lib/connectionSteps.js)
+// Suivi des étapes à gauche : mode, feuille ou fichier, onglets, actualisation (lib/connectionSteps.js). `now` avance
+// chaque minute : page restée ouverte après minuit, le chargement de la veille n'est plus coché
+const now = ref(new Date())
+const clock = setInterval(() => (now.value = new Date()), 60_000)
+onBeforeUnmount(() => clearInterval(clock))
 const stepsModel = computed(() =>
-  connectionSteps({ config: config.value, method: method.value, tabs: knownTabs.value, tables: tables.value }),
+  connectionSteps({ config: config.value, method: method.value, tabs: knownTabs.value, tables: tables.value, now: now.value }),
 )
 
 function applyConfig(next) {
