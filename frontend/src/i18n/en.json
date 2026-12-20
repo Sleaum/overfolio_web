@@ -2591,6 +2591,13 @@
       "gain": "Investment gain",
       "gainHint": "Prices, interest, dividends, rents: whatever is not a contribution"
     },
+    "freedom": {
+      "title": "{months} months of freedom gained.",
+      "text": "Your financial wealth grew by this many months of your expenses ({expenses} a year).",
+      "textNet": "Your net wealth grew by this many months of your expenses ({expenses} a year).",
+      "fromGain": "Of which {months} months from your investment gains alone.",
+      "link": "Your independence date ({menu})"
+    },
     "wealth": {
       "title": "Your wealth from one year end to the next",
       "lead": "At the year’s starting and ending records.",

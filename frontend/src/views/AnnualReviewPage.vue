@@ -79,6 +79,12 @@
           testid="annual-figures"
         >
           <p v-if="!review.flowsKnown" class="px-4 pb-4 text-sm text-ink-2 sm:px-6">{{ t('annualReview.noInout') }}</p>
+          <!-- Mois de liberté gagnés : la hausse du financier en mois de dépenses (Models > FIRE, lib/freedomMonths.js) -->
+          <p v-if="freedom" class="mx-4 mb-4 rounded-lg bg-accent-wash px-4 py-3 text-sm text-ink sm:mx-6" data-testid="annual-freedom">
+            <span class="font-semibold">{{ t('annualReview.freedom.title', { months: formatDecimal(freedom.months) }) }}</span>
+            {{ freedomText }}
+            <router-link to="/models/fire" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ t('annualReview.freedom.link', { menu: MENU_NAMES.fire }) }}</router-link>
+          </p>
         </KeyFigures>
 
         <!-- 2. Patrimoine d'une fin d'année à l'autre : net, dont financier et dont d'usage, brut -->
@@ -227,7 +233,10 @@ import { annualReview, defaultYear, reviewYears } from '../lib/annualReview.js'
 import { getBenchmarks } from '../lib/api.js'
 import { BENCHMARK_NAMES, alignBenchmark, selectedBenchmarks } from '../lib/benchmarks.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
-import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatNumber, percent } from '../lib/format.js'
+import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatNumber, percent } from '../lib/format.js'
+import { budgetSavings } from '../lib/budgetSavings.js'
+import { fireSettings } from '../lib/fireSettings.js'
+import { freedomMonths } from '../lib/freedomMonths.js'
 import { profileGoal } from '../lib/goal.js'
 import { RUNS, loadMonteCarloSettings, monteCarloParams, monteCarloProposed } from '../lib/monteCarloSettings.js'
 import { MAX_NOTE_LENGTH, annualNotes, annualNotesError, saveNote } from '../lib/annualNotes.js'
@@ -243,7 +252,7 @@ const router = useRouter()
 // history avec les positions actuelles ; inout facultative mais attendue (versements, retraits et impôts)
 const { status, model, error, missingTable, tables, reload } = usePageModel({
   required: [{ name: 'history', projection: true }],
-  optional: ['inout', 'portfolio'],
+  optional: ['inout', 'portfolio', 'budget'],
   waitOptional: true,
   build: ({ history }) => {
     const { points } = readWealth(history)
@@ -251,7 +260,7 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
     return { points }
   },
 })
-const { history, inout, portfolio } = tables
+const { history, inout, portfolio, budget } = tables
 
 const today = new Date().toISOString().slice(0, 10)
 const years = computed(() => (status.value === 'ready' ? reviewYears(model.value.points) : []))
@@ -309,6 +318,32 @@ const yearFigures = computed(() => {
     )
   }
   return items
+})
+
+// Mois de liberté gagnés : la hausse du patrimoine financier (sinon du net) en mois de tes dépenses, celles de
+// Models > FIRE (profil fire), sinon 12 fois celles de l'onglet budget ; rien sans dépenses
+const yearExpenses = computed(() => {
+  if (typeof fireSettings.value.expenses === 'number') return fireSettings.value.expenses
+  try {
+    const month = budget.data.value ? budgetSavings(budget.data.value) : null
+    return month?.expenses > 0 ? month.expenses * 12 : null
+  } catch {
+    return null
+  }
+})
+const freedom = computed(() => {
+  const r = review.value
+  if (!r || !yearExpenses.value) return null
+  const { start, end } = r.wealth
+  const growth = start.financial !== null && end.financial !== null ? end.financial - start.financial : r.change
+  return freedomMonths({ growth, gain: r.flows ? r.gain : null, expenses: yearExpenses.value })
+})
+const freedomText = computed(() => {
+  const r = review.value
+  const { start, end } = r.wealth
+  const financial = start.financial !== null && end.financial !== null
+  const text = t(financial ? 'annualReview.freedom.text' : 'annualReview.freedom.textNet', { expenses: formatAmount(yearExpenses.value) })
+  return freedom.value.fromGain === null ? text : `${text} ${t('annualReview.freedom.fromGain', { months: formatDecimal(freedom.value.fromGain) })}`
 })
 
 // 2. Net, dont financier et dont d'usage (net moins financier : les deux parts du net), puis brut
