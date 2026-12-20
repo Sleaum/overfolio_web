@@ -2495,6 +2495,13 @@
       "gain": "Gain de tes placements",
       "gainHint": "Prix, intérêts, dividendes, loyers : ce qui n’est pas un versement"
     },
+    "freedom": {
+      "title": "{months} mois de liberté gagnés.",
+      "text": "Ton patrimoine financier a grandi de ce nombre de mois de tes dépenses ({expenses} par an).",
+      "textNet": "Ton patrimoine net a grandi de ce nombre de mois de tes dépenses ({expenses} par an).",
+      "fromGain": "Dont {months} mois grâce au seul gain de tes placements.",
+      "link": "Ta date d’indépendance ({menu})"
+    },
     "wealth": {
       "title": "Ton patrimoine d’une fin d’année à l’autre",
       "lead": "Au relevé de départ et à celui d’arrivée de l’année.",
