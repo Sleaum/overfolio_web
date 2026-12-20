@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
-import { formatPoints, formatRate, latestPoint, periodLabel, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES } from '../src/lib/macroBoard.js'
+import { averageOfLast, doublingYears, formatPoints, formatRate, latestPoint, periodLabel, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
 
 // Espaces insécables des nombres et des pourcentages -> espaces simples
 const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ')
@@ -38,6 +38,17 @@ describe('rubrique Macro : calculs', () => {
     expect(slope.map(([period]) => period)).toEqual(['2026-09-01', '2026-10-01'])
     expect(slope[0][1]).toBeCloseTo(-0.3, 10)
     expect(slope[1][1]).toBeCloseTo(0.2, 10)
+  })
+
+  it('moyenne des dernières valeurs, zone d’une devise, années pour doubler les prix', () => {
+    expect(averageOfLast(TEN, 2)).toBeCloseTo(4.35, 10)
+    expect(averageOfLast(TEN, 4)).toBeNull()
+    expect(zoneOfCurrency('EUR')).toBe('EA')
+    expect(zoneOfCurrency('THB')).toBe('TH')
+    expect(zoneOfCurrency('CHF')).toBe('EA')
+    expect(doublingYears(2)).toBeCloseTo(35.0, 0)
+    expect(doublingYears(0)).toBeNull()
+    expect(doublingYears(-1)).toBeNull()
   })
 
   it('période affichée : début et filtre', () => {
@@ -80,7 +91,9 @@ describe('rubrique Macro : graphiques', () => {
     expect(option.series[1].data).toEqual([null, 4.8, 4.0])
     expect(option.series[0].lineStyle.color).toBe(ZONE_COLORS.FR)
     expect(option.series[0].markLine).toBeUndefined()
-    expect(zoneLinesOption(lines, { zero: true }).series[0].markLine.data).toEqual([{ yAxis: 0 }])
+    expect(zoneLinesOption(lines, { zero: true }).series[0].markLine.data.map((mark) => mark.yAxis)).toEqual([0])
+    const target = zoneLinesOption(lines, { reference: { value: 2, label: 'Cible' } }).series[0].markLine.data
+    expect(target.map((mark) => [mark.yAxis, mark.label.formatter])).toEqual([[2, 'Cible']])
   })
 
   it('axe sous 0 quand une valeur est négative', () => {

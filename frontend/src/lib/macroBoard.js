@@ -137,6 +137,19 @@ export function spreadPoints(a, b) {
   return (a ?? []).filter(([period]) => other.has(period)).map(([period, value]) => [period, value - other.get(period)])
 }
 
+/** Moyenne des `count` dernières valeurs, ou null s'il y en a moins. */
+export function averageOfLast(points, count) {
+  if (!points || points.length < count) return null
+  return points.slice(-count).reduce((sum, [, value]) => sum + value, 0) / count
+}
+
+/** Zone d'une devise (celle d'affichage) : l'inflation qui ronge ton argent. Une autre devise : la zone euro. */
+const CURRENCY_ZONES = { EUR: 'EA', USD: 'US', CNY: 'CN', THB: 'TH' }
+export const zoneOfCurrency = (code) => CURRENCY_ZONES[code] ?? 'EA'
+
+/** Années pour que les prix doublent à `rate` % par an ; null sans hausse. */
+export const doublingYears = (rate) => (rate > 0 ? Math.log(2) / Math.log(1 + rate / 100) : null)
+
 // ---- Écriture
 
 const MINUS = '\u2212'

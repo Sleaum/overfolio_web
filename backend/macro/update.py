@@ -94,7 +94,7 @@ def update_macro(series=None, force=False, now=None):
     update = Update()
     if not getattr(settings, "MACRO_FETCH", True):
         return update
-    names = dict.fromkeys(SERIES[key]["job"] for key in series) if series else JOBS
+    names = dict.fromkeys(name for key in series for name in SERIES[key]["jobs"]) if series else JOBS
     for name in names:
         update_job(name, update, force=force, now=now)
     return update

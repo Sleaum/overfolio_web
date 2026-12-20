@@ -38,6 +38,7 @@ export function sitePages() {
     '/models/estate',
     '/models/classic',
     '/macro/rates',
+    '/macro/inflation',
     '/newpage',
   ]
 }

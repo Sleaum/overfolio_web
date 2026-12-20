@@ -12,7 +12,7 @@ from .update import update_macro
 def macro(request):
     """
     GET /api/macro/?series=policy_rate,rate_10y : valeurs des indicateurs demandés, zone par zone, triées par période
-    ({"series": {clé: {"freq", "source", "points": {zone: [[AAAA-MM-JJ, valeur], …]}}}, "sources", "error"}).
+    ({"series": {clé: {"freq", "sources", "points": {zone: [[AAAA-MM-JJ, valeur], …]}}}, "sources", "error"}).
     Relues au passage chez la source (au plus une fois par jour) ; source injoignable : les valeurs en base servent,
     `error` le dit. Communes à tous : rien du compte.
     """
@@ -22,12 +22,12 @@ def macro(request):
     keys = list(dict.fromkeys(keys))
     update = update_macro(keys)
 
-    series = {key: {"freq": SERIES[key]["freq"], "source": SERIES[key]["source"], "points": {}} for key in keys}
+    series = {key: {"freq": SERIES[key]["freq"], "sources": SERIES[key]["sources"], "points": {}} for key in keys}
     rows = MacroPoint.objects.filter(series__in=keys).order_by("series", "area", "period")
     for key, area, period, value in rows.values_list("series", "area", "period", "value"):
         series[key]["points"].setdefault(area, []).append([period.isoformat(), value])
 
-    jobs = {SERIES[key]["job"] for key in keys}
+    jobs = {name for key in keys for name in SERIES[key]["jobs"]}
     fetched = {item.job: item for item in MacroFetch.objects.filter(job__in=jobs)}
     sources = {}
     for name in sorted(jobs):

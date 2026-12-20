@@ -7,7 +7,7 @@ from django.utils import timezone
 from core.testing import SignedInTestCase
 
 from .models import MacroFetch, MacroPoint
-from .sources import JOBS, SERIES, parse_period, parse_sdmx_csv
+from .sources import JOBS, SERIES, parse_period, parse_sdmx_csv, parse_world_bank
 from .update import update_macro
 
 # Extrait d'une vraie réponse de l'OCDE (DF_FINMARK), lignes dans le désordre comme la source les donne
@@ -33,6 +33,27 @@ BIS_CSV = (
     "dataflow,BIS:WS_CBPOL(1.0),I,M,TH,2026-10,1.5\n"
     "dataflow,BIS:WS_CBPOL(1.0),I,M,GB,2026-10,4\n"
 )
+
+# Extrait d'une vraie réponse d'Eurostat (prc_hicp_manr) : la zone est dans la colonne « geo »
+EUROSTAT_CSV = (
+    "DATAFLOW,LAST UPDATE,freq,unit,coicop,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS\r\n"
+    "ESTAT:PRC_HICP_MANR(1.0),06/02/26 23:00:00,M,RCH_A,CP00,EA,2025-11,2.1,,\r\n"
+    "ESTAT:PRC_HICP_MANR(1.0),06/02/26 23:00:00,M,RCH_A,CP00,EA,2025-12,2.0,,\r\n"
+    "ESTAT:PRC_HICP_MANR(1.0),06/02/26 23:00:00,M,RCH_A,CP00,FR,2025-12,0.7,,\r\n"
+    "ESTAT:PRC_HICP_MANR(1.0),06/02/26 23:00:00,M,RCH_A,TOT_X_NRG_FOOD,FR,2025-12,1.3,,\r\n"
+    "ESTAT:PRC_HICP_MANR(1.0),06/02/26 23:00:00,M,RCH_A,CP00,DE,2025-12,2.2,,\r\n"
+)
+
+# Forme d'une réponse de la Banque mondiale, valeurs fictives
+WORLD_BANK_JSON = [
+    {"page": 1, "pages": 1, "per_page": 2000, "total": 4},
+    [
+        {"indicator": {"id": "FP.CPI.TOTL.ZG", "value": "Inflation"}, "country": {"id": "TH", "value": "Thailand"}, "countryiso3code": "THA", "date": "2025", "value": 0.5},
+        {"indicator": {"id": "FP.CPI.TOTL.ZG", "value": "Inflation"}, "country": {"id": "TH", "value": "Thailand"}, "countryiso3code": "THA", "date": "2024", "value": 0.4},
+        {"indicator": {"id": "FP.CPI.TOTL.ZG", "value": "Inflation"}, "country": {"id": "1W", "value": "World"}, "countryiso3code": "WLD", "date": "2025", "value": None},
+        {"indicator": {"id": "FP.CPI.TOTL.ZG", "value": "Inflation"}, "country": {"id": "JP", "value": "Japan"}, "countryiso3code": "JPN", "date": "2025", "value": 2.7},
+    ],
+]
 
 
 class ParseTests(TestCase):
@@ -72,13 +93,31 @@ class ParseTests(TestCase):
         with self.assertRaises(ValueError):
             parse_sdmx_csv("<html>Service unavailable</html>", JOBS["oecd_rates"])
 
+    def test_eurostat_zone_column(self):
+        points = parse_sdmx_csv(EUROSTAT_CSV, JOBS["eurostat_hicp"])
+        december = datetime.date(2025, 12, 1)
+        self.assertEqual(points[("inflation", "EA")], {datetime.date(2025, 11, 1): 2.1, december: 2.0})
+        self.assertEqual(points[("inflation", "FR")], {december: 0.7})
+        self.assertEqual(points[("inflation_core", "FR")], {december: 1.3})
+        self.assertEqual(len(points), 3)  # Allemagne : zone non suivie
+
+    def test_world_bank(self):
+        points = parse_world_bank(WORLD_BANK_JSON, JOBS["wb_inflation"])
+        self.assertEqual(points, {("inflation_annual", "TH"): {datetime.date(2025, 1, 1): 0.5, datetime.date(2024, 1, 1): 0.4}})
+        with self.assertRaises(ValueError):
+            parse_world_bank([{"message": [{"id": "120", "value": "Invalid value"}]}], JOBS["wb_inflation"])
+
     def test_every_series_has_a_job(self):
-        self.assertEqual(SERIES["policy_rate"]["job"], "bis_policy")
-        self.assertEqual(SERIES["rate_10y"], {"job": "oecd_rates", "freq": "M", "source": "oecd"})
+        self.assertEqual(SERIES["policy_rate"]["jobs"], ["bis_policy"])
+        self.assertEqual(SERIES["rate_10y"], {"jobs": ["oecd_rates"], "freq": "M", "sources": ["oecd"]})
+        self.assertEqual(SERIES["inflation_annual"], {"jobs": ["wb_inflation"], "freq": "A", "sources": ["worldbank"]})
+        # une série donnée par deux sources : les deux sont relues
+        self.assertEqual(SERIES["inflation"], {"jobs": ["oecd_prices", "eurostat_hicp"], "freq": "M", "sources": ["oecd", "eurostat"]})
 
 
 def answer(job):
-    return {"oecd_rates": OECD_CSV, "bis_policy": BIS_CSV}[next(name for name, item in JOBS.items() if item is job)]
+    name = next(name for name, item in JOBS.items() if item is job)
+    return {"oecd_rates": OECD_CSV, "bis_policy": BIS_CSV, "eurostat_hicp": EUROSTAT_CSV, "wb_inflation": WORLD_BANK_JSON}.get(name, "")
 
 
 @override_settings(MACRO_FETCH=True)
@@ -115,6 +154,13 @@ class UpdateTests(TestCase):
             update_macro(["policy_rate"], now=now + datetime.timedelta(minutes=70))
             self.assertEqual(fetch.call_count, 2)
         self.assertEqual(MacroPoint.objects.filter(series="policy_rate").count(), 1)
+
+    def test_a_series_from_two_sources(self):
+        with mock.patch("macro.update._fetch", side_effect=answer) as fetch:
+            update = update_macro(["inflation"])
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(update.errors, {"oecd_prices": "macro_invalid"})  # réponse vide ici
+        self.assertEqual(MacroPoint.objects.get(series="inflation", area="FR", period="2025-12-01").value, 0.7)
 
     def test_unreadable_answer(self):
         with mock.patch("macro.update._fetch", return_value="<html></html>"):

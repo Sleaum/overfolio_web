@@ -7,7 +7,7 @@
   - id : identifiant de visibilité (« macro-rates-policy ») ;
   - title, note : textes déjà traduits ;
   - lines : [{ zone, name, points: [[période, valeur]] }] ; une zone sans valeur n'y est pas ;
-  - freq : 'M' | 'Q' | 'A' ; zero : trait à 0 ;
+  - freq : 'M' | 'Q' | 'A' ; zero : trait à 0 ; reference : { value, label }, repère en pointillés (cible de 2 %) ;
   - missing : zones sans valeur, nommées sous le graphique (« Pas de valeur pour : Thaïlande »).
   Slot `after` : un repère sous le graphique (lecture, seuil).
 -->
@@ -48,6 +48,7 @@ const props = defineProps({
   lines: { type: Array, required: true },
   freq: { type: String, default: 'M' },
   zero: { type: Boolean, default: false },
+  reference: { type: Object, default: null },
   missing: { type: Array, default: () => [] },
 })
 
@@ -59,6 +60,6 @@ const views = computed(() => [
   { value: 'table', label: t('chartUi.table') },
 ])
 
-const option = computed(() => zoneLinesOption(props.lines, { freq: props.freq, zero: props.zero }))
+const option = computed(() => zoneLinesOption(props.lines, { freq: props.freq, zero: props.zero, reference: props.reference }))
 const table = computed(() => zoneLinesTable(props.lines, { freq: props.freq, periodTitle: t('macroBoard.period') }))
 </script>
