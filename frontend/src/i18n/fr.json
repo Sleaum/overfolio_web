@@ -2674,7 +2674,9 @@
       "heirTax": "Droits",
       "heirRate": "Taux réel",
       "heirNet": "Net",
-      "exempt": "Exonéré"
+      "exempt": "Exonéré",
+      "split": "dont {estate} par succession et {insurance} d’assurance vie",
+      "insurance": "Assurance vie"
     },
     "heirs": {
       "spouse": "Ton conjoint",
@@ -2685,7 +2687,8 @@
       "bare": "Nue-propriété",
       "usufruct": "Usufruit de tout",
       "mixed": "1/4 en pleine propriété, 3/4 en usufruit",
-      "share": "{share} en pleine propriété"
+      "share": "{share} en pleine propriété",
+      "insuranceOnly": "Assurance vie seulement"
     },
     "reasons": {
       "noEstate": "Ton patrimoine net est nul ou négatif : il n’y a rien à transmettre.",
@@ -2699,16 +2702,65 @@
       "noParents": "Sans enfant, on suppose que tes parents ne sont plus là : s’ils le sont, chacun reçoit 1/4 et ton conjoint le reste.",
       "noWill": "Sans testament, ton partenaire de PACS ne reçoit rien : tes enfants héritent de tout.",
       "disabled": "Un enfant en situation de handicap a {amount} d’abattement en plus.",
-      "declared": "Valeurs du jour, sans frais de notaire ni donations passées ; ton assurance vie est comptée comme le reste de ton patrimoine."
+      "declared": "Valeurs du jour, sans frais de notaire ni donations passées.",
+      "dutreil": "Tes parts sous pacte Dutreil ({value}) comptent {rate} de moins, soit {cut}.",
+      "insurance": "Les droits de chaque héritier comprennent ceux de son assurance vie, dont {tax} au titre de l’article 990 I ; les primes versées après 70 ans s’ajoutent à sa part taxée.",
+      "insuranceFree": "Ton assurance vie ne paie rien au titre de l’article 990 I : chaque bénéficiaire reste sous son abattement, ou il est exonéré. Les primes versées après 70 ans s’ajoutent à sa part taxée."
     },
     "children": {
       "title": "Droits selon le nombre d’enfants",
-      "lead": "La même succession avec 1 à 5 enfants : chacun a son abattement, donc la part taxée de chacun baisse. Ton nombre d’enfants est en plus foncé.",
+      "lead": "La même succession avec 1 à 5 enfants : chacun a son abattement, donc la part taxée de chacun baisse. Ton nombre d’enfants est dans une autre nuance de bleu.",
       "tax": "Droits",
       "rate": "Taux réel",
       "count": "{count} enfant | {count} enfants",
       "perChild": "Net par enfant",
       "summary": "Droits de {one} avec un enfant, de {five} avec cinq."
+    },
+    "regimes": {
+      "estate": "Dans la succession",
+      "residence": "Résidence principale",
+      "lifeInsurance": "Assurance vie",
+      "dutreil": "Pacte Dutreil",
+      "notMine": "Pas à toi"
+    },
+    "groups": {
+      "inside": "Dans la succession",
+      "outside": "Hors succession",
+      "special": "Régime à part"
+    },
+    "assets": {
+      "title": "Par actif",
+      "lead": "Chaque ligne de ta feuille suit un régime : dans la succession, hors succession (assurance vie) ou à part (pacte Dutreil). Il est déduit de son enveloppe et de son type ; change-le si besoin, ton choix est gardé sur ton compte.",
+      "empty": "Aucune ligne dans la table portfolio.",
+      "caption": "Chaque ligne de ta feuille, son régime de transmission et les droits qu’elle entraîne",
+      "line": "Ligne",
+      "asset": "Type d’actif",
+      "value": "Valeur",
+      "regime": "Régime",
+      "tax": "Droits qu’elle entraîne",
+      "regimeOf": "Régime de {name}",
+      "byDefault": "{regime} (par défaut)",
+      "taxHint": "Les droits de succession sont répartis entre les lignes au prorata de ce qu’elles ajoutent à la valeur déclarée ; une dette en retire. Ta part ({share}) s’applique à tout sauf à l’assurance vie, dont tu es l’assuré.",
+      "chartTotal": "Total",
+      "chartSummaryItem": "{group} : {amount}"
+    },
+    "insurance": {
+      "title": "Tes contrats d’assurance vie",
+      "lead": "Primes versées avant 70 ans : {allowance} sans droits par bénéficiaire, tous contrats confondus, puis {rate} jusqu’à {threshold} taxables et {top} au-delà. Primes versées après 70 ans : {after70} sans droits pour tous les bénéficiaires ensemble, puis elles entrent dans la part taxée de chacun ; leurs gains restent exonérés. Ton conjoint ou ton partenaire de PACS ne paie rien.",
+      "after70": "Primes versées après 70 ans (en euros)",
+      "beneficiaries": "Bénéficiaires",
+      "choices": {
+        "children": "Tes enfants, à parts égales",
+        "spouse": "Ton conjoint ou ton partenaire",
+        "half": "Moitié conjoint, moitié enfants"
+      },
+      "ageUnknown": "Indique ton année de naissance sur la page FIRE pour savoir à partir de quand tes versements comptent comme faits après 70 ans.",
+      "ageBefore": "Tu as {age} ans : tes versements compteront comme faits après 70 ans à partir de {year}.",
+      "ageAfter": "Tu as {age} ans : tes versements d’aujourd’hui comptent comme faits après 70 ans."
+    },
+    "dutreil": {
+      "title": "Pacte Dutreil",
+      "text": "{share} de la valeur de tes parts sont exonérés si vous vous engagez à les garder : {collective} ans ensemble (engagement collectif), puis {individual} ans chacun (engagement individuel). Depuis la loi de finances pour 2026, les biens somptuaires de la société (bateaux de plaisance, voitures de luxe, chasse…) ne profitent plus de l’exonération. Le régime ne vaut que pour une entreprise qui a une vraie activité : à voir avec ton notaire."
     }
   },
   "annualReview": {
@@ -3502,7 +3554,8 @@
       "fireSavings": "Taux d’épargne et années jusqu’à l’indépendance",
       "fireIncome": "Revenus face à tes dépenses (FIRE)",
       "firePensions": "Retraite selon l’âge de départ (FIRE)",
-      "estateChildren": "Droits selon le nombre d’enfants (Estate)"
+      "estateChildren": "Droits selon le nombre d’enfants (Estate)",
+      "estateAssets": "Par actif : dans la succession, hors succession, à part (Estate)"
     }
   },
   "budgetSavings": {

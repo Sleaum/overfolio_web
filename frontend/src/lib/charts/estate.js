@@ -1,10 +1,11 @@
 // Graphiques de Models > Estate (views/ModelsEstatePage.vue), montants dans la devise d'affichage :
 // - droits selon le nombre d'enfants : la même succession avec 1 à 5 enfants (taxByChildren de lib/estate.js), droits
-//   en barres (le nombre de tes enfants plus foncé) et taux réel en courbe grise, sur un second axe.
+//   en barres (ton nombre d'enfants dans une autre nuance) et taux réel en courbe grise, sur un second axe ;
+// - par actif : ce qui est dans la succession, hors succession et à part, empilé par type d'actif.
 
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, axisPercent, formatAmount, percent } from '../format.js'
-import { BLUE, CONTEXT, NAVY, chartInk } from '../palette.js'
+import { BLUE, CONTEXT, NAVY, assignAssetColors, chartInk } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
 /** `rows` : [{ count, tax, rate, perChild }] (montants déjà dans la devise d'affichage) ; `mine` : ton nombre d'enfants. */
@@ -51,6 +52,47 @@ export function estateChildrenOption(rows, mine, ink = chartInk()) {
         data: rows.map((row) => (row.rate === null ? null : row.rate * 100)),
       },
     ],
+    textStyle: { color: ink.ink2 },
+  }
+}
+
+/**
+ * Par actif : une barre par groupe (dans la succession, hors succession, régime à part), empilée par type d'actif aux
+ * couleurs du site (assignAssetColors). `groups` : [{ key, label, items: [{ asset, value }] }] (devise d'affichage).
+ */
+export function estateAssetsOption(groups, ink = chartInk()) {
+  const assets = [...new Set(groups.flatMap((group) => group.items.map((item) => item.asset)))]
+  const { colors } = assignAssetColors(assets)
+  const ordered = assets.sort((a, b) => (colors.get(a)?.slot ?? 99) - (colors.get(b)?.slot ?? 99))
+  const totals = groups.map((group) => group.items.reduce((sum, item) => sum + item.value, 0))
+  const max = Math.max(...totals, 1)
+  return {
+    ...baseOption(),
+    grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+    legend: legendTop(ordered),
+    tooltip: tooltipBox({
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: (params) => {
+        const index = params[0]?.dataIndex ?? 0
+        const group = groups[index]
+        const rows = group.items
+          .slice()
+          .sort((a, b) => b.value - a.value)
+          .map((item) => ({ color: colors.get(item.asset)?.color ?? CONTEXT, label: item.asset, value: formatAmount(item.value) }))
+        return tooltipHtml(group.label, [...rows, { label: t('estatePage.assets.chartTotal'), value: formatAmount(totals[index]), strong: true, gap: true }])
+      },
+    }),
+    yAxis: categoryAxis(groups.map((group) => group.label), { inverse: true }),
+    xAxis: valueAxis(axisAmountFormatter(max), { min: 0 }),
+    series: ordered.map((asset) => ({
+      name: asset,
+      type: 'bar',
+      stack: 'total',
+      barMaxWidth: 36,
+      itemStyle: { color: colors.get(asset)?.color ?? CONTEXT },
+      data: groups.map((group) => group.items.filter((item) => item.asset === asset).reduce((sum, item) => sum + item.value, 0) || null),
+    })),
     textStyle: { color: ink.ink2 },
   }
 }
