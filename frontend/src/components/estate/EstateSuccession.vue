@@ -1,8 +1,9 @@
 <!--
   Models > Estate, « Ta succession aujourd'hui » (views/ModelsEstatePage.vue) : qui reçoit quoi et combien de droits,
-  d'après ta famille (succession de lib/estate.js), puis le graphique des droits selon le nombre d'enfants
-  (taxByChildren, lib/charts/estate.js ; masquable : models-estate-children). Props : `params` (estateParams, en
-  euros), `toDisplay` (euros -> devise d'affichage), `wealth` et `residence` (devise d'affichage), `share` (%).
+  d'après ta famille et le régime de chaque ligne (succession de lib/estate.js : succession et assurance vie), puis le
+  graphique des droits selon le nombre d'enfants (taxByChildren, lib/charts/estate.js ; masquable :
+  models-estate-children). Props : `params` (estateParams, en euros), `result` (succession(params)), `toDisplay`
+  (euros -> devise d'affichage), `wealth` (devise d'affichage), `share` (%).
 -->
 <template>
   <section aria-labelledby="titre-succession" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="estate-succession">
@@ -17,7 +18,8 @@
       <dl class="grid gap-4 p-4 sm:grid-cols-3 sm:p-6">
         <div class="rounded-lg bg-wash p-4">
           <dt class="text-sm text-ink-2">{{ t('estatePage.succession.estate') }}</dt>
-          <dd class="mt-1 text-2xl font-semibold tabular-nums text-ink">{{ formatAmount(toDisplay(result.estate)) }}</dd>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-ink">{{ formatAmount(toDisplay(result.transmitted)) }}</dd>
+          <dd v-if="result.insurance > 0" class="text-xs text-ink-3">{{ t('estatePage.succession.split', { estate: formatAmount(toDisplay(result.estate)), insurance: formatAmount(toDisplay(result.insurance)) }) }}</dd>
         </div>
         <div class="rounded-lg bg-wash p-4">
           <dt class="text-sm text-ink-2">{{ t('estatePage.succession.tax') }}</dt>
@@ -32,13 +34,14 @@
 
       <!-- Par héritier -->
       <div class="overflow-x-auto border-t border-line">
-        <table class="w-full min-w-[40rem] border-collapse text-sm" data-testid="estate-heirs">
+        <table class="w-full min-w-[44rem] border-collapse text-sm" data-testid="estate-heirs">
           <caption class="sr-only">{{ t('estatePage.succession.caption') }}</caption>
           <thead>
             <tr class="border-b border-line-strong text-left text-xs font-semibold text-ink-3">
               <th scope="col" class="px-4 py-3 sm:px-6">{{ t('estatePage.succession.heir') }}</th>
               <th scope="col" class="px-3 py-3">{{ t('estatePage.succession.what') }}</th>
               <th scope="col" class="px-3 py-3 text-right">{{ t('estatePage.succession.received') }}</th>
+              <th v-if="result.insurance > 0" scope="col" class="px-3 py-3 text-right">{{ t('estatePage.succession.insurance') }}</th>
               <th scope="col" class="px-3 py-3 text-right">{{ t('estatePage.succession.allowance') }}</th>
               <th scope="col" class="px-3 py-3 text-right">{{ t('estatePage.succession.heirTax') }}</th>
               <th scope="col" class="px-3 py-3 text-right">{{ t('estatePage.succession.heirRate') }}</th>
@@ -50,6 +53,7 @@
               <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink sm:px-6">{{ heirName(heir) }}</th>
               <td class="px-3 py-2.5 text-ink-2">{{ heirWhat(heir) }}</td>
               <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(toDisplay(heir.received)) }}</td>
+              <td v-if="result.insurance > 0" class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(toDisplay(heir.insurance)) }}</td>
               <td class="px-3 py-2.5 text-right tabular-nums text-ink-2">{{ heir.allowance === null ? t('estatePage.succession.exempt') : formatAmount(toDisplay(heir.allowance)) }}</td>
               <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(toDisplay(heir.tax)) }}</td>
               <td class="px-3 py-2.5 text-right tabular-nums text-ink-2">{{ percent(heir.rate) }}</td>
@@ -79,7 +83,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../charts/BaseChart.vue'
 import { useTheme } from '../../composables/useTheme.js'
-import { succession, taxByChildren } from '../../lib/estate.js'
+import { taxByChildren } from '../../lib/estate.js'
 import { rule } from '../../lib/estateRules.js'
 import { estateChildrenOption } from '../../lib/charts/estate.js'
 import { formatAmount, formatDecimal, percent } from '../../lib/format.js'
@@ -88,16 +92,16 @@ import { chartInk } from '../../lib/palette.js'
 
 const props = defineProps({
   params: { type: Object, required: true },
+  result: { type: Object, required: true },
   toDisplay: { type: Function, required: true },
   wealth: { type: Number, required: true },
-  residence: { type: Number, default: 0 },
   share: { type: Number, default: 100 },
 })
 
 const { t } = useI18n()
 const theme = useTheme()
 
-const result = computed(() => succession(props.params))
+const result = computed(() => props.result)
 
 const lead = computed(() =>
   props.share === 100
@@ -116,6 +120,7 @@ function heirName(heir) {
 function heirWhat(heir) {
   const dev = result.value.devolution
   if (heir.kind === 'child') return dev.children.bare ? t('estatePage.what.bare') : t('estatePage.what.full')
+  if (!heir.share) return t('estatePage.what.insuranceOnly')
   if (dev.spouse.usufruct && dev.spouse.full) return t('estatePage.what.mixed')
   if (dev.spouse.usufruct) return t('estatePage.what.usufruct')
   return t('estatePage.what.share', { share: percent(dev.spouse.full) })
@@ -125,7 +130,9 @@ const notes = computed(() => {
   const r = result.value
   const list = []
   if (r.cut > 0) list.push(t('estatePage.notes.residence', { residence: formatAmount(props.toDisplay(r.residence)), rate: percent(r.cutRate), cut: formatAmount(props.toDisplay(r.cut)) }))
-  else if (props.residence > 0) list.push(t('estatePage.notes.noResidenceCut'))
+  else if (r.residence > 0) list.push(t('estatePage.notes.noResidenceCut'))
+  if (r.dutreilCut > 0) list.push(t('estatePage.notes.dutreil', { value: formatAmount(props.toDisplay(r.dutreil)), rate: percent(r.dutreilCut / r.dutreil), cut: formatAmount(props.toDisplay(r.dutreilCut)) }))
+  if (r.insurance > 0) list.push(r.insuranceTax > 0 ? t('estatePage.notes.insurance', { tax: formatAmount(props.toDisplay(r.insuranceTax)) }) : t('estatePage.notes.insuranceFree'))
   if (r.usufruct > 0) list.push(t('estatePage.notes.usufruct', { age: props.params.spouseAge, share: percent(r.usufruct) }))
   if (r.devolution.note) list.push(t(`estatePage.notes.${r.devolution.note}`))
   if (props.params.children.some((child) => child.disabled)) list.push(t('estatePage.notes.disabled', { amount: formatAmount(props.toDisplay(rule('fr.disabled.allowance', { date: props.params.today }))) }))

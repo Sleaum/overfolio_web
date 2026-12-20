@@ -29,6 +29,15 @@ ESTATE_SCHEMA = {
     "lastSurvivor": ("bool",),  # donation au dernier vivant
     "will": ("bool",),  # testament en faveur de ton partenaire de PACS
     "children": ("list", 10, ("object", {"birthYear": YEAR, "common": ("bool",), "disabled": ("bool",)})),
+    # Régime choisi pour une ligne de portfolio (clé « enveloppe|nom ») quand il diffère de celui par défaut
+    "assetRegimes": ("map", 300, 200, ("choice", ("estate", "residence", "lifeInsurance", "dutreil", "notMine"))),
+    # Chaque contrat d'assurance vie (clé : son enveloppe) : primes versées après 70 ans (en euros), bénéficiaires
+    "insurance": (
+        "map",
+        50,
+        200,
+        ("object", {"after70": ("number", 0, 1e10), "beneficiaries": ("choice", ("children", "spouse", "half"))}),
+    ),
 }
 
 

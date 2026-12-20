@@ -119,7 +119,10 @@ export const MODELS_CATALOG = [
       own('models-fire-pensions', 'chartVisibility.items.firePensions'),
     ],
   },
-  { key: 'estate', charts: [own('models-estate-children', 'chartVisibility.items.estateChildren')] },
+  {
+    key: 'estate',
+    charts: [own('models-estate-children', 'chartVisibility.items.estateChildren'), own('models-estate-assets', 'chartVisibility.items.estateAssets')],
+  },
   { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
 ].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
 

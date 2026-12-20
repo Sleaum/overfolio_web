@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bracketTax, devolution, estateParams, reserveShare, residenceValue, spouseOptions, succession, taxByChildren, usufructShare } from '../src/lib/estate.js'
+import { bracketTax, devolution, estateParams, reserveShare, spouseOptions, succession, taxByChildren, usufructShare } from '../src/lib/estate.js'
 import { RULES, rule, ruleOf } from '../src/lib/estateRules.js'
 import { cleanEstate } from '../src/lib/estateSettings.js'
 
@@ -122,26 +122,13 @@ describe('succession', () => {
 })
 
 describe('réglages et patrimoine', () => {
-  it('estateParams : part, âges, mineurs', () => {
+  it('estateParams : âges, mineurs', () => {
     const p = estateParams(
-      { status: 'married', share: 50, spouseBirthYear: 1970, children: [{ birthYear: 2015 }, { birthYear: 2000 }] },
-      { wealth: 800000, residence: 400000, today: TODAY },
+      { status: 'married', spouseBirthYear: 1970, children: [{ birthYear: 2015 }, { birthYear: 2000 }] },
+      { totals: { estate: 400000, residence: 200000, dutreil: 0, insurance: [] }, today: TODAY },
     )
     expect([p.estate, p.residence, p.spouseAge]).toEqual([400000, 200000, 56])
     expect(p.children.map((child) => child.minor)).toEqual([true, false])
-  })
-
-  it('résidence : l’immobilier d’usage, net de son prêt', () => {
-    const portfolio = {
-      columns: ['Asset', 'Sub Asset', 'Ticker', 'Envelope', 'Assets Master Currency', 'Liabilities Master Currency'],
-      rows: [
-        { Asset: 'Real Estate', 'Sub Asset': 'Residence', Ticker: '€', Envelope: 'Home', 'Assets Master Currency': 300000, 'Liabilities Master Currency': 0 },
-        { Asset: 'Real Estate', 'Sub Asset': 'Loan', Ticker: '€', Envelope: 'Home', 'Assets Master Currency': 0, 'Liabilities Master Currency': -100000 },
-        { Asset: 'Stock', 'Sub Asset': 'ETF', Ticker: 'CW8', Envelope: 'PEA', 'Assets Master Currency': 50000, 'Liabilities Master Currency': 0 },
-      ],
-    }
-    expect(residenceValue(portfolio, ['Residence'])).toBe(200000)
-    expect(residenceValue(null, [])).toBe(0)
   })
 
   it('cleanEstate suit le schéma', () => {

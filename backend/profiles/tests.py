@@ -394,6 +394,8 @@ class EstateTests(SignedInTestCase):
             "spouseOption": "usufruct",
             "lastSurvivor": False,
             "children": [{"birthYear": 2010, "common": True}, {"birthYear": 2014, "common": False, "disabled": True}],
+            "assetRegimes": {"Holding|Société A": "dutreil", "Compte joint|Livret": "notMine"},
+            "insurance": {"Assurance vie Alpha": {"after70": 20000, "beneficiaries": "half"}},
         }
         self.assertEqual(self.put({"estate": estate}).json()["estate"], estate)
         # Une valeur null est retirée ; {} efface tout
@@ -416,6 +418,13 @@ class EstateTests(SignedInTestCase):
             {"children": [{"name": "A"}]},
             {"children": [{"common": 1}]},
             {"children": [{} for _ in range(11)]},
+            {"assetRegimes": {"A|B": "trust"}},
+            {"assetRegimes": {"": "estate"}},
+            {"assetRegimes": {"x" * 201: "estate"}},
+            {"assetRegimes": []},
+            {"insurance": {"Contrat": {"after70": -1}}},
+            {"insurance": {"Contrat": {"beneficiaries": "friends"}}},
+            {"insurance": {"Contrat": {"other": 1}}},
         ):
             response = self.put({"estate": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_estate"), bad)

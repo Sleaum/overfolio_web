@@ -2674,7 +2674,9 @@
       "heirTax": "Tax",
       "heirRate": "Effective rate",
       "heirNet": "Net",
-      "exempt": "Exempt"
+      "exempt": "Exempt",
+      "split": "of which {estate} through the estate and {insurance} of life insurance",
+      "insurance": "Life insurance"
     },
     "heirs": {
       "spouse": "Your spouse",
@@ -2685,7 +2687,8 @@
       "bare": "Bare ownership",
       "usufruct": "Usufruct of everything",
       "mixed": "1/4 in full ownership, 3/4 in usufruct",
-      "share": "{share} in full ownership"
+      "share": "{share} in full ownership",
+      "insuranceOnly": "Life insurance only"
     },
     "reasons": {
       "noEstate": "Your net worth is zero or negative: there is nothing to pass on.",
@@ -2699,16 +2702,65 @@
       "noParents": "Without children, your parents are assumed to have died: if they are alive, each receives 1/4 and your spouse the rest.",
       "noWill": "Without a will, your PACS partner receives nothing: your children inherit everything.",
       "disabled": "A child with a disability has an extra allowance of {amount}.",
-      "declared": "Today's values, before notary fees and without past gifts; your life insurance is counted like the rest of your wealth."
+      "declared": "Today's values, before notary fees and without past gifts.",
+      "dutreil": "Your shares under a Dutreil pact ({value}) count for {rate} less, that is {cut}.",
+      "insurance": "Each heir's tax includes the tax on their life insurance, including {tax} under article 990 I; premiums paid after age 70 are added to their taxed share.",
+      "insuranceFree": "Your life insurance pays nothing under article 990 I: each beneficiary stays under their allowance, or is exempt. Premiums paid after age 70 are added to their taxed share."
     },
     "children": {
       "title": "Inheritance tax by number of children",
-      "lead": "The same estate with 1 to 5 children: each child has their own allowance, so each one's taxed share goes down. Your number of children is darker.",
+      "lead": "The same estate with 1 to 5 children: each child has their own allowance, so each one's taxed share goes down. Your number of children is in another shade of blue.",
       "tax": "Tax",
       "rate": "Effective rate",
       "count": "{count} child | {count} children",
       "perChild": "Net per child",
       "summary": "Tax of {one} with one child, {five} with five."
+    },
+    "regimes": {
+      "estate": "In the estate",
+      "residence": "Main home",
+      "lifeInsurance": "Life insurance",
+      "dutreil": "Dutreil pact",
+      "notMine": "Not yours"
+    },
+    "groups": {
+      "inside": "In the estate",
+      "outside": "Outside the estate",
+      "special": "Special rules"
+    },
+    "assets": {
+      "title": "By asset",
+      "lead": "Each line of your sheet follows a set of rules: in the estate, outside it (life insurance) or special rules (Dutreil pact). It is worked out from its envelope and its type; change it if needed, your choice is kept on your account.",
+      "empty": "No lines in the portfolio table.",
+      "caption": "Each line of your sheet, how it is passed on and the tax it brings",
+      "line": "Line",
+      "asset": "Asset type",
+      "value": "Value",
+      "regime": "Rules",
+      "tax": "Tax it brings",
+      "regimeOf": "Rules for {name}",
+      "byDefault": "{regime} (default)",
+      "taxHint": "Inheritance tax is shared between the lines in proportion to what they add to the declared value; a debt takes some off. Your share ({share}) applies to everything except life insurance, on which you are the insured person.",
+      "chartTotal": "Total",
+      "chartSummaryItem": "{group}: {amount}"
+    },
+    "insurance": {
+      "title": "Your life insurance contracts",
+      "lead": "Premiums paid before age 70: {allowance} tax-free per beneficiary, across all contracts, then {rate} up to {threshold} taxable and {top} above. Premiums paid after age 70: {after70} tax-free for all beneficiaries together, then they are added to each one's taxed share; their gains stay exempt. Your spouse or PACS partner pays nothing.",
+      "after70": "Premiums paid after age 70 (in euros)",
+      "beneficiaries": "Beneficiaries",
+      "choices": {
+        "children": "Your children, in equal shares",
+        "spouse": "Your spouse or partner",
+        "half": "Half spouse, half children"
+      },
+      "ageUnknown": "Enter your year of birth on the FIRE page to see from when your payments count as made after age 70.",
+      "ageBefore": "You are {age}: your payments will count as made after age 70 from {year}.",
+      "ageAfter": "You are {age}: your payments today count as made after age 70."
+    },
+    "dutreil": {
+      "title": "Dutreil pact",
+      "text": "{share} of the value of your shares is exempt if you commit to keep them: {collective} years together (collective commitment), then {individual} years each (individual commitment). Since the 2026 budget law, the company's luxury assets (pleasure boats, luxury cars, hunting…) no longer benefit from the exemption. The rules only apply to a company with a real business: check with your notary."
     }
   },
   "annualReview": {
@@ -3502,7 +3554,8 @@
       "fireSavings": "Savings rate and years to independence",
       "fireIncome": "Income against your expenses (FIRE)",
       "firePensions": "Pension by retirement age (FIRE)",
-      "estateChildren": "Inheritance tax by number of children (Estate)"
+      "estateChildren": "Inheritance tax by number of children (Estate)",
+      "estateAssets": "By asset: in the estate, outside it, special rules (Estate)"
     }
   },
   "budgetSavings": {

@@ -5,8 +5,10 @@
   transmet ce qui reste), patrimoine financier et d'usage ensemble ; calculs en euros (lib/estate.js), montants
   affichés dans la devise d'affichage. Réglages gardés sur le profil (estate, lib/estateSettings.js).
   1. Ta famille (components/estate/EstateFamily.vue).
-  2. Ta succession aujourd'hui (components/estate/EstateSuccession.vue) : qui reçoit quoi, droits par héritier, et les
-     droits selon le nombre d'enfants.
+  2. Ta succession aujourd'hui (components/estate/EstateSuccession.vue) : qui reçoit quoi, droits par héritier
+     (succession, assurance vie), et les droits selon le nombre d'enfants.
+  3. Par actif (components/estate/EstateAssets.vue) : le régime de chaque ligne de portfolio (lib/estateAssets.js),
+     tes contrats d'assurance vie, et les droits qu'entraîne chaque ligne.
 -->
 <template>
   <div>
@@ -24,7 +26,8 @@
     <p v-else-if="wealth === null" class="mt-10 rounded-xl border border-line bg-paper p-6 text-ink-2">{{ t('estatePage.noData') }}</p>
     <p v-else-if="!params" class="mt-10 rounded-xl border border-line bg-paper p-6 text-ink-2" data-testid="estate-no-rate">{{ t('estatePage.noRate', { currency: displayCurrency }) }}</p>
     <template v-else>
-      <EstateSuccession :params="params" :to-display="toDisplay" :wealth="wealth" :residence="residence" :share="estateSettings.share ?? 100" />
+      <EstateSuccession :params="params" :result="result" :to-display="toDisplay" :wealth="wealth" :share="estateSettings.share ?? 100" />
+      <EstateAssets :lines="lines" :result="result" :share="share" :to-display="toDisplay" :to-eur="toEur" :birth-year="fireSettings.birthYear ?? null" />
     </template>
   </div>
 </template>
@@ -32,13 +35,16 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import EstateAssets from '../components/estate/EstateAssets.vue'
 import EstateFamily from '../components/estate/EstateFamily.vue'
 import EstateSuccession from '../components/estate/EstateSuccession.vue'
 import { useTable } from '../composables/useTable.js'
 import { convertLatest, displayCurrency } from '../lib/displayCurrency.js'
-import { estateParams, residenceValue } from '../lib/estate.js'
+import { estateParams, succession } from '../lib/estate.js'
+import { assetLines, assetTotals } from '../lib/estateAssets.js'
 import { RULES_CHECKED } from '../lib/estateRules.js'
 import { estateSettings } from '../lib/estateSettings.js'
+import { fireSettings } from '../lib/fireSettings.js'
 import { formatDateLong } from '../lib/format.js'
 import { currentAmounts } from '../lib/target.js'
 import { splitUsage, usageSubtypes } from '../lib/usageWealth.js'
@@ -56,18 +62,19 @@ const wealth = computed(() => {
   if (split) return split.financial + split.usage
   return currentAmounts(portfolio.data.value, 'types', 'net')?.total ?? null
 })
-// Ta résidence principale : ton immobilier d'usage, net de son prêt
-const residence = computed(() => residenceValue(portfolio.data.value, usageSubtypes.value))
+// Lignes de portfolio et leur régime de transmission (montants de la devise d'affichage)
+const lines = computed(() => assetLines(portfolio.data.value, usageSubtypes.value, estateSettings.value.assetRegimes ?? {}))
+const share = computed(() => (estateSettings.value.share ?? 100) / 100)
 
 // Les règles sont en euros : conversion au dernier taux connu (null sans taux)
 const toEur = (amount) => convertLatest(amount, displayCurrency.value, 'EUR')
 const toDisplay = (eur) => convertLatest(eur, 'EUR', displayCurrency.value) ?? 0
 
 const params = computed(() => {
-  if (wealth.value === null) return null
-  const wealthEur = toEur(wealth.value)
-  const residenceEur = toEur(residence.value)
-  if (wealthEur === null || residenceEur === null) return null
-  return estateParams(estateSettings.value, { wealth: wealthEur, residence: residenceEur, today })
+  if (wealth.value === null || toEur(1) === null) return null
+  const linesEur = lines.value.map((line) => ({ ...line, value: toEur(line.value) }))
+  const totals = assetTotals(linesEur, { share: share.value, contracts: estateSettings.value.insurance ?? {} })
+  return estateParams(estateSettings.value, { totals, today })
 })
+const result = computed(() => (params.value ? succession(params.value) : null))
 </script>

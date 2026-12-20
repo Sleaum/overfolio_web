@@ -54,6 +54,27 @@ export const RULES = [
   { id: 'fr.reserve', value: [1 / 2, 2 / 3, 3 / 4], source: 'Code civil, art. 913' },
   // Droits du conjoint sans testament : 1/4 en pleine propriété, ou tout en usufruit si tous les enfants sont communs
   { id: 'fr.spouse.legal', value: 1 / 4, source: 'Code civil, art. 757' },
+  // Assurance vie, primes versées avant 70 ans : 152 500 € par bénéficiaire (tous contrats), puis 20 % jusqu'à 700 000 €
+  // taxables et 31,25 % au-delà ; conjoint et partenaire de PACS exonérés
+  {
+    id: 'fr.insurance.before70',
+    value: {
+      allowance: 152500,
+      brackets: [
+        [700000, 0.2],
+        [null, 0.3125],
+      ],
+    },
+    source: 'CGI, art. 990 I',
+  },
+  // Assurance vie, primes versées après 70 ans : 30 500 € d'abattement pour tous les bénéficiaires, puis les primes
+  // (pas les gains) entrent dans la succession, au barème de chacun
+  { id: 'fr.insurance.after70.allowance', value: 30500, source: 'CGI, art. 757 B' },
+  // Pacte Dutreil : 75 % de la valeur des parts exonérés (hors actifs somptuaires depuis la loi de finances pour 2026)
+  { id: 'fr.dutreil.exemption', value: 0.75, source: 'CGI, art. 787 B' },
+  // Engagements de conservation, en années : collectif puis individuel (4 ans avant la loi de finances pour 2026)
+  { id: 'fr.dutreil.commitment', value: { collective: 2, individual: 4 }, source: 'CGI, art. 787 B', to: '2026-02-20' },
+  { id: 'fr.dutreil.commitment', value: { collective: 2, individual: 6 }, source: 'CGI, art. 787 B (loi de finances pour 2026)', from: '2026-02-21' },
 ]
 
 const inRange = (rule, date) => (!rule.from || rule.from <= date) && (!rule.to || date <= rule.to)

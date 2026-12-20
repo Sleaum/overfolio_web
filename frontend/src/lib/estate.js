@@ -8,11 +8,11 @@
 // - Ce que chacun paie (succession) : conjoint et partenaire exonérés ; chaque enfant, après 100 000 € d'abattement
 //   (plus 159 325 € en situation de handicap), le barème en ligne directe ; l'usufruit et la nue-propriété évalués
 //   selon l'âge du conjoint (article 669) ; 20 % de moins sur la résidence principale si ton conjoint, ton partenaire
-//   ou un enfant mineur ou handicapé l'occupe.
+//   ou un enfant mineur ou handicapé l'occupe ; 75 % de moins sur des parts sous pacte Dutreil.
+// - L'assurance vie, hors succession : par bénéficiaire, 152 500 € puis 20 % et 31,25 % sur les primes versées avant
+//   70 ans (990 I) ; les primes après 70 ans, au-delà de 30 500 € pour tous, entrent dans la part taxée de chacun
+//   (757 B) ; conjoint et partenaire exonérés.
 
-import { usageOwner } from './usageWealth.js'
-import { findColumn, rowsOf, toNumber } from './aggregate.js'
-import { amountTable } from './amounts.js'
 import { rule } from './estateRules.js'
 
 /** Situations de famille, dans l'ordre du choix. */
@@ -108,16 +108,17 @@ export function devolution({ status = 'single', children = [], lastSurvivor = fa
 }
 
 /**
- * Réglages de la page (profil estate) et patrimoine -> paramètres de `succession`. `wealth` : patrimoine net en
- * euros ; `residence` : ta résidence principale (nette de son prêt), en euros ; `today` : AAAA-MM-JJ.
+ * Réglages de la page (profil estate) et patrimoine -> paramètres de `succession`. `totals` : assetTotals de
+ * lib/estateAssets.js (en euros : estate, residence, dutreil, insurance) ; `today` : AAAA-MM-JJ.
  */
-export function estateParams(settings, { wealth, residence = 0, today }) {
+export function estateParams(settings, { totals, today }) {
   const year = Number(today.slice(0, 4))
-  const share = (settings.share ?? 100) / 100
   const status = settings.status ?? 'single'
   return {
-    estate: wealth * share,
-    residence: Math.max(0, residence) * share,
+    estate: totals.estate,
+    residence: Math.max(0, totals.residence ?? 0),
+    dutreil: Math.max(0, totals.dutreil ?? 0),
+    insurance: totals.insurance ?? [],
     status,
     children: (settings.children ?? []).map((child) => ({
       ...child,
@@ -132,47 +133,144 @@ export function estateParams(settings, { wealth, residence = 0, today }) {
 }
 
 /**
- * Ta succession aujourd'hui. Renvoie { reason } quand elle ne se calcule pas : 'noEstate' (patrimoine nul ou
- * négatif), 'outOfScope' (voir devolution), 'spouseAge' (l'usufruit demande l'année de naissance du conjoint).
- * Sinon { estate, residence, cutRate, cut, base, usufruct, devolution, occupied, heirs, tax, net, rate } :
- * - `residence` : la résidence comptée (au plus le patrimoine) ; `cutRate` : 20 % ; `cut` : ce que l'abattement sur la
- *   résidence principale retire (0 si personne ne l'occupe : `occupied`) ; `base` : estate − cut (la valeur déclarée) ;
- * - `usufruct` : valeur de l'usufruit (part de la pleine propriété, 0 sans usufruit) ;
- * - `heirs` : [{ key ('spouse', 'child-0'…), kind ('spouse', 'partner', 'child'), index, share, received (valeur
- *   reçue, avant l'abattement sur la résidence), allowance, taxable, tax, rate (droits / reçu), net }] ;
- * - `tax`, `net`, `rate` : pour toute la succession.
+ * Bénéficiaires d'un contrat d'assurance vie : { 'spouse' | 'child-0'… : part }. Sans enfant, ton conjoint ou ton
+ * partenaire ; sans conjoint, tes enfants (succession ne calcule rien sans l'un ni l'autre).
  */
-export function succession({ estate, residence = 0, status, children = [], spouseAge = null, spouseOption, lastSurvivor, will, today, proposed = false }) {
+export function beneficiaryShares(choice, { hasSpouse, count }) {
+  if ((choice === 'spouse' && hasSpouse) || !count) return { spouse: 1 }
+  const kids = (part) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`child-${i}`, part / count]))
+  if (choice === 'half' && hasSpouse) return { spouse: 0.5, ...kids(0.5) }
+  return kids(1)
+}
+
+const add = (map, key, value) => map.set(key, (map.get(key) ?? 0) + value)
+
+/**
+ * Ta succession aujourd'hui, et ton assurance vie. Paramètres (estateParams) : `estate` (ce qui est dans la
+ * succession, ta part), `residence` et `dutreil` (la part de `estate` qui est ta résidence principale, tes parts sous
+ * pacte Dutreil), `insurance` ([{ key, value, after70, beneficiaries }] : chaque contrat), la famille.
+ * Renvoie { reason } quand elle ne se calcule pas : 'noEstate' (rien à transmettre), 'outOfScope' (voir devolution),
+ * 'spouseAge' (l'usufruit demande l'année de naissance du conjoint). Sinon :
+ * - `estate`, `insurance`, `transmitted` (les deux) ;
+ * - `residence` (comptée), `cutRate`, `cut` (0 si personne de ta famille ne l'occupe : `occupied`) ; `dutreil`,
+ *   `dutreilCut` (75 % exonérés) ; `base` : estate − cut − dutreilCut (la valeur déclarée) ; `usufruct` ;
+ * - `heirs` : [{ key ('spouse', 'child-0'…), kind ('spouse', 'partner', 'child'), index, share,
+ *   received (succession, avant les abattements sur la valeur), insurance (assurance vie reçue), allowance, taxable,
+ *   estateTax (droits de succession, primes après 70 ans comprises), insuranceTax (article 990 I), tax (les deux),
+ *   rate (droits / tout ce qui est reçu), net }] ;
+ * - `contracts` : [{ key, value, after70, tax990, taxable757 }] (pour répartir les droits par ligne) ;
+ * - `estateTax`, `insuranceTax`, `tax`, `net`, `rate` : pour tout ce qui est transmis.
+ */
+export function succession({ estate = 0, residence = 0, dutreil = 0, insurance = [], status, children = [], spouseAge = null, spouseOption, lastSurvivor, will, today, proposed = false }) {
   const options = { date: today, proposed }
-  if (!(estate > 0)) return { reason: 'noEstate' }
+  const inEstate = Math.max(0, estate)
+  const contracts = insurance.map((contract) => {
+    const value = Math.max(0, contract.value)
+    return { ...contract, value, after70: Math.min(Math.max(0, contract.after70 ?? 0), value) }
+  })
+  const insured = contracts.reduce((sum, contract) => sum + contract.value, 0)
+  if (!(inEstate > 0) && !(insured > 0)) return { reason: 'noEstate' }
   const dev = devolution({ status, children, lastSurvivor, will, spouseOption }, options)
   if (!dev) return { reason: 'outOfScope' }
   if (dev.spouse.usufruct > 0 && spouseAge === null) return { reason: 'spouseAge', devolution: dev }
   const usufruct = dev.spouse.usufruct > 0 ? usufructShare(spouseAge, options) : 0
   const occupied = status !== 'single' || children.some((child) => child.minor || child.disabled)
-  const counted = Math.min(Math.max(residence, 0), estate)
+  const counted = Math.min(Math.max(residence, 0), inEstate)
   const cutRate = rule('fr.residence.cut', options)
   const cut = occupied ? cutRate * counted : 0
-  const base = estate - cut
+  const dutreilCounted = Math.min(Math.max(dutreil, 0), inEstate)
+  const dutreilCut = rule('fr.dutreil.exemption', options) * dutreilCounted
+  const base = Math.max(0, inEstate - cut - dutreilCut)
   const brackets = rule('fr.directLine.brackets', options)
+  const hasSpouse = status === 'married' || status === 'pacs'
+  const count = children.length
+
+  // Assurance vie : part de chaque bénéficiaire, avant 70 ans (990 I) et primes après 70 ans (757 B)
+  const before70 = new Map()
+  const after70 = new Map()
+  const perContract = contracts.map((contract) => ({ contract, shares: beneficiaryShares(contract.beneficiaries, { hasSpouse, count }) }))
+  for (const { contract, shares } of perContract) {
+    for (const [key, part] of Object.entries(shares)) {
+      add(before70, key, part * (contract.value - contract.after70))
+      add(after70, key, part * contract.after70)
+    }
+  }
+  const exempt = (key) => key === 'spouse'
+  const taxedAfter70 = [...after70].reduce((sum, [key, amount]) => sum + (exempt(key) ? 0 : amount), 0)
+  const allowance757 = rule('fr.insurance.after70.allowance', options)
+  /** Primes après 70 ans d'un bénéficiaire au-delà de sa part de l'abattement (réparti au prorata). */
+  const taxable757 = (key) => {
+    const amount = after70.get(key) ?? 0
+    if (exempt(key) || !amount) return 0
+    return Math.max(0, amount - (allowance757 * amount) / taxedAfter70)
+  }
+  const law990 = rule('fr.insurance.before70', options)
+  const tax990 = (key) => (exempt(key) ? 0 : bracketTax(Math.max(0, (before70.get(key) ?? 0) - law990.allowance), law990.brackets))
 
   const heirs = []
-  const spouseShare = dev.spouse.full + dev.spouse.usufruct * usufruct
-  if (spouseShare > 0) {
-    const received = estate * spouseShare
-    heirs.push({ key: 'spouse', kind: status === 'married' ? 'spouse' : 'partner', index: null, share: spouseShare, received, allowance: null, taxable: 0, tax: 0, rate: 0, net: received })
+  const insuranceOf = (key) => (before70.get(key) ?? 0) + (after70.get(key) ?? 0)
+  const finish = (heir) => {
+    const tax = round2(heir.estateTax + heir.insuranceTax)
+    const total = heir.received + heir.insurance
+    return { ...heir, tax, rate: total > 0 ? tax / total : 0, net: total - tax }
   }
-  const count = children.length
+  const spouseShare = dev.spouse.full + dev.spouse.usufruct * usufruct
+  if (hasSpouse && (spouseShare > 0 || insuranceOf('spouse') > 0)) {
+    heirs.push(
+      finish({ key: 'spouse', kind: status === 'married' ? 'spouse' : 'partner', index: null, share: spouseShare, received: inEstate * spouseShare, insurance: insuranceOf('spouse'), allowance: null, taxable: 0, estateTax: 0, insuranceTax: 0 }),
+    )
+  }
   children.forEach((child, index) => {
+    const key = `child-${index}`
     const share = (dev.children.full + dev.children.bare * (1 - usufruct)) / count
-    const received = estate * share
     const allowance = rule('fr.directLine.allowance', options) + (child.disabled ? rule('fr.disabled.allowance', options) : 0)
-    const taxable = Math.max(0, base * share - allowance)
-    const tax = bracketTax(taxable, brackets)
-    heirs.push({ key: `child-${index}`, kind: 'child', index, share, received, allowance, taxable, tax, rate: received > 0 ? tax / received : 0, net: received - tax })
+    const taxable = Math.max(0, base * share + taxable757(key) - allowance)
+    heirs.push(
+      finish({ key, kind: 'child', index, share, received: inEstate * share, insurance: insuranceOf(key), allowance, taxable, estateTax: bracketTax(taxable, brackets), insuranceTax: tax990(key) }),
+    )
   })
-  const tax = round2(heirs.reduce((sum, heir) => sum + heir.tax, 0))
-  return { estate, residence: counted, cutRate, cut, base, usufruct, devolution: dev, occupied, heirs, tax, net: estate - tax, rate: tax / estate }
+
+  // Par contrat : son impôt 990 I (la part de chaque bénéficiaire) et ses primes après 70 ans taxables
+  const contractsOut = perContract.map(({ contract, shares }) => {
+    let tax = 0
+    let taxable = 0
+    for (const [key, part] of Object.entries(shares)) {
+      const own = part * (contract.value - contract.after70)
+      const all = before70.get(key) ?? 0
+      if (all > 0) tax += (tax990(key) * own) / all
+      const after = part * contract.after70
+      const allAfter = after70.get(key) ?? 0
+      if (allAfter > 0) taxable += (taxable757(key) * after) / allAfter
+    }
+    return { key: contract.key, value: contract.value, after70: contract.after70, tax990: tax, taxable757: taxable }
+  })
+
+  const estateTax = round2(heirs.reduce((sum, heir) => sum + heir.estateTax, 0))
+  const insuranceTax = round2(heirs.reduce((sum, heir) => sum + heir.insuranceTax, 0))
+  const tax = round2(estateTax + insuranceTax)
+  const transmitted = inEstate + insured
+  return {
+    estate: inEstate,
+    insurance: insured,
+    transmitted,
+    residence: counted,
+    cutRate,
+    cut,
+    dutreil: dutreilCounted,
+    dutreilCut,
+    base,
+    usufruct,
+    devolution: dev,
+    occupied,
+    heirs,
+    contracts: contractsOut,
+    estateTax,
+    insuranceTax,
+    tax,
+    net: transmitted - tax,
+    rate: tax / transmitted,
+    today,
+  }
 }
 
 /**
@@ -187,23 +285,4 @@ export function taxByChildren(params, max = 5) {
     const kids = result.heirs.filter((heir) => heir.kind === 'child')
     return { count, tax: result.tax, rate: result.rate, perChild: kids.length ? kids[0].net : null }
   })
-}
-
-/**
- * Ta résidence principale dans `portfolio` (montants de la devise d'affichage) : ton immobilier d'usage (usageOwner :
- * type d'actif real estate ou immobilier), net de son prêt. 0 sans immobilier d'usage.
- */
-export function residenceValue(portfolio, names) {
-  if (!portfolio?.columns) return 0
-  const value = findColumn(portfolio.columns, ['Assets Master Currency'])
-  if (!value) return 0
-  const ownerOf = usageOwner(portfolio, names)
-  let total = 0
-  for (const row of rowsOf(amountTable(portfolio, 'net'))) {
-    const owner = ownerOf(row)
-    if (!owner) continue
-    const type = String(owner.asset ?? '').toLowerCase()
-    if (type.includes('real estate') || type.includes('realestate') || type.includes('immobilier')) total += toNumber(row[value]) || 0
-  }
-  return Math.max(0, total)
 }
