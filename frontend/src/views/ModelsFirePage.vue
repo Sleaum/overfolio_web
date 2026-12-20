@@ -135,6 +135,9 @@
         </div>
       </section>
 
+      <!-- Dans quel ordre retirer, à ta date FIRE : enveloppes et dates clés (components/fire/FireOrder.vue) -->
+      <FireOrder :portfolio="portfolio.data.value" :fire-iso="fireIso" />
+
       <!-- 4. Coast FIRE et Barista FIRE -->
       <section aria-labelledby="titre-paliers" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
         <div class="border-b border-line px-4 py-4 sm:px-6">
@@ -192,6 +195,7 @@ import { chartInk } from '../lib/palette.js'
 import { averageContribution } from '../lib/simulation.js'
 import { currentAmounts } from '../lib/target.js'
 import { splitUsage, usageSubtypes } from '../lib/usageWealth.js'
+import FireOrder from '../components/fire/FireOrder.vue'
 
 const { t } = useI18n()
 const theme = useTheme()
@@ -447,4 +451,7 @@ const savingsLead = computed(() =>
     ? t('firePage.savings.leadMine', { income: formatAmount(month.value.income), rate: percent(myPoint.value.rate), years: formatDecimal(myPoint.value.years) })
     : t('firePage.savings.lead', { income: formatAmount(month.value.income) }),
 )
+
+// Date regardée pour l'ordre de retrait : ta date FIRE (premier du mois), sinon aujourd'hui
+const fireIso = computed(() => (plan.value?.main.date ? `${plan.value.main.date}-01` : today))
 </script>
