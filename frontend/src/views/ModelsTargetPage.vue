@@ -1,6 +1,8 @@
 <!--
   Page « Target » de la rubrique Models (/models/target, menu à gauche : ModelsLayout.vue).
-  1. Aujourd'hui et ta cible : deux anneaux (celui de Snapshot, components/AssetRing.vue) et le tableau des écarts. Brut ou net selon
+  1. Aujourd'hui et ta cible : deux anneaux (celui de Snapshot, components/AssetRing.vue) du patrimoine financier, ce que
+     la cible répartit ; sous chacun, avec du patrimoine d'usage, financier, usage (hors cible, gardé à sa valeur
+     d'aujourd'hui pour l'année visée) et total (components/WealthSides.vue) ; puis le tableau des écarts. Brut ou net selon
      le bouton du menu de gauche. Puis le triangle rendement, sécurité, liquidité de ce que tu détiens
      (components/TriangleCard.vue, lib/charts/triangle.js).
   2. Ta cible, en deux blocs. Projection : année visée, versement mensuel (par défaut la moyenne des 12 derniers mois
@@ -37,10 +39,20 @@
         <!-- Aujourd'hui et ta cible : l'anneau de Snapshot (components/AssetRing.vue), par catégorie, dans le même
              ordre et aux mêmes couleurs que le tableau dessous (sa légende). Masquables pour tous par le propriétaire
              (rubrique Visibility, lib/hiddenCharts.js) -->
-        <div v-if="isChartVisible('models-target-pies')" class="grid gap-4 p-4 sm:p-6 md:grid-cols-2" data-testid="target-rings">
-          <AssetRing :parts="todayParts" :total="current.total" :caption="t('targetPage.today')" :height="280" :list="false" />
-          <AssetRing v-if="sum > 0 && finalAmounts" :parts="targetParts" :total="finalAmounts.finalTotal" :caption="t('targetPage.compare.target', { year: target.year })" :height="280" :list="false" />
-          <p v-else class="flex items-center justify-center rounded-lg bg-wash p-6 text-center text-sm text-ink-2">{{ t('targetPage.compare.emptyTarget') }}</p>
+        <!-- Avec du patrimoine d'usage : les anneaux disent « Financier », et sous chacun financier, usage et total
+             (components/WealthSides.vue), alignés d'une colonne à l'autre -->
+        <div v-if="ringsShown || hasUsage" class="grid gap-x-4 gap-y-6 p-4 sm:p-6 md:grid-cols-2" data-testid="target-rings">
+          <div class="flex flex-col">
+            <AssetRing v-if="ringsShown" :parts="todayParts" :total="current.total" :caption="hasUsage ? t('targetPage.compare.financialToday') : t('targetPage.today')" :height="280" :list="false" />
+            <WealthSides v-if="hasUsage" :sides="sides.today" :when="t('targetPage.today')" :usage-hint="t('targetPage.compare.sides.usageToday')" />
+          </div>
+          <div class="flex flex-col">
+            <template v-if="sum > 0 && finalAmounts">
+              <AssetRing v-if="ringsShown" :parts="targetParts" :total="finalAmounts.finalTotal" :caption="hasUsage ? t('targetPage.compare.financialTarget', { year: target.year }) : t('targetPage.compare.target', { year: target.year })" :height="280" :list="false" />
+              <WealthSides v-if="hasUsage && sides.target" :sides="sides.target" :when="t('targetPage.compare.target', { year: target.year })" :usage-hint="t('targetPage.compare.sides.usageTarget')" />
+            </template>
+            <p v-else class="flex flex-1 items-center justify-center rounded-lg bg-wash p-6 text-center text-sm text-ink-2">{{ t('targetPage.compare.emptyTarget') }}</p>
+          </div>
         </div>
         <div class="overflow-x-auto border-t border-line">
           <table class="w-full min-w-[52rem] border-collapse text-sm">
@@ -75,7 +87,7 @@
             <!-- Totaux : aujourd'hui, somme finale (versements compris), et ce que les versements ajoutent -->
             <tfoot v-if="finalAmounts">
               <tr class="border-t border-line-strong font-semibold text-ink">
-                <th scope="row" class="px-4 py-3 text-left sm:px-6">{{ t('targetPage.compare.total') }}</th>
+                <th scope="row" class="px-4 py-3 text-left sm:px-6">{{ hasUsage ? t('targetPage.compare.totalFinancial') : t('targetPage.compare.total') }}</th>
                 <td class="px-3 py-3 text-right tabular-nums">100 %</td>
                 <td class="px-3 py-3 text-right tabular-nums">{{ formatDecimal(targetTotal) }} %</td>
                 <td class="px-3 py-3"></td>
@@ -401,6 +413,7 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import TriangleCard from '../components/TriangleCard.vue'
 import AssetRing from '../components/AssetRing.vue'
+import WealthSides from '../components/WealthSides.vue'
 import { useTable } from '../composables/useTable.js'
 import { amountMode, amountNote } from '../lib/amounts.js'
 import { targetGrowthOption } from '../lib/charts/targetGrowth.js'
@@ -410,7 +423,7 @@ import { clearTarget, fromGoal, targetError, targetView, updateTarget } from '..
 import { CONTEXT, NEGATIVE, chartInk, seriesColor } from '../lib/palette.js'
 import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
-import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, yearFlows } from '../lib/target.js'
+import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, wealthSides, yearFlows } from '../lib/target.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 
@@ -437,7 +450,9 @@ const basisOptions = computed(() => BASES.map((value) => ({ value, label: t(`tar
 // voiture… : on ne les rééquilibre pas ; lib/usageWealth.js), comme l'écart à ta cible de Snapshot
 const invested = computed(() => withoutUsage(portfolio.data.value, usageSubtypes.value))
 const current = computed(() => currentAmounts(invested.value, basis.value, amountMode.value))
-const usageExcluded = computed(() => (splitUsage(portfolio.data.value, usageSubtypes.value, amountMode.value)?.subtypes ?? []))
+const usageSplit = computed(() => splitUsage(portfolio.data.value, usageSubtypes.value, amountMode.value))
+const usageExcluded = computed(() => usageSplit.value?.subtypes ?? [])
+const hasUsage = computed(() => usageExcluded.value.length > 0)
 const keys = computed(() => {
   const held = Object.keys(current.value?.amounts ?? {}).filter((key) => current.value.amounts[key] > 0)
   const list = categories(basis.value, held)
@@ -568,6 +583,14 @@ const finalAmounts = computed(() =>
     : null,
 )
 const targetTotal = computed(() => targetSum(shares.value))
+
+// Sous les anneaux : financier (les anneaux), usage (hors cible, sa valeur d'aujourd'hui aussi pour l'année visée), total
+const ringsShown = computed(() => isChartVisible('models-target-pies'))
+const sides = computed(() =>
+  current.value
+    ? wealthSides({ financialToday: current.value.total, financialTarget: finalAmounts.value?.finalTotal ?? null, usage: usageSplit.value?.usage ?? 0 })
+    : null,
+)
 
 // Graphique année / montant (lib/charts/targetGrowth.js), aux couleurs du mode clair ou sombre
 const growthChart = computed(() =>

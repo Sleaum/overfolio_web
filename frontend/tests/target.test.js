@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSES } from '../src/lib/models.js'
-import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, gapToday, maxGap, projectTotals, targetAmounts, targetSum, yearFlows } from '../src/lib/target.js'
+import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, gapToday, maxGap, projectTotals, targetAmounts, targetSum, wealthSides, yearFlows } from '../src/lib/target.js'
 import { portfolioCleanTable } from './fixtures/index.js'
 
 describe('buildPlan : versements puis ventes', () => {
@@ -304,5 +304,18 @@ describe('categoryLabel et formatPoints', () => {
     expect(formatPoints(8)).toBe('+8 pts')
     expect(formatPoints(-2.54)).toBe('−2,5 pts')
     expect(formatPoints(0.01)).toBe('0 pts')
+  })
+})
+
+describe('wealthSides : financier, usage et total', () => {
+  it('aujourd’hui et à l’année visée, l’usage gardé à sa valeur d’aujourd’hui', () => {
+    expect(wealthSides({ financialToday: 100000, financialTarget: 900000, usage: 40000 })).toEqual({
+      today: { financial: 100000, usage: 40000, total: 140000 },
+      target: { financial: 900000, usage: 40000, total: 940000 },
+    })
+  })
+
+  it('usage négatif en net (prêt plus gros que le bien) ; pas de somme finale : pas de cible', () => {
+    expect(wealthSides({ financialToday: 50000, usage: -5000 })).toEqual({ today: { financial: 50000, usage: -5000, total: 45000 }, target: null })
   })
 })

@@ -213,6 +213,16 @@ export function targetAmounts({ amounts, target, fromYear, toYear, ...flows }) {
 }
 
 /**
+ * Aujourd'hui et à l'année visée : patrimoine financier (les anneaux, ce que la cible répartit), patrimoine d'usage
+ * (résidence, voiture… : hors cible, gardé à sa valeur d'aujourd'hui, sans projection) et total.
+ * Renvoie { today: { financial, usage, total }, target } ; `target` est null sans somme finale (`financialTarget`).
+ */
+export function wealthSides({ financialToday, financialTarget = null, usage = 0 }) {
+  const side = (financial) => ({ financial, usage, total: financial + usage })
+  return { today: side(financialToday), target: financialTarget === null ? null : side(financialTarget) }
+}
+
+/**
  * Plan année par année, de `fromYear` + 1 à `toYear`.
  * @param amounts  montants d'aujourd'hui par catégorie
  * @param target   pourcentages visés par catégorie (somme = 100)
