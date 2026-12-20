@@ -2260,6 +2260,20 @@
       "withdrawals": "Cumulative withdrawals"
     }
   },
+  "fireIncome": {
+    "title": "What your income already covers",
+    "lead": "The income from your investments (income tab: dividends, rents, interest…) compared with your expenses: the share of your life it already pays for.",
+    "none": "No income over the last 12 months: add an income tab to your sheet (one row per payment received: Date, Type, Amount) to see what it covers.",
+    "barLabel": "Share of your expenses covered by your income",
+    "sentence": "Your income from {from} to {to} ({total}) covers this share of your expenses ({expenses} a year).",
+    "before": "A year earlier: {share} ({total}).",
+    "chart": {
+      "title": "Your income month by month",
+      "income": "Income",
+      "expenses": "Your expenses for a month",
+      "summary": "Income over the last 12 months, month by month, against your expenses for a month: it covers {share}."
+    }
+  },
   "firePage": {
     "lead": "The day your investments pay for your expenses: your FIRE number, where you stand, when you get there and what brings it closer. On your financial wealth only: your home and car pay you nothing.",
     "disclaimer": "Simple projections, not investment advice: your actual returns, inflation and expenses will vary.",
@@ -3255,7 +3269,8 @@
       "targetGrowth": "Wealth year by year",
       "classicPies": "Portfolio pie charts",
       "firePath": "Path to your FIRE number",
-      "fireSavings": "Savings rate and years to independence"
+      "fireSavings": "Savings rate and years to independence",
+      "fireIncome": "Income against your expenses (FIRE)"
     }
   },
   "budgetSavings": {

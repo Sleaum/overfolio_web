@@ -112,7 +112,11 @@ export const MODELS_CATALOG = [
   },
   {
     key: 'fire',
-    charts: [own('models-fire-path', 'chartVisibility.items.firePath'), own('models-fire-savings', 'chartVisibility.items.fireSavings')],
+    charts: [
+      own('models-fire-income', 'chartVisibility.items.fireIncome'),
+      own('models-fire-path', 'chartVisibility.items.firePath'),
+      own('models-fire-savings', 'chartVisibility.items.fireSavings'),
+    ],
   },
   { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
 ].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
