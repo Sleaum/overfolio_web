@@ -26,12 +26,16 @@ describe('patrimoine financier et d’usage, un anneau pour chacun', () => {
     expect(r.rings.usage.parts).toHaveLength(2) // immobilier (maison moins prêt), véhicule
   })
 
-  it('en brut, la maison compte entière ; rien de coché : pas d’anneau d’usage', () => {
+  it('en brut, la maison compte entière ; rien de coché : seule la voiture (depreciating, d’usage par nature)', () => {
     expect(usageRings(portfolio, ['Residence', 'Vehicle'], 'gross')).toMatchObject({ financial: 80000, usage: 320000 })
     const none = usageRings(portfolio, [], 'net')
-    expect(none.usage).toBe(0)
-    expect(none.rings.usage).toBeNull()
-    expect(none.rings.financial.total).toBe(200000)
+    expect(none.usage).toBe(20000)
+    expect(none.rings.usage.parts).toHaveLength(1)
+    expect(none.rings.financial.total).toBe(180000)
+    // La voiture choisie en financier : plus d'anneau d'usage
+    const off = usageRings(portfolio, ['!depreciating › Vehicle'], 'net')
+    expect(off.usage).toBe(0)
+    expect(off.rings.usage).toBeNull()
   })
 
   it('usage négatif en net (prêt plus gros que le bien) : pas de part ; sans Sub Asset : rien', () => {

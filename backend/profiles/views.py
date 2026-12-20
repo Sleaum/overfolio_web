@@ -184,7 +184,9 @@ def _clean_shares(value):
 def _clean_target(value):
     """
     Cible reçue -> {year, basis, types, classes, monthly, rate, monthlyEnd, withdrawal, withdrawalStart,
-    withdrawalGrowth} ; {} pour l'effacer ; None si non valable. `rate` : rendement annuel moyen en % (intérêts composés
+    withdrawalGrowth, usage, usageAmount} ; {} pour l'effacer ; None si non valable. `usage` : répartition visée du
+    patrimoine d'usage, par type d'actif (mêmes règles que `types`) ; `usageAmount` : patrimoine d'usage visé (0 à 1e11 ;
+    None = sa valeur d'aujourd'hui). `rate` : rendement annuel moyen en % (intérêts composés
     de Models > Target), de -20 à 50 ; `monthlyEnd` : dernière année de versements ; `withdrawal` : retrait par an (0 à
     1e9) ; `withdrawalStart` : première année de retrait ; `withdrawalGrowth` : hausse annuelle du retrait en %, de -10
     à 20. Chacun peut être None.
@@ -195,12 +197,15 @@ def _clean_target(value):
         return {}
     year, basis, monthly = value.get("year"), value.get("basis"), value.get("monthly")
     types, classes = _clean_shares(value.get("types", {})), _clean_shares(value.get("classes", {}))
+    usage, usage_amount = _clean_shares(value.get("usage", {})), value.get("usageAmount")
     if not (isinstance(year, int) and _number(year, *TARGET_YEARS)) or basis not in TARGET_BASES:
         return None
     rate = value.get("rate")
     if types is None or classes is None or not (monthly is None or _number(monthly, 0, 1e9)):
         return None
     if not (rate is None or _number(rate, -20, 50)):
+        return None
+    if usage is None or not (usage_amount is None or _number(usage_amount, 0, 1e11)):
         return None
     # Fin des versements, retrait annuel, première année de retrait, hausse annuelle du retrait
     flows = {
@@ -212,7 +217,7 @@ def _clean_target(value):
     if any(v is not None and not ok(v) for v, ok in flows.values()):
         return None
     cleaned = {"year": year, "basis": basis, "types": types, "classes": classes, "monthly": monthly, "rate": rate}
-    return {**cleaned, **{key: v for key, (v, _) in flows.items()}}
+    return {**cleaned, **{key: v for key, (v, _) in flows.items()}, "usage": usage, "usageAmount": usage_amount}
 
 
 CURRENCY_CODE = re.compile(r"^[A-Z]{3}$")

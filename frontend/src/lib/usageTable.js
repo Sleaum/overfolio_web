@@ -34,8 +34,8 @@ const SHOWN = 3 // exemples d'instruments par sous-type, puis « … »
  *   { assets: [{ asset, amount, side, subs: [...] }], total, financial, usage, counts: { financial, usage } }
  * `side` d'un type d'actif : 'financial', 'usage' ou 'mixed' (ses sous-types ne sont pas tous du même côté).
  * Un sous-type : { asset, sub, amount, side ('mixed' quand une partie seulement de ses lignes suit un bien), count (ses
- * lignes), examples, more, follows: { sub, envelope, part } | null (le bien qu'il suit sans avoir été choisi), byTicker
- * (d'usage par son ticker sans cotation, sans avoir été choisi), usual, warn }. Types et sous-types du plus gros au plus petit. null sans colonne Sub Asset.
+ * lignes), examples, more, follows: { sub, envelope, part } | null (le bien qu'il suit sans avoir été choisi), byDefault
+ * ('ticker' : ticker sans cotation, 'type' : depreciating ; d'usage sans avoir été choisi, sinon null), usual, warn }. Types et sous-types du plus gros au plus petit. null sans colonne Sub Asset.
  */
 export function usageTable(portfolio, names, mode = 'net') {
   if (!portfolio) return null
@@ -62,8 +62,8 @@ export function usageTable(portfolio, names, mode = 'net') {
       usage: owner !== null,
       // Le bien suivi, quand ce n'est pas la ligne elle-même (règles 2 et 3)
       follows: owner && (owner.how === 'place' || owner.how === 'line') && `${plain(owner.asset)}›${plain(owner.sub)}` !== key ? owner : null,
-      // D'usage par son ticker sans cotation (règle 4 : real estate, Ticker « € » ou vide)
-      ticker: owner?.how === 'ticker',
+      // D'usage par défaut, sans avoir été choisi : ticker sans cotation (règle 4) ou type depreciating (règle 5)
+      byDefault: owner?.how === 'ticker' || owner?.how === 'type' ? owner.how : null,
     })
   })
 
@@ -86,8 +86,8 @@ export function usageTable(portfolio, names, mode = 'net') {
       examples: instruments.slice(0, SHOWN),
       more: instruments.length > SHOWN,
       follows: following ? { sub: following.sub, asset: following.asset, envelope: following.envelope, part: side === 'mixed' } : null,
-      // Compté en usage d'après son ticker, sans avoir été choisi (règle 4 de usageOwner)
-      byTicker: !following && group.lines.some((line) => line.ticker),
+      // Compté en usage par défaut, sans avoir été choisi (règles 4 et 5 de usageOwner) : 'ticker', 'type' ou null
+      byDefault: following ? null : (group.lines.find((line) => line.byDefault)?.byDefault ?? null),
       usual,
       warn: usual !== null && side !== 'mixed' && usual !== side,
     }

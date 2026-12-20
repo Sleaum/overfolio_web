@@ -214,12 +214,33 @@ export function targetAmounts({ amounts, target, fromYear, toYear, ...flows }) {
 
 /**
  * Aujourd'hui et à l'année visée : patrimoine financier (les anneaux, ce que la cible répartit), patrimoine d'usage
- * (résidence, voiture… : hors cible, gardé à sa valeur d'aujourd'hui, sans projection) et total.
+ * (résidence, voiture… : `usageTarget`, le montant d'usage visé, sinon sa valeur d'aujourd'hui) et total.
  * Renvoie { today: { financial, usage, total }, target } ; `target` est null sans somme finale (`financialTarget`).
  */
-export function wealthSides({ financialToday, financialTarget = null, usage = 0 }) {
-  const side = (financial) => ({ financial, usage, total: financial + usage })
-  return { today: side(financialToday), target: financialTarget === null ? null : side(financialTarget) }
+export function wealthSides({ financialToday, financialTarget = null, usage = 0, usageTarget = null }) {
+  const side = (financial, amount) => ({ financial, usage: amount, total: financial + amount })
+  return {
+    today: side(financialToday, usage),
+    target: financialTarget === null ? null : side(financialTarget, usageTarget ?? usage),
+  }
+}
+
+/**
+ * Patrimoine d'usage visé : sa répartition (`target`, % par type d'actif) appliquée au montant visé (`amount`, sinon
+ * le total d'aujourd'hui). Pas de versements ni de rendement : le plan d'actions ne compte que le financier.
+ * Renvoie { total, rows: { type: { today, wanted, diff } } } (diff = visé − aujourd'hui, + à ajouter, − à retirer).
+ */
+export function usageTargetAmounts({ amounts, target, amount = null }) {
+  const keys = [...new Set([...Object.keys(amounts), ...Object.keys(target)])]
+  const today = keys.reduce((sum, key) => sum + (amounts[key] ?? 0), 0)
+  const total = amount ?? today
+  const rows = Object.fromEntries(
+    keys.map((key) => {
+      const wanted = ((Number(target[key]) || 0) / 100) * total
+      return [key, { today: amounts[key] ?? 0, wanted, diff: wanted - (amounts[key] ?? 0) }]
+    }),
+  )
+  return { total, rows }
 }
 
 /**

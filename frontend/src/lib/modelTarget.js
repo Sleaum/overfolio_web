@@ -6,7 +6,8 @@
 // Forme : { year, basis: 'types' | 'classes', types: { type: % }, classes: { classe: % }, monthly: nombre | null,
 //          rate: rendement annuel moyen en % (intérêts composés) | null, monthlyEnd: dernière année de versements | null,
 //          withdrawal: retrait par an | null, withdrawalStart: première année de retrait | null,
-//          withdrawalGrowth: hausse annuelle du retrait en % | null (3 %) }.
+//          withdrawalGrowth: hausse annuelle du retrait en % | null (3 %), usage: { type: % } (répartition visée du
+//          patrimoine d'usage), usageAmount: patrimoine d'usage visé | null (sa valeur d'aujourd'hui) }.
 
 import { computed } from 'vue'
 import { displayCurrency } from './displayCurrency.js'
@@ -14,7 +15,20 @@ import { goalFor, profileGoal, updateGoal } from './goal.js'
 import { createProfileSetting } from './profileSetting.js'
 import { BASES, DEFAULT_YEAR } from './target.js'
 
-const EMPTY = () => ({ year: DEFAULT_YEAR, basis: 'types', types: {}, classes: {}, monthly: null, rate: null, monthlyEnd: null, withdrawal: null, withdrawalStart: null, withdrawalGrowth: null })
+const EMPTY = () => ({
+  year: DEFAULT_YEAR,
+  basis: 'types',
+  types: {},
+  classes: {},
+  monthly: null,
+  rate: null,
+  monthlyEnd: null,
+  withdrawal: null,
+  withdrawalStart: null,
+  withdrawalGrowth: null,
+  usage: {},
+  usageAmount: null,
+})
 
 function normalize(value) {
   const base = EMPTY()
@@ -30,6 +44,8 @@ function normalize(value) {
     withdrawal: typeof value.withdrawal === 'number' ? value.withdrawal : null,
     withdrawalStart: Number.isInteger(value.withdrawalStart) ? value.withdrawalStart : null,
     withdrawalGrowth: typeof value.withdrawalGrowth === 'number' ? value.withdrawalGrowth : null,
+    usage: { ...(value.usage ?? {}) },
+    usageAmount: typeof value.usageAmount === 'number' ? value.usageAmount : null,
   }
 }
 

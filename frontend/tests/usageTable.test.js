@@ -35,7 +35,8 @@ describe('choix par paire « type d’actif › sous-type »', () => {
     expect(isUsagePair(['real estate › euro'], 'real estate', 'euro')).toBe(true)
     expect(isUsagePair(['real estate › euro'], 'fiat', 'euro')).toBe(false)
     expect(isUsagePair(['Euro'], 'fiat', 'euro')).toBe(true)
-    expect(splitUsage(portfolio, ['fiat › euro'], 'net')).toMatchObject({ usage: 12000, subtypes: ['euro'] })
+    // Le livret, et la voiture avec son crédit (depreciating : d'usage par nature) ; pas les dettes de la maison
+    expect(splitUsage(portfolio, ['fiat › euro'], 'net')).toMatchObject({ usage: 24000 })
   })
 
   it('remplace un sous-type seul de la feuille par ses paires ; garde ceux absents de la feuille', () => {
@@ -154,8 +155,8 @@ describe('ticker : real estate sans cotation est d’usage par défaut', () => {
     expect(withoutUsage(withTicker, []).rows.map((r) => r.Instrument)).toEqual(['SCPI Rendement', 'Livret A', 'ETF World'])
     const realEstate = usageTable(withTicker, [], 'net').assets.find((a) => a.asset === 'real estate')
     expect(realEstate.side).toBe('mixed')
-    expect(realEstate.subs.find((s) => s.sub === 'property')).toMatchObject({ side: 'usage', byTicker: true, follows: null })
-    expect(realEstate.subs.find((s) => s.sub === 'scpi')).toMatchObject({ side: 'financial', byTicker: false })
+    expect(realEstate.subs.find((s) => s.sub === 'property')).toMatchObject({ side: 'usage', byDefault: 'ticker', follows: null })
+    expect(realEstate.subs.find((s) => s.sub === 'scpi')).toMatchObject({ side: 'financial', byDefault: null })
   })
 
   it('un choix explicite passe avant le ticker, dans les deux sens', () => {
@@ -185,7 +186,19 @@ describe('ticker : real estate sans cotation est d’usage par défaut', () => {
     expect(choosePairs(cto, names, usagePairsOf(cto), false)).toEqual([])
   })
 
-  it('sans colonne Ticker : pas de règle du ticker', () => {
-    expect(splitUsage(portfolio, [], 'net').usage).toBe(0)
+  it('sans colonne Ticker : pas de règle du ticker (seule la voiture, depreciating, est d’usage)', () => {
+    expect(splitUsage(portfolio, [], 'net').usage).toBe(12000)
+    expect(withoutUsage(portfolio, []).rows.map((r) => r.Instrument)).toContain('House')
+  })
+
+  it('depreciating : d’usage par défaut, et le dit ; mis en financier, il en sort', () => {
+    const vehicle = usageTable(portfolio, [], 'net').assets.find((a) => a.asset === 'depreciating')
+    expect(vehicle.subs.map((s) => [s.sub, s.side, s.byDefault])).toEqual([
+      ['vehicule', 'usage', 'type'],
+      ['euro', 'usage', 'type'],
+    ])
+    const off = choosePairs(portfolio, [], [{ asset: 'depreciating', sub: 'vehicule' }, { asset: 'depreciating', sub: 'euro' }], false)
+    expect(off).toEqual(['!depreciating › vehicule', '!depreciating › euro'])
+    expect(splitUsage(portfolio, off, 'net').usage).toBe(0)
   })
 })
