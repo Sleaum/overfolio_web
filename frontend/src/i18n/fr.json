@@ -2936,6 +2936,29 @@
         "empty": "Rien de noté.",
         "footer": "Ce dossier ne contient ni clé, ni phrase de récupération, ni mot de passe. Estimations d’après les règles françaises vérifiées le {date} : un notaire reste celui qui valide."
       }
+    },
+    "countries": {
+      "title": "Selon le pays",
+      "lead": "La même succession, taxée en France et en Thaïlande, selon l’endroit où vit chacun. Gardé sur ton compte.",
+      "noRate": "Pas de taux de change du baht pour l’instant : la comparaison s’affichera au prochain taux de la BCE.",
+      "me": "Où tu vis",
+      "caption": "Ce que chaque héritier reçoit et l’impôt qu’il paierait dans chaque pays",
+      "received": "Reçoit",
+      "taxIn": "Impôt en {country}",
+      "who": "Qui taxe",
+      "both": "Les deux",
+      "total": "Total",
+      "names": {
+        "FR": "France",
+        "TH": "Thaïlande"
+      },
+      "notes": {
+        "france": "France : si tu vis en France, elle taxe tout ce que tu laisses, où que ce soit. Sinon, elle taxe tes biens situés en France, et tout ce que reçoit un héritier qui y a vécu au moins {years} ans sur les {outOf} dernières années.",
+        "thailand": "Thaïlande : chaque héritier paie seulement sur ce qu’il reçoit au-delà de {threshold}, à {family} pour un enfant, {others} pour les autres ; le conjoint marié ne paie rien (un partenaire de PACS n’est pas un conjoint). Un héritier qui vit en Thaïlande paie sur tout ; les autres, seulement sur les biens situés en Thaïlande.",
+        "double": "Un héritier est taxé dans les deux pays : la même succession peut être imposée deux fois.",
+        "treaty": "La France et la Thaïlande n’ont pas de convention pour les successions (la leur ne vise que les impôts sur le revenu) : la France déduit seulement l’impôt payé à l’étranger sur les biens situés hors de France.",
+        "gifts": "Donations en Thaïlande : {family} par an sans impôt de tes parents, enfants ou conjoint, puis {rate}."
+      }
     }
   },
   "annualReview": {

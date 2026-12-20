@@ -2936,6 +2936,29 @@
         "empty": "Nothing noted.",
         "footer": "This file contains no key, recovery phrase or password. Estimates based on French rules checked on {date}: a notary is the one to confirm."
       }
+    },
+    "countries": {
+      "title": "By country",
+      "lead": "The same estate, taxed in France and in Thailand, depending on where each person lives. Kept on your account.",
+      "noRate": "No baht exchange rate yet: the comparison will appear with the next ECB rate.",
+      "me": "Where you live",
+      "caption": "What each heir receives and the tax they would pay in each country",
+      "received": "Receives",
+      "taxIn": "Tax in {country}",
+      "who": "Who taxes",
+      "both": "Both",
+      "total": "Total",
+      "names": {
+        "FR": "France",
+        "TH": "Thailand"
+      },
+      "notes": {
+        "france": "France: if you live in France, it taxes everything you leave, wherever it is. Otherwise, it taxes your assets located in France, and everything received by an heir who has lived there at least {years} of the last {outOf} years.",
+        "thailand": "Thailand: each heir pays only on what they receive above {threshold}, at {family} for a child, {others} for others; a married spouse pays nothing (a PACS partner is not a spouse). An heir who lives in Thailand pays on everything; others only on assets located in Thailand.",
+        "double": "An heir is taxed in both countries: the same estate can be taxed twice.",
+        "treaty": "France and Thailand have no treaty for inheritances (theirs only covers income taxes): France only deducts the tax paid abroad on assets located outside France.",
+        "gifts": "Gifts in Thailand: {family} a year tax-free from your parents, children or spouse, then {rate}."
+      }
     }
   },
   "annualReview": {

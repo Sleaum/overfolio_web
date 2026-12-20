@@ -404,6 +404,7 @@ class EstateTests(SignedInTestCase):
             "contacts": [{"role": "notary", "name": "Maître Exemple", "contact": "01 23 45 67 89"}],
             "documents": "Coffre de la banque",
             "cryptoWhere": "Enveloppe scellée chez le notaire",
+            "countries": {"me": "FR", "child-0": "TH"},
         }
         self.assertEqual(self.put({"estate": estate}).json()["estate"], estate)
         # Une valeur null est retirée ; {} efface tout
@@ -448,6 +449,8 @@ class EstateTests(SignedInTestCase):
             # Jamais de secret dans le dossier : phrase de récupération inventée, clé fictive
             {"cryptoWhere": "pomme table vert soleil maison chemin livre route chaise fleur nuage piano"},
             {"contacts": [{"contact": "a" * 40}]},
+            {"countries": {"me": "US"}},
+            {"countries": {str(i): "FR" for i in range(13)}},
         ):
             response = self.put({"estate": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_estate"), bad)
