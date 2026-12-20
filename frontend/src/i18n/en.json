@@ -2145,7 +2145,12 @@
       "financialPart": "{name} · financial",
       "usagePart": "{name} · personal use",
       "financialLead": "What your target allocates, to 100%: your investments and cash.",
-      "usageLead": "Outside the target: you don’t rebalance your home. The split follows your choice of what counts as personal use."
+      "usageLead": "Set like the financial part: a target amount and its split. Not in the action plan: your contributions only go to the financial part. The list follows your choice of what counts as personal use.",
+      "usageAmount": "Personal-use assets targeted in {year} ({currency})",
+      "usageAmountHint": "Empty: today’s value, {amount}.",
+      "usageFromCurrent": "Start from my current personal use",
+      "usageTitle": "Target split of personal-use assets",
+      "usageEmpty": "Set at least one share to see the gap in your personal-use assets."
     },
     "compare": {
       "title": "Today and your target",
@@ -2162,7 +2167,8 @@
         "gap": "Gap",
         "move": "To invest or sell by {year}",
         "todayAmount": "Amount today",
-        "targetAmount": "Target amount {year}"
+        "targetAmount": "Target amount {year}",
+        "usageMove": "To add or remove by {year}"
       },
       "moveHint": "Target amount: your target share × the final sum of {year}, that is your financial wealth today plus your contributions until then ({monthly} a month, {added} in total) and the compound interest, minus your withdrawals. “To invest or sell”: target amount minus today's amount, + to invest, − to sell. The plan below spreads these moves year by year.",
       "total": "Total",
@@ -2171,8 +2177,12 @@
         "label": "Financial wealth, personal-use assets and total: {when}",
         "financialHint": "The ring: what your target allocates",
         "usageToday": "Outside the target: you don’t rebalance your home",
-        "usageTarget": "Outside the target, kept at today’s value"
-      }
+        "usageTarget": "Outside the target, kept at today’s value",
+        "usageTargetSet": "Your target amount, outside the financial target"
+      },
+      "usageTableCaption": "Gap between your personal-use assets today and their target, by asset type",
+      "totalUsage": "Personal-use total",
+      "usageHint": "Target amount: your share × your targeted personal-use assets ({amount}). The action plan only covers the financial part."
     },
     "plan": {
       "title": "Action plan until {year}",
@@ -3148,6 +3158,7 @@
     "followsLine": "Follows {sub}: same line. Setting it to financial detaches it.",
     "followsPart": "Partly: {text}",
     "byTicker": "Personal use from its ticker: a currency or nothing, no market price (your home). Setting it to financial takes it out.",
+    "byType": "Personal use from its asset type: an asset that loses value (vehicle…). Setting it to financial takes it out.",
     "warnFinancial": "Usually financial: an investment or cash",
     "warnUsage": "Usually personal use: something you use",
     "noSub": "No sub-type",

@@ -143,7 +143,10 @@ class ModelTargetTests(SignedInTestCase):
         self.put({"theme": "dark"})
         target = {"year": 2040, "basis": "types", "types": {"public equity": 60, " fiat ": 40.123}, "classes": {}, "monthly": 500}
         body = self.put({"model_target": target}).json()
-        self.assertEqual(body["model_target"], {"year": 2040, "basis": "types", "types": {"public equity": 60.0, "fiat": 40.12}, "classes": {}, "monthly": 500, "rate": None, "monthlyEnd": None, "withdrawal": None, "withdrawalStart": None, "withdrawalGrowth": None})
+        self.assertEqual(body["model_target"], {"year": 2040, "basis": "types", "types": {"public equity": 60.0, "fiat": 40.12}, "classes": {}, "monthly": 500, "rate": None, "monthlyEnd": None, "withdrawal": None, "withdrawalStart": None, "withdrawalGrowth": None, "usage": {}, "usageAmount": None})
+        # Patrimoine d'usage visé : sa répartition par type d'actif et son montant
+        saved = self.put({"model_target": {**target, "usage": {"real estate": 80, "depreciating": 20}, "usageAmount": 450000}}).json()["model_target"]
+        self.assertEqual((saved["usage"], saved["usageAmount"]), ({"real estate": 80.0, "depreciating": 20.0}, 450000))
         # Rendement annuel moyen (intérêts composés)
         self.assertEqual(self.put({"model_target": {**target, "rate": 4.5}}).json()["model_target"]["rate"], 4.5)
         # Fin des versements et retraits
@@ -173,6 +176,10 @@ class ModelTargetTests(SignedInTestCase):
             {**good, "withdrawal": -100},
             {**good, "withdrawalStart": "2040"},
             {**good, "withdrawalGrowth": 30},
+            {**good, "usage": {"real estate": 150}},
+            {**good, "usage": []},
+            {**good, "usageAmount": -1},
+            {**good, "usageAmount": "450000"},
         ):
             response = self.put({"model_target": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_model_target"), bad)

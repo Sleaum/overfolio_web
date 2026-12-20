@@ -10,8 +10,11 @@
      montant de chaque part de l'anneau Cible) ; graphique année / montant. Répartition visée : base (tes types
      d'actifs ou les classes des modèles), points de départ, un pourcentage par catégorie (curseur et champ), total à
      100 %. Gardée sur le profil (lib/modelTarget.js, PUT /api/profile/ {"model_target"}), retrouvée sur tous tes appareils.
+     Avec du patrimoine d'usage, la répartition visée est en deux : le financier (curseurs ci-dessus, sans depreciating)
+     et l'usage, réglable de la même façon : un montant visé (vide : sa valeur d'aujourd'hui) et un pourcentage par
+     type d'actif (model_target.usage, usageAmount), avec son tableau d'écarts en 1.
   3. Plan d'actions, année par année : où placer tes versements, et ce qu'il faudrait vendre la dernière année si
-     les versements ne suffisent pas (lib/target.js, buildPlan), avec l'intérêt composé moyen.
+     les versements ne suffisent pas (lib/target.js, buildPlan), avec l'intérêt composé moyen. Financier seulement.
 -->
 <template>
   <div>
@@ -49,7 +52,12 @@
           <div class="flex flex-col">
             <template v-if="sum > 0 && finalAmounts">
               <AssetRing v-if="ringsShown" :parts="targetParts" :total="finalAmounts.finalTotal" :caption="hasUsage ? t('targetPage.compare.financialTarget', { year: target.year }) : t('targetPage.compare.target', { year: target.year })" :height="280" :list="false" />
-              <WealthSides v-if="hasUsage && sides.target" :sides="sides.target" :when="t('targetPage.compare.target', { year: target.year })" :usage-hint="t('targetPage.compare.sides.usageTarget')" />
+              <WealthSides
+                v-if="hasUsage && sides.target"
+                :sides="sides.target"
+                :when="t('targetPage.compare.target', { year: target.year })"
+                :usage-hint="t(target.usageAmount !== null ? 'targetPage.compare.sides.usageTargetSet' : 'targetPage.compare.sides.usageTarget')"
+              />
             </template>
             <p v-else class="flex flex-1 items-center justify-center rounded-lg bg-wash p-6 text-center text-sm text-ink-2">{{ t('targetPage.compare.emptyTarget') }}</p>
           </div>
@@ -101,6 +109,54 @@
         <p class="px-4 py-3 text-xs text-ink-3 sm:px-6">
           {{ t('targetPage.compare.moveHint', { year: target.year, monthly: formatAmount(monthly), added: formatAmount(finalAmounts?.added ?? 0) }) }}
         </p>
+        <!-- Patrimoine d'usage : écart entre aujourd'hui et sa cible (montant visé × part), hors plan d'actions -->
+        <div v-if="usageGapRows.length" class="border-t border-line" data-testid="target-usage-gaps">
+          <h3 class="px-4 pt-4 text-sm font-semibold text-ink sm:px-6">{{ t('usageWealth.usage') }}</h3>
+          <div class="mt-2 overflow-x-auto">
+            <table class="w-full min-w-[52rem] border-collapse text-sm">
+              <caption class="sr-only">{{ t('targetPage.compare.usageTableCaption') }}</caption>
+              <thead>
+                <tr class="border-b border-line-strong text-left text-xs font-semibold text-ink-3">
+                  <th scope="col" class="px-4 py-3 sm:px-6">{{ t('targetPage.compare.columns.category') }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.today') }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.target') }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.gap') }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.todayAmount') }}</th>
+                  <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.targetAmount', { year: target.year }) }}</th>
+                  <th scope="col" class="px-4 py-3 text-right sm:px-6">{{ t('targetPage.compare.columns.usageMove', { year: target.year }) }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in usageGapRows" :key="row.key" class="border-b border-line last:border-b-0">
+                  <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink sm:px-6">
+                    <span class="flex items-center gap-2">
+                      <span class="h-2.5 w-2.5 shrink-0 rounded-sm" :style="{ backgroundColor: seriesColor(row.color) }" aria-hidden="true"></span>
+                      {{ row.label }}
+                    </span>
+                  </th>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatDecimal(row.today) }} %</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatDecimal(row.target) }} %</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums" :class="Math.abs(row.gap) <= TOLERANCE ? 'text-ink-3' : 'text-ink'">{{ signedPoints(row.gap) }}</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.todayAmount) }}</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.targetAmount) }}</td>
+                  <td class="px-4 py-2.5 text-right tabular-nums font-medium sm:px-6" :class="row.move < 0 ? 'text-danger' : 'text-ink'">{{ signedAmount(row.move) }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="border-t border-line-strong font-semibold text-ink">
+                  <th scope="row" class="px-4 py-3 text-left sm:px-6">{{ t('targetPage.compare.totalUsage') }}</th>
+                  <td class="px-3 py-3 text-right tabular-nums">100 %</td>
+                  <td class="px-3 py-3 text-right tabular-nums">{{ formatDecimal(usageSum) }} %</td>
+                  <td class="px-3 py-3"></td>
+                  <td class="px-3 py-3 text-right tabular-nums">{{ formatAmount(usageCurrent.total) }}</td>
+                  <td class="px-3 py-3 text-right tabular-nums">{{ formatAmount(usageAmounts.total) }}</td>
+                  <td class="px-4 py-3 text-right tabular-nums sm:px-6">{{ signedAmount(usageAmounts.total - usageCurrent.total) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="px-4 py-3 text-xs text-ink-3 sm:px-6">{{ t('targetPage.compare.usageHint', { amount: formatAmount(usageAmounts.total) }) }}</p>
+        </div>
       </template>
     </section>
 
@@ -363,27 +419,85 @@
         <p v-if="targetError" class="text-sm text-danger">{{ t('targetPage.saveError', { message: targetError }) }}</p>
       </div>
 
-      <!-- Patrimoine d'usage, hors cible : par type d'actif, ses sous-types et son montant (lib/usageTable.js) -->
-      <div v-if="usageAssets.length" class="border-t border-line px-4 py-4 sm:px-6" data-testid="target-usage-list">
-        <h4 class="text-sm font-semibold text-ink">{{ t('usageWealth.usage') }}</h4>
-        <p class="mt-0.5 text-sm text-ink-3">
-          {{ t('targetPage.settings.usageLead') }}
-          <router-link to="/charts/snapshot#patrimoine-usage" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
-            {{ t('annualReview.wealth.usageLink') }}
-          </router-link>
-        </p>
-        <ul class="mt-2 divide-y divide-line">
-          <li v-for="item in usageAssets" :key="item.key" class="flex items-baseline justify-between gap-4 py-2.5">
-            <span class="flex min-w-0 items-baseline gap-2 text-ink">
-              <span class="h-3 w-3 shrink-0 self-center rounded-[3px] bg-ink-3" aria-hidden="true"></span>
+      <!-- Patrimoine d'usage : réglable comme le financier, un montant visé et un pourcentage par type d'actif d'usage
+           (d'après « Ce qui compte comme patrimoine d'usage » de Snapshot) ; hors plan d'actions -->
+      <div v-if="usageRows.length" class="border-t border-line" data-testid="target-usage">
+        <div class="flex flex-wrap items-end gap-x-4 gap-y-3 px-4 pt-4 sm:px-6">
+          <div class="mr-auto max-w-2xl">
+            <h4 class="text-sm font-semibold text-ink">{{ t('usageWealth.usage') }}</h4>
+            <p class="mt-0.5 text-sm text-ink-3">
+              {{ t('targetPage.settings.usageLead') }}
+              <router-link to="/charts/snapshot#patrimoine-usage" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
+                {{ t('annualReview.wealth.usageLink') }}
+              </router-link>
+            </p>
+          </div>
+          <AppButton variant="secondary" size="sm" :disabled="!usageCurrent" @click="usageFromCurrent">{{ t('targetPage.settings.usageFromCurrent') }}</AppButton>
+        </div>
+        <div class="px-4 pt-3 sm:px-6">
+          <label for="cible-usage-montant" class="block text-sm text-ink-2">{{ t('targetPage.settings.usageAmount', { year: target.year, currency: currencyLabel() }) }}</label>
+          <input
+            id="cible-usage-montant"
+            type="number"
+            min="0"
+            step="1000"
+            :value="target.usageAmount ?? ''"
+            :placeholder="String(Math.round(usageCurrent?.total ?? 0))"
+            :class="[field, 'mt-1 w-48 tabular-nums']"
+            aria-describedby="cible-usage-montant-aide"
+            @change="setUsageAmount($event.target.value)"
+          />
+          <p id="cible-usage-montant-aide" class="mt-1 text-xs text-ink-3">{{ t('targetPage.settings.usageAmountHint', { amount: formatAmount(usageCurrent?.total ?? 0) }) }}</p>
+        </div>
+        <ul class="mt-2 divide-y divide-line" :aria-label="t('targetPage.settings.usageTitle')">
+          <li v-for="row in usageRows" :key="row.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[15rem_5rem_minmax(0,1fr)_6rem] sm:px-6">
+            <span class="flex min-w-0 items-center gap-2 text-ink">
+              <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: seriesColor(row.color) }" aria-hidden="true"></span>
               <span class="min-w-0">
-                {{ t('targetPage.settings.usagePart', { name: capitalize(item.asset) }) }}
-                <span class="block text-xs text-ink-3">{{ item.subs.join(', ') }}</span>
+                <span class="block truncate">{{ row.label }}</span>
+                <span v-if="row.subs" class="block truncate text-xs text-ink-3">{{ row.subs }}</span>
               </span>
             </span>
-            <span class="whitespace-nowrap tabular-nums text-ink">{{ formatAmount(item.amount) }}</span>
+            <span class="text-right text-sm tabular-nums text-ink-3 sm:text-left">
+              <span class="sr-only">{{ t('targetPage.today') }} :</span>{{ formatDecimal(row.today) }} %
+            </span>
+            <div class="col-span-2 flex items-center gap-3 sm:contents">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                :value="row.target"
+                class="min-w-0 flex-1 accent-accent sm:w-full"
+                :aria-label="t('targetPage.settings.sliderA11y', { name: row.label })"
+                @input="setUsageShare(row.key, $event.target.value)"
+              />
+              <span class="flex shrink-0 items-center gap-1">
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  :value="row.target"
+                  :class="[field, 'w-20 py-1 text-right tabular-nums']"
+                  :aria-label="t('targetPage.settings.inputA11y', { name: row.label })"
+                  @change="setUsageShare(row.key, $event.target.value)"
+                />
+                <span class="text-ink-2">%</span>
+              </span>
+            </div>
           </li>
         </ul>
+        <div class="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6" aria-live="polite">
+          <p v-if="usageSum === 0" class="text-sm text-ink-3">{{ t('targetPage.settings.usageEmpty') }}</p>
+          <p v-else class="font-semibold tabular-nums" :class="usageBalanced ? 'text-success' : 'text-danger'">
+            {{ t('targetPage.total', { sum: formatDecimal(usageSum) }) }}
+            <span v-if="!usageBalanced" class="font-normal">
+              · {{ usageSum < 100 ? t('targetPage.missing', { points: formatDecimal(100 - usageSum) }) : t('targetPage.over', { points: formatDecimal(usageSum - 100) }) }}
+            </span>
+          </p>
+          <AppButton v-if="!usageBalanced && usageSum > 0" variant="secondary" size="sm" @click="usageNormalize">{{ t('targetPage.normalize') }}</AppButton>
+        </div>
       </div>
 
     </section>
@@ -452,9 +566,9 @@ import { clearTarget, fromGoal, targetError, targetView, updateTarget } from '..
 import { CONTEXT, NEGATIVE, chartInk, seriesColor } from '../lib/palette.js'
 import { useTheme } from '../composables/useTheme.js'
 import { averageContribution } from '../lib/simulation.js'
-import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, wealthSides, yearFlows } from '../lib/target.js'
+import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, usageTargetAmounts, wealthSides, yearFlows } from '../lib/target.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
-import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
+import { onlyUsage, splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 import { usageTable } from '../lib/usageTable.js'
 
 const { t } = useI18n()
@@ -470,7 +584,13 @@ const inout = useTable('inout') // facultative : versement mensuel proposé
 // Cible du profil, avec l'année, le versement et le rendement de ton objectif (partagé avec Simulation)
 const target = computed(() => targetView.value)
 const basis = computed(() => target.value.basis)
-const shares = computed(() => target.value[basis.value] ?? {})
+// Parts financières visées : depreciating (véhicules…, d'usage par nature) n'y est pas, sauf s'il est choisi en
+// financier et détenu ; une ancienne part gardée sur le profil est retirée au prochain réglage
+const shares = computed(() => {
+  const all = target.value[basis.value] ?? {}
+  if (basis.value !== 'types' || (current.value?.amounts.depreciating ?? 0) > 0 || !('depreciating' in all)) return all
+  return Object.fromEntries(Object.entries(all).filter(([key]) => key !== 'depreciating'))
+})
 const sum = computed(() => Math.round(targetSum(shares.value) * 100) / 100)
 const balanced = computed(() => Math.abs(sum.value - 100) < 0.01)
 
@@ -497,7 +617,61 @@ const usageAssets = computed(() => {
     .filter((entry) => entry.subs.length)
 })
 const usageKeys = computed(() => new Set(usageAssets.value.map((entry) => entry.key)))
-const capitalize = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text)
+
+// Patrimoine d'usage visé, réglable comme le financier : montant (vide : celui d'aujourd'hui) et parts par type d'actif
+const usageCurrent = computed(() => currentAmounts(onlyUsage(portfolio.data.value, usageSubtypes.value), 'types', amountMode.value))
+const usageShares = computed(() => target.value.usage ?? {})
+const usageSum = computed(() => Math.round(targetSum(usageShares.value) * 100) / 100)
+const usageBalanced = computed(() => Math.abs(usageSum.value - 100) < 0.01)
+const usageKeyList = computed(() => {
+  const held = Object.keys(usageCurrent.value?.amounts ?? {})
+    .filter((key) => usageCurrent.value.amounts[key] > 0)
+    .sort((a, b) => usageCurrent.value.amounts[b] - usageCurrent.value.amounts[a])
+  return [...held, ...Object.keys(usageShares.value).filter((key) => !held.includes(key))]
+})
+const usageColors = computed(() => categoryColors(usageKeyList.value, 'types'))
+const usageSubsOf = computed(() => Object.fromEntries(usageAssets.value.map((entry) => [entry.key, entry.subs.join(', ')])))
+const usageLabel = (key) => t('targetPage.settings.usagePart', { name: categoryLabel(key, 'types', usageCurrent.value?.names) })
+const usageToday = (key) => (usageCurrent.value?.total > 0 ? ((usageCurrent.value.amounts[key] ?? 0) / usageCurrent.value.total) * 100 : 0)
+const usageRows = computed(() =>
+  usageKeyList.value.map((key) => ({
+    key,
+    label: usageLabel(key),
+    subs: usageSubsOf.value[key] ?? '',
+    color: usageColors.value[key],
+    today: usageToday(key),
+    target: Number(usageShares.value[key] ?? 0),
+  })),
+)
+const usageAmounts = computed(() =>
+  usageTargetAmounts({ amounts: usageCurrent.value?.amounts ?? {}, target: usageShares.value, amount: target.value.usageAmount }),
+)
+// Tableau des écarts de l'usage : dès qu'une part est réglée
+const usageGapRows = computed(() =>
+  usageCurrent.value && usageSum.value > 0
+    ? usageRows.value
+        .filter((row) => row.today > 0.05 || row.target > 0)
+        .map((row) => {
+          const amounts = usageAmounts.value.rows[row.key] ?? { today: 0, wanted: 0, diff: 0 }
+          return { ...row, gap: row.target - row.today, todayAmount: amounts.today, targetAmount: amounts.wanted, move: amounts.diff }
+        })
+    : [],
+)
+function setUsageShare(key, raw) {
+  const value = clamp(Math.round(Number(raw) * 2) / 2 || 0, 0, 100)
+  updateTarget({ usage: { ...usageShares.value, [key]: value } })
+}
+function setUsageAmount(raw) {
+  const text = String(raw).trim()
+  const value = Number(text.replace(',', '.'))
+  updateTarget({ usageAmount: text === '' || !Number.isFinite(value) ? null : clamp(Math.round(value), 0, 1e11) })
+}
+function usageNormalize() {
+  updateTarget({ usage: toHundred(usageShares.value) })
+}
+function usageFromCurrent() {
+  if (usageCurrent.value) updateTarget({ usage: toHundred(usageCurrent.value.amounts) })
+}
 const keys = computed(() => {
   const held = Object.keys(current.value?.amounts ?? {}).filter((key) => current.value.amounts[key] > 0)
   const list = categories(basis.value, held)
@@ -638,7 +812,12 @@ const targetTotal = computed(() => targetSum(shares.value))
 const ringsShown = computed(() => isChartVisible('models-target-pies'))
 const sides = computed(() =>
   current.value
-    ? wealthSides({ financialToday: current.value.total, financialTarget: finalAmounts.value?.finalTotal ?? null, usage: usageSplit.value?.usage ?? 0 })
+    ? wealthSides({
+        financialToday: current.value.total,
+        financialTarget: finalAmounts.value?.finalTotal ?? null,
+        usage: usageSplit.value?.usage ?? 0,
+        usageTarget: target.value.usageAmount,
+      })
     : null,
 )
 

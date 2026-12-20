@@ -34,8 +34,9 @@ describe('splitUsage', () => {
     expect(splitUsage(portfolio, DEFAULT_USAGE, 'net')).toMatchObject({ financial: 70000, usage: 165000 })
   })
 
-  it('aucun sous-type d’usage : tout est financier', () => {
-    expect(splitUsage(portfolio, [], 'net')).toEqual({ financial: 235000, usage: 0, subtypes: [] })
+  it('aucun sous-type d’usage : seul depreciating (d’usage par nature), sauf choisi en financier', () => {
+    expect(splitUsage(portfolio, [], 'net')).toEqual({ financial: 220000, usage: 15000, subtypes: ['Véhicule'] })
+    expect(splitUsage(portfolio, ['!depreciating › Véhicule'], 'net')).toEqual({ financial: 235000, usage: 0, subtypes: [] })
   })
 
   it('sans colonne Sub Asset : rien', () => {
@@ -47,7 +48,8 @@ describe('withoutUsage, subtypesOf, toggleUsage', () => {
   it('retire les lignes d’usage de la table (écart à la cible, Target)', () => {
     const rest = withoutUsage(portfolio, DEFAULT_USAGE)
     expect(rest.rows.map((row) => row.Instrument)).toEqual(['SCPI', 'World'])
-    expect(withoutUsage(portfolio, [])).toBe(portfolio)
+    expect(withoutUsage(portfolio, []).rows.map((row) => row.Instrument)).toEqual(['House', 'Mortgage', 'SCPI', 'World'])
+    expect(withoutUsage(portfolio, ['!depreciating › Véhicule'])).toBe(portfolio)
   })
 
   it('liste les sous-types de portfolio, triés', () => {

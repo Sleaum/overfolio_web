@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSES } from '../src/lib/models.js'
-import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, gapToday, maxGap, projectTotals, targetAmounts, targetSum, wealthSides, yearFlows } from '../src/lib/target.js'
+import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, gapToday, maxGap, projectTotals, targetAmounts, targetSum, usageTargetAmounts, wealthSides, yearFlows } from '../src/lib/target.js'
 import { portfolioCleanTable } from './fixtures/index.js'
 
 describe('buildPlan : versements puis ventes', () => {
@@ -317,5 +317,21 @@ describe('wealthSides : financier, usage et total', () => {
 
   it('usage négatif en net (prêt plus gros que le bien) ; pas de somme finale : pas de cible', () => {
     expect(wealthSides({ financialToday: 50000, usage: -5000 })).toEqual({ today: { financial: 50000, usage: -5000, total: 45000 }, target: null })
+  })
+})
+
+describe('patrimoine d’usage visé', () => {
+  it('montant saisi : la cible d’usage de wealthSides, et chaque part × ce montant', () => {
+    expect(wealthSides({ financialToday: 100000, financialTarget: 900000, usage: 40000, usageTarget: 300000 }).target).toEqual({ financial: 900000, usage: 300000, total: 1200000 })
+    const u = usageTargetAmounts({ amounts: { 'real estate': 30000, depreciating: 10000 }, target: { 'real estate': 90, depreciating: 10 }, amount: 300000 })
+    expect(u.total).toBe(300000)
+    expect(u.rows['real estate']).toEqual({ today: 30000, wanted: 270000, diff: 240000 })
+    expect(u.rows.depreciating).toEqual({ today: 10000, wanted: 30000, diff: 20000 })
+  })
+
+  it('sans montant : le total d’aujourd’hui, réparti autrement', () => {
+    const u = usageTargetAmounts({ amounts: { 'real estate': 30000, depreciating: 10000 }, target: { 'real estate': 50, depreciating: 50 } })
+    expect(u.total).toBe(40000)
+    expect(u.rows.depreciating.diff).toBe(10000)
   })
 })

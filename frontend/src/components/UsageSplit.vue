@@ -76,13 +76,13 @@
                 {{ item.sub || t('usageWealth.noSub') }}
                 <!-- Sur téléphone, ce qu'il contient et le choix passent sous son nom -->
                 <span class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ contents(item) }}</span>
-                <span v-if="item.follows || item.byTicker" class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ followText(item) }}</span>
+                <span v-if="item.follows || item.byDefault" class="mt-0.5 block text-xs font-normal text-ink-3 md:hidden">{{ followText(item) }}</span>
                 <UsageChoice class="mt-2 md:hidden" :side="item.side" :label="t('usageWealth.choiceLabel', { name: item.sub || t('usageWealth.noSub') })" @choose="(side) => choose([item], side)" />
                 <span v-if="item.warn" class="mt-1 block text-xs font-normal text-warning md:hidden">{{ t(item.usual === 'financial' ? 'usageWealth.warnFinancial' : 'usageWealth.warnUsage') }}</span>
               </th>
               <td class="hidden px-3 py-2.5 align-top text-ink-2 md:table-cell">
                 {{ contents(item) }}
-                <span v-if="item.follows || item.byTicker" class="mt-0.5 block text-xs text-ink-3">{{ followText(item) }}</span>
+                <span v-if="item.follows || item.byDefault" class="mt-0.5 block text-xs text-ink-3">{{ followText(item) }}</span>
               </td>
               <td class="whitespace-nowrap px-3 py-2.5 text-right align-top tabular-nums text-ink">{{ formatAmount(item.amount) }}</td>
               <td class="hidden px-4 py-2 text-right align-top md:table-cell">
@@ -142,9 +142,9 @@ const ringList = computed(() => [
 const contents = (item) =>
   `${t('usageWealth.lines', { count: item.count }, item.count)}${item.examples.length ? ` · ${item.examples.join(', ')}${item.more ? '…' : ''}` : ''}`
 // « Suit property : même compte (rp). » ; « En partie : … » quand une partie seulement de ses lignes le suit
-// « D'usage par son ticker (une devise, pas une cotation) » : real estate sans cotation, ta résidence (usageOwner, règle 4)
+// D'usage par défaut : ticker sans cotation (real estate, ta résidence) ou type depreciating (usageOwner, règles 4 et 5)
 const followText = (item) => {
-  if (!item.follows) return t('usageWealth.byTicker')
+  if (!item.follows) return t(item.byDefault === 'type' ? 'usageWealth.byType' : 'usageWealth.byTicker')
   const { sub, envelope, part } = item.follows
   const text = t(envelope ? 'usageWealth.follows' : 'usageWealth.followsLine', { sub, envelope })
   return part ? t('usageWealth.followsPart', { text }) : text

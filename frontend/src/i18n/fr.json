@@ -2145,7 +2145,12 @@
       "financialPart": "{name} · financier",
       "usagePart": "{name} · usage",
       "financialLead": "Ce que ta cible répartit, à 100 % : tes placements et tes liquidités.",
-      "usageLead": "Hors cible : on ne rééquilibre pas sa résidence. La répartition suit ton choix de ce qui compte comme usage."
+      "usageLead": "Réglable comme le financier : un montant visé et sa répartition. Hors plan d’actions : tes versements ne vont qu’au financier. La liste suit ton choix de ce qui compte comme usage.",
+      "usageAmount": "Patrimoine d’usage visé en {year} ({currency})",
+      "usageAmountHint": "Vide : sa valeur d’aujourd’hui, {amount}.",
+      "usageFromCurrent": "Partir de mon usage actuel",
+      "usageTitle": "Répartition visée du patrimoine d’usage",
+      "usageEmpty": "Règle au moins une part pour voir l’écart de ton patrimoine d’usage."
     },
     "compare": {
       "title": "Aujourd'hui et ta cible",
@@ -2162,7 +2167,8 @@
         "gap": "Écart",
         "move": "À investir ou vendre d'ici {year}",
         "todayAmount": "Montant aujourd'hui",
-        "targetAmount": "Montant cible {year}"
+        "targetAmount": "Montant cible {year}",
+        "usageMove": "À ajouter ou retirer d’ici {year}"
       },
       "moveHint": "Montant cible : ta part cible × la somme finale de {year}, c'est-à-dire ton patrimoine financier d'aujourd'hui plus tes versements jusque-là ({monthly} par mois, soit {added}) et les intérêts composés, moins tes retraits. « À investir ou vendre » : montant cible moins montant d'aujourd'hui, + à investir, − à vendre. Le plan ci-dessous répartit ces mouvements année par année.",
       "total": "Total",
@@ -2171,8 +2177,12 @@
         "label": "Patrimoine financier, d'usage et total : {when}",
         "financialHint": "L'anneau : ce que ta cible répartit",
         "usageToday": "Hors cible : on ne rééquilibre pas sa résidence",
-        "usageTarget": "Hors cible, gardé à sa valeur d'aujourd'hui"
-      }
+        "usageTarget": "Hors cible, gardé à sa valeur d'aujourd'hui",
+        "usageTargetSet": "Ton montant visé, hors cible financière"
+      },
+      "usageTableCaption": "Écart entre ton patrimoine d’usage d’aujourd’hui et sa cible, par type d’actif",
+      "totalUsage": "Total d’usage",
+      "usageHint": "Montant cible : ta part × ton patrimoine d’usage visé ({amount}). Le plan d’actions ne compte que le financier."
     },
     "plan": {
       "title": "Plan d'actions jusqu'en {year}",
@@ -3148,6 +3158,7 @@
     "followsLine": "Suit {sub} : même ligne. Le mettre en financier l’en détache.",
     "followsPart": "En partie : {text}",
     "byTicker": "D’usage par son ticker : une devise ou rien, pas de cotation (ta résidence). Le mettre en financier l’en sort.",
+    "byType": "D’usage par son type d’actif : un bien qui perd de la valeur (véhicule…). Le mettre en financier l’en sort.",
     "warnFinancial": "D’habitude financier : un placement ou des liquidités",
     "warnUsage": "D’habitude usage : un bien que tu utilises",
     "noSub": "Sans sous-type",
