@@ -401,6 +401,9 @@ class EstateTests(SignedInTestCase):
             "horizonAge": 90,
             "checks": {"will": {"done": True, "reviewed": "2026-01-15"}},
             "proposed": True,
+            "contacts": [{"role": "notary", "name": "Maître Exemple", "contact": "01 23 45 67 89"}],
+            "documents": "Coffre de la banque",
+            "cryptoWhere": "Enveloppe scellée chez le notaire",
         }
         self.assertEqual(self.put({"estate": estate}).json()["estate"], estate)
         # Une valeur null est retirée ; {} efface tout
@@ -440,6 +443,11 @@ class EstateTests(SignedInTestCase):
             {"checks": {"will": {"reviewed": "15/01/2026"}}},
             {"checks": {str(i): {} for i in range(11)}},
             {"proposed": 1},
+            {"contacts": [{"role": "lawyer"}]},
+            {"documents": "x" * 2001},
+            # Jamais de secret dans le dossier : phrase de récupération inventée, clé fictive
+            {"cryptoWhere": "pomme table vert soleil maison chemin livre route chaise fleur nuage piano"},
+            {"contacts": [{"contact": "a" * 40}]},
         ):
             response = self.put({"estate": bad})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_estate"), bad)
