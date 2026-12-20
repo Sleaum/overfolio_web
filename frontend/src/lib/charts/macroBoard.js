@@ -3,15 +3,16 @@
 // Valeurs en points de pourcentage (4.25 = 4,25 %).
 
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
-import { axisPercent, formatDecimal, percentPrecise } from '../format.js'
+import { axisPercent, formatDecimal, formatDecimal2, percentPrecise } from '../format.js'
 import { formatPoints, periodLabel, ZONE_COLORS, ZONE_DASHES } from '../macroBoard.js'
 import { chartInk } from '../palette.js'
 
 const asPercent = (value) => percentPrecise(value / 100)
 
-// Unité des valeurs : un taux (« 4,25 % ») ou un écart en points (« +0,70 pt » : pente de la courbe, règle de Sahm)
-const WRITERS = { percent: asPercent, points: formatPoints }
-const AXES = { percent: axisPercent, points: formatDecimal }
+// Unité des valeurs : un taux (« 4,25 % »), un écart en points (« +0,70 pt » : pente de la courbe, règle de Sahm) ou un
+// indice centré sur 100 (« 100,94 » : indicateur avancé, confiance ; son axe ne part pas de 0)
+const WRITERS = { percent: asPercent, points: formatPoints, index: formatDecimal2 }
+const AXES = { percent: axisPercent, points: formatDecimal, index: formatDecimal }
 
 /** Périodes de toutes les courbes, sans doublon, dans l'ordre. */
 function periodsOf(lines) {
@@ -22,7 +23,7 @@ function periodsOf(lines) {
  * Courbes d'un indicateur, une par zone. `lines` : [{ zone, name, points: [[période, valeur]] }] (zones sans valeur
  * déjà écartées) ; `freq` : 'M' | 'Q' | 'A' ; `zero` : trait à 0 (écart de taux : sous 0, courbe inversée) ;
  * `reference` : { value, label } : un repère en pointillés (cible d'inflation de 2 %), son nom au bout ;
- * `unit` : 'percent' (taux) ou 'points' (écart).
+ * `unit` : 'percent' (taux), 'points' (écart) ou 'index' (indice centré sur 100).
  */
 export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = null, unit = 'percent' } = {}, ink = chartInk()) {
   const write = WRITERS[unit]
@@ -53,7 +54,7 @@ export function zoneLinesOption(lines, { freq = 'M', zero = false, reference = n
       periods.map((period) => periodLabel(period, freq)),
       { boundaryGap: false },
     ),
-    yAxis: valueAxis(AXES[unit], low < 0 ? { min: Math.floor(low) } : {}),
+    yAxis: valueAxis(AXES[unit], unit === 'index' ? { scale: true } : low < 0 ? { min: Math.floor(low) } : {}),
     series: lines.map((line, i) => ({
       name: line.name,
       type: 'line',

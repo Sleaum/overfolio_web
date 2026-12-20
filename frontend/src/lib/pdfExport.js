@@ -40,6 +40,7 @@ export function sitePages() {
     '/macro/rates',
     '/macro/inflation',
     '/macro/labor',
+    '/macro/leading',
     '/newpage',
   ]
 }

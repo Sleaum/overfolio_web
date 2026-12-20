@@ -161,6 +161,45 @@ export function sahmPoints(points) {
   return out
 }
 
+/**
+ * Phase du cycle d'après l'indicateur avancé de l'OCDE (centré sur 100, sa tendance de long terme), comme l'OCDE la
+ * lit : au-dessus de 100 et en hausse, expansion ; au-dessus et en baisse, ralentissement ; en dessous et en baisse,
+ * contraction ; en dessous et en hausse, reprise. Sens : la variation sur un mois (stable : compte comme une hausse).
+ * { phase, period, value, change } ou null avec moins de deux mois.
+ */
+export function cyclePhase(points) {
+  if (!points || points.length < 2) return null
+  const [period, value] = points[points.length - 1]
+  const change = value - points[points.length - 2][1]
+  const rising = change >= 0
+  const phase = value >= 100 ? (rising ? 'expansion' : 'slowdown') : rising ? 'recovery' : 'contraction'
+  return { phase, period, value, change }
+}
+
+/** Phases du cycle, dans l'ordre où elles se suivent. */
+export const PHASES = ['expansion', 'slowdown', 'contraction', 'recovery']
+
+/**
+ * Baromètre de récession d'une zone : quatre signaux, chacun allumé (true), éteint (false) ou inconnu (null) :
+ * indicateur avancé sous 100 et en baisse, règle de Sahm à 0,5 point ou plus, courbe des taux inversée (10 ans sous
+ * 3 mois), confiance des ménages sous 100. `level` : 'calm' (aucun), 'watch' (un), 'alert' (deux ou plus).
+ */
+export function recessionSignals({ cli = [], unemployment = [], rate10 = [], rate3 = [], consumer = [] }) {
+  const phase = cyclePhase(cli)
+  const sahm = latestPoint(sahmPoints(unemployment))
+  const slope = latestPoint(spreadPoints(rate10, rate3))
+  const mood = latestPoint(consumer)
+  const signals = [
+    { key: 'cli', on: phase ? phase.phase === 'contraction' : null },
+    { key: 'sahm', on: sahm ? sahm[1] >= SAHM_THRESHOLD : null },
+    { key: 'curve', on: slope ? slope[1] < 0 : null },
+    { key: 'consumer', on: mood ? mood[1] < 100 : null },
+  ]
+  const count = signals.filter((signal) => signal.on).length
+  const known = signals.filter((signal) => signal.on !== null).length
+  return { signals, count, known, level: count >= 2 ? 'alert' : count === 1 ? 'watch' : 'calm' }
+}
+
 /** Moyenne des `count` dernières valeurs, ou null s'il y en a moins. */
 export function averageOfLast(points, count) {
   if (!points || points.length < count) return null

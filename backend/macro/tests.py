@@ -67,6 +67,18 @@ OECD_GROWTH_CSV = (
 )
 
 
+# Extrait d'une vraie réponse de l'OCDE (DF_CLI) : l'indicateur avancé de la zone euro est celui de G4E
+OECD_CLI_CSV = (
+    "DATAFLOW,REF_AREA,FREQ,MEASURE,UNIT_MEASURE,ACTIVITY,ADJUSTMENT,TRANSFORMATION,TIME_HORIZ,METHODOLOGY,TIME_PERIOD,"
+    "OBS_VALUE,OBS_STATUS,UNIT_MULT,DECIMALS,BASE_PER\r\n"
+    "OECD.SDD.STES:DSD_STES@DF_CLI(4.1),G4E,M,LI,IX,_Z,AA,IX,_Z,H,2026-09,100.7529,A,0,2,\r\n"
+    "OECD.SDD.STES:DSD_STES@DF_CLI(4.1),EA20,M,CCICP,IX,_Z,AA,IX,_Z,H,2026-11,97.98713,A,0,2,\r\n"
+    "OECD.SDD.STES:DSD_STES@DF_CLI(4.1),EA20,M,BCICP,IX,_Z,AA,IX,_Z,H,2026-09,100.0999,A,0,2,\r\n"
+    "OECD.SDD.STES:DSD_STES@DF_CLI(4.1),CHN,M,LI,IX,_Z,AA,IX,_Z,H,2026-09,97.30402,A,0,2,\r\n"
+    "OECD.SDD.STES:DSD_STES@DF_CLI(4.1),OECD,M,BCICP,IX,_Z,AA,IX,_Z,H,2026-10,100.3729,A,0,2,\r\n"
+)
+
+
 class ParseTests(TestCase):
     def test_periods(self):
         self.assertEqual(parse_period("2026"), datetime.date(2026, 1, 1))
@@ -118,6 +130,15 @@ class ParseTests(TestCase):
         self.assertAlmostEqual(points[("growth", "FR")][datetime.date(2026, 7, 1)], -0.240793314)
         self.assertEqual(points[("growth", "EA")], {datetime.date(2026, 4, 1): 1.202495004})
         self.assertIn("startPeriod=2000-Q1", JOBS["oecd_growth"]["url"])
+
+    def test_leading_indicators(self):
+        points = parse_sdmx_csv(OECD_CLI_CSV, JOBS["oecd_cli"])
+        september = datetime.date(2026, 9, 1)
+        self.assertEqual(points[("cli", "EA")], {september: 100.7529})
+        self.assertEqual(points[("business_confidence", "EA")], {september: 100.0999})
+        self.assertEqual(points[("consumer_confidence", "EA")], {datetime.date(2026, 11, 1): 97.98713})
+        self.assertEqual(points[("cli", "CN")], {september: 97.30402})
+        self.assertEqual(len(points), 4)  # OCDE dans son ensemble : zone non suivie
 
     def test_world_bank(self):
         points = parse_world_bank(WORLD_BANK_JSON, JOBS["wb_inflation"])

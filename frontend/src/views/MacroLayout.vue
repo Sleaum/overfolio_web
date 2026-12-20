@@ -2,7 +2,7 @@
   Rubrique « Macro » (/macro) : menu à gauche, page choisie à droite. Indicateurs macroéconomiques publics, zone par
   zone (zone euro, France, États-Unis, Chine, Thaïlande) : Rates (/macro/rates, taux directeurs, taux de marché et
   pente de la courbe), Inflation (/macro/inflation, hausse des prix et taux réels), Labor (/macro/labor, chômage, règle de Sahm,
-  croissance). /macro mène à Rates. Noms des entrées toujours en anglais (i18n/menu.js).
+  croissance), Leading (/macro/leading, baromètre de récession, indicateur avancé, confiance). /macro mène à Rates. Noms des entrées toujours en anglais (i18n/menu.js).
   Données : lib/macroBoard.js (GET /api/macro/). Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
 <template>
@@ -19,5 +19,6 @@ const MENU = [
   { key: 'rates', to: '/macro/rates', title: MENU_NAMES.mac_rates },
   { key: 'inflation', to: '/macro/inflation', title: MENU_NAMES.mac_inflation },
   { key: 'labor', to: '/macro/labor', title: MENU_NAMES.mac_labor },
+  { key: 'leading', to: '/macro/leading', title: MENU_NAMES.mac_leading },
 ]
 </script>

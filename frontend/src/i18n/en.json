@@ -98,7 +98,8 @@
     "macroRates": "Interest rates",
     "ownerMacro": "Macro charts",
     "macroInflation": "Inflation",
-    "macroLabor": "Jobs and growth"
+    "macroLabor": "Jobs and growth",
+    "macroLeading": "Leading indicators"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -3182,6 +3183,55 @@
         "Unemployment: OECD, ILO definition, monthly; China and Thailand: yearly ILO estimate (World Bank). Growth: OECD, quarterly; Thailand and the world: World Bank, yearly.",
         "The Sahm rule was built on the United States; elsewhere unemployment reacts more slowly and it gives more false alarms.",
         "First growth figures are often revised in the following quarters."
+      ]
+    },
+    "phases": {
+      "expansion": "Expansion",
+      "slowdown": "Slowdown",
+      "contraction": "Contraction",
+      "recovery": "Recovery"
+    },
+    "leading": {
+      "title": "Leading indicators",
+      "lead": "What points to what comes next: the OECD leading indicator, which runs six to nine months ahead of turning points in activity, business and consumer confidence, and a recession barometer bringing four signals together. Public data, read again once a day.",
+      "barometerTitle": "Recession barometer",
+      "barometerNote": "Four signals per area: red when on, green when off, grey without data. None: calm; one: watch; two or more: alert. No signal predicts a recession for sure.",
+      "levels": {
+        "calm": "Calm",
+        "watch": "Watch",
+        "alert": "Alert"
+      },
+      "signals": {
+        "cli": "Leading indicator in contraction (below 100 and falling)",
+        "sahm": "Sahm rule at 0.5 points or more",
+        "curve": "Inverted yield curve (10 years below 3 months)",
+        "consumer": "Consumer confidence below its average"
+      },
+      "signalStates": {
+        "on": "on",
+        "off": "off",
+        "unknown": "no data"
+      },
+      "latestNote": "Indices centred on 100, their long-term average: above, better than usual; below, worse. The cycle phase is read from the leading indicator: its level against 100 and its direction over a month.",
+      "columns": {
+        "cli": "Leading indicator",
+        "cliChange": "Over a month",
+        "phase": "Cycle phase",
+        "business": "Business confidence",
+        "consumer": "Consumer confidence"
+      },
+      "euroNote": "Euro area: the OECD does not compute a leading indicator for it, so the one for the four large European countries (Germany, France, Italy, United Kingdom) stands in. Thailand does not have these indicators at the OECD.",
+      "trend": "Long-term average",
+      "cliTitle": "Leading indicator (OECD)",
+      "cliNote": "An index built from series that turn before the economy (orders, building permits, stock market, rate spread, confidence). It signals turning points six to nine months ahead, with false alarms.",
+      "businessTitle": "Business confidence",
+      "businessNote": "What business leaders say about their activity and orders, in manufacturing surveys. It usually turns before output.",
+      "consumerTitle": "Consumer confidence",
+      "consumerNote": "What households think of their situation and of the economy. When low, it often points to more cautious spending.",
+      "limits": [
+        "Source: OECD (composite leading indicators), amplitude-adjusted indices centred on 100.",
+        "The latest months of the leading indicator are revised as new data comes in; a phase can change afterwards.",
+        "The barometer is a simple marker: its four signals came before or with most past recessions, but they are also wrong at times."
       ]
     }
   },
