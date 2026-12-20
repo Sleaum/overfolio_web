@@ -170,6 +170,9 @@ export const getBenchmarks = ({ ids, currency, from }) =>
 export const getFunds = () => request('/api/funds/')
 
 /** Indicateurs de la rubrique Macro (backend/macro) : { series, sources, error }. */
+/** Marchés de la page Macro > Markets : { markets: [{ key, symbol, kind, zone, currency, daily, weekly }], error }. */
+export const getMacroMarkets = () => request('/api/macro/markets/')
+
 export const getMacro = (series) => request(`/api/macro/?${new URLSearchParams({ series: series.join(',') })}`)
 /** Relit chez iShares la composition des indices : même réponse que getFunds, avec `error` et `errors` par indice. */
 export const refreshFunds = () => request('/api/funds/refresh/', { method: 'POST' })
