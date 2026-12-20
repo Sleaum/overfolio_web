@@ -147,7 +147,7 @@ const routes: RouteRecordRaw[] = [
     // Rubrique Macro : menu à gauche (MacroLayout.vue), indicateurs macroéconomiques publics zone par zone : Overview
     // (/macro/overview, la conjoncture en un coup d'œil ; /macro y mène), Rates (/macro/rates, taux directeurs, taux de
     // marché, pente de la courbe), Inflation (/macro/inflation), Labor (/macro/labor), Leading (/macro/leading), Markets (/macro/markets),
-    // Megatrends (/macro/megatrends)
+    // Megatrends (/macro/megatrends), Calendar (/macro/calendar)
     path: '/macro',
     component: () => import('../views/MacroLayout.vue'),
     children: [
@@ -159,6 +159,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'leading', name: 'MacroLeading', component: () => import('../views/MacroLeadingPage.vue'), meta: { titleKey: 'pages.macroLeading' } },
       { path: 'markets', name: 'MacroMarkets', component: () => import('../views/MacroMarketsPage.vue'), meta: { titleKey: 'pages.macroMarkets' } },
       { path: 'megatrends', name: 'MacroMegatrends', component: () => import('../views/MacroMegatrendsPage.vue'), meta: { titleKey: 'pages.macroMegatrends' } },
+      { path: 'calendar', name: 'MacroCalendar', component: () => import('../views/MacroCalendarPage.vue'), meta: { titleKey: 'pages.macroCalendar' } },
     ],
   },
   {

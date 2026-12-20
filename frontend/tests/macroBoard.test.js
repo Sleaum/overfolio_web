@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cycleClockOption, zoneLinesOption, zoneLinesTable } from '../src/lib/charts/macroBoard.js'
 import { bucketOf, equityExposure, gdpShares, populationIn } from '../src/lib/macroExposure.js'
+import { CENTRAL_BANKS, DECISIONS, calendarOutdated, daysUntil, decisionsByMonth, nextDecisions, todayIso } from '../src/lib/macroCalendar.js'
 import { averageOfLast, cyclePhase, cycleTrail, doublingYears, lastMove, marketStats, phaseChange, rebased, recessionSignals, shareBelow, vixMood, formatPoints, formatRate, latestPoint, periodLabel, SAHM_THRESHOLD, sahmPoints, shiftPeriod, since, spanStart, spreadPoints, valueAt, yearChange, ZONE_COLORS, ZONE_DASHES, ZONES, zoneOfCurrency } from '../src/lib/macroBoard.js'
 
 // Espaces insécables des nombres et des pourcentages -> espaces simples
@@ -267,5 +268,34 @@ describe('rubrique Macro : grandes tendances', () => {
     expect(gdpShares({})).toBeNull()
     expect(populationIn([year(2050, 9.6e9)], 2050)).toBe(9.6e9)
     expect(populationIn([], 2050)).toBeNull()
+  })
+})
+
+describe('rubrique Macro : calendrier', () => {
+  it('dates triées, banques connues, une seule réunion sans décision', () => {
+    const dates = DECISIONS.map((item) => item.date)
+    expect([...dates].sort()).toEqual(dates)
+    expect(DECISIONS.every((item) => item.bank in CENTRAL_BANKS)).toBe(true)
+    expect(DECISIONS.filter((item) => item.noDecision)).toEqual([{ bank: 'fed', date: '2027-10-27', noDecision: true }])
+  })
+
+  it('prochaine décision de chaque banque, réunion sans décision sautée', () => {
+    const decisions = [
+      { bank: 'fed', date: '2027-10-27', noDecision: true },
+      { bank: 'ecb', date: '2027-10-28' },
+      { bank: 'fed', date: '2027-11-17' },
+    ]
+    expect(nextDecisions('2027-10-20', decisions)).toEqual({ ecb: decisions[1], fed: decisions[2], bot: null })
+    expect(daysUntil('2027-10-28', '2027-10-20')).toBe(8)
+    expect(daysUntil('2027-10-20', '2027-10-20')).toBe(0)
+  })
+
+  it('groupes par mois à partir du mois en cours, calendrier périmé', () => {
+    const groups = decisionsByMonth('2027-10-20')
+    expect(groups[0].month).toBe('2027-10')
+    expect(groups[0].items.map((item) => item.bank)).toEqual(['fed', 'bot', 'ecb'])
+    expect(calendarOutdated('2026-12-20')).toBe(false)
+    expect(calendarOutdated('2030-01-01')).toBe(true)
+    expect(todayIso(new Date(2026, 11, 20))).toBe('2026-12-20')
   })
 })

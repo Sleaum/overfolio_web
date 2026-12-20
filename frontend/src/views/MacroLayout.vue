@@ -5,7 +5,8 @@
   pente de la courbe), Inflation (/macro/inflation, hausse des prix et taux réels), Labor (/macro/labor, chômage, règle de Sahm,
   croissance), Leading (/macro/leading, baromètre de récession, indicateur avancé, confiance), Markets (/macro/markets,
   indices boursiers, VIX, or, pétrole, dollar), Megatrends (/macro/megatrends, démographie, poids dans l'économie
-  mondiale, dette publique, tes actions face au PIB mondial). /macro mène à Overview. Noms des entrées toujours en anglais (i18n/menu.js).
+  mondiale, dette publique, tes actions face au PIB mondial), Calendar (/macro/calendar, dates des décisions des
+  banques centrales). /macro mène à Overview. Noms des entrées toujours en anglais (i18n/menu.js).
   Données : lib/macroBoard.js (GET /api/macro/). Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
 <template>
@@ -26,5 +27,6 @@ const MENU = [
   { key: 'leading', to: '/macro/leading', title: MENU_NAMES.mac_leading },
   { key: 'markets', to: '/macro/markets', title: MENU_NAMES.mac_markets },
   { key: 'megatrends', to: '/macro/megatrends', title: MENU_NAMES.mac_megatrends },
+  { key: 'calendar', to: '/macro/calendar', title: MENU_NAMES.mac_calendar },
 ]
 </script>
