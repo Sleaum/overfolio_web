@@ -17,7 +17,9 @@
      Thaïlande, selon où vit chacun.
   7. Montages (components/estate/EstateStructures.vue, lib/estateStructures.js) : SCI, société civile de portefeuille,
      trust ; ce que rapporte la donation de la nue-propriété des parts face au coût annuel.
-  8. Dossier de transmission (components/estate/EstateDossier.vue) : interlocuteurs, documents, accès aux cryptos
+  8. Durabilité (components/estate/EstateDurability.vue, lib/estateDurability.js) : deux générations, le niveau de vie
+     de chaque enfant, la gouvernance familiale.
+  9. Dossier de transmission (components/estate/EstateDossier.vue) : interlocuteurs, documents, accès aux cryptos
      (jamais de secret), et la feuille à imprimer ou enregistrer en PDF pour tes proches.
 -->
 <template>
@@ -43,6 +45,7 @@
       <EstateRisks :lines="lines" :params="params" :result="result" :share="share" :to-display="toDisplay" :to-eur="toEur" />
       <EstateCountries :result="result" :to-display="toDisplay" />
       <EstateStructures :lines="lines" :params="params" :share="share" :to-display="toDisplay" :to-eur="toEur" />
+      <EstateDurability :params="params" :result="result" :to-display="toDisplay" :to-eur="toEur" />
       <EstateDossier :lines="lines" :result="result" :to-display="toDisplay" />
     </template>
   </div>
@@ -54,6 +57,7 @@ import { useI18n } from 'vue-i18n'
 import EstateAssets from '../components/estate/EstateAssets.vue'
 import EstateCountries from '../components/estate/EstateCountries.vue'
 import EstateDossier from '../components/estate/EstateDossier.vue'
+import EstateDurability from '../components/estate/EstateDurability.vue'
 import EstateFamily from '../components/estate/EstateFamily.vue'
 import EstateGifts from '../components/estate/EstateGifts.vue'
 import EstateRisks from '../components/estate/EstateRisks.vue'

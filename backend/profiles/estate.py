@@ -80,6 +80,9 @@ ESTATE_SCHEMA = {
     "countries": ("map", 12, 20, ("choice", ("FR", "TH"))),
     # Montages (« sci », « holding ») : montant placé et coût annuel, en euros
     "structures": ("map", 5, 20, ("object", {"amount": ("number", 0, 1e11), "cost": ("number", 0, 1e8)})),
+    # Durabilité : tes dépenses par an (en euros ; vide : celles de FIRE), gouvernance familiale (points faits)
+    "lifestyle": ("number", 0, 1e8),
+    "governance": ("map", 10, 20, ("bool",)),
     # Régime choisi pour une ligne de portfolio (clé « enveloppe|nom ») quand il diffère de celui par défaut
     "assetRegimes": ("map", 300, 200, ("choice", ("estate", "residence", "lifeInsurance", "dutreil", "notMine"))),
     # Chaque contrat d'assurance vie (clé : son enveloppe) : primes versées après 70 ans (en euros), bénéficiaires

@@ -190,7 +190,7 @@ const add = (map, key, value) => map.set(key, (map.get(key) ?? 0) + value)
  * - `contracts` : [{ key, value, after70, tax990, taxable757 }] (pour répartir les droits par ligne) ;
  * - `estateTax`, `insuranceTax`, `tax`, `net`, `rate` : pour tout ce qui est transmis.
  */
-export function succession({ estate = 0, residence = 0, dutreil = 0, insurance = [], status, children = [], spouseAge = null, spouseOption, lastSurvivor, will, allowanceUsed = {}, today, proposed = false }) {
+export function succession({ estate = 0, residence = 0, dutreil = 0, insurance = [], status = 'single', children = [], spouseAge = null, spouseOption = null, lastSurvivor = false, will = false, allowanceUsed = {}, today, proposed = false }) {
   const options = { date: today, proposed }
   const inEstate = Math.max(0, estate)
   const contracts = insurance.map((contract) => {

@@ -125,6 +125,7 @@ export const MODELS_CATALOG = [
       own('models-estate-children', 'chartVisibility.items.estateChildren'),
       own('models-estate-assets', 'chartVisibility.items.estateAssets'),
       own('models-estate-gifts', 'chartVisibility.items.estateGifts'),
+      own('models-estate-generations', 'chartVisibility.items.estateGenerations'),
     ],
   },
   { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },

@@ -3000,6 +3000,50 @@
       "noSaving": "No tax saved: your allowances already cover this share.",
       "noCost": "Enter its cost per year to see how many years the saving pays for it.",
       "note": "On your wealth today, assuming death within 15 years (the allowance used by the gift is then missing from the estate), with no discount on the shares' value and no returns. Check with a notary."
+    },
+    "durability": {
+      "title": "Durability",
+      "lead": "What your wealth becomes over two generations, how long each child can live like you with what they receive, and what helps a family keep what it has.",
+      "generations": "Today, you pass on {today}. After your estate, your family keeps {first}; after your children's, {second}, that is {share} of the start.",
+      "generationsHint": "In today's money, with no returns or spending in between, under today's rules; each child passes on to {count} child of their own. What your spouse receives is counted as is. | In today's money, with no returns or spending in between, under today's rules; each child passes on to {count} children of their own. What your spouse receives is counted as is.",
+      "chartNet": "Left to the family",
+      "chartTax": "Tax paid (cumulative)",
+      "labels": {
+        "today": "Today",
+        "children": "Your children",
+        "grandchildren": "Your grandchildren"
+      },
+      "expenses": "Your spending per year (in euros)",
+      "expensesHint": "Empty: the one on the FIRE page. The standard of living to make last for each child.",
+      "needExpenses": "Enter your spending per year, here or on the FIRE page, to see how long each child can live like you.",
+      "caption": "How long each child can live like you with what they receive",
+      "cover": "Years of your standard of living",
+      "required": "Real return needed until age {age}",
+      "perpetual": "To live on the income alone",
+      "success": "The capital lasts until age {age}",
+      "yearsValue": "{years} years",
+      "tooMuch": "Out of reach",
+      "lifestyleHint": "Without returns, then with the real return needed; the last column: share of Monte Carlo paths where the capital lasts, with a balanced portfolio ({mu} a year, volatility {sigma}) and your spending raised with inflation ({inflation}).",
+      "governance": "Family governance",
+      "governanceLead": "What helps a family keep what it has, beyond the figures. Kept on your account.",
+      "items": {
+        "charter": {
+          "name": "Family charter",
+          "hint": "Shared values and rules, written together."
+        },
+        "decisions": {
+          "name": "Who decides, and how to sell",
+          "hint": "For a shared asset: who manages, how to vote, how to get out."
+        },
+        "education": {
+          "name": "Financial education of your heirs",
+          "hint": "So they know how to manage what they receive, at their own pace."
+        },
+        "meeting": {
+          "name": "A family meeting every year",
+          "hint": "Review the wealth and the plans together."
+        }
+      }
     }
   },
   "annualReview": {
@@ -3795,7 +3839,8 @@
       "firePensions": "Pension by retirement age (FIRE)",
       "estateChildren": "Inheritance tax by number of children (Estate)",
       "estateAssets": "By asset: in the estate, outside it, special rules (Estate)",
-      "estateGifts": "Gift calendar (Estate)"
+      "estateGifts": "Gift calendar (Estate)",
+      "estateGenerations": "Your wealth over two generations (Estate)"
     }
   },
   "budgetSavings": {

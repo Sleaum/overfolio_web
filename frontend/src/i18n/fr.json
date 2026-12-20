@@ -3000,6 +3000,50 @@
       "noSaving": "Pas d’économie de droits : tes abattements couvrent déjà cette part.",
       "noCost": "Indique son coût par an pour savoir combien d’années l’économie le paie.",
       "note": "Sur ton patrimoine d’aujourd’hui, en supposant un décès dans les 15 ans (l’abattement pris par la donation manque alors à la succession), sans décote sur la valeur des parts ni rendement. À valider avec un notaire."
+    },
+    "durability": {
+      "title": "Durabilité",
+      "lead": "Ce que devient ton patrimoine sur deux générations, combien de temps chaque enfant peut vivre comme toi avec ce qu’il reçoit, et ce qui aide une famille à garder ce qu’elle a.",
+      "generations": "Aujourd’hui, tu transmets {today}. Après ta succession, ta famille garde {first} ; après celle de tes enfants, {second}, soit {share} du départ.",
+      "generationsHint": "En monnaie d’aujourd’hui, sans rendement ni dépense entre les deux, aux règles d’aujourd’hui ; chaque enfant transmet à {count} enfant à lui. Ce que reçoit ton conjoint est compté tel quel. | En monnaie d’aujourd’hui, sans rendement ni dépense entre les deux, aux règles d’aujourd’hui ; chaque enfant transmet à {count} enfants à lui. Ce que reçoit ton conjoint est compté tel quel.",
+      "chartNet": "Reste à la famille",
+      "chartTax": "Droits payés (cumul)",
+      "labels": {
+        "today": "Aujourd’hui",
+        "children": "Tes enfants",
+        "grandchildren": "Tes petits-enfants"
+      },
+      "expenses": "Tes dépenses par an (en euros)",
+      "expensesHint": "Vide : celles de la page FIRE. Le niveau de vie à faire durer pour chaque enfant.",
+      "needExpenses": "Indique tes dépenses par an, ici ou sur la page FIRE, pour voir combien de temps chaque enfant peut vivre comme toi.",
+      "caption": "Combien de temps chaque enfant peut vivre comme toi avec ce qu’il reçoit",
+      "cover": "Années de ton niveau de vie",
+      "required": "Rendement réel nécessaire jusqu’à {age} ans",
+      "perpetual": "Pour vivre des seuls revenus",
+      "success": "Le capital tient jusqu’à {age} ans",
+      "yearsValue": "{years} ans",
+      "tooMuch": "Hors d’atteinte",
+      "lifestyleHint": "Sans rendement, puis avec le rendement réel qu’il faudrait ; la dernière colonne : part des trajectoires de Monte-Carlo où le capital tient, avec un portefeuille équilibré ({mu} par an, volatilité {sigma}) et tes dépenses relevées de l’inflation ({inflation}).",
+      "governance": "Gouvernance familiale",
+      "governanceLead": "Ce qui aide une famille à garder ce qu’elle a, au-delà des chiffres. Gardé sur ton compte.",
+      "items": {
+        "charter": {
+          "name": "Charte familiale",
+          "hint": "Les valeurs et les règles communes, écrites ensemble."
+        },
+        "decisions": {
+          "name": "Qui décide, et comment on vend",
+          "hint": "Pour un bien commun : qui gère, comment on vote, comment on sort."
+        },
+        "education": {
+          "name": "Éducation financière de tes héritiers",
+          "hint": "Qu’ils sachent gérer ce qu’ils recevront, à leur rythme."
+        },
+        "meeting": {
+          "name": "Réunion de famille chaque année",
+          "hint": "Faire le point ensemble sur le patrimoine et les projets."
+        }
+      }
     }
   },
   "annualReview": {
@@ -3795,7 +3839,8 @@
       "firePensions": "Retraite selon l’âge de départ (FIRE)",
       "estateChildren": "Droits selon le nombre d’enfants (Estate)",
       "estateAssets": "Par actif : dans la succession, hors succession, à part (Estate)",
-      "estateGifts": "Calendrier de donations (Estate)"
+      "estateGifts": "Calendrier de donations (Estate)",
+      "estateGenerations": "Ton patrimoine sur deux générations (Estate)"
     }
   },
   "budgetSavings": {
