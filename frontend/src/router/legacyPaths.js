@@ -18,7 +18,7 @@ export const LEGACY_PAGES = {
   '/strategie': '/charts/strategy',
   '/enveloppes': '/charts/envelopes',
   '/volatilite': '/charts/volatility',
-  '/modeles': '/models',
+  '/modeles': '/models/classic', // ancienne adresse des portefeuilles modèles (Classic)
   '/modeles/target': '/models/target',
   '/models/diversifier': '/simulation/parametric', // menu Diversifier retiré : sa frontière est sur la page Parametric
   // Variation mensuelle retirée de Flow : la performance par mois, versements mis à part, est sur Performance

@@ -1,7 +1,7 @@
 <!--
   Rubrique « Models » (/models) : menu à gauche, Target (/models/target, ta répartition cible et le plan pour
   l'atteindre), FIRE (/models/fire, ton indépendance financière), Estate (/models/estate, la transmission de ton
-  patrimoine) et Classic (/models, les portefeuilles modèles) ; page choisie à droite. Noms des entrées toujours en
+  patrimoine) et Classic (/models/classic, les portefeuilles modèles) ; page choisie à droite. /models mène à Target. Noms des entrées toujours en
   anglais (i18n/menu.js). En haut du menu, le bouton Brut / Net (le même choix que dans Charts, lib/amounts.js) ;
   FIRE et Estate sont toujours en net : une phrase le dit à sa place.
   Contenu plus large que les autres pages : le tableau de Classic a besoin de place à côté du menu.
@@ -30,6 +30,6 @@ const MENU = [
   { key: 'target', to: '/models/target', title: MENU_NAMES.target },
   { key: 'fire', to: '/models/fire', title: MENU_NAMES.fire },
   { key: 'estate', to: '/models/estate', title: MENU_NAMES.estate },
-  { key: 'classic', to: '/models', title: MENU_NAMES.classic },
+  { key: 'classic', to: '/models/classic', title: MENU_NAMES.classic },
 ]
 </script>
