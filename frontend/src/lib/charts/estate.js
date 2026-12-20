@@ -2,11 +2,12 @@
 // - droits selon le nombre d'enfants : la même succession avec 1 à 5 enfants (taxByChildren de lib/estate.js), droits
 //   en barres (ton nombre d'enfants dans une autre nuance) et taux réel en courbe grise, sur un second axe ;
 // - par actif : ce qui est dans la succession, hors succession et à part, empilé par type d'actif ;
-// - calendrier de donations : le cumul donné sans droits, année par année, empilé par bénéficiaire.
+// - calendrier de donations : le cumul donné sans droits, année par année, empilé par bénéficiaire ;
+// - deux générations : ce qui reste et les droits payés, aujourd'hui, après ta succession, après celle de tes enfants.
 
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, axisPercent, formatAmount, percent } from '../format.js'
-import { BLUE, CONTEXT, NAVY, assignAssetColors, blues, chartInk } from '../palette.js'
+import { BLUE, CONTEXT, NAVY, NEGATIVE, assignAssetColors, blues, chartInk } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
 /** `rows` : [{ count, tax, rate, perChild }] (montants déjà dans la devise d'affichage) ; `mine` : ton nombre d'enfants. */
@@ -134,6 +135,41 @@ export function estateGiftsOption(byYear, people, ink = chartInk()) {
       areaStyle: { color: colors[k], opacity: 0.25 },
       data: byYear.map((row) => row.values[person.key] ?? 0),
     })),
+    textStyle: { color: ink.ink2 },
+  }
+}
+
+/**
+ * Deux générations : aujourd'hui, après ta succession, après celle de tes enfants ; en barres empilées, ce qui reste
+ * (bleu) et les droits payés (rouge). `gen` : twoGenerations de lib/estateDurability.js (devise d'affichage).
+ */
+export function estateGenerationsOption(gen, labels, ink = chartInk()) {
+  const netName = t('estatePage.durability.chartNet')
+  const taxName = t('estatePage.durability.chartTax')
+  const nets = [gen.today, gen.first.net, gen.second.net]
+  const taxes = [0, gen.first.tax, gen.first.tax + gen.second.tax]
+  const max = Math.max(...nets.map((value, k) => value + taxes[k]), 1)
+  return {
+    ...baseOption(),
+    grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+    legend: legendTop([netName, taxName]),
+    tooltip: tooltipBox({
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: (params) => {
+        const k = params[0]?.dataIndex ?? 0
+        return tooltipHtml(labels[k], [
+          { color: BLUE, label: netName, value: formatAmount(nets[k]), strong: true },
+          { color: NEGATIVE, label: taxName, value: formatAmount(taxes[k]) },
+        ])
+      },
+    }),
+    xAxis: categoryAxis(labels),
+    yAxis: valueAxis(axisAmountFormatter(max), { min: 0 }),
+    series: [
+      { name: netName, type: 'bar', stack: 'total', barMaxWidth: 56, itemStyle: { color: BLUE }, data: nets },
+      { name: taxName, type: 'bar', stack: 'total', barMaxWidth: 56, itemStyle: { color: NEGATIVE, borderRadius: [4, 4, 0, 0] }, data: taxes },
+    ],
     textStyle: { color: ink.ink2 },
   }
 }
