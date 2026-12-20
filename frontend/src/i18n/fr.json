@@ -2127,6 +2127,47 @@
       ]
     }
   },
+  "fireOrder": {
+    "title": "Dans quel ordre retirer",
+    "lead": "Le jour venu, puise d’abord là où tes gains sont le moins imposés. Tes enveloppes, regardées à ta date FIRE ({date}) d’après les règles françaises de 2026, en résumé : une information, pas un conseil fiscal.",
+    "none": "Aucune enveloppe dans portfolio (colonne Account) : rien à ranger.",
+    "keyPassed": "Date clé passée le {date}.",
+    "keyAhead": "Date clé le {date}.",
+    "steps": {
+      "allowance": {
+        "title": "Assurance vie de plus de 8 ans, jusqu’à l’abattement",
+        "text": "Chaque année, les gains retirés profitent d’un abattement (4 600 € seul, 9 200 € en couple, en 2026) : sur cette part, seuls les prélèvements sociaux sont dus. Au-delà, passe au PEA."
+      },
+      "pea": {
+        "title": "PEA de plus de 5 ans",
+        "text": "Les gains sont exonérés d’impôt sur le revenu, seuls les prélèvements sociaux sont dus, et un retrait ne ferme plus le plan."
+      },
+      "taxed": {
+        "title": "Compte-titres, et l’assurance vie au-delà de l’abattement",
+        "text": "Les gains y sont imposés : garde-les pour la fin, ou retire-les les années où tu as de la marge."
+      },
+      "cushion": {
+        "title": "Ton matelas",
+        "text": "Livrets réglementés : intérêts exonérés, disponibles à tout moment. Garde-y une à trois années de dépenses pour traverser une mauvaise année sans vendre au plus bas."
+      },
+      "unknownAge": {
+        "title": "Date d’ouverture inconnue",
+        "text": "Indique sa date d’ouverture dans l’onglet envelopes (colonne Opened) : un PEA de moins de 5 ans se ferme au premier retrait, une assurance vie de moins de 8 ans impose plus ses gains."
+      },
+      "wait": {
+        "title": "Pas encore",
+        "text": "À ta date FIRE, cette enveloppe n’a pas encore passé sa date clé : un PEA de moins de 5 ans se ferme au premier retrait, une assurance vie de moins de 8 ans impose plus ses gains. Attends-la si tu peux."
+      },
+      "locked": {
+        "title": "Bloqués",
+        "text": "PER : jusqu’à la retraite, sauf cas de déblocage anticipé. PEE : 5 ans après chaque versement, sauf cas de déblocage."
+      },
+      "other": {
+        "title": "Autres enveloppes",
+        "text": "Type non reconnu : indique-le dans la colonne Type de l’onglet envelopes (PEA, assurance vie, CTO, livret…)."
+      }
+    }
+  },
   "targetPage": {
     "lead": "Choisis la répartition que tu vises pour une année donnée, compare-la à ton patrimoine d'aujourd'hui, et vois année par année où placer tes versements pour l'atteindre.",
     "today": "Aujourd'hui",

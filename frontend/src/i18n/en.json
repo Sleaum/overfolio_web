@@ -2127,6 +2127,47 @@
       ]
     }
   },
+  "fireOrder": {
+    "title": "In which order to withdraw",
+    "lead": "When the day comes, draw first where your gains are taxed least. Your envelopes, as they will be on your FIRE date ({date}), under French rules for 2026, in short: information, not tax advice.",
+    "none": "No envelope in portfolio (Account column): nothing to order.",
+    "keyPassed": "Key date passed on {date}.",
+    "keyAhead": "Key date on {date}.",
+    "steps": {
+      "allowance": {
+        "title": "Life insurance over 8 years old, up to the allowance",
+        "text": "Each year, withdrawn gains get an allowance (€4,600 single, €9,200 as a couple, in 2026): on that part, only social contributions are due. Beyond it, move to the PEA."
+      },
+      "pea": {
+        "title": "PEA over 5 years old",
+        "text": "Gains are exempt from income tax, only social contributions are due, and a withdrawal no longer closes the plan."
+      },
+      "taxed": {
+        "title": "Securities account, and life insurance beyond the allowance",
+        "text": "Gains there are taxed: keep them for last, or withdraw them in years when you have room."
+      },
+      "cushion": {
+        "title": "Your cushion",
+        "text": "Regulated savings accounts: tax-free interest, available any time. Keep one to three years of expenses there to get through a bad year without selling at the bottom."
+      },
+      "unknownAge": {
+        "title": "Opening date unknown",
+        "text": "Enter its opening date in the envelopes tab (Opened column): a PEA under 5 years closes on the first withdrawal, a life insurance under 8 years taxes its gains more."
+      },
+      "wait": {
+        "title": "Not yet",
+        "text": "On your FIRE date, this envelope hasn’t passed its key date yet: a PEA under 5 years closes on the first withdrawal, a life insurance under 8 years taxes its gains more. Wait for it if you can."
+      },
+      "locked": {
+        "title": "Locked",
+        "text": "PER: until retirement, except for early release cases. PEE: 5 years after each contribution, except for release cases."
+      },
+      "other": {
+        "title": "Other envelopes",
+        "text": "Type not recognised: enter it in the Type column of the envelopes tab (PEA, life insurance, CTO, savings account…)."
+      }
+    }
+  },
   "targetPage": {
     "lead": "Choose the allocation you're aiming for in a given year, compare it with your wealth today, and see year by year where to put your contributions to get there.",
     "today": "Today",
