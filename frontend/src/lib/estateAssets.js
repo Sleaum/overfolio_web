@@ -148,3 +148,21 @@ export function lineTaxes(lines, { share = 1 } = {}, result) {
   }
   return taxes
 }
+
+/**
+ * Lignes regroupées par enveloppe, pour le dossier de transmission : [{ envelope, count, value, regimes }] (régimes
+ * présents, dans l'ordre de REGIMES), de la plus grosse à la plus petite ; une ligne sans enveloppe va dans ''.
+ */
+export function envelopeGroups(lines) {
+  const groups = new Map()
+  for (const line of lines) {
+    const group = groups.get(line.envelope) ?? { envelope: line.envelope, count: 0, value: 0, regimes: new Set() }
+    group.count += 1
+    group.value += line.value
+    group.regimes.add(line.regime)
+    groups.set(line.envelope, group)
+  }
+  return [...groups.values()]
+    .map((group) => ({ ...group, regimes: REGIMES.filter((regime) => group.regimes.has(regime)) }))
+    .sort((a, b) => b.value - a.value)
+}

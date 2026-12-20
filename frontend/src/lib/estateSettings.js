@@ -1,12 +1,20 @@
 // Réglages de la page Models > Estate, gardés sur le profil (estate, PUT /api/profile/) : retrouvés sur tous tes
 // appareils. Schéma : ESTATE_SCHEMA, le même que backend/profiles/estate.py (les garder identiques). Chaque forme :
-// ['bool'], ['number', min, max], ['int', min, max], ['choice', [valeurs]], ['text', longueur], ['date'],
-// ['list', nombre, forme], ['object', { clé: forme }], ['map', nombre, longueur, forme]. Chaque valeur peut manquer.
+// ['bool'], ['number', min, max], ['int', min, max], ['choice', [valeurs]], ['text', longueur], ['note', longueur]
+// (texte refusé s'il ressemble à un secret : looksSecret), ['date'], ['list', nombre, forme], ['object', { clé: forme }],
+// ['map', nombre, longueur, forme]. Chaque valeur peut manquer.
 
 import { createProfileSetting } from './profileSetting.js'
 
 const YEAR = ['int', 1900, 2100]
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+// Ce qui ressemble à un secret : 12 mots en minuscules de 3 à 8 lettres d'affilée (phrase de récupération), ou 32
+// caractères ou plus sans espace (clé privée, jeton). Les mêmes que SEED et TOKEN de backend/profiles/estate.py.
+const SEED = /(?:\b[a-z]{3,8}\s+){11,}[a-z]{3,8}\b/
+const TOKEN = /[A-Za-z0-9+/=_-]{32,}/
+
+/** Vrai si `text` ressemble à une phrase de récupération, une clé ou un jeton : le dossier ne les garde jamais. */
+export const looksSecret = (text) => SEED.test(text) || TOKEN.test(text)
 
 export const ESTATE_SCHEMA = {
   // Ta famille : situation, part du patrimoine qui t'appartient (%), année de naissance du conjoint ou partenaire
@@ -27,6 +35,10 @@ export const ESTATE_SCHEMA = {
   checks: ['map', 10, 20, ['object', { done: ['bool'], reviewed: ['date'] }]],
   // Calculer avec les règles en discussion (Risques)
   proposed: ['bool'],
+  // Dossier de transmission : interlocuteurs, où sont les documents, où sont les instructions d'accès aux cryptos
+  contacts: ['list', 20, ['object', { role: ['choice', ['notary', 'bank', 'insurer', 'advisor', 'accountant', 'other']], name: ['note', 100], contact: ['note', 200] }]],
+  documents: ['note', 2000],
+  cryptoWhere: ['note', 500],
   // Régime choisi pour une ligne de portfolio (clé « enveloppe|nom ») quand il diffère de celui par défaut
   assetRegimes: ['map', 300, 200, ['choice', ['estate', 'residence', 'lifeInsurance', 'dutreil', 'notMine']]],
   // Chaque contrat d'assurance vie (clé : son enveloppe) : primes versées après 70 ans (en euros), bénéficiaires
@@ -54,6 +66,10 @@ function check(spec, value) {
   }
   if (kind === 'text') {
     if (typeof value !== 'string' || value.length > spec[1]) throw new Invalid()
+    return value
+  }
+  if (kind === 'note') {
+    if (typeof value !== 'string' || value.length > spec[1] || looksSecret(value)) throw new Invalid()
     return value
   }
   if (kind === 'date') {

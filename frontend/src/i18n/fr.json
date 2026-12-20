@@ -2893,6 +2893,49 @@
         "toggleHint": "Gardé sur ton compte. Un bandeau en haut de la page le rappelle.",
         "noEffect": "Elles ne changeraient pas tes droits d’aujourd’hui ({now}), mais peut-être tes donations."
       }
+    },
+    "dossier": {
+      "title": "Dossier de transmission",
+      "lead": "Ce que tes proches doivent trouver le jour venu : tes comptes, tes interlocuteurs, où sont tes documents. À imprimer ou enregistrer en PDF ; il se met à jour avec ta feuille.",
+      "print": "Imprimer ou enregistrer en PDF",
+      "noSecrets": "Jamais de clé, de phrase de récupération ni de mot de passe ici : seulement où les trouver. Un texte qui y ressemble n’est pas enregistré.",
+      "refused": "Pas enregistré : ce texte ressemble à une clé, un jeton ou une phrase de récupération. Écris seulement où trouver les instructions.",
+      "contacts": "Tes interlocuteurs",
+      "role": "Qui",
+      "name": "Nom",
+      "contact": "Coordonnées",
+      "removeContact": "Retirer l’interlocuteur {n}",
+      "addContact": "Ajouter un interlocuteur",
+      "roles": {
+        "notary": "Notaire",
+        "bank": "Banque",
+        "insurer": "Assureur",
+        "advisor": "Conseiller",
+        "accountant": "Expert-comptable",
+        "other": "Autre"
+      },
+      "documents": "Où sont tes documents",
+      "documentsHint": "Testament, contrats, titres de propriété, relevés : dans quel tiroir, quel coffre, quel dossier en ligne.",
+      "crypto": "Accès à tes cryptos",
+      "cryptoHint": "Où sont les instructions d’accès (enveloppe chez le notaire, coffre…), jamais les clés elles-mêmes.",
+      "preview": "Aperçu de la feuille",
+      "sheet": {
+        "title": "Dossier de transmission",
+        "made": "Établi le {date} avec Overfolio. Montants du jour, à titre indicatif.",
+        "family": "{status}. Enfants : {children}.",
+        "assets": "Ce que tu possèdes",
+        "envelope": "Enveloppe",
+        "noEnvelope": "Sans enveloppe",
+        "lines": "{count} ligne | {count} lignes",
+        "contract": "{name} : {value}, bénéficiaires : {beneficiaries}.",
+        "estimate": "Estimation",
+        "estimateText": "Transmis : {transmitted}. Droits estimés : {tax}. Reste aux héritiers : {net}.",
+        "stepMissing": "{name} : pas faite.",
+        "stepDone": "{name} : faite, revue le {date}.",
+        "stepDoneNoDate": "{name} : faite.",
+        "empty": "Rien de noté.",
+        "footer": "Ce dossier ne contient ni clé, ni phrase de récupération, ni mot de passe. Estimations d’après les règles françaises vérifiées le {date} : un notaire reste celui qui valide."
+      }
     }
   },
   "annualReview": {

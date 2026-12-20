@@ -2893,6 +2893,49 @@
         "toggleHint": "Kept on your account. A banner at the top of the page reminds you.",
         "noEffect": "They wouldn't change your tax today ({now}), but they might change your gifts."
       }
+    },
+    "dossier": {
+      "title": "Estate file",
+      "lead": "What your family needs to find when the time comes: your accounts, your contacts, where your documents are. Print it or save it as a PDF; it updates with your sheet.",
+      "print": "Print or save as PDF",
+      "noSecrets": "Never a key, recovery phrase or password here: only where to find them. Text that looks like one isn't saved.",
+      "refused": "Not saved: this text looks like a key, a token or a recovery phrase. Only write where to find the instructions.",
+      "contacts": "Your contacts",
+      "role": "Who",
+      "name": "Name",
+      "contact": "Contact details",
+      "removeContact": "Remove contact {n}",
+      "addContact": "Add a contact",
+      "roles": {
+        "notary": "Notary",
+        "bank": "Bank",
+        "insurer": "Insurer",
+        "advisor": "Adviser",
+        "accountant": "Accountant",
+        "other": "Other"
+      },
+      "documents": "Where your documents are",
+      "documentsHint": "Will, contracts, title deeds, statements: which drawer, which safe, which online folder.",
+      "crypto": "Access to your crypto",
+      "cryptoHint": "Where the access instructions are (envelope at the notary's, safe…), never the keys themselves.",
+      "preview": "Preview of the file",
+      "sheet": {
+        "title": "Estate file",
+        "made": "Prepared on {date} with Overfolio. Today's amounts, for guidance.",
+        "family": "{status}. Children: {children}.",
+        "assets": "What you own",
+        "envelope": "Envelope",
+        "noEnvelope": "No envelope",
+        "lines": "{count} line | {count} lines",
+        "contract": "{name}: {value}, beneficiaries: {beneficiaries}.",
+        "estimate": "Estimate",
+        "estimateText": "Passed on: {transmitted}. Estimated tax: {tax}. Left to the heirs: {net}.",
+        "stepMissing": "{name}: not done.",
+        "stepDone": "{name}: done, reviewed on {date}.",
+        "stepDoneNoDate": "{name}: done.",
+        "empty": "Nothing noted.",
+        "footer": "This file contains no key, recovery phrase or password. Estimates based on French rules checked on {date}: a notary is the one to confirm."
+      }
     }
   },
   "annualReview": {

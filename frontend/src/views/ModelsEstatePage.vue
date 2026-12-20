@@ -13,6 +13,8 @@
      donner sans droits, le calendrier jusqu'à tes 90 ans, et ce qu'il change face à une transmission au décès.
   5. Risques (components/estate/EstateRisks.vue, lib/estateRisks.js) : liquidité, indivision, concentration, cryptos,
      démarches et risque législatif. Avec « calculer avec les règles en discussion », un bandeau le rappelle en haut.
+  6. Dossier de transmission (components/estate/EstateDossier.vue) : interlocuteurs, documents, accès aux cryptos
+     (jamais de secret), et la feuille à imprimer ou enregistrer en PDF pour tes proches.
 -->
 <template>
   <div>
@@ -35,6 +37,7 @@
       <EstateAssets :lines="lines" :result="result" :share="share" :to-display="toDisplay" :to-eur="toEur" :birth-year="fireSettings.birthYear ?? null" />
       <EstateGifts :totals="totals" :to-display="toDisplay" />
       <EstateRisks :lines="lines" :params="params" :result="result" :share="share" :to-display="toDisplay" :to-eur="toEur" />
+      <EstateDossier :lines="lines" :result="result" :to-display="toDisplay" />
     </template>
   </div>
 </template>
@@ -43,6 +46,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EstateAssets from '../components/estate/EstateAssets.vue'
+import EstateDossier from '../components/estate/EstateDossier.vue'
 import EstateFamily from '../components/estate/EstateFamily.vue'
 import EstateGifts from '../components/estate/EstateGifts.vue'
 import EstateRisks from '../components/estate/EstateRisks.vue'
