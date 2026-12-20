@@ -3030,7 +3030,8 @@
       "googleAuthorize": "Click “Choose my sheet”",
       "googleRevoked": "Access removed: choose your sheet again",
       "excelMissing": "File not found: import it again",
-      "otherDocument": "Some tabs in the database come from another sheet: refresh"
+      "otherDocument": "Some tabs in the database come from another sheet: refresh",
+      "stale": "Not up to date: loaded on {date}. Click “Refresh all”"
     }
   },
   "chartVisibility": {
