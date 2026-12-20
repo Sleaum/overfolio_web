@@ -7,10 +7,12 @@
 // liste par défaut, DEFAULT_USAGE. Une entrée est soit un sous-type seul (« Residence » : sous tout type d'actif), soit
 // une paire « type d'actif › sous-type » (usagePair : « real estate › euro » ne touche pas « fiat › euro »), soit une
 // paire précédée de « ! » (« !fiat › dollar ») : choisie en financier, elle ne suit plus un bien d'usage (règles 2 et 3
-// de usageOwner). Le tableau de Snapshot (lib/usageTable.js) n'écrit que des paires (setUsagePairs). Suivent aussi le bien (usageTest) : les lignes de même type d'actif dans la même
-// enveloppe (son prêt, son apport, sa plus-value, rangés sous un autre sous-type), et dans un ancien relevé sans
-// Sub Asset, la même ligne (instrument et enveloppe) qu'un bien d'usage des relevés suivants. Fonctions pures testées dans
-// tests/usageWealth.test.js.
+// de usageOwner). Le tableau de Snapshot (lib/usageTable.js) n'écrit que des paires (choosePairs). Suivent aussi le
+// bien (usageTest) : les lignes de même type d'actif dans la même enveloppe (son prêt, son apport, sa plus-value, rangés
+// sous un autre sous-type), et dans un ancien relevé sans Sub Asset, la même ligne (instrument et enveloppe) qu'un bien
+// d'usage des relevés suivants. Enfin, par défaut, une ligne real estate dont le Ticker est une devise (« € », « USD »)
+// ou vide est d'usage (ta résidence n'a pas de cotation ; une SCPI ou une foncière en a une). Fonctions pures testées
+// dans tests/usageWealth.test.js et tests/usageTable.test.js.
 
 import { findColumn, rowsOf, toLabel, toNumber } from './aggregate.js'
 import { amountTable } from './amounts.js'
@@ -75,13 +77,35 @@ const pairKey = (asset, sub) => `${plain(asset)}${PAIR}${plain(sub)}`
 /** Vrai si l'entrée est une paire « type d'actif › sous-type ». */
 const isPairName = (name) => String(name).includes(PAIR)
 
+// Devises écrites dans la colonne Ticker à la place d'une cotation : symboles, et codes ISO (ceux du navigateur)
+const CURRENCY_SYMBOLS = ['€', '$', '£', '¥', '฿', '₹', '₩', '₽', '₺', '₪', 'fr', 'us$', 'c$', 'a$', 'hk$', 's$', 'r$', 'eur', 'usd', 'chf', 'gbp', 'jpy', 'thb', 'cad']
+const CURRENCIES = new Set([
+  ...CURRENCY_SYMBOLS,
+  // Intl.supportedValuesOf : navigateurs récents (pas encore dans les types de TypeScript du projet)
+  ...(typeof Intl !== 'undefined' && 'supportedValuesOf' in Intl
+    ? /** @type {any} */ (Intl).supportedValuesOf('currency').map((/** @type {string} */ code) => code.toLowerCase())
+    : []),
+])
+
+/** Ticker sans cotation : vide, ou une devise (« € », « $ », « EUR »…). */
+export const isCurrencyTicker = (ticker) => {
+  const value = plain(ticker)
+  return !value || CURRENCIES.has(value)
+}
+
+/** Type d'actif immobilier (real estate, immobilier). */
+const isRealEstate = (asset) => {
+  const value = plain(asset)
+  return value.includes('real estate') || value.includes('realestate') || value.includes('immobilier')
+}
+
 /** Vrai si la ligne (type d'actif, sous-type) est cochée : par son sous-type seul, ou par sa paire. */
 const checkedPair = (set, asset, sub) => set.has(plain(sub)) || set.has(pairKey(asset, sub))
 
 /**
  * Bien d'usage que suit chaque ligne de `table` (portfolio, ou des lignes de history) : (ligne) -> { asset, sub, key,
- * envelope } (type d'actif, sous-type et enveloppe du bien, tels qu'écrits ; `key` : sa clé de paire), ou null pour
- * une ligne financière.
+ * envelope, how } (type d'actif, sous-type et enveloppe du bien, tels qu'écrits ; `key` : sa clé de paire ; `how` : la
+ * règle qui l'a reconnue, 'chosen', 'place', 'line' ou 'ticker'), ou null pour une ligne financière.
  * Une ligne est du patrimoine d'usage si :
  *   1. son sous-type est coché, seul ou dans sa paire « type d'actif › sous-type » : elle est son propre bien ;
  *   2. elle a le même type d'actif (Asset), dans la même enveloppe (colonne Envelope, ou Account dans la feuille),
@@ -89,24 +113,29 @@ const checkedPair = (set, asset, sub) => set.has(plain(sub)) || set.has(pairKey(
  *      un autre sous-type (euro…). Le type d'actif évite d'emporter toute une enveloppe : les liquidités d'un PEA ne
  *      rendent pas ses ETF d'usage ;
  *   3. la même ligne (même instrument, même enveloppe) est un bien d'usage ailleurs dans `reference` : un ancien relevé
- *      de history, d'avant la colonne Sub Asset, est reconnu d'après les relevés suivants et les positions actuelles.
+ *      de history, d'avant la colonne Sub Asset, est reconnu d'après les relevés suivants et les positions actuelles ;
+ *   4. par défaut, son type d'actif est real estate et son Ticker est une devise ou vide (isCurrencyTicker) : un bien
+ *      sans cotation, ta résidence ; une SCPI ou une foncière, qui ont un ticker, restent financières. Sans colonne
+ *      Ticker, pas de règle 4.
  * Les biens d'usage des règles 2 et 3 se lisent dans `reference` (la table elle-même par défaut ; tout history pour
- * Annual review). Une enveloppe ou un type d'actif vide ne relie rien. Aucun sous-type coché : rien n'est d'usage.
- * Une paire choisie en financier (« !type › sous-type ») ne suit aucun bien : un choix explicite passe avant les règles
- * 2 et 3.
+ * Annual review) : ce sont les sous-types cochés. Une enveloppe ou un type d'actif vide ne relie rien.
+ * Une paire choisie en financier (« !type › sous-type ») n'est d'usage par aucune des règles 2 à 4 : un choix explicite
+ * passe avant.
  */
 export function usageOwner(table, names, reference = table) {
   const set = usageSet(names)
   const blocked = financialSet(names)
-  if (!set.size || !table) return () => null
+  if (!table) return () => null
   const sub = findColumn(table.columns ?? [], ['Sub Asset'])
   const envelope = findColumn(table.columns ?? [], ['Envelope'])
   const asset = findColumn(table.columns ?? [], ['Asset'])
   const instrument = findColumn(table.columns ?? [], ['Instrument'])
-  const own = (row, subCol, assetCol, envelopeCol) => {
+  const ticker = findColumn(table.columns ?? [], ['Ticker'])
+  if (!set.size && !(ticker && asset)) return () => null
+  const own = (row, subCol, assetCol, envelopeCol, how = 'chosen') => {
     const a = assetCol ? toLabel(row[assetCol], '') : ''
     const b = subCol ? toLabel(row[subCol], '') : ''
-    return { asset: a, sub: b, key: pairKey(a, b), envelope: envelopeCol ? toLabel(row[envelopeCol], '') : '' }
+    return { asset: a, sub: b, key: pairKey(a, b), envelope: envelopeCol ? toLabel(row[envelopeCol], '') : '', how }
   }
 
   // Biens d'usage de la référence : leurs places (enveloppe | type d'actif) et leurs lignes (instrument | enveloppe)
@@ -117,7 +146,7 @@ export function usageOwner(table, names, reference = table) {
   const refInstrument = findColumn(refColumns, ['Instrument'])
   const places = new Map()
   const lines = new Map()
-  if (refSub) {
+  if (refSub && set.size) {
     for (const row of rowsOf(reference)) {
       const good = own(row, refSub, refAsset, refEnvelope)
       if (!good.sub || !checkedPair(set, good.asset, good.sub)) continue
@@ -134,9 +163,12 @@ export function usageOwner(table, names, reference = table) {
     if (blocked.has(self.key)) return null
     const env = envelope ? plain(row[envelope]) : ''
     const type = plain(self.asset)
-    if (env && type && places.has(`${env}|${type}`)) return places.get(`${env}|${type}`)
+    if (env && type && places.has(`${env}|${type}`)) return { ...places.get(`${env}|${type}`), how: 'place' }
     const name = instrument ? plain(row[instrument]) : ''
-    return (name && lines.get(`${name}|${env}`)) || null
+    const line = name && lines.get(`${name}|${env}`)
+    if (line) return { ...line, how: 'line' }
+    if (ticker && isRealEstate(self.asset) && isCurrencyTicker(row[ticker])) return { ...self, how: 'ticker' }
+    return null
   }
 }
 
@@ -180,9 +212,11 @@ export function splitUsage(portfolio, names, mode = 'net', reference = portfolio
 export function withoutUsage(portfolio, names, reference = portfolio) {
   if (!portfolio) return portfolio
   const sub = findColumn(portfolio.columns, ['Sub Asset'])
-  if (!sub || !usageSet(names).size) return portfolio
+  if (!sub) return portfolio
   const isUsageRow = usageTest(portfolio, names, reference)
-  return { ...portfolio, rows: portfolio.rows.filter((row) => !isUsageRow(row)) }
+  const rows = portfolio.rows.filter((row) => !isUsageRow(row))
+  // Rien d'usage : la même table (pas de nouveau calcul en aval)
+  return rows.length === portfolio.rows.length ? portfolio : { ...portfolio, rows }
 }
 
 /** Sous-types de portfolio (valeurs de Sub Asset), triés, pour choisir ceux d'usage. */
@@ -247,4 +281,28 @@ export function setUsagePairs(names, sheetPairs, pairs, on) {
     else if (pair.follows) add(FINANCIAL + name)
   }
   return [...out.values()]
+}
+
+/**
+ * Choix du tableau de Snapshot : nouvelle liste après avoir mis les paires `pairs` ([{ asset, sub }]) de `portfolio` en
+ * usage (`on`) ou en financier. En financier, une paire qui resterait d'usage par une autre règle (même compte qu'un
+ * bien, même ligne, ticker sans cotation : usageOwner) est marquée « ! » : le choix explicite passe avant. Choisir
+ * en financier tout un type d'actif (le bien et ce qui le suit) n'en marque aucune, sauf le ticker.
+ */
+export function choosePairs(portfolio, names, pairs, on) {
+  const sheetPairs = usagePairsOf(portfolio)
+  const next = setUsagePairs(names, sheetPairs, pairs, on)
+  if (on || !portfolio) return next
+  const ownerOf = usageOwner(portfolio, next)
+  const sub = findColumn(portfolio.columns, ['Sub Asset'])
+  const asset = findColumn(portfolio.columns, ['Asset'])
+  const chosen = new Set(pairs.map((pair) => pairKey(pair.asset, pair.sub)))
+  const still = new Map()
+  for (const row of rowsOf(portfolio)) {
+    const a = asset ? toLabel(row[asset], '') : ''
+    const b = sub ? toLabel(row[sub], '') : ''
+    const key = pairKey(a, b)
+    if (chosen.has(key) && ownerOf(row) !== null) still.set(key, { asset: a, sub: b, follows: true })
+  }
+  return still.size ? setUsagePairs(next, sheetPairs, [...still.values()], false) : next
 }

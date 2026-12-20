@@ -307,9 +307,15 @@
         </button>
       </div>
 
+      <!-- Répartition en deux, d'après « Ce qui compte comme patrimoine d'usage » (Snapshot) : le financier, que la cible
+           répartit (un pourcentage par catégorie), puis l'usage, hors cible (montants, liste plus bas) -->
+      <div v-if="usageAssets.length" class="px-4 pt-4 sm:px-6">
+        <h4 class="text-sm font-semibold text-ink">{{ t('usageWealth.financial') }}</h4>
+        <p class="mt-0.5 text-sm text-ink-3">{{ t('targetPage.settings.financialLead') }}</p>
+      </div>
       <!-- Un pourcentage par catégorie -->
       <ul class="divide-y divide-line" :aria-label="t('targetPage.settings.title')">
-        <li v-for="row in rows" :key="row.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[12rem_5rem_minmax(0,1fr)_6rem] sm:px-6">
+        <li v-for="row in rows" :key="row.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:grid-cols-[15rem_5rem_minmax(0,1fr)_6rem] sm:px-6">
           <span class="flex min-w-0 items-center gap-2 text-ink">
             <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: seriesColor(row.color) }" aria-hidden="true"></span>
             <span class="truncate">{{ row.label }}</span>
@@ -355,6 +361,29 @@
         </p>
         <AppButton v-if="!balanced && sum > 0" variant="secondary" size="sm" @click="normalize">{{ t('targetPage.normalize') }}</AppButton>
         <p v-if="targetError" class="text-sm text-danger">{{ t('targetPage.saveError', { message: targetError }) }}</p>
+      </div>
+
+      <!-- Patrimoine d'usage, hors cible : par type d'actif, ses sous-types et son montant (lib/usageTable.js) -->
+      <div v-if="usageAssets.length" class="border-t border-line px-4 py-4 sm:px-6" data-testid="target-usage-list">
+        <h4 class="text-sm font-semibold text-ink">{{ t('usageWealth.usage') }}</h4>
+        <p class="mt-0.5 text-sm text-ink-3">
+          {{ t('targetPage.settings.usageLead') }}
+          <router-link to="/charts/snapshot#patrimoine-usage" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
+            {{ t('annualReview.wealth.usageLink') }}
+          </router-link>
+        </p>
+        <ul class="mt-2 divide-y divide-line">
+          <li v-for="item in usageAssets" :key="item.key" class="flex items-baseline justify-between gap-4 py-2.5">
+            <span class="flex min-w-0 items-baseline gap-2 text-ink">
+              <span class="h-3 w-3 shrink-0 self-center rounded-[3px] bg-ink-3" aria-hidden="true"></span>
+              <span class="min-w-0">
+                {{ t('targetPage.settings.usagePart', { name: capitalize(item.asset) }) }}
+                <span class="block text-xs text-ink-3">{{ item.subs.join(', ') }}</span>
+              </span>
+            </span>
+            <span class="whitespace-nowrap tabular-nums text-ink">{{ formatAmount(item.amount) }}</span>
+          </li>
+        </ul>
       </div>
 
     </section>
@@ -426,6 +455,7 @@ import { averageContribution } from '../lib/simulation.js'
 import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, wealthSides, yearFlows } from '../lib/target.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
+import { usageTable } from '../lib/usageTable.js'
 
 const { t } = useI18n()
 const theme = useTheme()
@@ -453,6 +483,21 @@ const current = computed(() => currentAmounts(invested.value, basis.value, amoun
 const usageSplit = computed(() => splitUsage(portfolio.data.value, usageSubtypes.value, amountMode.value))
 const usageExcluded = computed(() => usageSplit.value?.subtypes ?? [])
 const hasUsage = computed(() => usageExcluded.value.length > 0)
+// Répartition visée en deux : le patrimoine d'usage par type d'actif (montant d'usage, sous-types), d'après le choix de
+// Snapshot (lib/usageTable.js)
+const usageAssets = computed(() => {
+  const table = usageTable(portfolio.data.value, usageSubtypes.value, amountMode.value)
+  return (table?.assets ?? [])
+    .map((entry) => ({
+      asset: entry.asset,
+      key: entry.asset.trim().toLowerCase(),
+      amount: entry.subs.reduce((sum, item) => sum + item.usageAmount, 0),
+      subs: entry.subs.filter((item) => item.side !== 'financial').map((item) => item.sub || '–'),
+    }))
+    .filter((entry) => entry.subs.length)
+})
+const usageKeys = computed(() => new Set(usageAssets.value.map((entry) => entry.key)))
+const capitalize = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text)
 const keys = computed(() => {
   const held = Object.keys(current.value?.amounts ?? {}).filter((key) => current.value.amounts[key] > 0)
   const list = categories(basis.value, held)
@@ -463,7 +508,12 @@ const keys = computed(() => {
 // Couleurs et libellés des catégories : les mêmes que l'écart à ta cible de Snapshot (lib/target.js)
 const colors = computed(() => categoryColors(keys.value, basis.value))
 
-const labelOf = (key) => categoryLabel(key, basis.value, current.value?.names)
+// Un type d'actif qui a aussi du patrimoine d'usage (real estate : ta résidence) : « Real estate · financier » dans la
+// cible, « Real estate · usage » dans la liste hors cible
+const labelOf = (key) => {
+  const label = categoryLabel(key, basis.value, current.value?.names)
+  return basis.value === 'types' && usageKeys.value.has(key) ? t('targetPage.settings.financialPart', { name: label }) : label
+}
 
 const todayShare = (key) => (current.value ? ((current.value.amounts[key] ?? 0) / current.value.total) * 100 : 0)
 

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
 import { usageTable, usualSide } from '../src/lib/usageTable.js'
-import { isUsagePair, setUsagePairs, splitUsage, usagePair, usagePairsOf } from '../src/lib/usageWealth.js'
+import { choosePairs, isCurrencyTicker, isUsagePair, setUsagePairs, splitUsage, usagePair, usagePairsOf, withoutUsage } from '../src/lib/usageWealth.js'
 
 // Feuille fictive : la maison et ses dettes rangées sous « euro » dans son compte, la voiture et son crédit, un livret
 // en euros, des ETF
@@ -128,5 +128,64 @@ describe('tableau type d’actif puis sous-type', () => {
     expect(usualSide('real estate', 'property')).toBeNull()
     expect(usualSide('public equity', 'etf')).toBe('financial')
     expect(usageTable({ columns: ['Asset', 'Assets Master Currency'], rows: [] }, [])).toBeNull()
+  })
+})
+
+describe('ticker : real estate sans cotation est d’usage par défaut', () => {
+  // Même feuille fictive, avec une colonne Ticker : la maison et ses dettes ont « € », une SCPI a un vrai ticker
+  const withTicker = {
+    columns: [...COLS, 'Ticker'],
+    rows: [
+      { ...row('real estate', 'property', 'Maison', 'House', 250000), Ticker: '€' },
+      { ...row('real estate', 'euro', 'Maison', 'Mortgage', '', -150000), Ticker: '€' },
+      { ...row('real estate', 'scpi', 'Assurance vie', 'SCPI Rendement', 8000), Ticker: 'SCPIX' },
+      { ...row('fiat', 'euro', 'Livret A', 'Livret A', 12000), Ticker: '€' },
+      { ...row('public equity', 'etf', 'PEA', 'ETF World', 30000), Ticker: 'CW8' },
+    ],
+  }
+
+  it('devise ou vide : pas de cotation', () => {
+    expect(['€', '$', 'EUR', 'usd', '', ' THB '].every(isCurrencyTicker)).toBe(true)
+    expect(['SCPIX', 'CW8', 'BTC'].some(isCurrencyTicker)).toBe(false)
+  })
+
+  it('sans rien choisir : la maison et son prêt en usage, la SCPI et le livret en financier', () => {
+    expect(splitUsage(withTicker, [], 'net')).toMatchObject({ usage: 100000, financial: 50000 })
+    expect(withoutUsage(withTicker, []).rows.map((r) => r.Instrument)).toEqual(['SCPI Rendement', 'Livret A', 'ETF World'])
+    const realEstate = usageTable(withTicker, [], 'net').assets.find((a) => a.asset === 'real estate')
+    expect(realEstate.side).toBe('mixed')
+    expect(realEstate.subs.find((s) => s.sub === 'property')).toMatchObject({ side: 'usage', byTicker: true, follows: null })
+    expect(realEstate.subs.find((s) => s.sub === 'scpi')).toMatchObject({ side: 'financial', byTicker: false })
+  })
+
+  it('un choix explicite passe avant le ticker, dans les deux sens', () => {
+    // La maison en financier : marquée « ! », elle quitte l'usage
+    const off = choosePairs(withTicker, [], [{ asset: 'real estate', sub: 'property' }], false)
+    expect(off).toEqual(['!real estate › property'])
+    expect(splitUsage(withTicker, off, 'net').usage).toBe(-150000)
+    // La SCPI en usage : elle y entre ; remise en financier, pas de marque (rien d'autre ne la rend d'usage)
+    const on = choosePairs(withTicker, [], [{ asset: 'real estate', sub: 'scpi' }], true)
+    expect(splitUsage(withTicker, on, 'net').usage).toBe(108000)
+    expect(choosePairs(withTicker, on, [{ asset: 'real estate', sub: 'scpi' }], false)).toEqual([])
+    // Tout real estate en financier : chaque sous-type sans cotation est marqué
+    const all = choosePairs(withTicker, [], usagePairsOf(withTicker).filter((p) => p.asset === 'real estate'), false)
+    expect(splitUsage(withTicker, all, 'net').usage).toBe(0)
+  })
+
+  it('deux sous-types choisis dans le même compte : en mettre un en financier le sort en un clic', () => {
+    const cto = {
+      columns: COLS,
+      rows: [row('fiat', 'euro', 'CTO', 'Cash EUR', 500), row('fiat', 'dollar', 'CTO', 'Cash USD', 1000)],
+    }
+    const names = ['fiat › euro', 'fiat › dollar']
+    const next = choosePairs(cto, names, [{ asset: 'fiat', sub: 'dollar' }], false)
+    expect(next).toEqual(['fiat › euro', '!fiat › dollar'])
+    expect(splitUsage(cto, next, 'net')).toMatchObject({ usage: 500, financial: 1000 })
+    // Tout fiat en financier : plus rien d'usage à suivre, aucune marque
+    expect(choosePairs(cto, names, usagePairsOf(cto), false)).toEqual([])
+  })
+
+  it('sans colonne Ticker : pas de règle du ticker', () => {
+    expect(splitUsage(portfolio, [], 'net').usage).toBe(0)
   })
 })
