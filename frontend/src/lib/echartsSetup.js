@@ -8,6 +8,7 @@ import { BarChart, HeatmapChart, LineChart, MapChart, PieChart, SankeyChart, Sca
 import {
   DataZoomComponent,
   GeoComponent,
+  GraphicComponent,
   GridComponent,
   LegendComponent,
   MarkLineComponent,
@@ -29,6 +30,7 @@ use([
   SunburstChart,
   DataZoomComponent,
   GeoComponent,
+  GraphicComponent,
   GridComponent,
   LegendComponent,
   MarkLineComponent,

@@ -99,7 +99,8 @@
     "ownerMacro": "Graphiques de Macro",
     "macroInflation": "Inflation",
     "macroLabor": "Emploi et croissance",
-    "macroLeading": "Indicateurs avancés"
+    "macroLeading": "Indicateurs avancés",
+    "macroOverview": "La conjoncture"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -3232,6 +3233,36 @@
         "Source : OCDE (indicateurs composites avancés), indices corrigés de l’amplitude, centrés sur 100.",
         "Les derniers mois de l’indicateur avancé sont révisés quand de nouvelles données arrivent ; une phase peut changer après coup.",
         "Le baromètre est un repère simple : ses quatre signaux ont précédé ou accompagné la plupart des récessions passées, mais ils se trompent aussi."
+      ]
+    },
+    "overview": {
+      "title": "La conjoncture en un coup d’œil",
+      "lead": "Où en est chaque économie : sa place dans le cycle, le voyant du baromètre de récession, et ses chiffres clés. Clique sur un chiffre pour sa page. Données publiques, relues une fois par jour.",
+      "clockTitle": "Horloge du cycle",
+      "clockNote": "Chaque zone selon son indicateur avancé : à droite, au-dessus de sa tendance de long terme ; en haut, en hausse sur un mois. Le gros point est le dernier mois, la traînée les cinq d’avant. Une économie tourne en général dans le sens des aiguilles d’une montre : reprise, expansion, ralentissement, contraction.",
+      "levelAxis": "Écart à la tendance (indicateur avancé moins 100)",
+      "phase": "Phase du cycle : {phase}",
+      "zonesTitle": "Zone par zone",
+      "figures": {
+        "policy": "Taux directeur",
+        "inflation": "Inflation",
+        "unemployment": "Chômage",
+        "growth": "Croissance"
+      },
+      "changesTitle": "Ce qui a changé récemment",
+      "noChanges": "Rien de notable : pas de taux directeur qui a bougé ces 3 derniers mois, pas de changement de phase, pas d’alerte de la règle de Sahm.",
+      "changes": {
+        "rateUp": "{zone} : taux directeur relevé de {points} en {month}, à {rate}.",
+        "rateDown": "{zone} : taux directeur abaissé de {points} en {month}, à {rate}.",
+        "phase": "{zone} : passage en {phase} en {month}, d’après l’indicateur avancé.",
+        "sahm": "{zone} : règle de Sahm à {value} en {month}, au-dessus du seuil de 0,5 point."
+      },
+      "furtherTitle": "Pour aller plus loin",
+      "regimes": "ton portefeuille simulé dans un marché qui alterne expansion et crise.",
+      "factors": "ton portefeuille simulé selon l’inflation, la croissance et les taux.",
+      "limits": [
+        "Chaque chiffre vient de la page qui le détaille (Rates, Inflation, Labor, Leading), avec ses sources et ses limites. Sans valeur mensuelle ou trimestrielle, la valeur annuelle (survole un chiffre pour voir sa période).",
+        "La phase du cycle et le baromètre sont des repères simples, pas des prévisions ; ce ne sont pas des conseils d’investissement."
       ]
     }
   },

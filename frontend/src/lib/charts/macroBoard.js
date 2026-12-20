@@ -95,3 +95,60 @@ export function zoneLinesTable(lines, { freq = 'M', periodTitle, unit = 'percent
     ]),
   }
 }
+
+/**
+ * Horloge du cycle (comme celle de l'OCDE) : chaque zone placée selon son indicateur avancé, écart à 100 en abscisse
+ * (au-dessus ou en dessous de sa tendance) et variation sur un mois en ordonnée (en hausse ou en baisse), avec ses
+ * derniers mois en traînée, le plus récent en gros point. Quatre quarts : expansion (en haut à droite),
+ * ralentissement (en bas à droite), contraction (en bas à gauche), reprise (en haut à gauche).
+ * `trails` : [{ zone, name, points: [[écart, variation, période]] }] ; `labels` : { expansion, slowdown, contraction,
+ * recovery, level, change } traduits.
+ */
+export function cycleClockOption(trails, labels, ink = chartInk()) {
+  const xs = trails.flatMap((trail) => trail.points.map(([x]) => Math.abs(x)))
+  const ys = trails.flatMap((trail) => trail.points.map(([, y]) => Math.abs(y)))
+  // Axes symétriques autour de la croix, arrondis : demi-point pour l'écart, 0,05 pour la variation
+  const xMax = Math.ceil(Math.max(0.5, ...xs) * 1.2 * 2) / 2
+  const yMax = Math.ceil(Math.max(0.1, ...ys) * 1.2 * 20) / 20
+  // Nom de chaque quart, dans son coin du graphique
+  const corner = (text, place) => ({ type: 'text', ...place, silent: true, style: { text, fill: ink.ink2, fontSize: 12, fontWeight: 600 } })
+  return {
+    ...baseOption(),
+    grid: { left: 8, right: 16, top: 40, bottom: 28, containLabel: true },
+    legend: { ...legendTop(trails.map((trail) => trail.name), { line: true }), icon: undefined, itemWidth: 28, itemHeight: 10, itemStyle: { opacity: 0 } },
+    tooltip: tooltipBox({
+      trigger: 'item',
+      formatter: (params) => {
+        const trail = trails[params.seriesIndex]
+        const point = trail?.points[params.dataIndex]
+        if (!point) return ''
+        return tooltipHtml(`${trail.name} · ${periodLabel(point[2])}`, [
+          { color: ZONE_COLORS[trail.zone], label: labels.level, value: formatDecimal2(100 + point[0]), strong: true },
+          { label: labels.change, value: formatPoints(point[1]), strong: false },
+        ])
+      },
+    }),
+    graphic: [
+      corner(labels.recovery, { left: 56, top: 48 }),
+      corner(labels.expansion, { right: 24, top: 48 }),
+      corner(labels.contraction, { left: 56, bottom: 52 }),
+      corner(labels.slowdown, { right: 24, bottom: 52 }),
+    ],
+    xAxis: { ...valueAxis(formatDecimal, { min: -xMax, max: xMax }), name: labels.levelAxis, nameLocation: 'middle', nameGap: 26, nameTextStyle: { color: ink.ink2, fontSize: 12 } },
+    yAxis: valueAxis(formatDecimal2, { min: -yMax, max: yMax }),
+    series: trails.map((trail, i) => ({
+      name: trail.name,
+      type: 'line',
+      data: trail.points.map(([x, y]) => [x, y]),
+      lineStyle: { width: 1.5, color: ZONE_COLORS[trail.zone], type: ZONE_DASHES[trail.zone] },
+      itemStyle: { color: ZONE_COLORS[trail.zone] },
+      symbol: 'circle',
+      symbolSize: (value, params) => (params.dataIndex === trail.points.length - 1 ? 12 : 5),
+      z: 3,
+      // La croix des quatre quarts : tendance (100) et variation nulle
+      ...(i === 0
+        ? { markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: ink.ink2, type: 'solid', width: 1 }, data: [{ xAxis: 0 }, { yAxis: 0 }] } }
+        : {}),
+    })),
+  }
+}

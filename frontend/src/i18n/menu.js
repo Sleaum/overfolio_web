@@ -30,6 +30,7 @@ export const MENU_NAMES = {
   classic: 'Classic',
   // Rubrique Macro (MacroLayout.vue) : son nom, puis ses entrées (préfixe mac_ : « macro » est déjà Macro factors)
   macroSection: 'Macro',
+  mac_overview: 'Overview',
   mac_rates: 'Rates',
   mac_inflation: 'Inflation',
   mac_labor: 'Labor',
