@@ -361,6 +361,27 @@ export function shade(hex, amount) {
   return `#${channels.map((c) => Math.round(c + (target - c) * t).toString(16).padStart(2, '0')).join('')}`
 }
 
+/** Nuances données aux sous-types d'un même type, dans l'ordre (du plus gros au plus petit) : la couleur du type, puis
+ * plus foncée et plus claire en alternance, pour que deux voisines se distinguent. Plus foncée d'abord : les teintes
+ * claires (ASSET_SWATCHES « light ») peuvent être celles d'un autre type. */
+const FAMILY_SHADES = [0, -0.35, 0.45, -0.6, 0.7, -0.15, 0.25, 0.85]
+
+/**
+ * Nuance n° `index` de la couleur de type `hex`, pour ses sous-types (anneau par Sub Asset de Snapshot). Sa jumelle
+ * sombre (la même nuance de la jumelle sombre du type) est retenue : seriesColor et forMode la trouvent comme les autres.
+ */
+export function familyShade(hex, index) {
+  const amount = FAMILY_SHADES[index % FAMILY_SHADES.length]
+  if (!amount) return hex
+  const light = shade(hex, amount)
+  if (!DARK_OF.has(light)) {
+    const dark = shade(DARK_OF.get(hex.toLowerCase()) ?? hex, amount)
+    DARK_OF.set(light, dark)
+    DARK_RGB.set(channels(light).join(','), channels(dark))
+  }
+  return light
+}
+
 /**
  * Texte lisible posé sur la couleur `hex` (étiquettes de la carte de chaleur, noms sur les anneaux) : l'encre foncée ou
  * le blanc, celui qui contraste le plus avec la couleur telle qu'elle est dessinée dans le mode (sa jumelle sombre en

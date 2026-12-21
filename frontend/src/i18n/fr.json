@@ -862,7 +862,13 @@
       "share": "Part du total",
       "typeTotal": "Total du type"
     },
-    "creditsLine": "Capital restant dû sur tes crédits : {amount}. Le détail par prêt est dans"
+    "creditsLine": "Capital restant dû sur tes crédits : {amount}. Le détail par prêt est dans",
+    "ringBy": {
+      "label": "Découper l’anneau par",
+      "asset": "Type (Asset)",
+      "sub": "Sous-type (Sub Asset)",
+      "listLabel": "Montants par sous-type"
+    }
   },
   "assetRing": {
     "amountsByType": "Montants par type d’actif",

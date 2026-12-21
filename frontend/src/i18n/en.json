@@ -862,7 +862,13 @@
       "share": "Share of total",
       "typeTotal": "Type total"
     },
-    "creditsLine": "Outstanding balance on your loans: {amount}. The detail by loan is in"
+    "creditsLine": "Outstanding balance on your loans: {amount}. The detail by loan is in",
+    "ringBy": {
+      "label": "Split the ring by",
+      "asset": "Type (Asset)",
+      "sub": "Sub-type (Sub Asset)",
+      "listLabel": "Amounts by sub-type"
+    }
   },
   "assetRing": {
     "amountsByType": "Amounts by asset type",

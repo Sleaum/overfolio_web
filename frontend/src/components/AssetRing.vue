@@ -4,7 +4,8 @@
   plus gros au plus petit.
   Utilisé par Snapshot (« Ton patrimoine »), Models > Classic (ta répartition face aux modèles, liste sous l'anneau :
   `stacked`) et Models > Target (aujourd'hui et ta cible côte à côte, sans liste : le tableau des écarts la donne).
-  `parts` : [{ name, value, share, color, slot }] (assetParts de lib/charts/assetDonut.js, ou les catégories de Target) ;
+  `parts` : [{ name, value, share, color, slot, hint? }] (assetParts de lib/charts/assetDonut.js, les sous-types de
+  Snapshot : subAssetRing de lib/snapshot.js, ou les catégories de Target) ; `hint` s'écrit en petit sous le nom ;
   l'anneau suit `slot`, la liste va du plus gros au plus petit. `details` : détail de l'infobulle (lib/snapshot.js).
 -->
 <template>
@@ -13,7 +14,10 @@
     <ul v-if="list" class="divide-y divide-line" :aria-label="listLabel || t('assetRing.amountsByType')" data-testid="asset-ring-list">
       <li v-for="item in legend" :key="item.name" class="flex items-center gap-3 py-2.5">
         <span class="h-3 w-3 shrink-0 rounded-[3px]" :style="{ backgroundColor: seriesColor(item.color) }" aria-hidden="true"></span>
-        <span class="min-w-0 flex-1 text-ink">{{ item.name }}</span>
+        <span class="min-w-0 flex-1 text-ink">
+          {{ item.name }}
+          <span v-if="item.hint" class="block text-xs text-ink-3">{{ item.hint }}</span>
+        </span>
         <span class="shrink-0 text-right">
           <span class="block whitespace-nowrap font-semibold tabular-nums text-ink">{{ item.amount }}</span>
           <span class="block whitespace-nowrap text-sm tabular-nums text-ink-2">{{ item.share }}</span>
