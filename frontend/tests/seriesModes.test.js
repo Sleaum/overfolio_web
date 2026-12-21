@@ -11,8 +11,10 @@ import {
   PALE_BLUE,
   REDS,
   contrast,
+  familyShade,
   forMode,
   seriesColor,
+  shade,
   seriesText,
   textOn,
   withAlpha,
@@ -92,5 +94,20 @@ describe('texte posé sur une couleur', () => {
     // Le bleu le plus marqué : texte blanc en clair, encre en sombre (sa jumelle est très claire)
     expect(textOn(BLUES[0], 'light')).toBe('#ffffff')
     expect(textOn(BLUES[0], 'dark')).toBe(COLORS.ink.light)
+  })
+})
+
+describe('nuances des sous-types (familyShade)', () => {
+  it('la première est la couleur du type ; les suivantes ont leur jumelle sombre, nuancée de la même façon', () => {
+    const base = ASSET_DEFAULTS['public equity']
+    expect(familyShade(base, 0)).toBe(base)
+    const darker = familyShade(base, 1)
+    const lighter = familyShade(base, 2)
+    expect(new Set([base, lighter, darker]).size).toBe(3)
+    expect(seriesColor(lighter, 'light')).toBe(lighter)
+    expect(darker < base).toBe(true) // plus foncée d'abord : jamais une teinte claire d'un autre type
+    expect(seriesColor(darker, 'dark')).toBe(shade(seriesColor(base, 'dark'), -0.35))
+    expect(seriesColor(lighter, 'dark')).toBe(shade(seriesColor(base, 'dark'), 0.45))
+    expect(seriesText(`<span style="color:${darker}">`, 'dark')).toContain(seriesColor(darker, 'dark'))
   })
 })

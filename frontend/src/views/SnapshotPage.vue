@@ -1,7 +1,7 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
   Haut : « Ton patrimoine » : en tête, patrimoine financier et patrimoine d'usage (UsageSummary.vue), anneau des types
-  d'actifs, puis un anneau pour le financier et un pour l'usage, avec le choix des sous-types d'usage (UsageSplit.vue) ;
+  d'actifs (ou, au choix, des sous-types : colonne Sub Asset, en nuances de la couleur de leur type), puis un anneau pour le financier et un pour l'usage, avec le choix des sous-types d'usage (UsageSplit.vue) ;
   puis « Variation du patrimoine » : l'année, le mois, 24 h et
   depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
   la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
@@ -43,7 +43,18 @@
             <!-- Montants de l'anneau et de son tableau : bouton Brut / Net du menu de Charts -->
             <p class="mt-1 text-sm text-ink-2">{{ amountsLine }}</p>
           </div>
-          <SegmentedControl v-model="wealthView" :options="VIEWS" :label="t('chartUi.display')" data-testid="snapshot-view" />
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Découpage de l'anneau : par type (colonne Asset) ou par sous-type (Sub Asset), si la feuille a la colonne -->
+            <SegmentedControl
+              v-if="wealthView === 'chart' && model.subRing"
+              :model-value="ringBy"
+              :options="RING_BY"
+              :label="t('snapshotPage.ringBy.label')"
+              data-testid="snapshot-ring-by"
+              @update:model-value="setRingBy"
+            />
+            <SegmentedControl v-model="wealthView" :options="VIEWS" :label="t('chartUi.display')" data-testid="snapshot-view" />
+          </div>
         </div>
 
         <!-- Patrimoine financier et patrimoine d'usage, en tête : montants, parts, barre ; détail et choix plus bas -->
@@ -65,11 +76,12 @@
         <AssetRing
           v-else
           class="p-4 sm:p-6"
-          :parts="model.parts"
-          :total="model.total"
+          :parts="ring.parts"
+          :total="ring.total"
           :caption="model.mode === 'net' ? t('chart.netWorth') : t('chart.totalAssets')"
-          :details="model.details"
+          :details="ring.details"
           :chart="showDonut"
+          :list-label="ring === model ? '' : t('snapshotPage.ringBy.listLabel')"
         />
 
         <!-- Un anneau pour le financier et un pour l'usage (vue Graphique), puis le choix des sous-types d'usage -->
@@ -187,6 +199,7 @@ import { formatAmount, formatAmountChange, formatChange, formatDateLong } from '
 import { unrealizedGains } from '../lib/unrealized.js'
 import { buildSnapshot, detailTable, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
 import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
+import { readPreference, writePreference } from '../lib/preferences.js'
 
 const { t } = useI18n()
 
@@ -198,6 +211,19 @@ const VIEWS = [
   { value: 'table', label: t('chartUi.table') },
 ]
 const wealthView = ref('chart')
+
+// Anneau par type (Asset) ou par sous-type (Sub Asset, lib/snapshot.js : subAssetRing) ; choix gardé par le navigateur
+// (préférence « snapshotRing »). Le tableau reste par type : il donne déjà le sous-type de chaque position.
+const RING_BY = computed(() => [
+  { value: 'asset', label: t('snapshotPage.ringBy.asset') },
+  { value: 'sub', label: t('snapshotPage.ringBy.sub') },
+])
+const ringBy = ref(readPreference('snapshotRing') === 'sub' ? 'sub' : 'asset')
+function setRingBy(value) {
+  ringBy.value = value
+  writePreference('snapshotRing', value)
+}
+const ring = computed(() => (ringBy.value === 'sub' && model.value?.subRing ? model.value.subRing : model.value))
 const wealthTable = computed(() => (status.value === 'ready' ? detailTable(model.value) : { columns: [], rows: [], numeric: [] }))
 
 // Dettes : la couleur des baisses du site

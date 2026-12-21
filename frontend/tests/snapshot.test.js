@@ -258,3 +258,53 @@ describe('sinceYesterday : libellé de la variation sur un jour', () => {
     expect(sinceYesterday(null, '2026-12-18')).toBe(false)
   })
 })
+
+describe('anneau par sous-type (Sub Asset)', () => {
+  // Patrimoine fictif : deux sous-types d'actions, un sous-type « ETF » dans deux types, une maison et son prêt
+  const table = {
+    columns: ['Asset', 'Sub Asset', 'Instrument', 'Envelope', 'Assets Master Currency', 'Liabilities Master Currency'],
+    rows: [
+      { Asset: 'public equity', 'Sub Asset': 'Stock', Instrument: 'Action A', Envelope: 'PEA', 'Assets Master Currency': 600 },
+      { Asset: 'public equity', 'Sub Asset': 'ETF', Instrument: 'ETF monde', Envelope: 'PEA', 'Assets Master Currency': 300 },
+      { Asset: 'public equity', 'Sub Asset': 'ETF', Instrument: 'ETF monde', Envelope: 'PEA', 'Assets Master Currency': 100 },
+      { Asset: 'commodity', 'Sub Asset': 'ETF', Instrument: 'ETF or', Envelope: 'CTO', 'Assets Master Currency': 200 },
+      { Asset: 'real estate', 'Sub Asset': 'Residence', Instrument: 'Maison', Envelope: 'Maison', 'Assets Master Currency': 1000 },
+      { Asset: 'real estate', 'Sub Asset': 'Loan', Instrument: 'Prêt maison', Envelope: 'Maison', 'Assets Master Currency': '', 'Liabilities Master Currency': -400 },
+      { Asset: 'fiat', 'Sub Asset': '', Instrument: 'Livret', Envelope: '', 'Assets Master Currency': 50 },
+    ],
+  }
+  const byName = (ring) => Object.fromEntries(ring.parts.map((part) => [part.name, part]))
+
+  it('en brut : une part par sous-type, nuances de la couleur du type, homonymes précisés', () => {
+    const model = buildSnapshot(table, null, '2026-12-21', 'gross')
+    const ring = model.subRing
+    const parts = byName(ring)
+    expect(ring.total).toBe(model.total)
+    expect(Object.keys(parts).sort()).toEqual(['ETF (Commodity)', 'ETF (Public equity)', 'Fiat', 'Residence', 'Stock'].sort())
+    const equity = model.parts.find((part) => part.name === 'Public equity')
+    expect(parts.Stock.color).toBe(equity.color) // le plus gros sous-type garde la couleur du type
+    expect(parts['ETF (Public equity)'].color).not.toBe(equity.color)
+    expect(parts['ETF (Public equity)'].value).toBe(400) // lignes identiques additionnées
+    expect(parts.Stock.slot).toBeLessThan(parts['ETF (Public equity)'].slot) // la famille reste ensemble
+    expect(parts.Stock.hint).toBe('Public equity')
+    expect(parts.Fiat.hint).toBe('') // sous-type vide : le nom du type, sans précision
+    expect(ring.details['ETF (Public equity)'].groups[0].positions).toEqual([{ label: 'ETF monde (PEA)', amount: 400 }])
+    expect(ring.legend[0].name).toBe('Residence')
+  })
+
+  it('en net : le prêt est retiré du bien de sa même enveloppe, le total reste celui de l’anneau par type', () => {
+    const [model, dropped] = collectDropped(() => buildSnapshot(table, null, '2026-12-21', 'net'))
+    const parts = byName(model.subRing)
+    expect(parts.Residence.value).toBe(600)
+    expect(model.total).toBe(1850)
+    expect(parts.Loan).toBeUndefined()
+    expect(model.subRing.total).toBe(model.total)
+    expect(model.subRing.details.Residence.groups[0].positions.map((p) => p.label)).toEqual(['Maison (Maison)', 'Prêt maison (Maison)'])
+    expect(dropped).toEqual([]) // rien de plus signalé qu'avec l'anneau par type
+  })
+
+  it('sans colonne Sub Asset : pas de choix', () => {
+    const columns = table.columns.filter((column) => column !== 'Sub Asset')
+    expect(buildSnapshot({ columns, rows: table.rows }, null, '2026-12-21').subRing).toBeNull()
+  })
+})

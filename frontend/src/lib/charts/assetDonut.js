@@ -32,11 +32,14 @@ export function assetParts(entries, total) {
   return parts
 }
 
-/** Liste à côté de l'anneau : du plus gros au plus petit, montant et part du total écrits (Privacy masque les montants). */
+/**
+ * Liste à côté de l'anneau : du plus gros au plus petit, montant et part du total écrits (Privacy masque les montants) ;
+ * `hint` : une précision sous le nom (le type d'un sous-type, anneau par Sub Asset de Snapshot), sinon ''.
+ */
 export function ringLegend(parts) {
   return [...parts]
     .sort((a, b) => b.value - a.value)
-    .map((part) => ({ name: part.name, color: part.color, amount: formatAmount(part.value), share: percent(part.share) }))
+    .map((part) => ({ name: part.name, hint: part.hint ?? '', color: part.color, amount: formatAmount(part.value), share: percent(part.share) }))
 }
 
 /** Lignes de détail de l'infobulle : chaque sous-groupe (titre et sous-total), puis ses positions, décalées. */

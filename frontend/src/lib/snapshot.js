@@ -5,13 +5,14 @@
 // Fonctions pures : testables sans navigateur. Seules Asset et Assets Master Currency sont obligatoires ;
 // les autres découpages (sous-type, instrument, enveloppe, courtier, zone) n'apparaissent que si la colonne existe.
 
-import { findColumn, latestDate, requireColumns, rowsOf, splitBy, toLabel } from './aggregate.js'
+import { findColumn, latestDate, requireColumns, rowsOf, splitBy, toLabel, toNumber } from './aggregate.js'
 import { amountTable, amountTotals } from './amounts.js'
 import { assetParts, ringLegend } from './charts/assetDonut.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { NOT_QUOTED } from './charts/volatility.js'
 import { envelopeLabel } from './charts/envelopes.js'
 import { capitalize, formatAmount, formatAmountChange, formatChange, percent } from './format.js'
+import { familyShade } from './palette.js'
 import { t } from '../i18n/index.js'
 
 /**
@@ -225,6 +226,95 @@ export function detailTable(model) {
   }
 }
 
+/**
+ * Anneau par sous-type (colonne Sub Asset) de « Ton patrimoine », au choix de l'anneau par type : { total, parts,
+ * details, legend }, ou null sans colonne Sub Asset ou sans montant.
+ * - une part par sous-type, dans la famille de son type : la couleur du type (celle de l'anneau par type, `typeParts`)
+ *   pour le plus gros, des nuances pour les suivants (familyShade) ; l'anneau garde les familles ensemble, dans
+ *   l'ordre des types (slot du type × 100 + rang) ; la liste va du plus gros au plus petit, le type en petit dessous ;
+ * - un sous-type vide prend le nom de son type ; deux sous-types de même nom dans deux types : « nom (type) » ;
+ * - un type absent de l'anneau par type (négatif en net) n'y est pas ; un type regroupé en « Autres » y garde ses
+ *   sous-types, en nuances de gris ;
+ * - en net, un prêt (montant négatif) est retiré de son sous-type s'il a des actifs, sinon du plus gros sous-type du
+ *   même type dans la même enveloppe, sinon du plus gros sous-type du type : le total reste celui de l'anneau par type ;
+ *   un sous-type que son prêt rend négatif ou nul est écarté ;
+ * - infobulle : les positions du sous-type (instrument et enveloppe, prêts compris en net), comme l'anneau par type.
+ * `rows` : lignes déjà en brut ou en net (amountTable), comme l'anneau par type.
+ */
+export function subAssetRing(rows, columns, assetColumn, valueColumn, typeParts) {
+  const sub = findColumn(columns, ['Sub Asset'])
+  if (!sub) return null
+  const instrument = findColumn(columns, ['Instrument'])
+  const envelope = findColumn(columns, ['Envelope'])
+  const partOf = new Map(typeParts.map((part) => [part.name.toLowerCase(), part]))
+  const others = typeParts.find((part) => part.name === t('data.others')) ?? null
+
+  // type -> { name, subs: sous-type -> { label, amount, envelopes: enveloppe -> montant, positions }, loans }
+  const types = new Map()
+  for (const row of rows) {
+    const amount = toNumber(row[valueColumn])
+    if (!amount) continue
+    const typeName = toLabel(row[assetColumn], t('data.unknown'))
+    const typeKey = typeName.toLowerCase()
+    const label = toLabel(row[sub], '') || capitalize(typeName)
+    const place = envelope ? toLabel(row[envelope], '') : ''
+    const name = instrument ? toLabel(row[instrument], t('data.unknown')) : label
+    const position = place ? `${name} (${envelopeLabel(place)})` : name
+    const type = types.get(typeKey) ?? { name: typeName, subs: new Map(), loans: [] }
+    types.set(typeKey, type)
+    if (amount < 0) {
+      type.loans.push({ key: label.toLowerCase(), place: place.toLowerCase(), position, amount })
+      continue
+    }
+    const entry = type.subs.get(label.toLowerCase()) ?? { label, amount: 0, envelopes: new Map(), positions: new Map() }
+    entry.amount += amount
+    entry.envelopes.set(place.toLowerCase(), (entry.envelopes.get(place.toLowerCase()) ?? 0) + amount)
+    entry.positions.set(position, (entry.positions.get(position) ?? 0) + amount)
+    type.subs.set(label.toLowerCase(), entry)
+  }
+
+  const found = []
+  for (const [typeKey, type] of types) {
+    const typePart = partOf.get(typeKey) ?? others
+    if (!typePart || !type.subs.size) continue // type écarté de l'anneau par type (négatif en net), ou sans actif
+    // Prêts : retirés du sous-type qu'ils financent (même sous-type, sinon même enveloppe, sinon le plus gros)
+    const biggest = (list) => list.sort((a, b) => b.amount - a.amount)[0]
+    for (const loan of type.loans) {
+      const target =
+        type.subs.get(loan.key) ??
+        biggest([...type.subs.values()].filter((entry) => entry.envelopes.has(loan.place))) ??
+        biggest([...type.subs.values()])
+      target.amount += loan.amount
+      target.positions.set(loan.position, (target.positions.get(loan.position) ?? 0) + loan.amount)
+    }
+    const subs = [...type.subs.values()].filter((entry) => entry.amount > 0).sort((a, b) => b.amount - a.amount || a.label.localeCompare(b.label, 'fr'))
+    subs.forEach((entry, index) => found.push({ entry, index, typePart, typeName: capitalize(type.name) }))
+  }
+  const total = found.reduce((sum, item) => sum + item.entry.amount, 0)
+  if (!(total > 0)) return null
+
+  // Deux sous-types de même nom dans deux types : le type entre parenthèses
+  const count = new Map()
+  for (const { entry } of found) count.set(entry.label.toLowerCase(), (count.get(entry.label.toLowerCase()) ?? 0) + 1)
+  const parts = []
+  const details = {}
+  for (const { entry, index, typePart, typeName } of found) {
+    const name = count.get(entry.label.toLowerCase()) > 1 ? `${entry.label} (${typeName})` : entry.label
+    parts.push({
+      name,
+      value: entry.amount,
+      share: entry.amount / total,
+      color: familyShade(typePart.color, index),
+      slot: typePart.slot * 100 + index,
+      hint: name.toLowerCase() === typeName.toLowerCase() ? '' : typeName,
+    })
+    const positions = [...entry.positions].sort((a, b) => b[1] - a[1]).map(([label, amount]) => ({ label, amount }))
+    const alone = positions.length === 1 && positions[0].label.toLowerCase() === entry.label.toLowerCase()
+    if (!alone) details[name] = { groups: [{ label: '', amount: entry.amount, positions }] }
+  }
+  return { total, parts, details, legend: ringLegend(parts) }
+}
+
 /** Parts de l'anneau, détail de leur infobulle et liste à côté, pour des lignes déjà en brut ou en net. */
 function ringOf(entries, total, rows, columns, assetColumn, valueColumn) {
   const parts = assetParts(entries, total)
@@ -278,6 +368,8 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
 
   // Anneau des types d'actifs (mêmes couleurs que partout sur le site), le même que sur Models > Classic
   const { parts, details, legend } = ringOf(entries, total, rows, portfolio.columns, cols.asset, cols.value)
+  // Le même patrimoine par sous-type (au choix sur la page), en nuances de la couleur de chaque type ; null sans Sub Asset
+  const subRing = subAssetRing(rows, portfolio.columns, cols.asset, cols.value, parts)
 
   return {
     asOf,
@@ -289,6 +381,7 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
     parts,
     details,
     legend,
+    subRing,
     changes: {
       ...(history ? periodChanges(amountTable(history, mode), asOf, current) : { year: null, month: null }),
       day,
