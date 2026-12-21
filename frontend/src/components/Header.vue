@@ -4,7 +4,9 @@
   ou la photo du compte. Il ouvre le menu des réglages : devise, langue, mode sombre, Privacy, PDF de tout le site
   (AccountSettings.vue), et Se connecter / Se déconnecter.
   Mobile : bouton burger accessible (clavier, aria-expanded, libellé qui change, Échap, fermeture au clic extérieur).
-  Le menu de l'ordinateur (GoogleSheet, Charts, Simulation, Models) n'apparaît qu'à partir de 1024 px ; en dessous, il est
+  Simulation, Models, Macro et Resources portent la mention « Bêta » (`beta` de LINKS) : en exposant dans le menu de
+  l'ordinateur (sans largeur en plus), à côté du nom dans le menu mobile.
+  Le menu de l'ordinateur (GoogleSheet, Charts, Simulation, Models, Macro, Resources) n'apparaît qu'à partir de 1024 px ; en dessous, il est
   dans le menu burger. Sous 640 px, le compte et ses réglages passent aussi dans le menu burger. Le bouton Connexion ne
   garde que son icône entre 1024 et 1280 px (place du menu) ; la date des positions est cachée sous 400 px.
 -->
@@ -62,6 +64,8 @@
               :aria-current="isActive(link) ? 'page' : undefined"
             >
               {{ link.label }}
+              <!-- En exposant, au-dessus de la fin du nom : aucune largeur en plus (à 1024 px, le menu tient tout juste) -->
+              <span v-if="link.beta" :class="['pointer-events-none absolute -top-1.5 right-0.5', BETA_CLASSES]">{{ t('nav.beta') }}</span>
             </router-link>
           </li>
         </ul>
@@ -107,6 +111,7 @@
             :aria-current="isActive(link) ? 'page' : undefined"
           >
             {{ link.label }}
+            <span v-if="link.beta" :class="['ml-2 inline-block', BETA_CLASSES]">{{ t('nav.beta') }}</span>
           </router-link>
         </li>
         <!-- Compte et réglages : dans l'en-tête à partir de 640 px, ici en dessous -->
@@ -134,6 +139,7 @@ const { t } = useI18n()
 
 // Noms des menus : toujours en anglais (i18n/menu.js), non traduits
 // `under` : adresses qui font partie de la rubrique (anciennes adresses : router/legacyPaths.js, redirigées)
+// `beta` : rubrique encore en bêta, mention « Bêta » à côté de son nom
 const LINKS = [
   { label: MENU_NAMES.sheet, to: '/googlesheet', under: ['/googlesheet'] },
   {
@@ -141,11 +147,14 @@ const LINKS = [
     to: '/charts',
     under: ['/charts'],
   },
-  { label: MENU_NAMES.simulation, to: '/simulation', under: ['/simulation'] },
-  { label: MENU_NAMES.models, to: '/models', under: ['/models'] },
-  { label: MENU_NAMES.macroSection, to: '/macro', under: ['/macro'] },
-  { label: MENU_NAMES.resources, to: '/resources', under: ['/resources'] },
+  { label: MENU_NAMES.simulation, to: '/simulation', under: ['/simulation'], beta: true },
+  { label: MENU_NAMES.models, to: '/models', under: ['/models'], beta: true },
+  { label: MENU_NAMES.macroSection, to: '/macro', under: ['/macro'], beta: true },
+  { label: MENU_NAMES.resources, to: '/resources', under: ['/resources'], beta: true },
 ]
+
+// Mention « Bêta » : petite pastille, en exposant dans le menu de l'ordinateur, à côté du nom dans le menu mobile
+const BETA_CLASSES = 'rounded px-1 text-[0.5625rem] font-semibold uppercase leading-[0.875rem] tracking-wide bg-accent-wash text-accent'
 
 const isActive = (link) => link.under.some((base) => route.path === base || route.path.startsWith(`${base}/`))
 

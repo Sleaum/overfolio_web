@@ -17,7 +17,8 @@
     "refreshSheet": "Actualiser",
     "refreshSheetLabel": "Relire le {menu} et mettre à jour les données",
     "refreshing": "Actualisation…",
-    "refreshFailed": "Échec de l’actualisation"
+    "refreshFailed": "Échec de l’actualisation",
+    "beta": "Bêta"
   },
   "theme": {
     "dark": "Mode sombre"

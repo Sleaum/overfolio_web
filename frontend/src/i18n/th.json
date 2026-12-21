@@ -17,7 +17,8 @@
     "refreshSheet": "รีเฟรช",
     "refreshSheetLabel": "อ่าน {menu} อีกครั้งและอัปเดตข้อมูล",
     "refreshing": "กำลังรีเฟรช…",
-    "refreshFailed": "รีเฟรชไม่สำเร็จ"
+    "refreshFailed": "รีเฟรชไม่สำเร็จ",
+    "beta": "เบต้า"
   },
   "theme": {
     "dark": "โหมดมืด"
