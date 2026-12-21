@@ -306,6 +306,29 @@ describe('patrimoine financier seul : achats et ventes lus dans les lignes', () 
     expect(readWealth(noQuantity, { scope: 'financial', usageNames: ['real estate › residence'] }).positionFlows).toBeNull()
   })
 
+  it('positionFlows : une saisie qui change (quantité en euros puis en parts, virgule déplacée) n’est ni un achat ni une vente', () => {
+    const points = [{ iso: '2026-01-31' }, { iso: '2026-02-28' }, { iso: '2026-03-31' }, { iso: '2026-04-30' }]
+    const cols = { date: 'Date', value: 'Value', quantity: 'Quantity', labels: ['Instrument'], columns: ['Date', 'Instrument', 'Quantity', 'Value'] }
+    const rows = [
+      // Quantité en euros (6 000 pour 6 000 €), puis en parts (250 parts à 24 €) : le montant baisse de 100 €
+      { Date: '2026-01-31', Instrument: 'Fonds', Quantity: 6000, Value: 6000 },
+      { Date: '2026-02-28', Instrument: 'Fonds', Quantity: 250, Value: 5900 },
+      // Virgule déplacée en mars (25 au lieu de 250), corrigée en avril
+      { Date: '2026-03-31', Instrument: 'Fonds', Quantity: 25, Value: 6100 },
+      { Date: '2026-04-30', Instrument: 'Fonds', Quantity: 250, Value: 6200 },
+    ]
+    expect(positionFlows(rows, points, cols).map((flow) => flow.amount)).toEqual([-100, 200, 100])
+  })
+
+  it('positionFlows : un cours qui triple ou plus est une saisie, en dessous un vrai mouvement', () => {
+    const points = [{ iso: '2026-01-31' }, { iso: '2026-02-28' }]
+    const cols = { date: 'Date', value: 'Value', quantity: 'Quantity', labels: ['Instrument'], columns: ['Date', 'Instrument', 'Quantity', 'Value'] }
+    const move = (to) => positionFlows([{ Date: '2026-01-31', Instrument: 'A', Quantity: 10, Value: 1000 }, { Date: '2026-02-28', Instrument: 'A', Quantity: 10, Value: to }], points, cols)[0].amount
+    expect(move(2900)).toBe(0) // cours × 2,9 : gain de 1 900 €
+    expect(move(400)).toBe(0) // cours ÷ 2,5 : perte de 600 €
+    expect(move(3100)).toBe(2100) // cours × 3,1 : saisie, la variation est mise de côté
+  })
+
   it('positionFlows : une ligne vendue entièrement sort à son dernier montant', () => {
     const points = [{ iso: '2026-01-31' }, { iso: '2026-02-28' }]
     const rows = [

@@ -83,15 +83,26 @@ export function readWealth(history, { scope = 'all', usageNames = [] } = {}) {
 
 // Une ligne d'un relevé à l'autre : même type, sous-type, enveloppe, courtier, instrument et ticker
 const LINE_COLUMNS = [['Asset'], ['Sub Asset'], ['Envelope'], ['Broker'], ['Instrument'], ['Ticker']]
+// Cours multiplié ou divisé par plus que cela d'un relevé à l'autre : une saisie qui change (quantité en euros puis en
+// parts, virgule déplacée…), pas un mouvement de marché
+export const PRICE_JUMP = 3
+
+// Ligne suivie par ses parts d'un relevé à l'autre : quantité et montant aux deux, cours plausible (voir PRICE_JUMP)
+function tradable(a, b) {
+  if (!a.quantity || !b.quantity || !a.value || !b.value) return false
+  const ratio = b.value / b.quantity / (a.value / a.quantity)
+  return ratio > 0 && ratio <= PRICE_JUMP && ratio >= 1 / PRICE_JUMP
+}
 
 /**
  * Argent mis ou retiré entre deux points consécutifs de `points`, lu dans les lignes `rows` : [{ iso, amount }], un par
  * point à partir du deuxième, à la date du point d'arrivée. Pour chaque ligne :
- * - avec une quantité aux deux relevés et un montant à l'arrivée : (quantité d'arrivée - quantité de départ) × cours
- *   d'arrivée (montant / quantité). Ce que valaient les parts déjà là est un gain ou une perte ; les parts achetées ou
- *   vendues sont un versement ou un retrait ;
- * - sinon (ligne nouvelle ou disparue, sans quantité : liquidités, livrets…) : toute la variation de son montant. Un
- *   achat apparaît à son montant, une vente à son dernier montant connu, un livret ne rapporte rien.
+ * - avec une quantité et un montant aux deux relevés, et un cours (montant / quantité) qui n'a pas été multiplié ni
+ *   divisé par plus de PRICE_JUMP : (quantité d'arrivée - quantité de départ) × cours d'arrivée. Ce que valaient les
+ *   parts déjà là est un gain ou une perte ; les parts achetées ou vendues sont un versement ou un retrait ;
+ * - sinon (ligne nouvelle ou disparue, sans quantité : liquidités, livrets… ; ou saisie qui change d'un relevé à
+ *   l'autre : quantité en euros puis en parts, virgule déplacée) : toute la variation de son montant. Un achat apparaît
+ *   à son montant, une vente à son dernier montant connu, un livret ne rapporte rien.
  * Le versement est daté de l'arrivée : il ne pèse pas dans le rendement de la sous-période (Dietz).
  */
 export function positionFlows(rows, points, cols) {
@@ -117,7 +128,7 @@ export function positionFlows(rows, points, cols) {
     for (const key of new Set([...before.keys(), ...after.keys()])) {
       const a = before.get(key) ?? { quantity: 0, value: 0 }
       const b = after.get(key) ?? { quantity: 0, value: 0 }
-      amount += a.quantity && b.quantity && b.value ? ((b.quantity - a.quantity) * b.value) / b.quantity : b.value - a.value
+      amount += tradable(a, b) ? ((b.quantity - a.quantity) * b.value) / b.quantity : b.value - a.value
     }
     flows.push({ iso: points[index].iso, amount })
   }
