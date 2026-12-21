@@ -2540,9 +2540,10 @@
     "scope": {
       "all": "All your wealth",
       "hint": "Your personal-use assets are the things you use (home, car…), with their loans; you choose what belongs there below the Charts menu: {choice}. The whole page follows this choice.",
-      "financialNote": "Financial wealth only: your investments and cash. Your deposits (inout) are still set aside, as for all your wealth. A transfer to your personal-use assets (buying a property, a down payment, repaying your loan) counts here as a loss, and selling that property as a gain.",
+      "financialNote": "Financial wealth only: your investments and your cash. Your deposits (inout) don’t say what goes to this part of your wealth (your home loan, savings accounts…), so your buys and sells are read from history, line by line. From one record to the next, units bought or sold, at the record’s price, count as deposits and withdrawals; only the price of the units already held makes your gain. A line without a quantity (cash, savings accounts) earns nothing here, and a dividend paid in cash isn’t counted.",
       "usageNote": "Personal-use assets only: the value of the things you use, minus their loans. Your deposits (inout) do not go to them: they are not set aside, and every change counts as a gain or a loss, loan repayments and purchases included. Performance (TWR), annual return (IRR), Invested, Gain and risk measure here the change in value of these assets, not a return.",
-      "empty": "Not enough records for this part of your wealth: at least two are needed. Choose all your wealth, or check what counts as personal-use assets below the Charts menu."
+      "empty": "Not enough records for this part of your wealth: at least two are needed. Choose all your wealth, or check what counts as personal-use assets below the Charts menu.",
+      "financialInoutNote": "Financial wealth only: your investments and your cash. Without a Quantity column in history, your deposits (inout) are still set aside, as for all your wealth. A transfer to your personal-use assets (buying a property, a down payment, paying off your loan) counts here as a loss, and selling that asset as a gain."
     },
     "loading": "Calculating your performance…",
     "notEnough": "At least two records in the history tab are needed to measure performance.",

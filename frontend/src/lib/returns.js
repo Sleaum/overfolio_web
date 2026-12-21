@@ -8,7 +8,11 @@
 //   prochain du serveur (positions actuelles de portfolio), le dernier point est le patrimoine d'aujourd'hui, à la date
 //   des positions ;
 // - versements : table `inout`, une ligne = in - out - tax (sorties et impôts saisis en négatif comptés en valeur
-//   absolue), à sa date. Un versement positif fait monter le patrimoine sans être un gain.
+//   absolue), à sa date. Un versement positif fait monter le patrimoine sans être un gain ;
+// - patrimoine financier seul (réglage de la page) : tes versements ne disent pas ce qui va au financier (prêt de la
+//   maison, bitcoin, livrets…). Les achats et les ventes se lisent alors dans history, ligne par ligne (positionFlows) :
+//   d'un relevé au suivant, la variation de quantité d'une ligne, au cours du relevé d'arrivée, est de l'argent mis ou
+//   retiré, pas un gain. Seul le cours des lignes avec une quantité fait la performance.
 //
 // Entre deux relevés (une « sous-période ») :
 //   gain = patrimoine d'arrivée - patrimoine de départ - versements de la sous-période
@@ -38,12 +42,15 @@ export const MIN_RETURNS = 6
 const daysBetween = (a, b) => (isoToTimestamp(b) - isoToTimestamp(a)) / DAY
 
 /**
- * Patrimoine net de `history` au dernier relevé de chaque mois : { points: [{ iso, key, value }], current, positionsDate }.
+ * Patrimoine net de `history` au dernier relevé de chaque mois : { points: [{ iso, key, value }], current, positionsDate,
+ * positionFlows }.
  * `scope` : 'all' (tout le patrimoine), 'financial' ou 'usage' : seulement les lignes de ce patrimoine (usageTest de
  * lib/usageWealth.js, avec les sous-types d'usage `usageNames` du profil ; les biens se reconnaissent d'après tout
  * history : un ancien relevé sans Sub Asset suit les relevés suivants). Les objectifs restent à part.
  * Les lignes du mois prochain (positions actuelles, `projection` du serveur) comptent à la date des positions ;
  * les relevés datés de ce jour-là ou après sont alors écartés (comme sur Snapshot).
+ * `positionFlows` (périmètre autre que 'all', avec une colonne Quantity ; sinon null) : l'argent mis ou retiré entre
+ * deux points, lu dans les lignes (voir positionFlows), un versement par point à sa date.
  */
 export function readWealth(history, { scope = 'all', usageNames = [] } = {}) {
   const cols = requireColumns(history, { date: ['Date'], value: ['Assets Master Currency'] })
@@ -67,7 +74,54 @@ export function readWealth(history, { scope = 'all', usageNames = [] } = {}) {
   const byMonth = new Map()
   for (const iso of [...totals.keys()].sort()) byMonth.set(iso.slice(0, 7), iso)
   const points = [...byMonth.entries()].map(([key, iso]) => ({ iso, key, value: totals.get(iso) }))
-  return { points, current, positionsDate: current ? projection.source_date : '' }
+  const quantity = findColumn(net.columns, ['Quantity'])
+  const flows = scope !== 'all' && quantity ? positionFlows(kept, points, { ...cols, quantity, labels, columns: net.columns }) : null
+  return { points, current, positionsDate: current ? projection.source_date : '', positionFlows: flows }
+}
+
+/* ---------- Achats et ventes lus dans les lignes (patrimoine financier seul) ---------- */
+
+// Une ligne d'un relevé à l'autre : même type, sous-type, enveloppe, courtier, instrument et ticker
+const LINE_COLUMNS = [['Asset'], ['Sub Asset'], ['Envelope'], ['Broker'], ['Instrument'], ['Ticker']]
+
+/**
+ * Argent mis ou retiré entre deux points consécutifs de `points`, lu dans les lignes `rows` : [{ iso, amount }], un par
+ * point à partir du deuxième, à la date du point d'arrivée. Pour chaque ligne :
+ * - avec une quantité aux deux relevés et un montant à l'arrivée : (quantité d'arrivée - quantité de départ) × cours
+ *   d'arrivée (montant / quantité). Ce que valaient les parts déjà là est un gain ou une perte ; les parts achetées ou
+ *   vendues sont un versement ou un retrait ;
+ * - sinon (ligne nouvelle ou disparue, sans quantité : liquidités, livrets…) : toute la variation de son montant. Un
+ *   achat apparaît à son montant, une vente à son dernier montant connu, un livret ne rapporte rien.
+ * Le versement est daté de l'arrivée : il ne pèse pas dans le rendement de la sous-période (Dietz).
+ */
+export function positionFlows(rows, points, cols) {
+  const columns = LINE_COLUMNS.map((names) => findColumn(cols.columns, names)).filter(Boolean)
+  const wanted = new Set(points.map((point) => point.iso))
+  const lines = new Map() // iso -> clé de ligne -> { quantity, value }
+  for (const row of rows) {
+    const iso = row[cols.date]
+    if (!wanted.has(iso) || !isPosition(row, cols.labels)) continue
+    const key = columns.map((column) => text(row[column]).toLowerCase()).join('|')
+    const byLine = lines.get(iso) ?? new Map()
+    lines.set(iso, byLine)
+    const line = byLine.get(key) ?? { quantity: 0, value: 0 }
+    line.quantity += toNumber(row[cols.quantity])
+    line.value += toNumber(row[cols.value])
+    byLine.set(key, line)
+  }
+  const flows = []
+  for (let index = 1; index < points.length; index++) {
+    const before = lines.get(points[index - 1].iso) ?? new Map()
+    const after = lines.get(points[index].iso) ?? new Map()
+    let amount = 0
+    for (const key of new Set([...before.keys(), ...after.keys()])) {
+      const a = before.get(key) ?? { quantity: 0, value: 0 }
+      const b = after.get(key) ?? { quantity: 0, value: 0 }
+      amount += a.quantity && b.quantity && b.value ? ((b.quantity - a.quantity) * b.value) / b.quantity : b.value - a.value
+    }
+    flows.push({ iso: points[index].iso, amount })
+  }
+  return flows
 }
 
 /* ---------- Patrimoine financier et patrimoine d'usage (réglage de la page) ---------- */

@@ -4,8 +4,10 @@
   Réglages sous le titre, comme sur Flow : année (?annee=2026) et mois de début et de fin (?de=2026-03&a=2026-09), puis
   le patrimoine suivi : tout, le financier seul ou l'usage seul (biens d'usage choisis dans Snapshot, lib/usageWealth.js ;
   choix gardé par le navigateur, proposé seulement si les relevés ont les deux). Toute la page suit ces réglages.
-  Tes versements (inout) sont mis à part pour tout le patrimoine et pour le financier ; pas pour l'usage seul (ils ne
-  vont pas à ces biens) : la page le dit, comme ce que mesure chaque choix.
+  Tes versements (inout) sont mis à part pour tout le patrimoine. Pour le financier seul, ils ne disent pas ce qui va à ce
+  patrimoine : les achats et les ventes sont lus dans history, ligne par ligne (positionFlows de lib/returns.js ; sans
+  colonne Quantity, tes versements comme pour tout le patrimoine). Pour l'usage seul, rien n'est mis à part. La page dit
+  ce que mesure chaque choix.
   Haut : Investi, Gain, Rendement annuel (IRR), Performance (TWR), puis du patrimoine de départ à celui d'arrivée
   (départ, versements, retraits, gain, arrivée).
   Milieu : risque et régularité (perte maximale, volatilité, ratio de Sharpe avec le taux sans risque choisi,
@@ -265,19 +267,27 @@ function setScope(value) {
 
 /* ---------- Période (?annee=, ?de=, ?a=) ---------- */
 
-const points = computed(() => {
-  if (status.value !== 'ready') return []
-  if (scope.value === 'all') return model.value.points
-  return readWealth(model.value.history, { scope: scope.value, usageNames: usageSubtypes.value }).points
-})
+// Relevés du patrimoine suivi (financier ou usage seul) ; tout le patrimoine : ceux du modèle
+const scoped = computed(() =>
+  status.value === 'ready' && scope.value !== 'all'
+    ? readWealth(model.value.history, { scope: scope.value, usageNames: usageSubtypes.value })
+    : null,
+)
+const points = computed(() => (status.value !== 'ready' ? [] : (scoped.value?.points ?? model.value.points)))
 // Moins de deux relevés pour ce patrimoine : rien à calculer, la page le dit
 const scopeEmpty = computed(() => status.value === 'ready' && scope.value !== 'all' && points.value.length < 2)
-// Tes versements (inout) vont à ton patrimoine financier : mis à part pour tout le patrimoine et pour le financier ;
-// l'usage seul ne les reçoit pas
-const flows = computed(() => (status.value !== 'ready' || scope.value === 'usage' ? [] : model.value.flows))
+// Argent mis ou retiré : tes versements (inout) pour tout le patrimoine ; pour le financier seul, les achats et les
+// ventes lus dans les lignes de history (positionFlows), car inout ne dit pas ce qui va à ce patrimoine (prêt de la
+// maison, livrets…) ; sans colonne Quantity, tes versements. L'usage seul : rien
+const positionsUsed = computed(() => scope.value === 'financial' && Boolean(scoped.value?.positionFlows))
+const flows = computed(() => {
+  if (status.value !== 'ready' || scope.value === 'usage') return []
+  return positionsUsed.value ? scoped.value.positionFlows : model.value.flows
+})
 // Ce que mesure la page quand elle ne suit qu'une partie du patrimoine
 const scopeNote = computed(() => {
   if (status.value !== 'ready' || scope.value === 'all' || scopeEmpty.value) return ''
+  if (scope.value === 'financial' && !positionsUsed.value) return t('performancePage.scope.financialInoutNote')
   return t(`performancePage.scope.${scope.value}Note`)
 })
 const years = computed(() => [...new Set(points.value.map((p) => p.key.slice(0, 4)))].sort().reverse())
@@ -552,7 +562,8 @@ const compare = computed(() => {
 })
 
 const flowsWarning = computed(() => {
-  if (status.value !== 'ready' || scope.value === 'usage') return ''
+  // inout ne sert ni à l'usage seul, ni au financier seul lu dans les lignes
+  if (status.value !== 'ready' || scope.value === 'usage' || positionsUsed.value) return ''
   if (model.value.flowsProblem) return t('performancePage.inoutProblem', { message: model.value.flowsProblem })
   return model.value.hasInout ? '' : t('performancePage.noInout')
 })
