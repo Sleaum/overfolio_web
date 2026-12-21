@@ -30,7 +30,7 @@
       <div class="border-b border-line px-4 py-4 sm:px-6">
         <h2 id="titre-ecarts" class="text-h3 text-ink">{{ t('targetPage.compare.title') }}</h2>
         <p v-if="current" class="mt-1 text-sm text-ink-3">{{ amountNote(amountMode) }}</p>
-        <!-- Patrimoine d'usage (résidence, voiture…) laissé hors de la cible : lib/usageWealth.js, choix sur Snapshot -->
+        <!-- Patrimoine d'usage (résidence, voiture…) laissé hors de la cible : lib/usageWealth.js, choix sous le menu de Charts -->
         <p v-if="current && usageExcluded.length" class="mt-1 text-sm text-ink-3" data-testid="target-usage-excluded">
           {{ t('usageWealth.excluded', { subtypes: usageExcluded.join(', ') }) }}
         </p>

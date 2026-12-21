@@ -1,5 +1,5 @@
-// Snapshot, « Ce qui compte comme patrimoine d'usage » (components/UsageSplit.vue) : le tableau type d'actif par type
-// d'actif, et dessous, en retrait, sous-type par sous-type, chacun avec son montant et son choix, financier ou usage.
+// « Ce qui compte comme patrimoine d'usage », sous le menu de Charts (components/UsageMenuSettings.vue) : type d'actif par
+// type d'actif, et dessous, en retrait, sous-type par sous-type, chacun avec son montant et son choix, financier ou usage.
 // Chaque sous-type garde sa ligne. Un sous-type qui suit un bien d'usage sans avoir été choisi (son prêt, son apport,
 // sa plus-value rangés dans le même compte : usageOwner de lib/usageWealth.js) compte en usage et le dit (« Suit
 // property ») ; le mettre en financier le détache. Le choix se garde par paire « type d'actif › sous-type »
