@@ -2,10 +2,10 @@
   Page « Performance » (/charts/performance) : ce que tes placements ont vraiment rapporté, versements mis à part.
   Tables : history (patrimoine net à chaque relevé, positions actuelles comprises) et inout (versements, facultative).
   Réglages sous le titre, comme sur Flow : année (?annee=2026) et mois de début et de fin (?de=2026-03&a=2026-09), puis
-  les paires type d'actif - sous-type prises en compte (cases à cocher, gardées par le navigateur). Toute la page suit
-  ces réglages. Cases rangées en colonnes, une par type d'actif ; boutons Tout sélectionner et Tout désélectionner.
-  Avec une partie des paires seulement, les versements de inout (sans type d'actif) ne sont pas mis à
-  part : la page le dit.
+  le patrimoine suivi : tout, le financier seul ou l'usage seul (biens d'usage choisis dans Snapshot, lib/usageWealth.js ;
+  choix gardé par le navigateur, proposé seulement si les relevés ont les deux). Toute la page suit ces réglages.
+  Tes versements (inout) sont mis à part pour tout le patrimoine et pour le financier ; pas pour l'usage seul (ils ne
+  vont pas à ces biens) : la page le dit, comme ce que mesure chaque choix.
   Haut : Investi, Gain, Rendement annuel (IRR), Performance (TWR), puis du patrimoine de départ à celui d'arrivée
   (départ, versements, retraits, gain, arrivée).
   Milieu : risque et régularité (perte maximale, volatilité, ratio de Sharpe avec le taux sans risque choisi,
@@ -21,7 +21,7 @@
 
     <!-- Période : année, puis mois de début et de fin -->
     <section
-      v-if="status === 'ready' && (years.length > 1 || months.length > 1 || pairs.length > 1)"
+      v-if="status === 'ready' && (years.length > 1 || months.length > 1 || usageSplit)"
       class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6"
       :aria-label="t('performancePage.settings')"
       data-testid="performance-settings"
@@ -37,57 +37,21 @@
         @months="setMonths"
       />
 
-      <!-- Actifs pris en compte : une case par paire type d'actif - sous-type -->
+      <!-- Patrimoine financier et patrimoine d'usage : tout, le financier seul ou l'usage seul -->
       <div
-        v-if="pairs.length > 1"
-        role="group"
-        aria-labelledby="titre-actifs"
+        v-if="usageSplit"
         :class="years.length > 1 || months.length > 1 ? 'mt-6 border-t border-line pt-5' : ''"
-        data-testid="performance-assets"
+        data-testid="performance-scope"
       >
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 id="titre-actifs" class="text-sm font-semibold text-ink">{{ t('performancePage.assets') }}</h2>
-          <div class="flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="h-8 rounded-full border border-line-strong px-3 text-sm font-medium text-ink-2 hover:bg-wash hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-              :disabled="!excludedKeys.length"
-              data-testid="performance-assets-all"
-              @click="setExcluded([])"
-            >
-              {{ t('performancePage.assetsAll') }}
-            </button>
-            <button
-              type="button"
-              class="h-8 rounded-full border border-line-strong px-3 text-sm font-medium text-ink-2 hover:bg-wash hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-              :disabled="noneSelected"
-              data-testid="performance-assets-none"
-              @click="setExcluded(pairs.map((pair) => pair.key))"
-            >
-              {{ t('performancePage.assetsNone') }}
-            </button>
-          </div>
+          <h2 id="titre-perimetre" class="text-sm font-semibold text-ink">{{ t('usageWealth.title') }}</h2>
+          <SegmentedControl :model-value="scope" :options="SCOPE_OPTIONS" :label="t('usageWealth.title')" @update:model-value="setScope" />
         </div>
-        <p class="mt-1 text-sm text-ink-3">{{ t('performancePage.assetsHint') }}</p>
-        <!-- Une colonne par type d'actif, une ligne par paire type - sous-type -->
-        <div class="mt-4 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <div v-for="group in pairGroups" :key="group.asset" role="group" :aria-label="group.label">
-            <h3 class="border-b border-line pb-1.5 text-sm font-semibold text-ink">{{ group.label }}</h3>
-            <ul class="mt-1.5 space-y-0.5">
-              <li v-for="pair in group.pairs" :key="pair.key">
-                <label class="flex min-h-[2rem] cursor-pointer items-center gap-2.5 text-sm text-ink">
-                  <input
-                    type="checkbox"
-                    class="h-4 w-4 shrink-0 rounded border-line-strong accent-accent"
-                    :checked="!excludedKeys.includes(pair.key)"
-                    @change="togglePair(pair.key, $event.target.checked)"
-                  />
-                  <span>{{ pairLabel(pair) }}</span>
-                </label>
-              </li>
-            </ul>
-          </div>
-        </div>
+        <i18n-t keypath="performancePage.scope.hint" tag="p" scope="global" class="mt-2 max-w-3xl text-sm text-ink-3">
+          <template #snapshot>
+            <router-link to="/charts/snapshot#patrimoine-usage" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.snapshot }}</router-link>
+          </template>
+        </i18n-t>
       </div>
     </section>
 
@@ -103,20 +67,20 @@
       :loading-text="t('performancePage.loading')"
     >
       <p
-        v-if="filtered && !noneSelected"
+        v-if="scopeNote"
         role="note"
         class="mt-8 max-w-3xl rounded-lg border border-line bg-wash p-4 text-ink"
-        data-testid="performance-assets-note"
+        data-testid="performance-scope-note"
       >
-        {{ t('performancePage.assetsFilteredNote', { count: pairs.length - excludedKeys.length, total: pairs.length }) }}
+        {{ scopeNote }}
       </p>
 
       <p v-if="flowsWarning" role="note" class="mt-8 max-w-3xl rounded-lg border border-line bg-wash p-4 text-ink" data-testid="performance-no-inout">
         {{ flowsWarning }}
       </p>
 
-      <div v-if="noneSelected" class="mt-10 rounded-xl border border-line bg-wash p-6 text-ink-2" data-testid="performance-assets-empty">
-        {{ t('performancePage.assetsNoneSelected') }}
+      <div v-if="scopeEmpty" class="mt-10 rounded-xl border border-line bg-wash p-6 text-ink-2" data-testid="performance-scope-empty">
+        {{ t('performancePage.scope.empty') }}
       </div>
 
       <div v-else-if="!result" class="mt-10 rounded-xl border border-line bg-wash p-6 text-ink-2">{{ t('performancePage.periodTooShort') }}</div>
@@ -240,6 +204,7 @@ import PageState from '../components/PageState.vue'
 import BenchmarkPicker from '../components/charts/BenchmarkPicker.vue'
 import ChartPanel from '../components/charts/ChartPanel.vue'
 import PeriodPicker from '../components/PeriodPicker.vue'
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import { usePeriod } from '../composables/usePeriod.js'
 import { DataError } from '../lib/aggregate.js'
@@ -249,10 +214,12 @@ import { displayCurrency } from '../lib/displayCurrency.js'
 import { BENCHMARK_COLOR, BENCHMARK_DASHES } from '../lib/palette.js'
 import { currencyLabel, formatAmount, formatAmountChange, formatDateLong, formatDecimal, formatMonthKey, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
-import { MIN_RETURNS, assetPairs, computeReturns, monthKeys, periodPoints, readFlows, readWealth } from '../lib/returns.js'
+import { MIN_RETURNS, SCOPES, computeReturns, hasUsageSplit, monthKeys, periodPoints, readFlows, readWealth } from '../lib/returns.js'
+import { usageSubtypes } from '../lib/usageWealth.js'
 import { comparisonChart, drawdownChart, growthChart, monthsChart, wealthChart, yearsChart } from '../lib/charts/returns.js'
 import { signedPercent2 } from '../lib/snapshot.js'
 import { tList } from '../i18n/index.js'
+import { MENU_NAMES } from '../i18n/menu.js'
 
 const { t } = useI18n()
 
@@ -273,56 +240,47 @@ const { status, model, error, missingTable, reload } = usePageModel({
       if (!(err instanceof DataError)) throw err
       flowsProblem = err.message
     }
-    return { ...wealth, history, pairs: assetPairs(history), flows, hasInout: Boolean(inout), flowsProblem }
+    return { ...wealth, history, flows, hasInout: Boolean(inout), flowsProblem }
   },
 })
 
-/* ---------- Actifs pris en compte (paires type - sous-type, préférence du navigateur) ---------- */
+/* ---------- Patrimoine financier et patrimoine d'usage (préférence du navigateur) ---------- */
 
-// Paires écartées (pas les paires gardées) : une paire nouvelle dans la feuille est prise en compte d'office
-const readExcluded = () => {
-  try {
-    const list = JSON.parse(readPreference('performanceAssets') || '[]')
-    return Array.isArray(list) ? list.filter((key) => typeof key === 'string') : []
-  } catch {
-    return []
-  }
+// Tout le patrimoine (par défaut), le financier seul ou l'usage seul ; les biens d'usage sont ceux choisis dans
+// Snapshot (sous-types du profil, lib/usageWealth.js), reconnus d'après tout history
+// Libellés : ceux du patrimoine financier et du patrimoine d'usage de Snapshot (usageWealth)
+const SCOPE_LABELS = { all: 'performancePage.scope.all', financial: 'usageWealth.financial', usage: 'usageWealth.usage' }
+const SCOPE_OPTIONS = computed(() => SCOPES.map((value) => ({ value, label: t(SCOPE_LABELS[value]) })))
+const readScope = () => {
+  const saved = readPreference('performanceScope')
+  return SCOPES.includes(saved) ? saved : 'all'
 }
-const savedExcluded = ref(readExcluded())
-const pairs = computed(() => (status.value === 'ready' ? model.value.pairs : []))
-// Seulement les paires présentes dans la feuille ; toutes écartées : rien à calculer, la page le dit
-const excludedKeys = computed(() => savedExcluded.value.filter((key) => pairs.value.some((pair) => pair.key === key)))
-const filtered = computed(() => excludedKeys.value.length > 0)
-const noneSelected = computed(() => pairs.value.length > 0 && excludedKeys.value.length === pairs.value.length)
-
-// Une colonne par type d'actif (ordre de assetPairs : par type, puis sous-type)
-const pairGroups = computed(() => {
-  const groups = new Map()
-  for (const pair of pairs.value) {
-    if (!groups.has(pair.asset)) groups.set(pair.asset, { asset: pair.asset, label: pair.asset || t('data.unknown'), pairs: [] })
-    groups.get(pair.asset).pairs.push(pair)
-  }
-  return [...groups.values()]
-})
-
-function setExcluded(keys) {
-  savedExcluded.value = keys
-  writePreference('performanceAssets', keys.length ? JSON.stringify(keys) : null)
+const savedScope = ref(readScope())
+const usageSplit = computed(() => status.value === 'ready' && hasUsageSplit(model.value.history, usageSubtypes.value))
+// Sans patrimoine d'usage dans les relevés (ou sans financier), le choix n'a pas de sens : tout le patrimoine
+const scope = computed(() => (usageSplit.value ? savedScope.value : 'all'))
+function setScope(value) {
+  savedScope.value = value
+  writePreference('performanceScope', value === 'all' ? null : value)
 }
-function togglePair(key, checked) {
-  setExcluded(checked ? excludedKeys.value.filter((item) => item !== key) : [...excludedKeys.value, key])
-}
-const pairLabel = (pair) => `${pair.asset || t('data.unknown')} - ${pair.sub || t('data.unknown')}`
 
 /* ---------- Période (?annee=, ?de=, ?a=) ---------- */
 
 const points = computed(() => {
   if (status.value !== 'ready') return []
-  if (noneSelected.value) return []
-  return filtered.value ? readWealth(model.value.history, { excluded: excludedKeys.value }).points : model.value.points
+  if (scope.value === 'all') return model.value.points
+  return readWealth(model.value.history, { scope: scope.value, usageNames: usageSubtypes.value }).points
 })
-// Une partie des paires : les versements de inout ne disent pas à quel actif ils vont, ils ne sont pas mis à part
-const flows = computed(() => (status.value !== 'ready' || filtered.value ? [] : model.value.flows))
+// Moins de deux relevés pour ce patrimoine : rien à calculer, la page le dit
+const scopeEmpty = computed(() => status.value === 'ready' && scope.value !== 'all' && points.value.length < 2)
+// Tes versements (inout) vont à ton patrimoine financier : mis à part pour tout le patrimoine et pour le financier ;
+// l'usage seul ne les reçoit pas
+const flows = computed(() => (status.value !== 'ready' || scope.value === 'usage' ? [] : model.value.flows))
+// Ce que mesure la page quand elle ne suit qu'une partie du patrimoine
+const scopeNote = computed(() => {
+  if (status.value !== 'ready' || scope.value === 'all' || scopeEmpty.value) return ''
+  return t(`performancePage.scope.${scope.value}Note`, { snapshot: MENU_NAMES.snapshot })
+})
 const years = computed(() => [...new Set(points.value.map((p) => p.key.slice(0, 4)))].sort().reverse())
 const { year, months, range, setYear, setMonths } = usePeriod({
   years: () => years.value,
@@ -595,7 +553,7 @@ const compare = computed(() => {
 })
 
 const flowsWarning = computed(() => {
-  if (status.value !== 'ready' || filtered.value) return ''
+  if (status.value !== 'ready' || scope.value === 'usage') return ''
   if (model.value.flowsProblem) return t('performancePage.inoutProblem', { message: model.value.flowsProblem })
   return model.value.hasInout ? '' : t('performancePage.noInout')
 })

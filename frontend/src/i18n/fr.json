@@ -2536,12 +2536,13 @@
   "performancePage": {
     "lead": "Ce que tes placements ont vraiment rapporté : tes versements et retraits (onglet inout) sont mis à part, pour ne compter que le gain. Toujours sur ton patrimoine net, en {currency}.",
     "settings": "Période de la page",
-    "assets": "Actifs pris en compte",
-    "assetsHint": "Type d’actif - sous-type, tels qu’écrits dans ta feuille (colonnes Asset et Sub Asset de history). Toute la page suit ce choix.",
-    "assetsAll": "Tout sélectionner",
-    "assetsNone": "Tout désélectionner",
-    "assetsNoneSelected": "Aucun actif sélectionné : coche au moins une paire type d’actif - sous-type, ou clique sur Tout sélectionner.",
-    "assetsFilteredNote": "Seulement {count} paires sur {total} : la page suit la valeur de ces actifs seulement. Tes versements (inout) ne disent pas à quel actif ils vont, ils ne sont donc pas mis à part : chaque variation de valeur compte comme un gain ou une perte, achats et ventes compris. Attention : Performance (TWR), Rendement annuel (IRR), Investi, Gain, risque et comparaison aux ETF mesurent ici la variation de valeur de ces actifs, pas leur rendement. Un achat fait monter la performance, une vente la fait baisser. Coche tout pour retrouver ta vraie performance.",
+    "scope": {
+      "all": "Tout ton patrimoine",
+      "hint": "Ton patrimoine d’usage, ce sont les biens que tu utilises (résidence, voiture…), avec leurs prêts ; tu choisis ce qui en fait partie dans {snapshot} (« Ce qui compte comme patrimoine d’usage »). Toute la page suit ce choix.",
+      "financialNote": "Patrimoine financier seulement : tes placements et tes liquidités. Tes versements (inout) restent mis à part, comme pour tout ton patrimoine. Un transfert vers ton patrimoine d’usage (achat d’un bien, apport, remboursement de ton prêt) compte ici comme une perte, et une vente de ce bien comme un gain.",
+      "usageNote": "Patrimoine d’usage seulement : la valeur de tes biens d’usage, moins leurs prêts. Tes versements (inout) ne vont pas à ces biens : ils ne sont pas mis à part, et chaque variation compte comme un gain ou une perte, remboursements de prêt et achats compris. Performance (TWR), Rendement annuel (IRR), Investi, Gain et risque mesurent ici la variation de valeur de ces biens, pas un rendement.",
+      "empty": "Pas assez de relevés pour ce patrimoine : il en faut au moins deux. Choisis tout ton patrimoine, ou vérifie ce qui compte comme patrimoine d’usage dans Snapshot."
+    },
     "loading": "Calcul de ta performance…",
     "notEnough": "Il faut au moins deux relevés dans l’onglet history pour mesurer une performance.",
     "periodTooShort": "Pas assez de relevés sur cette période : il en faut au moins deux. Choisis une période plus longue.",
