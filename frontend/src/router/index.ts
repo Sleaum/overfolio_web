@@ -223,7 +223,7 @@ const router = createRouter({
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // Ancre (#section) : on s'arrête sous l'en-tête fixe de 64 px, une fois la section affichée (lien d'une autre page
-    // vers /charts/snapshot#patrimoine-usage : la page charge d'abord portfolio) ; sans elle, haut de la page
+    // vers /charts/snapshot#patrimoine-usage, le choix sous le menu de Charts : il attend portfolio) ; sans elle, haut de la page
     if (to.hash) {
       const behavior = reduceMotion ? 'auto' : 'smooth'
       return waitForElement(to.hash).then((element) => (element ? { el: element, top: 88, behavior } : to.path === from.path ? false : { top: 0 }))

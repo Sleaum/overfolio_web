@@ -1,7 +1,8 @@
 <!--
   Snapshot, en tête du bloc « Ton patrimoine » : patrimoine financier et patrimoine d'usage (résidence, voiture…), leur
   montant et leur part du total, avec une barre (lib/usageRings.js), brut ou net selon le bouton. Le détail (un anneau
-  pour chacun) et le choix des sous-types d'usage sont plus bas dans le bloc (UsageSplit.vue, ancre #patrimoine-usage).
+  pour chacun) est plus bas dans le bloc (UsageSplit.vue) ; le choix des sous-types d'usage, sous le menu de Charts
+  (UsageMenuSettings.vue, ancre #patrimoine-usage, que le lien ouvre).
 -->
 <template>
   <div v-if="data" class="border-b border-line px-4 py-4 sm:px-6" data-testid="usage-summary">

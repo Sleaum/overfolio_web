@@ -3,7 +3,7 @@
   1. L'année en chiffres (components/KeyFigures.vue) : patrimoine net à l'arrivée, variation de l'année, versements
      nets, gain de tes placements.
   2. Ton patrimoine d'une fin d'année à l'autre : net, dont financier et dont d'usage (résidence, voiture… : sous-types
-     choisis sur Snapshot, lien vers #patrimoine-usage), brut, avec l'écart.
+     choisis sous le menu de Charts, lien vers #patrimoine-usage), brut, avec l'écart.
   3. D'où vient la variation de l'année : départ, versements, retraits, impôts, gain, arrivée (components/MonthBridge.vue).
   4. Les revenus de tes placements (components/AnnualIncome.vue, onglet facultatif income) : dividendes, loyers,
      intérêts, mois par mois, par type et par source.
@@ -121,11 +121,11 @@
               </tbody>
             </table>
           </div>
-          <!-- Ce qui compte comme usage : choisi sur Snapshot, le même pour toutes les années du bilan -->
+          <!-- Ce qui compte comme usage : choisi sous le menu de Charts (même page), le même pour toutes les années du bilan -->
           <p v-if="hasUsageRows" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="annual-usage-note">
             {{ t('annualReview.wealth.usageNote') }}
             {{ usageFound.length ? t('annualReview.wealth.usageChosen', { subtypes: usageFound.join(', ') }) : t('annualReview.wealth.usageNone') }}
-            <router-link to="/charts/snapshot#patrimoine-usage" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
+            <router-link :to="{ hash: '#patrimoine-usage' }" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
               {{ t('annualReview.wealth.usageLink') }}
             </router-link>
           </p>

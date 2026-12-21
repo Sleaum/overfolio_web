@@ -48,8 +48,8 @@
           <SegmentedControl :model-value="scope" :options="SCOPE_OPTIONS" :label="t('usageWealth.title')" @update:model-value="setScope" />
         </div>
         <i18n-t keypath="performancePage.scope.hint" tag="p" scope="global" class="mt-2 max-w-3xl text-sm text-ink-3">
-          <template #snapshot>
-            <router-link to="/charts/snapshot#patrimoine-usage" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.snapshot }}</router-link>
+          <template #choice>
+            <router-link :to="{ hash: '#patrimoine-usage' }" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ t('usageWealth.chooseTitle') }}</router-link>
           </template>
         </i18n-t>
       </div>
@@ -219,7 +219,6 @@ import { usageSubtypes } from '../lib/usageWealth.js'
 import { comparisonChart, drawdownChart, growthChart, monthsChart, wealthChart, yearsChart } from '../lib/charts/returns.js'
 import { signedPercent2 } from '../lib/snapshot.js'
 import { tList } from '../i18n/index.js'
-import { MENU_NAMES } from '../i18n/menu.js'
 
 const { t } = useI18n()
 
@@ -279,7 +278,7 @@ const flows = computed(() => (status.value !== 'ready' || scope.value === 'usage
 // Ce que mesure la page quand elle ne suit qu'une partie du patrimoine
 const scopeNote = computed(() => {
   if (status.value !== 'ready' || scope.value === 'all' || scopeEmpty.value) return ''
-  return t(`performancePage.scope.${scope.value}Note`, { snapshot: MENU_NAMES.snapshot })
+  return t(`performancePage.scope.${scope.value}Note`)
 })
 const years = computed(() => [...new Set(points.value.map((p) => p.key.slice(0, 4)))].sort().reverse())
 const { year, months, range, setYear, setMonths } = usePeriod({

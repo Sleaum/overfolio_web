@@ -13,7 +13,7 @@
     (« page-container », ou une largeur propre à la rubrique).
   Colonne de gauche : collée en haut (sticky) seulement si elle tient dans la hauteur de l'écran (mesurée à chaque
   changement de taille, de l'écran ou de la colonne) ; sinon elle défile avec la page. Jamais de barre de défilement.
-  Emplacements : above-menu (bouton Brut / Net), below-menu (couleurs des actifs, dans GoogleSheet), et le contenu (par défaut <router-view>).
+  Emplacements : above-menu (bouton Brut / Net), below-menu (couleurs des actifs dans GoogleSheet, patrimoine d'usage dans Charts), et le contenu (par défaut <router-view>).
 -->
 <template>
   <div class="lg:flex lg:items-start lg:gap-10 py-8 lg:py-12" :class="width.content">
