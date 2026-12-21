@@ -355,7 +355,7 @@ overfolio/
 ├── docker-compose.monitoring.yml   # surveillance : Prometheus, Grafana, Alertmanager et collecteurs (voir « Surveillance »)
 ├── docker-compose.monitoring-https.yml  # surveillance en ligne : Grafana derrière Caddy, métriques de Caddy, certificats
 ├── init.sh
-├── CLAUDE.md                       # consignes pour Claude : façon de travailler, couleurs, fonctions à venir
+├── CLAUDE.md                       # consignes pour Claude : façon de travailler, couleurs, langues, droits d'accès, sécurité
 └── README.md
 ```
 
