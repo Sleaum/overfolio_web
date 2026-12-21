@@ -1,6 +1,7 @@
 <!--
   Snapshot, dans le bloc « Ton patrimoine » (vue Graphique) : le patrimoine financier et le patrimoine d'usage
-  (résidence, voiture…), chacun avec son anneau par type d'actif (lib/usageRings.js), brut ou net selon le bouton. Les
+  (résidence, voiture…), chacun avec son anneau par type d'actif ou par sous-type, comme l'anneau du bloc
+  (lib/usageRings.js), brut ou net selon le bouton. Les
   montants et la barre sont en tête du bloc (UsageSummary.vue) ; le choix de ce qui compte comme usage est sous le menu de
   Charts, sur toutes ses pages (UsageMenuSettings.vue, ancre #patrimoine-usage).
 -->
@@ -49,11 +50,12 @@ const props = defineProps({
   mode: { type: String, default: 'net' }, // 'gross' ou 'net' (bouton Brut / Net)
   // Anneaux affichés (vue Graphique du bloc) ; en vue Tableau, rien
   rings: { type: Boolean, default: true },
+  by: { type: String, default: 'asset' }, // 'asset' (par type d'actif) ou 'sub' (par sous-type), le choix de l'anneau du bloc
 })
 
 // Sans colonne Sub Asset, rien à séparer : pas d'encart
 const table = computed(() => usageTable(props.portfolio, usageSubtypes.value, props.mode))
-const data = computed(() => (table.value?.assets.length ? usageRings(props.portfolio, usageSubtypes.value, props.mode) : null))
+const data = computed(() => (table.value?.assets.length ? usageRings(props.portfolio, usageSubtypes.value, props.mode, props.by) : null))
 
 const ringList = computed(() => [
   { key: 'financial', title: t('usageWealth.financial'), swatch: 'bg-accent', ring: data.value?.rings.financial, empty: t('usageWealth.financialEmpty') },

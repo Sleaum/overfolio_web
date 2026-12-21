@@ -1,7 +1,7 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
   Haut : « Ton patrimoine » : en tête, patrimoine financier et patrimoine d'usage (UsageSummary.vue), anneau des types
-  d'actifs (ou, au choix, des sous-types : colonne Sub Asset, en nuances de la couleur de leur type), puis un anneau pour le financier et un pour l'usage (UsageSplit.vue) ; le choix des sous-types d'usage est sous le menu de Charts (UsageMenuSettings.vue) ;
+  d'actifs (ou, au choix, des sous-types : colonne Sub Asset, en nuances de la couleur de leur type), puis un anneau pour le financier et un pour l'usage, par type ou par sous-type comme celui du bloc (UsageSplit.vue) ; en sous-type, la dette d'un bien (son prêt) le suit par le compte commun (lib/snapshot.js) ; le choix des sous-types d'usage est sous le menu de Charts (UsageMenuSettings.vue) ;
   puis « Variation du patrimoine » : l'année, le mois, 24 h et
   depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
   la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
@@ -84,8 +84,8 @@
           :list-label="ring === model ? '' : t('snapshotPage.ringBy.listLabel')"
         />
 
-        <!-- Un anneau pour le financier et un pour l'usage (vue Graphique) -->
-        <UsageSplit :portfolio="portfolio.data.value" :mode="model.mode" :rings="wealthView === 'chart'" />
+        <!-- Un anneau pour le financier et un pour l'usage (vue Graphique), par type ou par sous-type comme l'anneau du bloc -->
+        <UsageSplit :portfolio="portfolio.data.value" :mode="model.mode" :rings="wealthView === 'chart'" :by="model.subRing ? ringBy : 'asset'" />
 
         <!-- Tes crédits : leur total ici, le détail par prêt dans Flow (lib/charts/flowDebts.js) -->
         <p v-if="wealthView === 'chart' && model.liabilities < 0" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="snapshot-credits">
