@@ -46,4 +46,26 @@ describe('patrimoine financier et d’usage, un anneau pour chacun', () => {
     expect(r.rings.usage).toBeNull()
     expect(usageRings({ columns: ['Asset', 'Assets Master Currency'], rows: [] }, ['Residence'])).toBeNull()
   })
+
+  it('par sous-type : chaque anneau suit le choix de l’anneau du bloc, la dette d’un bien le suit par son compte', () => {
+    // Maison fictive : le bien et ses prêts sous « euro », dans le même compte RP ; des ETF et des actions
+    const COLUMNS = ['Asset', 'Sub Asset', 'Instrument', 'Envelope', 'Assets Master Currency', 'Liabilities Master Currency']
+    const line = (asset, sub, instrument, envelope, assets, debts = '') => ({ ...row(asset, sub, instrument, assets, debts), Envelope: envelope })
+    const sheet = {
+      columns: COLUMNS,
+      rows: [
+        line('real estate', 'property', 'rp maison', 'RP', 1000),
+        line('real estate', 'euro', 'rp plus value', 'RP', 100),
+        line('real estate', 'euro', 'rp pret', 'RP', '', -500),
+        line('public equity', 'etf', 'World', 'PEA', 300),
+        line('public equity', 'stock', 'Action', 'CTO', 200),
+      ],
+    }
+    const r = usageRings(sheet, ['real estate › property'], 'net', 'sub')
+    expect(r.usage).toBe(600)
+    expect(r.rings.usage.parts.map((part) => [part.name, part.value])).toEqual([['property', 600]])
+    expect(r.rings.financial.parts.map((part) => [part.name, part.value])).toEqual([['etf', 300], ['stock', 200]])
+    // Par type d'actif (défaut) : inchangé
+    expect(usageRings(sheet, ['real estate › property'], 'net').rings.financial.parts.map((part) => part.name)).toEqual(['Public equity'])
+  })
 })

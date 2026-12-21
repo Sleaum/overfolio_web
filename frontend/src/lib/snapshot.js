@@ -235,13 +235,18 @@ export function detailTable(model) {
  * - un sous-type vide prend le nom de son type ; deux sous-types de même nom dans deux types : « nom (type) » ;
  * - un type absent de l'anneau par type (négatif en net) n'y est pas ; un type regroupé en « Autres » y garde ses
  *   sous-types, en nuances de gris ;
- * - en net, un prêt (montant négatif) est retiré de son sous-type s'il a des actifs, sinon du plus gros sous-type du
- *   même type dans la même enveloppe, sinon du plus gros sous-type du type : le total reste celui de l'anneau par type ;
- *   un sous-type que son prêt rend négatif ou nul est écarté ;
+ * - dette d'un bien, par le compte commun : dans une même enveloppe (colonne Envelope, Account dans la feuille) et un même
+ *   type d'actif, un sous-type dont le net est négatif (« euro » : prêts de la maison, plus-value comprise) suit le
+ *   plus gros sous-type positif de ce compte (property, vehicule…) : toutes ses lignes de ce compte y sont comptées,
+ *   en brut comme en net (le même partage dans les deux modes) ;
+ * - en net, un prêt resté à part (sans compte commun avec un bien) est retiré de son sous-type s'il a des actifs, sinon
+ *   du plus gros sous-type du même type dans la même enveloppe, sinon du plus gros sous-type du type : le total reste
+ *   celui de l'anneau par type ; un sous-type que son prêt rend négatif ou nul est écarté ;
  * - infobulle : les positions du sous-type (instrument et enveloppe, prêts compris en net), comme l'anneau par type.
- * `rows` : lignes déjà en brut ou en net (amountTable), comme l'anneau par type.
+ * `rows` : lignes déjà en brut ou en net (amountTable), comme l'anneau par type ; `netRows` : les mêmes lignes en net
+ * (même ordre), pour reconnaître les sous-types de dettes.
  */
-export function subAssetRing(rows, columns, assetColumn, valueColumn, typeParts) {
+export function subAssetRing(rows, columns, assetColumn, valueColumn, typeParts, netRows = rows) {
   const sub = findColumn(columns, ['Sub Asset'])
   if (!sub) return null
   const instrument = findColumn(columns, ['Instrument'])
@@ -249,16 +254,42 @@ export function subAssetRing(rows, columns, assetColumn, valueColumn, typeParts)
   const partOf = new Map(typeParts.map((part) => [part.name.toLowerCase(), part]))
   const others = typeParts.find((part) => part.name === t('data.others')) ?? null
 
+  const typeOf = (row) => toLabel(row[assetColumn], t('data.unknown'))
+  const subOf = (row) => toLabel(row[sub], '') || capitalize(typeOf(row))
+  const placeOf = (row) => (envelope ? toLabel(row[envelope], '') : '')
+
+  // Dettes d'un bien par le compte commun : net de chaque sous-type, compte par compte et type par type ; dans un compte,
+  // un sous-type négatif suit le plus gros sous-type positif (« type|compte|sous-type » -> nom du sous-type suivi)
+  const nets = new Map() // « type|compte » -> sous-type -> { label, net }
+  for (const row of netRows) {
+    const place = placeOf(row).toLowerCase()
+    if (!place) continue
+    const key = `${typeOf(row).toLowerCase()}|${place}`
+    const subs = nets.get(key) ?? new Map()
+    nets.set(key, subs)
+    const label = subOf(row)
+    const entry = subs.get(label.toLowerCase()) ?? { label, net: 0 }
+    entry.net += toNumber(row[valueColumn])
+    subs.set(label.toLowerCase(), entry)
+  }
+  const follows = new Map()
+  for (const [key, subs] of nets) {
+    const owner = [...subs.values()].filter((entry) => entry.net > 0).sort((a, b) => b.net - a.net)[0]
+    if (!owner) continue
+    for (const entry of subs.values()) if (entry.net < 0) follows.set(`${key}|${entry.label.toLowerCase()}`, owner.label)
+  }
+
   // type -> { name, subs: sous-type -> { label, amount, envelopes: enveloppe -> montant, positions }, loans }
   const types = new Map()
   for (const row of rows) {
     const amount = toNumber(row[valueColumn])
     if (!amount) continue
-    const typeName = toLabel(row[assetColumn], t('data.unknown'))
+    const typeName = typeOf(row)
     const typeKey = typeName.toLowerCase()
-    const label = toLabel(row[sub], '') || capitalize(typeName)
-    const place = envelope ? toLabel(row[envelope], '') : ''
-    const name = instrument ? toLabel(row[instrument], t('data.unknown')) : label
+    const place = placeOf(row)
+    const own = subOf(row)
+    const label = follows.get(`${typeKey}|${place.toLowerCase()}|${own.toLowerCase()}`) ?? own
+    const name = instrument ? toLabel(row[instrument], t('data.unknown')) : own
     const position = place ? `${name} (${envelopeLabel(place)})` : name
     const type = types.get(typeKey) ?? { name: typeName, subs: new Map(), loans: [] }
     types.set(typeKey, type)
@@ -322,6 +353,23 @@ function ringOf(entries, total, rows, columns, assetColumn, valueColumn) {
 }
 
 /**
+ * Anneau des sous-types de `portfolio` (subAssetRing), brut ou net (`mode`), aux couleurs de son anneau par type :
+ * celui des patrimoines financier et d'usage de Snapshot (lib/usageRings.js). null sans colonne Asset,
+ * Assets Master Currency ou Sub Asset, ou sans rien de positif.
+ */
+export function assetSubRing(portfolio, mode = 'gross') {
+  if (!portfolio) return null
+  const asset = findColumn(portfolio.columns, ['Asset'])
+  const value = findColumn(portfolio.columns, ['Assets Master Currency'])
+  if (!asset || !value) return null
+  const rows = rowsOf(amountTable(portfolio, mode))
+  const { entries, total } = splitBy(rows, asset, value)
+  if (!entries.length || !(total > 0)) return null
+  const netRows = mode === 'net' ? rows : rowsOf(amountTable(portfolio, 'net'))
+  return subAssetRing(rows, portfolio.columns, asset, value, assetParts(entries, total), netRows)
+}
+
+/**
  * Anneau des types d'actifs de `portfolio`, brut ou net (`mode`) : celui de Snapshot, repris par Models > Classic
  * (components/AssetRing.vue). Renvoie { total, parts, details, legend }, ou null sans colonne Asset ou
  * Assets Master Currency, ou sans aucun type positif. En net, un type négatif est écarté (relevé par collectDropped).
@@ -369,7 +417,8 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
   // Anneau des types d'actifs (mêmes couleurs que partout sur le site), le même que sur Models > Classic
   const { parts, details, legend } = ringOf(entries, total, rows, portfolio.columns, cols.asset, cols.value)
   // Le même patrimoine par sous-type (au choix sur la page), en nuances de la couleur de chaque type ; null sans Sub Asset
-  const subRing = subAssetRing(rows, portfolio.columns, cols.asset, cols.value, parts)
+  const netRows = mode === 'net' ? rows : rowsOf(amountTable(portfolio, 'net'))
+  const subRing = subAssetRing(rows, portfolio.columns, cols.asset, cols.value, parts, netRows)
 
   return {
     asOf,

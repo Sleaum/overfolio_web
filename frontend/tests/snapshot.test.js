@@ -303,6 +303,33 @@ describe('anneau par sous-type (Sub Asset)', () => {
     expect(dropped).toEqual([]) // rien de plus signalé qu'avec l'anneau par type
   })
 
+  it('la dette d’un bien le suit par le compte commun, même rangée sous un sous-type qui a aussi des actifs', () => {
+    // Maison fictive : le bien, sa plus-value et deux prêts sous « euro », dans le même compte (Envelope) RP
+    const house = {
+      columns: table.columns,
+      rows: [
+        { Asset: 'real estate', 'Sub Asset': 'property', Instrument: 'rp maison', Envelope: 'RP', 'Assets Master Currency': 1000 },
+        { Asset: 'real estate', 'Sub Asset': 'euro', Instrument: 'rp plus value', Envelope: 'RP', 'Assets Master Currency': 100 },
+        { Asset: 'real estate', 'Sub Asset': 'euro', Instrument: 'rp pret 1', Envelope: 'RP', 'Liabilities Master Currency': -300 },
+        { Asset: 'real estate', 'Sub Asset': 'euro', Instrument: 'rp pret 2', Envelope: 'RP', 'Liabilities Master Currency': -200 },
+        { Asset: 'depreciating', 'Sub Asset': 'vehicule', Instrument: 'Voiture', Envelope: 'Auto', 'Assets Master Currency': 400 },
+        { Asset: 'depreciating', 'Sub Asset': 'euro', Instrument: 'Crédit auto', Envelope: 'Auto', 'Liabilities Master Currency': -150 },
+        { Asset: 'fiat', 'Sub Asset': 'euro', Instrument: 'Livret', Envelope: 'Banque', 'Assets Master Currency': 50 },
+      ],
+    }
+    const net = byName(buildSnapshot(house, null, '2026-12-21', 'net').subRing)
+    expect(net.property.value).toBe(600) // 1 000 + 100 - 300 - 200 : le net de la maison
+    expect(net.vehicule.value).toBe(250)
+    expect(net.euro.value).toBe(50) // le livret : un autre type, il reste à part
+    expect(Object.keys(net).sort()).toEqual(['euro', 'property', 'vehicule'])
+    // En brut, le même partage : la plus-value reste avec la maison
+    const gross = byName(buildSnapshot(house, null, '2026-12-21', 'gross').subRing)
+    expect(gross.property.value).toBe(1100)
+    expect(Object.keys(gross).sort()).toEqual(['euro', 'property', 'vehicule'])
+    const ring = buildSnapshot(house, null, '2026-12-21', 'net').subRing
+    expect(ring.details.property.groups[0].positions.map((p) => p.label)).toEqual(['rp maison (RP)', 'rp plus value (RP)', 'rp pret 2 (RP)', 'rp pret 1 (RP)'])
+  })
+
   it('sans colonne Sub Asset : pas de choix', () => {
     const columns = table.columns.filter((column) => column !== 'Sub Asset')
     expect(buildSnapshot({ columns, rows: table.rows }, null, '2026-12-21').subRing).toBeNull()
