@@ -6,6 +6,8 @@
 //                  connecté, même sans accès complet, pour brancher sa feuille et vérifier qu'Overfolio la lit bien ;
 //                  et Charts en mode démo (lib/demo.js) : les feuilles de démo seulement, jamais la sienne ;
 //   accès complet  tout le reste (Charts, Simulation, Models, Macro…) ;
+//   en démo        (profil de démo choisi, lib/demo.js) Simulation, Models, Macro et Resources sont fermés à tout compte
+//                  connecté : la garde mène à la page Demo, qui dit pourquoi (?locked=simulation…) ;
 //   propriétaire   page Admin (/owner) et rubrique Visibility (/visibility/charts, /visibility/simulation,
 //                  /visibility/models, /visibility/macro, /visibility/resources) : seulement le propriétaire du site (OWNER_EMAILS),
 //                  les autres vont à l'accueil.
@@ -14,7 +16,7 @@
 // routeur évite seulement d'ouvrir une page qui ne pourrait rien afficher.
 
 import { LOGIN_PATH } from './auth.js'
-import { DEMO_PATH, isChartsPath } from './demo.js'
+import { DEMO_PATH, demoLockedSection, isChartsPath } from './demo.js'
 
 export const SUBSCRIPTION_PATH = '/abonnement'
 export const OWNER_PATH = '/owner'
@@ -37,6 +39,9 @@ export const isPublicPath = (path) => PUBLIC_PATHS.has(path) || path === RESOURC
  * qui ouvre Charts à un membre.
  */
 export function guardTarget(to, session, demo = '') {
+  // Démo en cours : Simulation, Models, Macro et Resources fermés (Resources aussi, bien que publique)
+  const locked = demo && session.authenticated ? demoLockedSection(to.path) : ''
+  if (locked) return { path: DEMO_PATH, query: { locked } }
   if (isPublicPath(to.path)) return true
   if (!session.authenticated) return { path: LOGIN_PATH, query: { next: to.fullPath } }
   if (isOwnerPath(to.path)) return session.owner ? true : { path: '/' }

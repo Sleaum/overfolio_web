@@ -7,6 +7,8 @@
   les premières lignes de son onglet portfolio, tel que le serveur le lit (GET /api/demo/<profil>/data/portfolio/).
   « Explorer Charts », au-dessus des cartes, lance la démo du profil choisi (lib/demo.js : Charts lit alors la feuille
   du profil) et ouvre sa page conseillée. Ouverte aux membres (lib/access.js).
+  Pendant la démo, Simulation, Models, Macro et Resources sont fermés (lib/demo.js) : l'encadré « Démo en cours » le dit,
+  et nomme la rubrique demandée quand la garde du routeur y mène (?locked=simulation…).
 -->
 <template>
   <div>
@@ -15,9 +17,13 @@
       <p class="mt-3 text-lead text-ink-2">{{ t('demo.lead') }}</p>
     </header>
 
-    <!-- Démo en cours -->
+    <!-- Démo en cours ; arrivée d'une rubrique fermée pendant la démo (?locked=simulation… : garde de lib/access.js) -->
     <div v-if="demoProfile" class="mt-6 flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-line-strong bg-accent-wash px-4 py-3" role="status" data-testid="demo-active">
-      <p class="min-w-0 flex-1 basis-60 text-ink">{{ t('demo.active', { profile: profileName(demoProfile) }) }}</p>
+      <div class="min-w-0 flex-1 basis-60">
+        <p v-if="lockedMenu" class="font-semibold text-ink" data-testid="demo-locked">{{ t('demo.locked.page', { menu: lockedMenu }) }}</p>
+        <p class="text-ink">{{ t('demo.active', { profile: profileName(demoProfile) }) }}</p>
+        <p class="mt-1 text-sm text-ink-2">{{ t('demo.locked.note') }}</p>
+      </div>
       <div class="flex flex-wrap gap-2">
         <AppButton size="sm" variant="secondary" @click="stopDemo">{{ t('demo.banner.leave') }}</AppButton>
       </div>
@@ -145,11 +151,11 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppButton from '../components/ui/AppButton.vue'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { getDemoTable, listDemoProfiles } from '../lib/api.js'
-import { DEMO_GROUPS, DEMO_IDS, demoProfile, demoStartPath, startDemo, stopDemo } from '../lib/demo.js'
+import { DEMO_GROUPS, DEMO_IDS, DEMO_LOCKED_MENU, demoProfile, demoStartPath, startDemo, stopDemo } from '../lib/demo.js'
 import { capitalize, money, percent } from '../lib/format.js'
 import { assignAssetColors, seriesColor } from '../lib/palette.js'
 
@@ -168,6 +174,12 @@ const filter = ref('all')
 const selected = ref(demoProfile.value)
 
 const profileName = (id) => t(`demo.profiles.${id}.name`)
+// Rubrique fermée d'où vient la garde du routeur (?locked=simulation…), seulement pendant la démo
+const route = useRoute()
+const lockedMenu = computed(() => {
+  const key = typeof route.query.locked === 'string' ? route.query.locked : ''
+  return demoProfile.value && DEMO_LOCKED_MENU[key] ? MENU_NAMES[DEMO_LOCKED_MENU[key]] : ''
+})
 const highlightName = (key) => MENU_NAMES[key] ?? MENU_NAMES.charts
 
 const filters = computed(() => [

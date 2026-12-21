@@ -8,7 +8,7 @@ import { RESOURCE_ASSETS } from '../lib/resources.js'
 import { LEGACY_PAGES, legacyChartSlug } from './legacyPaths.js'
 import { session, sessionReady } from '../lib/auth.js'
 import { SUBSCRIPTION_PATH, VISIBILITY_PATH, guardTarget, isPublicPath } from '../lib/access.js'
-import { demoProfile } from '../lib/demo.js'
+import { demoLockedSection, demoProfile } from '../lib/demo.js'
 
 // Adresses : le nom anglais du menu, en minuscules, sous sa rubrique (convention et anciennes adresses : legacyPaths.js)
 
@@ -240,9 +240,9 @@ const router = createRouter({
 // Pages selon le niveau d'accès (lib/access.js) : présentation, connexion et Resources pour tous ; GoogleSheet et abonnement
 // pour tout compte connecté, comme Charts en mode démo ; le reste avec un accès complet. Sinon : connexion (sans
 // session) ou abonnement (membre), qui ramènent ensuite sur la page demandée (?next=). Le serveur refuse de toute
-// façon l'API (401, 402).
+// façon l'API (401, 402). Pendant la démo, Resources, bien que publique, attend la session : fermée à un compte connecté.
 router.beforeEach(async (to) => {
-  if (isPublicPath(to.path)) return true
+  if (isPublicPath(to.path) && !(demoProfile.value && demoLockedSection(to.path))) return true
   await sessionReady()
   return guardTarget(to, session, demoProfile.value)
 })

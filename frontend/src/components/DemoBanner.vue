@@ -1,13 +1,14 @@
 <!--
   Bandeau du mode démo, en haut de la rubrique Charts (GraphiquesLayout.vue, lib/demo.js) : le profil dont la feuille
-  de démo est affichée, ce que montre la démo, et une seule sortie : Quitter la démo.
+  de démo est affichée, ce que montre la démo (et que Simulation, Models, Macro et Resources sont fermés pendant ce
+  temps), et une seule sortie : Quitter la démo.
   En quittant, un compte sans accès complet revient sur la page Demo (sa propre feuille, dans Charts, est
   réservée aux abonnés) ; un compte avec accès complet reste sur la page et retrouve sa feuille.
 -->
 <template>
   <div role="status" class="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-line-strong bg-accent-wash px-4 py-3 text-sm" data-testid="demo-banner">
     <p class="font-semibold text-ink">{{ t('demo.banner.title', { profile: t(`demo.profiles.${profile}.name`) }) }}</p>
-    <p class="min-w-0 flex-1 basis-72 text-ink-2">{{ t('demo.banner.text') }}</p>
+    <p class="min-w-0 flex-1 basis-72 text-ink-2">{{ t('demo.banner.text') }} {{ t('demo.locked.note') }}</p>
     <AppButton variant="secondary" size="sm" @click="leave">{{ t('demo.banner.leave') }}</AppButton>
   </div>
 </template>

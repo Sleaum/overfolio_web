@@ -10,11 +10,15 @@
 
 import { nextTick, reactive } from 'vue'
 import { allCharts } from './charts/index.js'
+import { demoLockedSection, demoProfile } from './demo.js'
 import { visibleSpecs } from './hiddenCharts.js'
 
-/** Toutes les pages du site, dans l'ordre des menus ; les pages de chaque graphique à la suite de Charts. */
-export function sitePages() {
-  return [
+/**
+ * Toutes les pages du site, dans l'ordre des menus ; les pages de chaque graphique à la suite de Charts. Pendant la
+ * démo (`demo` : profil choisi), sans Simulation, Models, Macro ni Resources, fermés (lib/demo.js).
+ */
+export function sitePages(demo = demoProfile.value) {
+  const pages = [
     '/',
     '/googlesheet',
     '/charts/snapshot',
@@ -47,6 +51,7 @@ export function sitePages() {
     '/macro/calendar',
     '/newpage',
   ]
+  return demo ? pages.filter((path) => !demoLockedSection(path)) : pages
 }
 
 /** État de l'export, lu par le bouton PDF et le bandeau de progression. */
