@@ -7,6 +7,7 @@ import {
   periodPoints,
   readFlows,
   readWealth,
+  positionFlows,
   hasUsageSplit,
   SCOPES,
   xirr,
@@ -241,3 +242,78 @@ describe('patrimoine financier et patrimoine d’usage', () => {
     expect(SCOPES).toEqual(['all', 'financial', 'usage'])
   })
 })
+
+describe('patrimoine financier seul : achats et ventes lus dans les lignes', () => {
+  // Relevés fictifs : un ETF dont on achète des parts, un livret sans quantité qui reçoit les versements, une maison
+  // (usage) et son prêt, remboursé chaque mois
+  const COLUMNS = ['Date', 'Asset', 'Sub Asset', 'Envelope', 'Instrument', 'Quantity', 'Assets Master Currency', 'Liabilities Master Currency']
+  const line = (date, asset, sub, envelope, instrument, quantity, assets, debts = '') => ({
+    Date: date,
+    Asset: asset,
+    'Sub Asset': sub,
+    Envelope: envelope,
+    Instrument: instrument,
+    Quantity: quantity,
+    'Assets Master Currency': assets,
+    'Liabilities Master Currency': debts,
+  })
+  const history = {
+    name: 'history',
+    columns: COLUMNS,
+    rows: [
+      line('2026-01-31', 'public equity', 'etf', 'PEA', 'ETF World', 100, 10000),
+      line('2026-01-31', 'fiat', 'euro', 'Livret', 'Livret A', '', 2000),
+      line('2026-01-31', 'real estate', 'Residence', 'Maison', 'Maison', '', 200000),
+      line('2026-01-31', 'real estate', 'euro', 'Maison', 'Prêt', '', '', -100000),
+      // Février : l'ETF prend 10 % (100 € -> 110 €) et on achète 10 parts ; 500 € versés sur le livret ; prêt remboursé
+      line('2026-02-28', 'public equity', 'etf', 'PEA', 'ETF World', 110, 12100),
+      line('2026-02-28', 'fiat', 'euro', 'Livret', 'Livret A', '', 2500),
+      line('2026-02-28', 'real estate', 'Residence', 'Maison', 'Maison', '', 200000),
+      line('2026-02-28', 'real estate', 'euro', 'Maison', 'Prêt', '', '', -99000),
+      // Mars : l'ETF perd 10 % (110 € -> 99 €), on vend 10 parts ; un nouvel ETF acheté 1 000 €
+      line('2026-03-31', 'public equity', 'etf', 'PEA', 'ETF World', 100, 9900),
+      line('2026-03-31', 'public equity', 'etf', 'CTO', 'ETF World', 10, 1000),
+      line('2026-03-31', 'fiat', 'euro', 'Livret', 'Livret A', '', 2500),
+      line('2026-03-31', 'real estate', 'Residence', 'Maison', 'Maison', '', 200000),
+      line('2026-03-31', 'real estate', 'euro', 'Maison', 'Prêt', '', '', -98000),
+    ],
+  }
+  const inout = { name: 'inout', columns: ['Date', 'In', 'Out'], rows: [{ Date: '2026-02-05', In: 1500 }, { Date: '2026-03-05', In: 1000 }] }
+
+  it('les parts achetées ou vendues, au cours du relevé, et toute variation d’une ligne sans quantité', () => {
+    const wealth = readWealth(history, { scope: 'financial', usageNames: ['real estate › residence'] })
+    expect(wealth.points.map((point) => point.value)).toEqual([12000, 14600, 13400])
+    // Février : 10 parts à 110 € + 500 € sur le livret ; mars : 10 parts vendues à 99 €, nouvelle ligne de 1 000 €
+    expect(wealth.positionFlows).toEqual([
+      { iso: '2026-02-28', amount: 1600 },
+      { iso: '2026-03-31', amount: 10 },
+    ])
+  })
+
+  it('la performance du financier est celle du cours, quels que soient tes versements', () => {
+    const wealth = readWealth(history, { scope: 'financial', usageNames: ['real estate › residence'] })
+    const result = computeReturns(wealth.points, wealth.positionFlows)
+    // Février : +1 000 € sur 12 000 € ; mars : -1 210 € sur 14 600 €
+    expect(result.steps.map((step) => Math.round(step.gain))).toEqual([1000, -1210])
+    expect(result.twr).toBeCloseTo((1 + 1000 / 12000) * (1 - 1210 / 14600) - 1, 10)
+    // Avec inout, la même période paraîtrait bien moins bonne (prêt et livret comptés comme versements au financier)
+    expect(computeReturns(wealth.points, readFlows(inout)).twr).toBeLessThan(result.twr)
+  })
+
+  it('tout le patrimoine garde tes versements ; sans colonne Quantity, rien n’est lu dans les lignes', () => {
+    expect(readWealth(history).positionFlows).toBeNull()
+    const noQuantity = { ...history, columns: COLUMNS.filter((column) => column !== 'Quantity') }
+    expect(readWealth(noQuantity, { scope: 'financial', usageNames: ['real estate › residence'] }).positionFlows).toBeNull()
+  })
+
+  it('positionFlows : une ligne vendue entièrement sort à son dernier montant', () => {
+    const points = [{ iso: '2026-01-31' }, { iso: '2026-02-28' }]
+    const rows = [
+      { Date: '2026-01-31', Instrument: 'A', Quantity: 10, Value: 500 },
+      { Date: '2026-02-28', Instrument: 'A', Quantity: 0, Value: 0 },
+    ]
+    const cols = { date: 'Date', value: 'Value', quantity: 'Quantity', labels: ['Instrument'], columns: ['Date', 'Instrument', 'Quantity', 'Value'] }
+    expect(positionFlows(rows, points, cols)).toEqual([{ iso: '2026-02-28', amount: -500 }])
+  })
+})
+

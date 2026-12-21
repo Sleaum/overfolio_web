@@ -2540,9 +2540,10 @@
     "scope": {
       "all": "Tout ton patrimoine",
       "hint": "Ton patrimoine d’usage, ce sont les biens que tu utilises (résidence, voiture…), avec leurs prêts ; tu choisis ce qui en fait partie sous le menu de Charts : {choice}. Toute la page suit ce choix.",
-      "financialNote": "Patrimoine financier seulement : tes placements et tes liquidités. Tes versements (inout) restent mis à part, comme pour tout ton patrimoine. Un transfert vers ton patrimoine d’usage (achat d’un bien, apport, remboursement de ton prêt) compte ici comme une perte, et une vente de ce bien comme un gain.",
+      "financialNote": "Patrimoine financier seulement : tes placements et tes liquidités. Tes versements (inout) ne disent pas ce qui va à ce patrimoine (prêt de ta maison, livrets…) : tes achats et tes ventes sont lus dans history, ligne par ligne. D’un relevé à l’autre, les parts achetées ou vendues, au cours du relevé, comptent comme versements et retraits ; seul le cours des parts déjà là fait ton gain. Une ligne sans quantité (liquidités, livrets) ne rapporte rien ici, et un dividende versé en liquidités n’est pas compté.",
       "usageNote": "Patrimoine d’usage seulement : la valeur de tes biens d’usage, moins leurs prêts. Tes versements (inout) ne vont pas à ces biens : ils ne sont pas mis à part, et chaque variation compte comme un gain ou une perte, remboursements de prêt et achats compris. Performance (TWR), Rendement annuel (IRR), Investi, Gain et risque mesurent ici la variation de valeur de ces biens, pas un rendement.",
-      "empty": "Pas assez de relevés pour ce patrimoine : il en faut au moins deux. Choisis tout ton patrimoine, ou vérifie ce qui compte comme patrimoine d’usage sous le menu de Charts."
+      "empty": "Pas assez de relevés pour ce patrimoine : il en faut au moins deux. Choisis tout ton patrimoine, ou vérifie ce qui compte comme patrimoine d’usage sous le menu de Charts.",
+      "financialInoutNote": "Patrimoine financier seulement : tes placements et tes liquidités. Sans colonne Quantity dans history, tes versements (inout) restent mis à part, comme pour tout ton patrimoine. Un transfert vers ton patrimoine d’usage (achat d’un bien, apport, remboursement de ton prêt) compte ici comme une perte, et une vente de ce bien comme un gain."
     },
     "loading": "Calcul de ta performance…",
     "notEnough": "Il faut au moins deux relevés dans l’onglet history pour mesurer une performance.",
