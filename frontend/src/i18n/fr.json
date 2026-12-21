@@ -3821,6 +3821,12 @@
         "who": "61 ans, départ dans trois ans",
         "story": "Surtout du fonds euros et des obligations, une maison payée, un peu d’actions et d’or : un patrimoine qui a réduit son risque."
       }
+    },
+    "locked": {
+      "short": "Indisponible pendant la démo",
+      "title": "Indisponible pendant la démo : quitte la démo (GoogleSheet > Demo) pour y revenir.",
+      "page": "{menu} n’est pas accessible pendant la démo. Quitte la démo pour y revenir.",
+      "note": "Pendant la démo, Simulation, Models, Macro et Resources sont fermés."
     }
   },
   "owner": {

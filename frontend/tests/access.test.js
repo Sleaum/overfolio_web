@@ -37,10 +37,25 @@ describe("garde du routeur selon le niveau d'accès", () => {
     for (const path of ['/charts', '/charts/flow', '/charts/strategy', '/charts/repartition-des-actifs']) {
       expect(guardTarget(route(path), member, 'young')).toBe(true)
     }
-    for (const path of ['/simulation', '/models/target']) {
-      expect(guardTarget(route(path), member, 'young')).toEqual({ path: '/abonnement', query: { next: path } })
-    }
+    expect(guardTarget(route('/googlesheet/monthly-copy'), member, 'young')).toBe(true)
+    expect(guardTarget(route('/page-inconnue'), member, 'young')).toEqual({ path: '/abonnement', query: { next: '/page-inconnue' } })
     expect(guardTarget(route('/charts/flow'), visitor, 'young')).toEqual({ path: '/newpage', query: { next: '/charts/flow' } })
+  })
+
+  it('démo en cours : Simulation, Models, Macro et Resources fermés, la page Demo dit pourquoi', () => {
+    for (const session of [member, full, owner]) {
+      expect(guardTarget(route('/simulation/scenarios'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'simulation' } })
+      expect(guardTarget(route('/models/target'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'models' } })
+      expect(guardTarget(route('/macro'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'macro' } })
+      expect(guardTarget(route('/resources/bitcoin'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'resources' } })
+    }
+    // Charts, GoogleSheet et Visibility restent ouverts ; sans démo, rien ne change ; un visiteur garde Resources
+    expect(guardTarget(route('/charts/flow'), full, 'young')).toBe(true)
+    expect(guardTarget(route('/googlesheet'), full, 'young')).toBe(true)
+    expect(guardTarget(route('/visibility/simulation'), owner, 'young')).toBe(true)
+    expect(guardTarget(route('/simulation'), full, '')).toBe(true)
+    expect(guardTarget(route('/resources'), visitor, 'young')).toBe(true)
+    expect(guardTarget(route('/simulationx'), full, 'young')).toBe(true)
   })
 
   it('accès complet : tout le site', () => {

@@ -5,8 +5,10 @@
 // - Les feuilles viennent du serveur (backend/demo, GET /api/demo/<profil>/data/<onglet>/) : mêmes lignes et mêmes
 //   calculs que ta feuille, si bien que les graphiques fonctionnent comme avec l'abonnement.
 // - Seule la rubrique Charts passe en démo : GraphiquesLayout.vue fournit le profil (provide DEMO_KEY) à ses pages,
-//   et useTable (composables/useTable.js) lit alors la feuille de démo. Simulation, Models et la page GoogleSheet
-//   gardent ta feuille.
+//   et useTable (composables/useTable.js) lit alors la feuille de démo. La page GoogleSheet garde ta feuille.
+// - Pendant la démo, Simulation, Models, Macro et Resources sont fermés (DEMO_LOCKED) : grisés dans l'en-tête
+//   (Header.vue), et la garde du routeur (lib/access.js) mène à la page Demo, qui dit pourquoi ; l'export PDF de tout le
+//   site les saute (lib/pdfExport.js). Quitter la démo les rouvre.
 // - Un membre (connecté, sans abonnement) peut ouvrir Charts en démo (lib/access.js) ; le serveur ne lui ouvre que
 //   les feuilles de démo, jamais /api/data/.
 
@@ -41,6 +43,18 @@ export function startDemo(id) {
 export function stopDemo() {
   demoProfile.value = ''
   writePreference('demo', null)
+}
+
+/** Rubriques fermées pendant la démo : clé (nom dans MENU_NAMES, voir DEMO_LOCKED_MENU) -> adresse de la rubrique. */
+export const DEMO_LOCKED = { simulation: '/simulation', models: '/models', macro: '/macro', resources: '/resources' }
+
+/** Nom de chaque rubrique fermée dans MENU_NAMES (i18n/menu.js). */
+export const DEMO_LOCKED_MENU = { simulation: 'simulation', models: 'models', macro: 'macroSection', resources: 'resources' }
+
+/** Clé de la rubrique fermée pendant la démo à laquelle appartient `path` ('simulation'…), sinon ''. */
+export function demoLockedSection(path) {
+  const found = Object.entries(DEMO_LOCKED).find(([, base]) => path === base || path.startsWith(`${base}/`))
+  return found ? found[0] : ''
 }
 
 /** Vrai pour les adresses de la rubrique Charts (/charts et /charts/…), les seules qui passent en démo. */

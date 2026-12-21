@@ -3821,6 +3821,12 @@
         "who": "61, retiring in three years",
         "story": "Mostly euro funds and bonds, a paid-off house, a few stocks and some gold: wealth that has cut its risk."
       }
+    },
+    "locked": {
+      "short": "Unavailable during the demo",
+      "title": "Unavailable during the demo: leave the demo (GoogleSheet > Demo) to come back.",
+      "page": "{menu} isn’t available during the demo. Leave the demo to come back to it.",
+      "note": "During the demo, Simulation, Models, Macro and Resources are closed."
     }
   },
   "owner": {

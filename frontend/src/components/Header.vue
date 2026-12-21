@@ -5,7 +5,8 @@
   (AccountSettings.vue), et Se connecter / Se déconnecter.
   Mobile : bouton burger accessible (clavier, aria-expanded, libellé qui change, Échap, fermeture au clic extérieur).
   Simulation, Models, Macro et Resources portent la mention « Bêta » (`beta` de LINKS) : en exposant dans le menu de
-  l'ordinateur (sans largeur en plus), à côté du nom dans le menu mobile.
+  l'ordinateur (sans largeur en plus), à côté du nom dans le menu mobile. Pendant la démo de Charts (lib/demo.js), ces
+  quatre rubriques sont fermées : grisées, sans lien, avec la raison (au survol, et lue par les lecteurs d'écran).
   Le menu de l'ordinateur (GoogleSheet, Charts, Simulation, Models, Macro, Resources) n'apparaît qu'à partir de 1024 px ; en dessous, il est
   dans le menu burger. Sous 640 px, le compte et ses réglages passent aussi dans le menu burger. Le bouton Connexion ne
   garde que son icône entre 1024 et 1280 px (place du menu) ; la date des positions est cachée sous 400 px.
@@ -58,7 +59,14 @@
       <nav :aria-label="t('nav.main')" class="hidden items-center lg:ml-auto lg:flex">
         <ul class="flex items-center gap-1">
           <li v-for="link in LINKS" :key="link.to">
+            <!-- Rubrique fermée pendant la démo : grisée, sans lien -->
+            <span v-if="isLocked(link)" :class="[linkClasses, LOCKED_CLASSES]" aria-disabled="true" :title="lockedTitle" :data-testid="`nav-locked-${link.to.slice(1)}`">
+              {{ link.label }}
+              <span class="sr-only">{{ t('demo.locked.short') }}</span>
+              <span v-if="link.beta" :class="['pointer-events-none absolute -top-1.5 right-0.5', BETA_CLASSES]">{{ t('nav.beta') }}</span>
+            </span>
             <router-link
+              v-else
               :to="link.to"
               :class="[linkClasses, isActive(link) ? '!text-ink after:!bg-accent' : '']"
               :aria-current="isActive(link) ? 'page' : undefined"
@@ -104,7 +112,14 @@
     >
       <ul class="page-container space-y-1 py-3">
         <li v-for="link in LINKS" :key="link.to">
+          <!-- Rubrique fermée pendant la démo : grisée, sans lien, avec la raison -->
+          <span v-if="isLocked(link)" class="flex min-h-12 flex-wrap items-center gap-x-2 rounded-lg px-3 py-2 text-base font-medium" :class="LOCKED_CLASSES" aria-disabled="true">
+            {{ link.label }}
+            <span v-if="link.beta" :class="['inline-block', BETA_CLASSES]">{{ t('nav.beta') }}</span>
+            <span class="basis-full text-xs font-normal">{{ t('demo.locked.short') }}</span>
+          </span>
           <router-link
+            v-else
             :to="link.to"
             class="flex h-12 items-center rounded-lg px-3 text-base font-medium text-ink-2 hover:bg-wash hover:text-ink"
             :class="isActive(link) ? 'bg-accent-wash !text-accent' : ''"
@@ -124,11 +139,12 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { MENU_NAMES } from '../i18n/menu.js'
 import AccountMenu from './AccountMenu.vue'
+import { demoLockedSection, demoProfile } from '../lib/demo.js'
 import { formatDateShort } from '../lib/format.js'
 import { loadPortfolioDate, portfolioDate, portfolioStale, refreshError, refreshing, refreshSheet } from '../lib/portfolioDate.js'
 
@@ -155,6 +171,11 @@ const LINKS = [
 
 // Mention « Bêta » : petite pastille, en exposant dans le menu de l'ordinateur, à côté du nom dans le menu mobile
 const BETA_CLASSES = 'rounded px-1 text-[0.5625rem] font-semibold uppercase leading-[0.875rem] tracking-wide bg-accent-wash text-accent'
+
+// Pendant la démo (lib/demo.js), Simulation, Models, Macro et Resources sont fermés : grisés, sans lien
+const isLocked = (link) => Boolean(demoProfile.value) && Boolean(demoLockedSection(link.to))
+const lockedTitle = computed(() => t('demo.locked.title'))
+const LOCKED_CLASSES = 'cursor-not-allowed !text-ink-3 opacity-60 hover:!text-ink-3'
 
 const isActive = (link) => link.under.some((base) => route.path === base || route.path.startsWith(`${base}/`))
 
