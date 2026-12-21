@@ -28,6 +28,7 @@ import { findColumn, requireColumns, rowsOf, toNumber } from './aggregate.js'
 import { amountTable } from './amounts.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { isoToTimestamp } from './dates.js'
+import { usageTest } from './usageWealth.js'
 
 const DAY = 86_400_000
 const YEAR_DAYS = 365.25
@@ -38,11 +39,13 @@ const daysBetween = (a, b) => (isoToTimestamp(b) - isoToTimestamp(a)) / DAY
 
 /**
  * Patrimoine net de `history` au dernier relevé de chaque mois : { points: [{ iso, key, value }], current, positionsDate }.
- * `excluded` : clés de paires (pairKey) écartées ; leurs lignes ne comptent pas (les objectifs restent à part).
+ * `scope` : 'all' (tout le patrimoine), 'financial' ou 'usage' : seulement les lignes de ce patrimoine (usageTest de
+ * lib/usageWealth.js, avec les sous-types d'usage `usageNames` du profil ; les biens se reconnaissent d'après tout
+ * history : un ancien relevé sans Sub Asset suit les relevés suivants). Les objectifs restent à part.
  * Les lignes du mois prochain (positions actuelles, `projection` du serveur) comptent à la date des positions ;
  * les relevés datés de ce jour-là ou après sont alors écartés (comme sur Snapshot).
  */
-export function readWealth(history, { excluded = [] } = {}) {
+export function readWealth(history, { scope = 'all', usageNames = [] } = {}) {
   const cols = requireColumns(history, { date: ['Date'], value: ['Assets Master Currency'] })
   const net = amountTable(history, 'net')
   const labels = [findColumn(net.columns, ['Asset']), findColumn(net.columns, ['Instrument'])].filter(Boolean)
@@ -56,9 +59,8 @@ export function readWealth(history, { excluded = [] } = {}) {
     if (iso === projection.date) return [{ ...row, [cols.date]: projection.source_date }]
     return iso >= projection.source_date ? [] : [row]
   })
-  const skip = new Set(excluded)
-  const pair = pairColumns(net)
-  const kept = skip.size ? rows.filter((row) => !isPosition(row, labels) || !skip.has(pairOf(row, pair).key)) : rows
+  const isUsage = scope === 'all' ? null : usageTest(net, usageNames, net)
+  const kept = isUsage ? rows.filter((row) => !isPosition(row, labels) || isUsage(row) === (scope === 'usage')) : rows
   const { totals } = splitGoals(kept, cols.date, cols.value, labels)
 
   // Dernier relevé de chaque mois
@@ -68,37 +70,32 @@ export function readWealth(history, { excluded = [] } = {}) {
   return { points, current, positionsDate: current ? projection.source_date : '' }
 }
 
-/* ---------- Paires type d'actif - sous-type (réglages de la page) ---------- */
+/* ---------- Patrimoine financier et patrimoine d'usage (réglage de la page) ---------- */
 
 const text = (value) => String(value ?? '').trim()
 const isPosition = (row, labels) => labels.some((column) => text(row[column]))
-const pairColumns = (table) => ({ asset: findColumn(table.columns, ['Asset']), sub: findColumn(table.columns, ['Sub Asset']) })
 
-/** Clé stable d'une paire (Asset, Sub Asset), telles qu'écrites dans la feuille ('' : non renseigné). */
-export const pairKey = (asset, sub) => JSON.stringify([asset, sub])
-
-function pairOf(row, columns) {
-  const asset = columns.asset ? text(row[columns.asset]) : ''
-  const sub = columns.sub ? text(row[columns.sub]) : ''
-  return { key: pairKey(asset, sub), asset, sub }
-}
+/** Périmètres proposés : tout le patrimoine, le financier seul, l'usage seul. */
+export const SCOPES = ['all', 'financial', 'usage']
 
 /**
- * Paires (Asset, Sub Asset) des relevés de `history` (objectifs écartés), triées par type puis sous-type :
- * [{ key, asset, sub }]. Données de la feuille : pas traduites ('' : non renseigné, la page l'écrit).
+ * Vrai si les relevés de `history` ont à la fois du patrimoine financier et du patrimoine d'usage (usageTest, sous-types
+ * `usageNames`) : sinon, le choix n'a pas de sens et la page ne le propose pas.
  */
-export function assetPairs(history) {
+export function hasUsageSplit(history, usageNames = []) {
   const net = amountTable(history, 'net')
   const labels = [findColumn(net.columns, ['Asset']), findColumn(net.columns, ['Instrument'])].filter(Boolean)
-  const columns = pairColumns(net)
-  const pairs = new Map()
+  const value = findColumn(net.columns, ['Assets Master Currency'])
+  const isUsage = usageTest(net, usageNames, net)
+  let financial = false
+  let usage = false
   for (const row of rowsOf(net)) {
-    if (!isPosition(row, labels)) continue
-    const pair = pairOf(row, columns)
-    pairs.set(pair.key, pair)
+    if (!isPosition(row, labels) || !toNumber(row[value])) continue
+    if (isUsage(row)) usage = true
+    else financial = true
+    if (financial && usage) return true
   }
-  const order = (a, b) => (a === b ? 0 : a === '' ? 1 : b === '' ? -1 : a.localeCompare(b))
-  return [...pairs.values()].sort((a, b) => order(a.asset, b.asset) || order(a.sub, b.sub))
+  return false
 }
 
 /** Versements nets de `inout`, un par ligne datée et non nulle : [{ iso, amount }] du plus ancien au plus récent. */

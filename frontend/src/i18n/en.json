@@ -2536,12 +2536,13 @@
   "performancePage": {
     "lead": "What your investments really earned: your contributions and withdrawals (inout tab) are set aside, so only the gain counts. Always on your net worth, in {currency}.",
     "settings": "Page period",
-    "assets": "Assets included",
-    "assetsHint": "Asset type - sub-type, as written in your sheet (Asset and Sub Asset columns of history). The whole page follows this choice.",
-    "assetsAll": "Select all",
-    "assetsNone": "Deselect all",
-    "assetsNoneSelected": "No asset selected: tick at least one asset type - sub-type pair, or click Select all.",
-    "assetsFilteredNote": "Only {count} pairs out of {total}: the page follows the value of these assets only. Your contributions (inout) don’t say which asset they go to, so they are not set aside: every change in value counts as a gain or a loss, purchases and sales included. Warning: Performance (TWR), annual return (IRR), Invested, Gain, risk and the ETF comparison measure the change in value of these assets here, not their return. A purchase pushes performance up, a sale pulls it down. Select all to get your real performance back.",
+    "scope": {
+      "all": "All your wealth",
+      "hint": "Your personal-use assets are the things you use (home, car…), with their loans; you choose what belongs there in {snapshot} (“What counts as personal-use assets”). The whole page follows this choice.",
+      "financialNote": "Financial wealth only: your investments and cash. Your deposits (inout) are still set aside, as for all your wealth. A transfer to your personal-use assets (buying a property, a down payment, repaying your loan) counts here as a loss, and selling that property as a gain.",
+      "usageNote": "Personal-use assets only: the value of the things you use, minus their loans. Your deposits (inout) do not go to them: they are not set aside, and every change counts as a gain or a loss, loan repayments and purchases included. Performance (TWR), annual return (IRR), Invested, Gain and risk measure here the change in value of these assets, not a return.",
+      "empty": "Not enough records for this part of your wealth: at least two are needed. Choose all your wealth, or check what counts as personal-use assets in Snapshot."
+    },
     "loading": "Calculating your performance…",
     "notEnough": "At least two records in the history tab are needed to measure performance.",
     "periodTooShort": "Not enough records in this period: at least two are needed. Choose a longer period.",
