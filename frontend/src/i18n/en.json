@@ -17,7 +17,8 @@
     "refreshSheet": "Refresh",
     "refreshSheetLabel": "Read the {menu} again and update the data",
     "refreshing": "Refreshing…",
-    "refreshFailed": "Refresh failed"
+    "refreshFailed": "Refresh failed",
+    "beta": "Beta"
   },
   "theme": {
     "dark": "Dark mode"
