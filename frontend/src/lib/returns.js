@@ -33,6 +33,7 @@ import { amountTable } from './amounts.js'
 import { recordRows } from './charts/flowData.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { isoToTimestamp, monthClosings } from './dates.js'
+import { splitRatio } from './splits.js'
 import { usageTest } from './usageWealth.js'
 
 const DAY = 86_400_000
@@ -92,7 +93,7 @@ const LINE_COLUMNS = [['Asset'], ['Sub Asset'], ['Envelope'], ['Broker'], ['Inst
  * point à partir du deuxième, à la date du point d'arrivée. Pour chaque ligne :
  * - avec une quantité aux deux relevés et un montant à l'arrivée : (quantité d'arrivée - quantité de départ) × cours
  *   d'arrivée (montant / quantité). Ce que valaient les parts déjà là est un gain ou une perte ; les parts achetées ou
- *   vendues sont un versement ou un retrait ;
+ *   vendues sont un versement ou un retrait ; une division de titres (10 parts deviennent 100) n'est ni l'un ni l'autre ;
  * - sinon (ligne nouvelle ou disparue, sans quantité : liquidités, livrets…) : toute la variation de son montant. Un
  *   achat apparaît à son montant, une vente à son dernier montant connu, un livret ne rapporte rien.
  * Le versement est daté de l'arrivée : il ne pèse pas dans le rendement de la sous-période (Dietz).
@@ -120,7 +121,9 @@ export function positionFlows(rows, points, cols) {
     for (const key of new Set([...before.keys(), ...after.keys()])) {
       const a = before.get(key) ?? { quantity: 0, value: 0 }
       const b = after.get(key) ?? { quantity: 0, value: 0 }
-      amount += a.quantity && b.quantity && b.value ? ((b.quantity - a.quantity) * b.value) / b.quantity : b.value - a.value
+      // Division de titres : les parts d'avant comptent en parts d'après, ce n'est pas un achat (lib/splits.js)
+      const held = a.quantity * splitRatio({ quantity: a.quantity, amount: a.value }, { quantity: b.quantity, amount: b.value })
+      amount += a.quantity && b.quantity && b.value ? ((b.quantity - held) * b.value) / b.quantity : b.value - a.value
     }
     flows.push({ iso: points[index].iso, amount })
   }
