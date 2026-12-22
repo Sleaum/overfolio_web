@@ -44,19 +44,19 @@
       <!-- Éventail -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-monteCarlo-fan')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0">
-            <h2 id="titre-eventail" class="text-h3 text-ink">{{ t('simulationPage.fanTitle') }}</h2>
-            <p class="mt-1 text-ink-2">
-              {{ settings.real ? t('simulationPage.realNote', { currency: currencyLabel() }) : t('simulationPage.nominalNote', { currency: currencyLabel() }) }}
+        <ChartHeader
+          v-model:view="view"
+          title-id="titre-eventail"
+          :title="t('simulationPage.fanTitle')"
+        >
+          <template #note>
+            {{ settings.real ? t('simulationPage.realNote', { currency: currencyLabel() }) : t('simulationPage.nominalNote', { currency: currencyLabel() }) }}
               <span v-if="computing" class="ml-1 text-ink-3">{{ t('simulationPage.computing') }}</span>
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-3">
+          </template>
+          <template #extra>
             <SegmentedControl v-model="unit" :options="UNITS" :label="t('simulationPage.unit')" />
-            <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-          </div>
-        </header>
+          </template>
+        </ChartHeader>
         <div class="p-4 sm:p-6">
           <div v-if="!result" role="status" class="flex h-80 items-center justify-center rounded-lg bg-wash text-ink-2 motion-safe:animate-pulse">
             {{ t('simulationPage.computingRuns', { runs: runsLabel }) }}
@@ -238,6 +238,7 @@ import AppButton from '../components/ui/AppButton.vue'
 import PageState from '../components/PageState.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import { DataError } from '../lib/aggregate.js'
@@ -258,10 +259,6 @@ const { t } = useI18n()
 const UNITS = [
   { value: 'real', label: t('simulationPage.units.real') },
   { value: 'nominal', label: t('simulationPage.units.nominal') },
-]
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
 ]
 const cellInput =
   'w-24 rounded-md border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'

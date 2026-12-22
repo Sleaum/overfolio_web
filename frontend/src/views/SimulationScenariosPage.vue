@@ -39,13 +39,12 @@
       <!-- Courbes -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-scenarios-curves')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-courbes">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0">
-            <h2 id="titre-courbes" class="text-h3 text-ink">{{ t('scenariosPage.chart.title') }}</h2>
-            <p class="mt-1 text-ink-2">{{ t('scenariosPage.chart.note') }}</p>
-          </div>
-          <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-        </header>
+        <ChartHeader
+          v-model:view="view"
+          title-id="titre-courbes"
+          :title="t('scenariosPage.chart.title')"
+          :note="t('scenariosPage.chart.note')"
+        />
         <div class="p-4 sm:p-6">
           <DataTableView v-if="view === 'table'" :columns="table.columns" :rows="table.rows" :numeric="table.numeric" :caption="t('scenariosPage.chart.title')" />
           <BaseChart v-else :option="option" :height="400" :min-width="480" :label="summary" />
@@ -127,8 +126,8 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '../components/ui/AppButton.vue'
-import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
@@ -146,11 +145,6 @@ import { readPreference, writePreference } from '../lib/preferences.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
-
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 
 /* ---------- Choix retenus par le navigateur ---------- */
 

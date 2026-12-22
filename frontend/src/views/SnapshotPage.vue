@@ -37,25 +37,26 @@
 
       <!-- Vue d'ensemble -->
       <section aria-labelledby="titre-actifs" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
-          <div>
-            <h2 id="titre-actifs" class="text-h3 text-ink">{{ t('snapshotPage.yourWealth') }}</h2>
-            <!-- Montants de l'anneau et de son tableau : bouton Brut / Net du menu de Charts -->
-            <p class="mt-1 text-sm text-ink-2">{{ amountsLine }}</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Découpage de l'anneau : par type (colonne Asset) ou par sous-type (Sub Asset), si la feuille a la colonne -->
+        <!-- Phrase : montants de l'anneau et de son tableau (bouton Brut / Net du menu de Charts) -->
+        <ChartHeader
+          v-model:view="wealthView"
+          title-id="titre-actifs"
+          :title="t('snapshotPage.yourWealth')"
+          :note="amountsLine"
+          small
+          switch-testid="snapshot-view"
+        >
+          <!-- Découpage de l'anneau : par type (colonne Asset) ou par sous-type (Sub Asset), si la feuille a la colonne -->
+          <template v-if="wealthView === 'chart' && model.subRing" #extra>
             <SegmentedControl
-              v-if="wealthView === 'chart' && model.subRing"
               :model-value="ringBy"
               :options="RING_BY"
               :label="t('snapshotPage.ringBy.label')"
               data-testid="snapshot-ring-by"
               @update:model-value="setRingBy"
             />
-            <SegmentedControl v-model="wealthView" :options="VIEWS" :label="t('chartUi.display')" data-testid="snapshot-view" />
-          </div>
-        </div>
+          </template>
+        </ChartHeader>
 
         <!-- Patrimoine financier et patrimoine d'usage, en tête : montants, parts, barre ; détail plus bas, choix sous le menu -->
         <UsageSummary :portfolio="portfolio.data.value" :mode="model.mode" />
@@ -179,6 +180,7 @@ import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import PageState from '../components/PageState.vue'
+import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { usePageModel } from '../composables/usePageModel.js'
@@ -206,10 +208,6 @@ const { t } = useI18n()
 const showDonut = computed(() => isChartVisible('snapshot-donut'))
 
 // « Ton patrimoine » : anneau et montants par type, ou toutes les positions en tableau (le détail de chaque type)
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 const wealthView = ref('chart')
 
 // Anneau par type (Asset) ou par sous-type (Sub Asset, lib/snapshot.js : subAssetRing) ; choix gardé par le navigateur

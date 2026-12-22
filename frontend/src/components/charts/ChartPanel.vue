@@ -6,13 +6,12 @@
 -->
 <template>
   <section class="rounded-xl border border-line bg-paper shadow-soft" :aria-labelledby="titleId" :data-testid="testid || undefined">
-    <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-      <div class="min-w-0">
-        <h2 :id="titleId" class="text-h3 text-ink">{{ title }}</h2>
-        <p v-if="subtitle" class="mt-1 text-ink-2">{{ subtitle }}</p>
-      </div>
-      <SegmentedControl v-model="view" :options="views" :label="t('chartUi.display')" />
-    </header>
+    <ChartHeader
+      v-model:view="view"
+      :title-id="titleId"
+      :title="title"
+      :note="subtitle"
+    />
 
     <div class="p-4 sm:p-6">
       <!-- Réglages propres au graphique (ETF de comparaison), au-dessus du graphique comme du tableau -->
@@ -34,8 +33,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
+import ChartHeader from './ChartHeader.vue'
 import DataTableView from './DataTableView.vue'
 
 const { t } = useI18n()
@@ -52,10 +51,6 @@ const props = defineProps({
   testid: { type: String, default: '' },
 })
 
-const views = computed(() => [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-])
 const view = ref('chart')
 const titleId = computed(() => `carte-${props.id}`)
 </script>

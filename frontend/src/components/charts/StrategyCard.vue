@@ -5,13 +5,14 @@
 -->
 <template>
   <section class="rounded-xl border border-line bg-paper shadow-soft" :aria-labelledby="titleId">
-    <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-      <div class="min-w-0">
-        <h2 :id="titleId" class="text-h3 text-ink">{{ chart.title }}</h2>
-        <p class="mt-1 text-sm text-ink-2">{{ chart.subtitle }}</p>
-      </div>
-      <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.displayOf', { title: chart.title })" />
-    </header>
+    <ChartHeader
+      v-model:view="view"
+      :title-id="titleId"
+      :title="chart.title"
+      :note="chart.subtitle"
+      small
+      :switch-label="t('chartUi.displayOf', { title: chart.title })"
+    />
 
     <div class="p-4 sm:p-6">
       <DataTableView
@@ -46,8 +47,8 @@
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { sunburstOption, withLabels } from '../../lib/charts/sunburst.js'
-import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
+import ChartHeader from './ChartHeader.vue'
 import DataTableView from './DataTableView.vue'
 import { seriesColor } from '../../lib/palette.js'
 
@@ -56,11 +57,6 @@ const { t } = useI18n()
 const props = defineProps({
   chart: { type: Object, required: true }, // un élément de `charts` renvoyé par buildStrategy
 })
-
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 
 const view = ref('chart')
 const titleId = computed(() => `strategie-${props.chart.key}`)

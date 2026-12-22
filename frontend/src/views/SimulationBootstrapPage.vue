@@ -44,13 +44,12 @@
 
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-bootstrap-fan')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0 max-w-3xl">
-            <h2 id="titre-eventail" class="text-h3 text-ink">{{ t('bootstrapPage.chart.title') }}</h2>
-            <p class="mt-1 text-ink-2">{{ t('bootstrapPage.chart.note', { block: blockLabel(prefs.block) }) }}</p>
-          </div>
-          <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-        </header>
+        <ChartHeader
+          v-model:view="view"
+          title-id="titre-eventail"
+          :title="t('bootstrapPage.chart.title')"
+          :note="t('bootstrapPage.chart.note', { block: blockLabel(prefs.block) })"
+        />
         <div class="p-4 sm:p-6">
           <DataTableView v-if="view === 'table'" :columns="table.columns" :rows="table.rows" :numeric="table.numeric" :caption="t('bootstrapPage.chart.title')" />
           <BaseChart v-else :option="option" :height="420" :min-width="480" :label="summary" />
@@ -104,6 +103,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
@@ -122,10 +122,6 @@ import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 const blockLabel = (n) => t('bootstrapPage.years', { count: n }, n)
 const BLOCK_OPTIONS = BLOCKS.map((n) => ({ value: String(n), label: blockLabel(n) }))
 

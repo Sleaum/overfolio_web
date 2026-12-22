@@ -19,9 +19,9 @@
           <!-- Réglages du graphique et bascule graphique / tableau -->
           <div
             v-if="controls.length || status === 'ready' || model?.currencies || spec.windows || spec.toggle"
-            class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line px-4 py-3 sm:px-6"
+            class="flex items-start justify-between gap-x-3 border-b border-line px-4 py-4 sm:gap-x-4 sm:px-6"
           >
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
               <CurrencyPicker
                 v-if="model?.currencies"
                 :available="model.currencies.available"
@@ -44,20 +44,20 @@
                   :label="control.label"
                 />
               </template>
-            </div>
-            <!-- Choix propre au graphique, gardé hors de la page (spec.toggle : valeur en ref, set pour la changer), juste
-                 à gauche de Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
-            <div class="ml-auto flex flex-wrap items-center gap-2">
+              <!-- Choix propre au graphique, gardé hors de la page (spec.toggle : valeur en ref, set pour la changer), juste
+                   à gauche de Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
               <SegmentedControl
                 v-if="spec.toggle && status === 'ready'"
+                class="sm:ml-auto"
                 :model-value="spec.toggle.value.value"
                 :options="spec.toggle.options"
                 :label="spec.toggle.label"
                 :data-testid="spec.toggle.testid"
                 @update:model-value="spec.toggle.set"
               />
-              <SegmentedControl v-if="status === 'ready'" v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
             </div>
+            <!-- Toujours en haut à droite du cadre, comme dans ChartHeader.vue -->
+            <SegmentedControl v-if="status === 'ready'" v-model="view" compact class="shrink-0" :options="VIEWS" :label="t('chartUi.display')" data-testid="chart-view" />
           </div>
 
           <div class="p-4 sm:p-6">
