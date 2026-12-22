@@ -4,7 +4,7 @@
 //
 //   patrimoine au début + versements − retraits et impôts + gain de tes placements = patrimoine à la fin
 //
-// - début : le dernier relevé avant le premier mois de la période (periodPoints), sinon le premier de la période ;
+// - début : le relevé qui clôt le mois d'avant la période (periodPoints), sinon le premier de la période ;
 // - fin : le dernier relevé de la période (le mois prochain tiré de portfolio y est ramené à la date des positions) ;
 // - versements, retraits et impôts : les lignes de inout entre les deux (readFlows, computeReturns) ;
 // - gain : le reste ; performance : rendement pondéré dans le temps (TWR), versements mis à part.

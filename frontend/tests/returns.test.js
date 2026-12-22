@@ -188,10 +188,10 @@ describe('computeReturns', () => {
 describe('yearlyReturns', () => {
   it("une ligne par année, partielle si l'année n'est pas couverte en entier", () => {
     const steps = [
-      { from: '2024-11-30', to: '2024-12-31', key: '2024-12', flows: 0, gain: 10, rate: 0.1 },
-      { from: '2024-12-31', to: '2025-06-30', key: '2025-06', flows: 100, gain: 5, rate: 0.05 },
-      { from: '2025-06-30', to: '2025-12-31', key: '2025-12', flows: 0, gain: -5, rate: -0.02 },
-      { from: '2025-12-31', to: '2026-03-31', key: '2026-03', flows: 0, gain: 3, rate: 0.03 },
+      { from: '2024-11-30', to: '2024-12-31', fromKey: '2024-11', key: '2024-12', flows: 0, gain: 10, rate: 0.1 },
+      { from: '2024-12-31', to: '2025-06-30', fromKey: '2024-12', key: '2025-06', flows: 100, gain: 5, rate: 0.05 },
+      { from: '2025-06-30', to: '2025-12-31', fromKey: '2025-06', key: '2025-12', flows: 0, gain: -5, rate: -0.02 },
+      { from: '2025-12-31', to: '2026-03-31', fromKey: '2025-12', key: '2026-03', flows: 0, gain: 3, rate: 0.03 },
     ]
     const years = yearlyReturns(steps)
     expect(years.map((y) => [y.year, y.partial])).toEqual([

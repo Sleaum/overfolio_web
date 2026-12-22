@@ -66,7 +66,7 @@ describe('Un relevé étalé sur plusieurs jours compte en entier', () => {
 
   it('Annual review : patrimoine d’arrivée entier', () => {
     const review = annualReview(spread, null, '2025')
-    expect(review.end).toEqual({ iso: '2025-12-05', key: '2025-12', value: 100000 })
+    expect(review.end).toEqual({ iso: '2025-12-05', key: '2025-11', value: 100000 }) // relevé du 5 : il clôt novembre
     expect(review.wealth.end.net).toBe(100000)
     expect(review.returns.twr).toBe(0)
   })
