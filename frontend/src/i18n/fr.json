@@ -2723,7 +2723,7 @@
       "spouseAge": "Ton conjoint reçoit de l’usufruit : indique son année de naissance pour l’évaluer."
     },
     "notes": {
-      "residence": "Ta résidence principale ({residence}) compte {rate} de moins, soit {cut} : on suppose qu’elle est occupée par ton conjoint, ton partenaire ou un enfant mineur ou handicapé.",
+      "residence": "Ta résidence principale ({residence}, avant ton prêt) compte {rate} de moins, soit {cut} : on suppose qu’elle est occupée par ton conjoint, ton partenaire ou un enfant mineur ou handicapé.",
       "noResidenceCut": "Ta résidence principale compte pour sa pleine valeur : d’après tes réglages, personne de ta famille ne l’occupe avec toi.",
       "usufruct": "L’usufruit de ton conjoint vaut {share} de la pleine propriété à {age} ans (article 669 du CGI). À son décès, il s’éteint sans droits : tes enfants deviennent pleins propriétaires.",
       "noParents": "Sans enfant, on suppose que tes parents ne sont plus là : s’ils le sont, chacun reçoit 1/4 et ton conjoint le reste.",

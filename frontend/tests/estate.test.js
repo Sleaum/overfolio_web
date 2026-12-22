@@ -103,6 +103,19 @@ describe('succession', () => {
     expect(minor.heirs[0].taxable).toBe(500000 - 60000 - 100000)
   })
 
+  it('résidence avec un prêt : 20 % de la valeur de la maison, puis le prêt en entier (article 764 bis)', () => {
+    // Maison 400 000 €, prêt 300 000 €, placements 500 000 €
+    const family = { status: 'married', children: kids(2), spouseOption: 'quarter', today: TODAY }
+    const loan = succession({ estate: 600000, residence: 100000, residenceGross: 400000, ...family })
+    expect(loan.cut).toBe(80000)
+    expect(loan.base).toBe(400000 * 0.8 - 300000 + 500000)
+    expect(loan.tax).toBe(34388.7)
+    const free = succession({ estate: 900000, residence: 400000, ...family })
+    expect(free.cut).toBe(loan.cut)
+    // Prêt plus gros que le reste : rien de négatif
+    expect(succession({ estate: 50000, residence: 50000, residenceGross: 400000, ...family }).base).toBe(0)
+  })
+
   it('handicap : abattement en plus', () => {
     const r = succession({ estate: 300000, status: 'single', children: [{ disabled: true }], today: TODAY })
     expect(r.heirs[0].allowance).toBe(259325)

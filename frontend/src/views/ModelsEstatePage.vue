@@ -98,7 +98,7 @@ const toDisplay = (eur) => convertLatest(eur, 'EUR', displayCurrency.value) ?? 0
 // Ce qui est dans la succession, ta résidence, tes parts Dutreil et tes contrats d'assurance vie, en euros
 const totals = computed(() => {
   if (wealth.value === null || toEur(1) === null) return null
-  const linesEur = lines.value.map((line) => ({ ...line, value: toEur(line.value) }))
+  const linesEur = lines.value.map((line) => ({ ...line, value: toEur(line.value), gross: toEur(line.gross) }))
   return assetTotals(linesEur, { share: share.value, contracts: estateSettings.value.insurance ?? {} })
 })
 const params = computed(() => (totals.value ? estateParams(estateSettings.value, { totals: totals.value, today }) : null))
