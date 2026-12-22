@@ -1571,7 +1571,7 @@
     "results": "Results",
     "kpi": {
       "chance": "Chance of reaching the goal",
-      "chanceHint": "{amount} by {date}.",
+      "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
       "noGoal": "No upcoming goal: set it above.",
       "median": "Median wealth",
       "medianHint": "In {date}: half of the draws do better.",
@@ -1598,7 +1598,7 @@
         "p10": "Worst 10%, in {date}",
         "median": "Median, in {date}",
         "p90": "Best 10%, in {date}",
-        "reach": "Half of the draws reach the goal"
+        "reach": "Half of the draws have reached it at least once"
       },
       "monteCarlo": "Monte Carlo follows each asset type with its own assumptions, month by month:"
     },
@@ -1619,7 +1619,7 @@
     "years": "{count} year | {count} years",
     "kpi": {
       "chance": "Chance of reaching the goal",
-      "chanceHint": "{amount} by {date}.",
+      "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
       "noGoal": "No upcoming goal: set it above.",
       "median": "Median wealth",
       "medianHint": "In {date}: half of the draws do better.",
@@ -1678,7 +1678,7 @@
     "results": "Results",
     "kpi": {
       "chance": "Chance of reaching the goal",
-      "chanceHint": "{amount} by {date}.",
+      "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
       "noGoal": "No upcoming goal: set it above.",
       "median": "Median wealth",
       "medianHint": "In {date}, in the money of the time.",

@@ -267,7 +267,7 @@ const kpis = computed(() => {
     {
       label: t('regimesPage.kpi.chance'),
       value: r.goalChance === null ? '–' : percent(r.goalChance),
-      hint: goal ? t('regimesPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value }) : t('regimesPage.kpi.noGoal'),
+      hint: goal ? t('regimesPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value, ever: percent(r.everChance) }) : t('regimesPage.kpi.noGoal'),
     },
     { label: t('regimesPage.kpi.median'), value: formatAmount(quantile(r.finals, 0.5)), hint: t('regimesPage.kpi.medianHint', { date: goalDate.value }) },
     { label: t('regimesPage.kpi.crisisTime'), value: percent(meanShare), hint: t('regimesPage.kpi.crisisTimeHint', { years: horizonYears.value }) },

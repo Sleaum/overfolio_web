@@ -39,7 +39,9 @@ export function quantile(sorted, p) {
 
 /**
  * Toutes les trajectoires d'une méthode au hasard : `drawYear(run, k)` donne le rendement de l'année k du tirage.
- * Renvoie { checkpoints: [{ month, values: [p10..p90] }], goalChance, reachedMedianMonth, finals (triés) }.
+ * Renvoie { checkpoints: [{ month, values: [p10..p90] }], goalChance, everChance, medianReachMonth, finals (triés) }.
+ * `goalChance` : part des tirages au-dessus de l'objectif au dernier mois (sa date), la même définition que Monte Carlo ;
+ * `everChance` : part de ceux qui l'atteignent au moins une fois d'ici là, même s'ils repassent dessous ensuite.
  * `onRun(run, path)` (facultatif) reçoit chaque trajectoire (projectPath) : pour relier un résultat à son tirage.
  */
 export function projectRuns(drawYear, { runs, start, contribution, months, goal = null, onRun = null }) {
@@ -64,7 +66,8 @@ export function projectRuns(drawYear, { runs, start, contribution, months, goal 
   reachedMonths.sort((a, b) => a - b)
   return {
     checkpoints: checkpointMonths.map((month, c) => ({ month, values: PERCENTILES.map((p) => quantile(sorted[c], p)) })),
-    goalChance: goal === null ? null : reached / runs,
+    goalChance: goal === null ? null : finals.filter((value) => value >= goal).length / runs,
+    everChance: goal === null ? null : reached / runs,
     finals: finals.sort(),
     // Mois où la moitié des tirages a atteint l'objectif (null si moins de la moitié l'atteint)
     medianReachMonth: goal !== null && reached >= runs / 2 ? reachedMonths[Math.ceil(runs / 2) - 1] : null,

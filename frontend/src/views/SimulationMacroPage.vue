@@ -290,7 +290,7 @@ const kpis = computed(() => {
     {
       label: t('macroPage.kpi.chance'),
       value: r.goalChance === null ? '–' : percent(r.goalChance),
-      hint: goal ? t('macroPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value }) : t('macroPage.kpi.noGoal'),
+      hint: goal ? t('macroPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value, ever: percent(r.everChance) }) : t('macroPage.kpi.noGoal'),
     },
     { label: t('macroPage.kpi.median'), value: formatAmount(quantile(r.finals, 0.5)), hint: t('macroPage.kpi.medianHint', { date: goalDate.value }) },
     { label: t('macroPage.kpi.real'), value: formatAmount(quantile(r.realFinals, 0.5)), hint: t('macroPage.kpi.realHint') },

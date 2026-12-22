@@ -2079,6 +2079,7 @@ Toutes les méthodes du menu sont prêtes. Une nouvelle méthode, tant qu'elle e
 **Bootstrap** (`views/SimulationBootstrapPage.vue`) fabrique 5 000 trajectoires de ton patrimoine jusqu'à l'objectif avec de vraies années de marché.
 
 - **Tirage** (`lib/bootstrap.js`) : chaque trajectoire enchaîne des blocs d'années consécutives (1, 2, 3, 5 ou 10 ans, 5 par défaut) tirés au hasard dans 1928-2025 ; un bloc qui dépasse 2025 continue en 1928 (bootstrap circulaire). Les séries d'une même année restent ensemble. Graine fixe : mêmes réglages, mêmes résultats.
+- **Chance d'atteindre l'objectif** : la part des tirages au-dessus de l'objectif **à sa date** (`goalChance` de `projectRuns`), la même définition que Monte Carlo, ici comme sur Regimes et Macro factors. La part de ceux qui l'atteignent au moins une fois d'ici là (`everChance`), plus élevée, est écrite à côté, sous son nom.
 - **Comparaison** : la même projection avec des années tirées une à une, et avec des rendements tirés d'une loi normale de même moyenne et volatilité (ce que fait Monte Carlo) : chance d'atteindre l'objectif, 10e centile, médiane, 90e centile, date où la moitié des tirages atteint l'objectif.
 - **Affichage** : quatre repères, l'éventail de Monte Carlo (`lib/charts/simulationFan.js` : médiane, fourchettes 25-75 % et 10-90 %, objectif) et sa vue Tableau, le tableau de comparaison. Portefeuille, réglages et taille des blocs sont gardés par le navigateur (préférence `bootstrap`).
 
