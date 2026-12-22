@@ -191,6 +191,16 @@ describe('lecture des tables', () => {
     expect(averageContribution(inoutCleanTable(), '2026-08-15')).toBeNull()
   })
 
+  it('averageContribution : un mois sans ligne compte pour zéro, jusqu’au dernier mois complet', () => {
+    const table = (rows) => ({ columns: ['Date', 'In', 'Out'], rows: rows.map(([date, inflow]) => ({ Date: date, In: inflow, Out: 0 })) })
+    // Deux versements de 6 000 en deux ans : 12 mois, dont un seul avec un versement
+    expect(averageContribution(table([['2025-01-10', 6000], ['2026-01-10', 6000]]), '2026-11-20')).toBeCloseTo(6000 / 12)
+    // Table commencée en juillet : 4 mois jusqu'à octobre, dont deux sans ligne
+    expect(averageContribution(table([['2026-07-05', 1000], ['2026-08-05', 1000]]), '2026-11-20')).toBeCloseTo(2000 / 4)
+    // Plus rien depuis 12 mois : pas de moyenne à proposer
+    expect(averageContribution(table([['2024-01-10', 6000]]), '2026-11-20')).toBeNull()
+  })
+
   it('monthsBetween : écart en mois, jours ignorés', () => {
     expect(monthsBetween('2026-11-14', '2040-01-01')).toBe(158)
     expect(monthsBetween('2026-11-30', '2026-12-01')).toBe(1)

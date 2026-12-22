@@ -74,13 +74,17 @@ export const fromGoal = computed(() => {
   return { year: Boolean(mine.iso), monthly: mine.monthly !== null, rate: mine.rate !== null }
 })
 
-/** Cible affichée par Models > Target (réactive) : la cible du profil, avec l'année, le versement et le rendement de ton objectif. */
+/**
+ * Cible affichée par Models > Target (réactive) : la cible du profil, avec l'année, le versement et le rendement de ton
+ * objectif ; `date` : la date de ton objectif, jusqu'où va la projection (sinon le 31 décembre de l'année visée).
+ */
 export const targetView = computed(() => {
   const mine = goalFor(profileGoal.value, displayCurrency.value)
   const base = modelTarget.value
   return {
     ...base,
     year: mine.iso ? Number(mine.iso.slice(0, 4)) : base.year,
+    date: mine.iso ?? yearToDate(base.year, null),
     monthly: mine.monthly ?? base.monthly,
     rate: mine.rate ?? base.rate,
   }

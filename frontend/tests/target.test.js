@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSES } from '../src/lib/models.js'
+import { monthsBetween, projectPath } from '../src/lib/projection.js'
 import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, gapToday, maxGap, projectTotals, targetAmounts, targetSum, usageGoal, wealthSides, yearFlows } from '../src/lib/target.js'
 import { portfolioCleanTable } from './fixtures/index.js'
 
@@ -198,14 +199,43 @@ describe('montants cibles à la date visée', () => {
 })
 
 describe('intérêt composé moyen', () => {
-  it('chaque année : total × (1 + taux) puis les versements de l’année', () => {
+  it('chaque mois : un douzième du rendement composé, puis le versement, qui travaille dès le mois suivant', () => {
     const path = projectTotals({ today: 1000, monthly: 100, rate: 10, fromYear: 2026, toYear: 2028 })
     expect(path.map((p) => p.year)).toEqual([2026, 2027, 2028])
-    expect(path[1].total).toBeCloseTo(1000 * 1.1 + 1200)
-    expect(path[2].total).toBeCloseTo((1000 * 1.1 + 1200) * 1.1 + 1200)
+    // Versements de l'année, chacun avec le rendement des mois qui lui restent
+    const g = 1.1 ** (1 / 12)
+    const paid = Array.from({ length: 12 }, (_, m) => 100 * g ** (11 - m)).reduce((s, v) => s + v, 0)
+    expect(path[1].total).toBeCloseTo(1000 * 1.1 + paid)
+    expect(path[2].total).toBeCloseTo((1000 * 1.1 + paid) * 1.1 + paid)
     const last = path[2]
     expect(last.contributions).toBe(2400)
     expect(last.total).toBeCloseTo(1000 + last.contributions + last.interest)
+  })
+
+  it('même somme que Simulation > Scenarios, de la date des positions à celle de l’objectif', () => {
+    for (const [start, end] of [['2026-12-18', '2040-12-31'], ['2026-07-15', '2040-06-01'], ['2026-11-30', '2027-01-01']]) {
+      const args = { monthly: 1500, rate: 6, fromYear: 2026, toYear: Number(end.slice(0, 4)), start, end }
+      const scenario = projectPath(() => 0.06, { start: 120000, contribution: 1500, months: monthsBetween(start, end) })
+      const path = projectTotals({ today: 120000, ...args })
+      expect(path.at(-1).total).toBeCloseTo(scenario.final, 4)
+      expect(path.at(-1).contributions).toBeCloseTo(1500 * monthsBetween(start, end), 6)
+      const plan = buildPlan({ amounts: { equity: 100000, cash: 20000 }, target: { equity: 70, cash: 30 }, ...args })
+      expect(Object.values(plan.final).reduce((s, v) => s + v, 0)).toBeCloseTo(scenario.final, 4)
+      // Achats en argent versé, année par année (hors rachats de la dernière)
+      expect(Object.values(plan.steps[0].buys).reduce((s, v) => s + v, 0) - Object.values(plan.steps[0].sells).reduce((s, v) => s + v, 0)).toBeCloseTo(path[1].contributions, 6)
+    }
+  })
+
+  it('la première ligne compte les mois qui restent cette année ; la dernière s’arrête au mois de l’objectif', () => {
+    const args = { today: 0, monthly: 100, rate: 0, fromYear: 2026 }
+    const path = projectTotals({ ...args, toYear: 2029, start: '2026-09-10', end: '2029-03-01' })
+    expect(path.map((p) => [p.year, Math.round(p.contributions)])).toEqual([[2026, 0], [2027, 1500], [2028, 2700], [2029, 3000]])
+    // Objectif dans l'année, ou déjà passé
+    expect(projectTotals({ ...args, toYear: 2026, start: '2026-09-10', end: '2026-12-31' }).map((p) => [p.year, Math.round(p.total)])).toEqual([[2026, 0], [2026, 300]])
+    expect(projectTotals({ ...args, toYear: 2026, start: '2026-09-10', end: '2026-03-01' })).toHaveLength(1)
+    // Retrait dès cette année : seulement les mois qui restent
+    const out = projectTotals({ today: 10000, withdrawal: 1200, withdrawalStart: 2026, withdrawalGrowth: 0, fromYear: 2026, toYear: 2027, start: '2026-09-10', end: '2027-12-31' })
+    expect(out.at(-1).withdrawals).toBeCloseTo(1500)
   })
 
   it('sans taux : pas d’intérêts', () => {
@@ -248,9 +278,12 @@ describe('fin des versements et retraits', () => {
 
   it('projection : rendement, puis retrait, puis versements ; total = aujourd’hui + versements − retraits + intérêts', () => {
     const path = projectTotals({ today: 100000, monthly: 1000, monthlyEnd: 2027, rate: 5, withdrawal: 6000, withdrawalStart: 2028, fromYear: 2026, toYear: 2029 })
-    expect(path[1].total).toBeCloseTo(100000 * 1.05 + 12000)
-    expect(path[2].total).toBeCloseTo(path[1].total * 1.05 - 6000) // plus de versements, premier retrait
-    expect(path[3].total).toBeCloseTo(path[2].total * 1.05 - 6000 * 1.03)
+    // Un an de flux mensuels, chacun avec le rendement des mois qui lui restent
+    const g = 1.05 ** (1 / 12)
+    const year = (monthly) => Array.from({ length: 12 }, (_, m) => monthly * g ** (11 - m)).reduce((s, v) => s + v, 0)
+    expect(path[1].total).toBeCloseTo(100000 * 1.05 + year(1000))
+    expect(path[2].total).toBeCloseTo(path[1].total * 1.05 - year(500)) // plus de versements, premier retrait
+    expect(path[3].total).toBeCloseTo(path[2].total * 1.05 - year(500 * 1.03))
     const last = path.at(-1)
     expect(last.total).toBeCloseTo(100000 + last.contributions - last.withdrawals + last.interest)
   })

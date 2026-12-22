@@ -61,15 +61,23 @@ export function readPortfolio(table) {
   }
 }
 
-/** Versement net moyen des 12 derniers mois complets de `inout` (entrées - sorties - impôts), ou null. */
+/**
+ * Versement net moyen des 12 derniers mois complets de `inout` (entrées - sorties - impôts), ou null sans ligne sur ces
+ * mois. Un mois sans ligne compte pour zéro, jusqu'au dernier mois complet ; si la table commence depuis moins de 12 mois,
+ * la moyenne part de son premier mois.
+ */
 export function averageContribution(table, today = new Date().toISOString().slice(0, 10)) {
   if (!table) return null
   const cols = requireColumns(table, { date: ['Date'], inflow: ['In'], outflow: ['Out'] })
   const tax = findColumn(table.columns, ['Tax'])
   const current = today.slice(0, 7)
-  const months = buildInOut(rowsOf(table), { ...cols, tax }).filter((month) => month.key < current).slice(-12)
+  const index = (key) => Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) // « 2026-11 » -> numéro de mois
+  const months = buildInOut(rowsOf(table), { ...cols, tax }).filter((month) => month.key < current)
   if (!months.length) return null
-  return months.reduce((sum, month) => sum + month.inflow - month.outflow - month.tax, 0) / months.length
+  const count = Math.min(12, index(current) - index(months[0].key))
+  const recent = months.filter((month) => index(current) - index(month.key) <= count)
+  if (!recent.length) return null
+  return recent.reduce((sum, month) => sum + month.inflow - month.outflow - month.tax, 0) / count
 }
 
 /** Objectifs de `history` (lignes sans Asset ni Instrument) postérieurs à `fromIso` : [{ iso, amount }]. */
