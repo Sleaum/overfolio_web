@@ -9,9 +9,11 @@ import { displayCurrency } from '../displayCurrency.js'
 import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAxis, zoomSlider } from '../chartTheme.js'
 import { axisAmountFormatter, currencyLabel, formatAmount, formatDateLong, formatDateNumeric, formatMonthYear } from '../format.js'
 import { BLUE, NAVY, PALE_BLUE } from '../palette.js'
-import { isoToTimestamp } from '../dates.js'
+import { isoToTimestamp, monthsBetween } from '../dates.js'
 import { currencyColumn, linearTrend, monthlyRows, recordsUntil } from './flowData.js'
 import { goalFor, profileGoal } from '../goal.js'
+import { priceLevel } from '../plan.js'
+import { planInflation } from '../planLegacy.js'
 import { t, tList } from '../../i18n/index.js'
 
 const DAY = 86_400_000
@@ -19,6 +21,12 @@ const DAY = 86_400_000
 const BARS = () => t('charts.trend.bars', { currency: currencyLabel() })
 const TREND = () => t('charts.trend.trend')
 const GOALS = () => t('charts.trend.goals')
+
+/** Montant visé du plan, en monnaie de sa date. */
+function goalAtDate({ amount, iso }) {
+  const today = new Date().toISOString().slice(0, 10)
+  return Math.round(amount * priceLevel(planInflation(), Math.max(0, monthsBetween(today, iso))))
+}
 
 /**
  * Sépare les relevés des objectifs. Objectif : une ligne datée, avec un montant, mais sans type d'actif ni instrument
@@ -187,10 +195,11 @@ export default {
     const labelColumns = [findColumn(table.columns, ['Asset']), findColumn(table.columns, ['Instrument'])].filter(Boolean)
     const split = splitGoals(monthlyRows(rowsOf(table), cols.date), cols.date, valueColumn, labelColumns)
     const { totals } = split
-    // Ton objectif (profil, lib/goal.js) s'il a un montant et une date ; sinon les lignes d'objectif de history
+    // Le montant visé de ton plan (lib/goal.js) s'il a une date ; sinon les lignes d'objectif de history. Le plan est en
+    // monnaie d'aujourd'hui et ce graphique en monnaie de chaque date : le montant grossit avec l'inflation du plan
     const mine = goalFor(profileGoal.value, displayCurrency.value)
     const goalSource = mine.amount && mine.iso ? 'profile' : 'history'
-    const goals = goalSource === 'profile' ? [[isoToTimestamp(mine.iso), mine.amount]] : split.goals
+    const goals = goalSource === 'profile' ? [[isoToTimestamp(mine.iso), goalAtDate(mine)]] : split.goals
     const points = [...totals.entries()]
       .filter(([, value]) => value > 0)
       .map(([iso, value]) => [isoToTimestamp(iso), Math.round(value)])

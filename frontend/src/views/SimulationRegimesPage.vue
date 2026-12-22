@@ -15,13 +15,7 @@
       <p class="mt-3 text-lead text-ink-2">{{ t('regimesPage.lead') }}</p>
     </header>
 
-    <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-reglages">
-      <h2 id="titre-reglages" class="sr-only">{{ t('projectionInputs.legend') }}</h2>
-      <PortfolioPicker id="rg-source" v-model="prefs.source" :hint="hint" />
-      <ProjectionSettings v-if="prefs.projection" id="rg" class="mt-6" :settings="prefs.projection" :hints="projection.hints.value" @reset="projection.reset" />
-    </section>
-
-    <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="prefs.source = FALLBACK_SOURCE" />
+    <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
 
     <template v-else>
       <section aria-labelledby="titre-reperes" class="mt-8">
@@ -136,15 +130,13 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
-import ProjectionSettings from '../components/simulation/ProjectionSettings.vue'
-import { FALLBACK_SOURCE, PORTFOLIO_SOURCES, useTestedPortfolio } from '../composables/useTestedPortfolio.js'
+import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { useProjection } from '../composables/useProjection.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
@@ -154,38 +146,21 @@ import { addMonths, quantile } from '../lib/projection.js'
 import { fanOption } from '../lib/charts/simulationFan.js'
 import { regimeYearsOption } from '../lib/charts/regimes.js'
 import { formatAmount, formatDecimal, formatMonthYear, formatMonthYearTiny, formatNumber, percent } from '../lib/format.js'
-import { readPreference, writePreference } from '../lib/preferences.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 
 const yearsText = (n) => t('regimesPage.years', { count: formatDecimal(n) }, n)
 
-function load() {
-  const prefs = { source: 'today', projection: null }
-  try {
-    const saved = JSON.parse(readPreference('regimes') ?? 'null')
-    if (saved && typeof saved === 'object') {
-      if (PORTFOLIO_SOURCES.includes(saved.source)) prefs.source = saved.source
-      if (saved.projection && typeof saved.projection === 'object') prefs.projection = saved.projection
-    }
-  } catch {
-    // stockage indisponible ou illisible : valeurs par défaut
-  }
-  return prefs
-}
-
-const prefs = reactive(load())
 const view = ref('chart')
 const historyView = ref('chart')
-watch(prefs, (value) => writePreference('regimes', JSON.stringify(value)), { deep: true })
 
-const { state, hint, name: sourceName, portfolio } = useTestedPortfolio(() => prefs.source)
-const projection = useProjection(prefs, portfolio)
+const { state, name: sourceName, fallback } = useTestedPortfolio()
+const projection = useProjection()
 
 const pageState = computed(() => {
   if (state.value.status !== 'ready') return state.value
-  if (!projection.ready.value || !prefs.projection) return { status: 'loading' }
+  if (!projection.ready.value) return { status: 'loading' }
   return state.value
 })
 const weights = computed(() => (pageState.value.status === 'ready' ? state.value.testable.weights : null))
@@ -225,10 +200,11 @@ const historyTable = computed(() => ({
 
 const result = computed(() =>
   weights.value
-    ? runRegimes(weights.value, { ...projection.values.value, months: projection.months.value, goal: projection.goal.value?.amount ?? null })
+    ? runRegimes(weights.value, projection.options.value)
     : null,
 )
-const effect = computed(() => (result.value ? crisisEffect(result.value.outcomes) : []))
+const atEnd = (value) => projection.show(value, projection.months.value) // montant final, dans l’unité affichée
+const effect = computed(() => (result.value ? crisisEffect(result.value.outcomes).map((row) => ({ ...row, median: row.median === null ? null : atEnd(row.median) })) : []))
 const horizonYears = computed(() => Math.ceil(projection.months.value / 12))
 
 const dateAt = (month) => addMonths(projection.startDate.value, month)
@@ -236,10 +212,10 @@ const goalDate = computed(() => formatMonthYear(projection.goal.value?.iso ?? da
 
 const points = computed(() => {
   if (!result.value) return []
-  const start = projection.values.value.start
+  const start = projection.options.value.start
   return [
     { month: 0, label: t('projectionInputs.today'), title: t('projectionInputs.today'), values: [start, start, start, start, start] },
-    ...result.value.checkpoints.map((point) => ({ ...point, label: formatMonthYearTiny(dateAt(point.month)), title: formatMonthYear(dateAt(point.month)) })),
+    ...result.value.checkpoints.map((point) => ({ month: point.month, values: point.values.map((value) => projection.show(value, point.month)), label: formatMonthYearTiny(dateAt(point.month)), title: formatMonthYear(dateAt(point.month)) })),
   ]
 })
 const goalPoint = computed(() => {
@@ -263,7 +239,7 @@ const kpis = computed(() => {
       value: r.goalChance === null ? '–' : percent(r.goalChance),
       hint: goal ? t('regimesPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value, ever: percent(r.everChance) }) : t('regimesPage.kpi.noGoal'),
     },
-    { label: t('regimesPage.kpi.median'), value: formatAmount(quantile(r.finals, 0.5)), hint: t('regimesPage.kpi.medianHint', { date: goalDate.value }) },
+    { label: t('regimesPage.kpi.median'), value: formatAmount(atEnd(quantile(r.finals, 0.5))), hint: t('regimesPage.kpi.medianHint', { date: goalDate.value }) },
     { label: t('regimesPage.kpi.crisisTime'), value: percent(meanShare), hint: t('regimesPage.kpi.crisisTimeHint', { years: horizonYears.value }) },
     { label: t('regimesPage.kpi.crisisLength'), value: yearsText(duration(MODEL.P, 1)), hint: t('regimesPage.kpi.crisisLengthHint', { expansion: yearsText(duration(MODEL.P, 0)) }) },
   ]
@@ -280,7 +256,7 @@ const summary = computed(() => {
   if (!r) return ''
   return t('regimesPage.chart.summary', {
     name: sourceName.value,
-    median: formatAmount(quantile(r.finals, 0.5)),
+    median: formatAmount(atEnd(quantile(r.finals, 0.5))),
     date: goalDate.value,
     chance: r.goalChance === null ? '–' : percent(r.goalChance),
   })

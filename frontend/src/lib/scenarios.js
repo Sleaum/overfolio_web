@@ -59,7 +59,7 @@ export function scenarioReturns(tested, edited, years) {
  * Les trois scénarios : [{ key, rate, checkpoints: [{ month, value }], reached (mois ou null), final }].
  * `edited` : rendements modifiés à la main (scenarioReturns).
  */
-export function runScenarios(tested, edited, { start, contribution, months, goal }) {
+export function runScenarios(tested, edited, { start, contribution, months, goal, inflation = 0 }) {
   const rates = scenarioReturns(tested, edited, windowYears(months))
-  return SCENARIOS.map((key) => ({ key, rate: rates[key], ...projectPath(() => rates[key], { start, contribution, months, goal }) }))
+  return SCENARIOS.map((key) => ({ key, rate: rates[key], ...projectPath(() => rates[key], { start, contribution, months, goal, inflation }) }))
 }

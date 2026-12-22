@@ -1,12 +1,11 @@
 <!--
   Frontière avec un actif diversifiant (Simulation > Parametric, sous la frontière efficiente :
   views/SimulationParametricPage.vue) : les actifs de ton
-  portefeuille, chacun séparément (ta répartition d'aujourd'hui par défaut, en actifs bruts comme le reste de
-  Simulation, ou ta cible, ou un portefeuille modèle : composables/useTestedPortfolio.js), et un actif ajouté, choisi par
+  portefeuille testé, chacun séparément (celui de ton plan : composables/useTestedPortfolio.js), et un actif ajouté, choisi par
   onglet. Les paramètres de l'actif (rendement, volatilité, corrélation avec chacun des actifs) sont préremplis (historique de la période choisie, ou hypothèses de départ) et se règlent au curseur ;
   le levier emprunte au taux sans risque + spread. En tête de la carte, le résultat (meilleur ratio de Sharpe du
   portefeuille tel quel et avec l'actif) ; le titre et l'explication du graphique sont juste au-dessus du graphique.
-  Calculs : lib/diversifier.js ; graphique : lib/charts/diversifier.js. Portefeuille, période, onglet, levier et spread
+  Calculs : lib/diversifier.js ; graphique : lib/charts/diversifier.js. Période, onglet, levier et spread
   sont gardés par le navigateur (lib/preferences.js, « diversifier ») ; les curseurs de l'actif repartent des valeurs
   préremplies à chaque visite.
 -->
@@ -20,7 +19,6 @@
         <SegmentedControl v-if="ready" v-model="view" compact class="shrink-0" :options="VIEWS" :label="t('chartUi.display')" data-testid="chart-view" />
       </div>
       <div class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <PortfolioPicker id="div-source" v-model="prefs.source" :hint="hint" class="min-w-0 flex-1" />
         <div>
           <p class="text-sm font-medium text-ink">{{ t('diversifierPage.period') }}</p>
           <SegmentedControl v-model="prefs.period" class="mt-1" :options="PERIODS" :label="t('diversifierPage.period')" />
@@ -50,7 +48,7 @@
     </header>
 
     <div id="div-panel" role="tabpanel" :aria-labelledby="`div-tab-${prefs.asset}`" class="p-4 sm:p-6">
-      <PortfolioUnavailable v-if="!ready" :state="state" @fallback="prefs.source = FALLBACK_SOURCE" />
+      <PortfolioUnavailable v-if="!ready" :state="state" @fallback="fallback" />
 
       <template v-else>
         <p class="text-sm text-ink-3">{{ origin }}</p>
@@ -142,16 +140,17 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../charts/BaseChart.vue'
 import DataTableView from '../charts/DataTableView.vue'
-import PortfolioPicker from '../simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../simulation/PortfolioUnavailable.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
-import { FALLBACK_SOURCE, PORTFOLIO_SOURCES, useTestedPortfolio } from '../../composables/useTestedPortfolio.js'
+import { usePlan } from '../../composables/usePlan.js'
+import { useTestedPortfolio } from '../../composables/useTestedPortfolio.js'
 import { useTheme } from '../../composables/useTheme.js'
 import { DIVERSIFIERS, DIVERSIFIER_PERIODS, defaultRiskFree, diversifierDefaults, diversifierModel, periodStats, portfolioWeights } from '../../lib/diversifier.js'
 import { diversifierOption } from '../../lib/charts/diversifier.js'
 import { formatDecimal2, percent } from '../../lib/format.js'
 import { chartInk } from '../../lib/palette.js'
 import { currentAmounts } from '../../lib/target.js'
+import { usageSubtypes, withoutUsage } from '../../lib/usageWealth.js'
 import { readPreference, writePreference } from '../../lib/preferences.js'
 
 const { t } = useI18n()
@@ -165,11 +164,10 @@ const VIEWS = [
 
 /** Choix gardés : portefeuille, période, onglet, levier, spread ; valeurs par défaut si rien d'enregistré ou illisible. */
 function load() {
-  const prefs = { source: 'today', period: 'all', asset: 'gold', leverage: true, spread: 0.003 }
+  const prefs = { period: 'all', asset: 'gold', leverage: true, spread: 0.003 }
   try {
     const saved = JSON.parse(readPreference('diversifier') ?? 'null')
     if (saved && typeof saved === 'object') {
-      if (PORTFOLIO_SOURCES.includes(saved.source)) prefs.source = saved.source
       if (DIVERSIFIER_PERIODS[saved.period]) prefs.period = saved.period
       if (DIVERSIFIERS.some((d) => d.key === saved.asset)) prefs.asset = saved.asset
       if (typeof saved.leverage === 'boolean') prefs.leverage = saved.leverage
@@ -189,15 +187,15 @@ const range = computed(() => DIVERSIFIER_PERIODS[prefs.period])
 const stats = computed(() => periodStats(range.value[0], range.value[1]))
 
 // Portefeuille : ses classes d'actifs en séries historiques (la part sans historique est mise de côté)
-// Ta répartition d'aujourd'hui suit le bouton Brut / Net du menu de Models (dettes déduites en net)
-// Actifs bruts, comme les autres méthodes de Simulation (pas de bouton Brut / Net dans cette rubrique)
-const { state, hint, name: portfolioName, portfolio } = useTestedPortfolio(() => prefs.source, () => 'gross')
+// Le portefeuille testé est celui du plan ; ta répartition d'aujourd'hui : ton patrimoine financier net
+const { state, source, name: portfolioName, fallback } = useTestedPortfolio()
+const { portfolio } = usePlan()
 const ready = computed(() => state.value.status === 'ready')
 // Part de tes cryptos dans ta répartition d'aujourd'hui (type d'actif « crypto ») : comptée comme du bitcoin quand la
 // période a son historique, sinon mise de côté avec le reste de ce qui n'a pas de série
 const cryptoShare = computed(() => {
-  if (prefs.source !== 'today') return 0
-  const types = currentAmounts(portfolio.data.value, 'types', 'gross')
+  if (source.value !== 'today') return 0
+  const types = currentAmounts(withoutUsage(portfolio.data.value, usageSubtypes.value), 'types', 'net')
   return types ? (types.amounts.crypto ?? 0) / types.total : 0
 })
 const held = computed(() => (ready.value ? portfolioWeights(stats.value, state.value.testable, cryptoShare.value) : null))

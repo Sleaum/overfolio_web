@@ -7,17 +7,17 @@
 export const PREFERENCES = {
   theme: 'overfolio-theme', // 'light' | 'dark' ; absente = suivre le système
   locale: 'overfolio-locale', // code de langue (lib/language.js ; profil aussi pour un compte connecté) ; absente = langue du navigateur
-  simulation: 'overfolio.simulation.v1', // réglages de la page Simulation (JSON)
-  backtest: 'overfolio.backtest.v1', // choix de la page Simulation > Backtesting : portefeuille, période, courbe (JSON)
-  scenarios: 'overfolio.scenarios.v1', // choix de la page Simulation > Scenarios : portefeuille, départ, objectif, rendements saisis (JSON)
-  parametric: 'overfolio.parametric.v1', // choix de la page Simulation > Parametric : portefeuille, données utilisées (JSON)
-  diversifier: 'overfolio.diversifier.v1', // frontière avec un actif diversifiant (bas de Charts > Volatility) : portefeuille, période, actif ajouté, levier, spread (JSON)
-  bootstrap: 'overfolio.bootstrap.v1', // choix de la page Simulation > Bootstrap : portefeuille, départ, objectif, taille des blocs (JSON)
-  regimes: 'overfolio.regimes.v1', // choix de la page Simulation > Regimes : portefeuille, départ, objectif (JSON)
-  macro: 'overfolio.macro.v1', // choix de la page Simulation > Macro factors : portefeuille, départ, objectif, variable affichée (JSON)
+  simulation: 'overfolio.simulation.v1', // réglages avancés de Monte Carlo : frais, prêt, hypothèses par type d'actif… (JSON ; le plan partagé est sur le compte, lib/goal.js)
+  planUnit: 'overfolio-plan-unit', // 'nominal' : projections en monnaie courante (lib/plan.js) ; absente = monnaie d'aujourd'hui
+  backtest: 'overfolio.backtest.v1', // choix de la page Simulation > Backtesting : période, courbe (JSON)
+  scenarios: 'overfolio.scenarios.v1', // choix de la page Simulation > Scenarios : rendements saisis (JSON)
+  parametric: 'overfolio.parametric.v1', // choix de la page Simulation > Parametric : données utilisées (JSON)
+  diversifier: 'overfolio.diversifier.v1', // frontière avec un actif diversifiant (Parametric) : période, actif ajouté, levier, spread (JSON)
+  bootstrap: 'overfolio.bootstrap.v1', // choix de la page Simulation > Bootstrap : taille des blocs (JSON)
+  macro: 'overfolio.macro.v1', // choix de la page Simulation > Macro factors : variable affichée (JSON)
   snapshotRing: 'overfolio-snapshot-ring', // anneau de Snapshot > Ton patrimoine : 'asset' (par type, défaut) | 'sub' (par sous-type)
   macroBoard: 'overfolio-macro-span', // période des graphiques de la rubrique Macro : '5y' | '10y' | 'all' (lib/macroBoard.js) ; absente = 10 ans
-  stress: 'overfolio.stress.v1', // choix de la page Simulation > Stress testing : portefeuille, crise détaillée, choc sur mesure (JSON)
+  stress: 'overfolio.stress.v1', // choix de la page Simulation > Stress testing : crise détaillée, choc sur mesure (JSON)
   amounts: 'overfolio-amounts', // 'gross' | 'net' : bouton Brut / Net de Charts (lib/amounts.js)
   currency: 'overfolio-currency', // devise d'affichage de Charts et Simulation (lib/displayCurrency.js) ; absente = euro
   volatility: 'overfolio-volatility', // périodes de Volatility en mois, « 1,3,6 » (lib/volatilityWindows.js) ; absente = 1,3,12

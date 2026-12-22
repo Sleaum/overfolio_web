@@ -347,7 +347,7 @@
         "The diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
         "Goals stretch the time axis: the slider at the bottom lets you zoom in on the records."
       ],
-      "goalProfile": "Goal: yours, kept on your account (Target, Simulation); the goal lines of history are only a fallback."
+      "goalProfile": "Goal: your plan’s target amount (Simulation, Models), adjusted for inflation up to its date; the goal rows in history are only a fallback."
     },
     "envelopes": {
       "none": "No investment envelope in the {table} table: it needs an Envelope (or Account) column and at least one row of shares, ETFs or funds.",
@@ -840,14 +840,10 @@
     },
     "target": {
       "title": "Gap to your target",
-      "lead": "Your allocation today {by}, in {mode} amounts, compared with the target set in Target. Gap: target share minus today’s share.",
+      "lead": "Your net financial wealth today, split {by}, compared with the target set in Target. Gap: target share minus today’s share.",
       "by": {
         "types": "by asset type",
         "classes": "by model class"
-      },
-      "modes": {
-        "gross": "gross",
-        "net": "net"
       },
       "toMove": "To reach your target today, you would need to move {amount} ({share} of your financial wealth).",
       "reached": "Your allocation is on target, within {points} point.",
@@ -1029,31 +1025,22 @@
     "accountCleared": "Settings cleared."
   },
   "simulationPage": {
-    "lead": "{runs} possible futures for your net worth, drawn at random from your current amounts and the assumptions below. The range shows what can reasonably happen, not a forecast.",
-    "prepareError": "Couldn’t prepare the simulation",
+    "lead": "{runs} possible futures for your net financial wealth, drawn at random from your plan. The range shows what can reasonably happen, not a forecast.",
     "results": "Results",
-    "fanTitle": "Simulated net worth",
+    "fanTitle": "Simulated financial wealth",
     "realNote": "In today’s {currency} (inflation removed).",
     "nominalNote": "In nominal {currency}.",
     "computing": "Calculating…",
-    "unit": "Unit",
     "computingRuns": "Calculating {runs} paths…",
-    "tableCaption": "Simulated net worth, table view",
+    "tableCaption": "Simulated financial wealth, table version",
     "fanHelp": "The blue line is the median: one path in two ends above it. The dark band holds half the paths (25 to 75%), the light band 8 in 10 (10 to 90%).",
-    "assumptions": "Assumptions",
     "startPoint": "Starting point: your record of {date}. Changes are remembered by this browser.",
     "reset": "Back to default values",
-    "contribution": "Net monthly contribution",
-    "contributionGrowth": "Contribution increase",
-    "contributionGrowthHint": "For example, follows your salary.",
+    "contributionGrowth": "Contribution increase on top of inflation",
+    "contributionGrowthHint": "The contribution already follows inflation. Add your pay rises, for example.",
     "debtPayment": "Loan principal repaid",
-    "goalAmount": "Net worth goal",
-    "goalDate": "Goal date",
-    "goalDateHint": "The simulation runs up to this date.",
     "fees": "Annual fees",
     "feesHint": "ETFs, brokers, management: on financial assets.",
-    "inflation": "Inflation",
-    "inflationHint": "Used for amounts in today’s {currency}.",
     "perYear": "% a year",
     "perMonth": "{currency} / month",
     "fatTails": "Crashes more frequent than a normal distribution",
@@ -1082,17 +1069,12 @@
       "Your sheet’s recent past (about two years) is too short to derive returns from: it isn’t used for the assumptions."
     ],
     "notAdvice": "This is a projection tool, not investment advice.",
-    "units": {
-      "real": "Today’s value",
-      "nominal": "Nominal value"
-    },
     "noPositive": "The portfolio table has no positive amount in Assets Master Currency.",
-    "readFailed": "Couldn’t read the data ({message}).",
     "realUnitText": "in today’s {currency}",
     "nominalUnitText": "in nominal {currency}",
     "kpi": {
       "chance": "Chance of reaching the goal",
-      "chooseGoal": "Choose a goal and a future date.",
+      "chooseGoal": "Set an amount and a future date in your plan.",
       "goalAt": "{amount} by {date}",
       "medianIn": "Median in {date}",
       "medianHint": "One path in two does better, {unit}.",
@@ -1101,7 +1083,7 @@
       "good": "Good scenario",
       "goodHint": "1 path in 10 does better."
     },
-    "summaryDefault": "Net worth simulation",
+    "summaryDefault": "Financial wealth simulation",
     "summary": "Fan of {runs} net worth paths up to {date}. Final median {median}, between {p10} and {p90} in 8 cases out of 10.",
     "summaryChance": "Chance of reaching {amount}: {chance}.",
     "table": {
@@ -1111,21 +1093,12 @@
       "good": "Good (90%)"
     },
     "hint": {
-      "contributionDefault": "Amount put into your investments each month (negative for a withdrawal).",
-      "contributionAverage": "Average of the last 12 months of the inout tab: {amount}.",
       "debt": "Current debt: {amount}. Enter the principal part of your monthly payments.",
-      "noDebt": "No debt in the portfolio table.",
-      "goalFromHistory": "Read from history (row without an asset type). {unit}",
-      "real": "Counted in today’s {currency}.",
-      "nominal": "Counted in nominal {currency}.",
-      "goalFromProfile": "Your goal, kept on your account. {unit}",
-      "contributionProfile": "Your goal’s contribution, kept on your account."
+      "noDebt": "No debt in the portfolio table."
     },
     "withdrawals": {
       "title": "After your goal: living off your capital",
       "lead": "On your goal date ({date}), you stop contributing and live off your investments (the asset types your contributions go to, not your home) for {years} years. Amounts in today’s value.",
-      "rate": "First-year withdrawal rate",
-      "rateHint": "Share of your invested capital withdrawn the first year. 4%: the 4% rule.",
       "years": "Duration",
       "yearsUnit": "years",
       "yearsHint": "How long your capital must last: 30 years for a classic retirement, 50 for an early FIRE.",
@@ -1160,7 +1133,11 @@
       "fanTitle": "Your invested capital during retirement: {strategy}",
       "chartName": "Capital during retirement",
       "summary": "{strategy}: your capital lasts {years} years in {success} of cases; median final capital {median}, in today’s value."
-    }
+    },
+    "advanced": "Advanced settings",
+    "show": "Show",
+    "hide": "Hide",
+    "byClassHelp": "Assumptions taken from each class’s returns since 1928 (Damodaran), which you can change. Your plan’s start is invested according to the tested allocation."
   },
   "simulationLayout": {
     "soon": "soon"
@@ -1200,17 +1177,16 @@
   },
   "testedPortfolio": {
     "source": {
-      "label": "Portfolio to test",
+      "label": "Tested portfolio",
       "mine": "Yours",
       "today": "Your allocation today",
       "target": "Your target (Models > Target)",
       "models": "Model portfolios (Models > Classic)",
       "todayShort": "Your portfolio",
       "targetShort": "Your target",
-      "todayHint": "Your assets today, read from your sheet and grouped by asset class, debts not deducted.",
+      "todayHint": "Your net financial wealth, grouped by asset class. A class with more debt than assets counts as 0.",
       "targetHint": "The target allocation you saved in Models > Target.",
-      "modelHint": "A model portfolio from Models > Classic, with its published allocation.",
-      "todayHintNet": "Your assets today minus your debts (Net mode in the menu), read from your sheet and grouped by asset class; a class with more debt than assets counts as 0."
+      "modelHint": "A model portfolio from Models > Classic, with its published allocation."
     },
     "loading": "Reading your sheet…",
     "unavailable": {
@@ -1234,31 +1210,74 @@
     "proxyHelp": "Proxy: with no series of its own over the whole period, the closest series stands in (for example, international stocks follow US stocks).",
     "excluded": "{share} of the allocation has no historical series (crypto, other investments): the rest is scaled back up to 100%."
   },
-  "goal": {
-    "save": "Keep as your goal",
-    "saved": "Kept on your account: suggested on every Simulation page.",
-    "saveHint": "Amount, date and monthly contribution, then suggested on every Simulation page and all your devices."
+  "planBar": {
+    "title": "Your plan",
+    "trialTitle": "Trial on this page",
+    "loading": "Reading your sheet…",
+    "edit": "Edit",
+    "try": "Try",
+    "editTrial": "Edit the trial",
+    "close": "Close",
+    "keep": "Keep in the plan",
+    "drop": "Back to the plan",
+    "lead": "These values apply to every Simulation and Models page. They are kept on your account. Leave the amount, the date or the contribution empty and the site works it out.",
+    "trialLead": "Change a value to see what it does here. Your plan and the other pages stay the same.",
+    "saveError": "Your plan could not be saved: {message}",
+    "solved": "calculated",
+    "instead": "instead of {value}",
+    "unreachable": "not within 100 years",
+    "perMonth": "{amount} / month",
+    "rate": "return {rate}%",
+    "inflation": "inflation {rate}%",
+    "withdrawal": "withdrawal {rate}%",
+    "start": "start {amount}",
+    "unit": "Unit of the amounts",
+    "units": {
+      "real": "Today’s value",
+      "nominal": "Nominal value"
+    },
+    "unitHelp": {
+      "real": "Inflation removed ({inflation}% a year): what these amounts would buy today.",
+      "nominal": "Inflation included ({inflation}% a year): the amounts you would read on that date."
+    },
+    "solve": "Work it out",
+    "follow": {
+      "monthly": "Use your average ({amount})",
+      "start": "Use your sheet ({amount})"
+    },
+    "fields": {
+      "amount": "Target amount (today’s {currency})",
+      "date": "Date",
+      "monthly": "Monthly contribution ({currency})",
+      "rate": "Average return",
+      "inflation": "Inflation",
+      "withdrawalRate": "Withdrawal rate",
+      "start": "Start ({currency})"
+    },
+    "hints": {
+      "amount": "What this amount buys today.",
+      "amountSheet": "Your next goal from the history tab, in today’s value.",
+      "amountSolved": "Calculated: what your start and contributions give by that date.",
+      "date": "In {years} year. | In {years} years.",
+      "dateSheet": "The date of your next goal in the history tab.",
+      "dateDefault": "No date set: in {years} years.",
+      "dateSolved": "Calculated: {date}, at your plan’s return.",
+      "dateNever": "Not within 100 years with this contribution and this return.",
+      "monthly": "It rises with inflation. Negative: a withdrawal.",
+      "monthlySheet": "Average of your last 12 months (inout tab). It rises with inflation.",
+      "monthlyNone": "No readable inout tab: set your contribution.",
+      "monthlySolved": "Calculated: what to invest each month to reach this amount by that date.",
+      "rate": "Empty: {value}%. For Target, FIRE and the calculated field; the other methods use their own returns.",
+      "inflation": "Empty: {value}%, the ECB’s goal.",
+      "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn each year, for FIRE and after your goal.",
+      "start": "Set by hand, instead of your sheet.",
+      "startSheet": "Your net financial wealth, read from your sheet: without your home or car.",
+      "startNone": "Your sheet can’t be read: set the starting amount."
+    }
   },
   "projectionInputs": {
-    "legend": "Start, contribution and goal",
-    "start": "Start",
-    "contribution": "Monthly contribution",
-    "goalAmount": "Goal",
-    "goalDate": "Goal date",
-    "perMonth": "{currency} / month",
-    "reset": "Back to the suggested values",
     "today": "Today",
-    "goal": "Goal",
-    "hint": {
-      "start": "Your net worth today (assets minus debts), invested according to the chosen allocation.",
-      "startManual": "Your sheet can't be read: set the starting amount.",
-      "contribution": "Average of your last 12 months (inflows - outflows - taxes from the inout tab).",
-      "contributionManual": "No readable inout tab: set your contribution.",
-      "goal": "Your next goal from the history tab.",
-      "goalManual": "No goal in the history tab: twice the start in 15 years, to adjust.",
-      "goalProfile": "Your goal, kept on your account.",
-      "contributionProfile": "Your goal’s contribution, kept on your account."
-    }
+    "goal": "Goal"
   },
   "backtestPage": {
     "lead": "Replays an allocation on actual US market returns since 1928, rebalanced every year, and compares it with a 100% stock portfolio and a 60/40.",
@@ -1352,7 +1371,7 @@
   },
   "stressPage": {
     "lead": "Replays the major crises on your allocation: what you would have lost, in % and in amount, category by category. Then set your own shock.",
-    "amount": "Amounts based on {amount}: your gross assets today, without the part with no history.",
+    "amount": "Amounts based on {amount}: your plan’s start, without the part that has no history.",
     "noAmount": "Without your sheet, losses are shown in % only.",
     "results": "Results",
     "period": "{from} – {to}",
@@ -1437,7 +1456,7 @@
       "Bonds, cash, real estate and gold: with no daily prices, their yearly return is spread evenly over the period, which smooths out sudden moves (March 2020, for example).",
       "Proxy classes follow a neighboring series: international and emerging stocks, small caps and listed real estate often fell further.",
       "US market, in dollars: no currency effect.",
-      "Only your gross assets are tested: your debts don't change.",
+      "Only your net financial wealth is tested: not your home, nor its mortgage.",
       "The part with no history (crypto, other investments) is not tested.",
       "The next crisis won't look like any of these: the custom shock is there to test other assumptions."
     ],
@@ -1453,7 +1472,7 @@
     },
     "kpi": {
       "label": "{name} ({rate} a year)",
-      "noGoal": "Value in 15 years: the goal date has passed.",
+      "noGoal": "Value in 15 years: your plan has no future date.",
       "notReached": "Goal not reached by {date}.",
       "already": "Goal already reached today.",
       "reached": "Goal reached in {date}."
@@ -1480,9 +1499,9 @@
     "sourceLink": "See the data",
     "limits": [
       "A fixed return every year: real years alternate gains and losses, and the order of bad years matters (see Bootstrap and Monte Carlo).",
-      "Nominal amounts, inflation not deducted: the goal is compared in the money of the time.",
+      "The contribution and the goal follow your plan’s inflation; returns come from the US market.",
       "Rebalanced every January 1, no fees or taxes.",
-      "The start is your net worth, entirely invested according to the chosen allocation; your debts don't change.",
+      "The start is your net financial wealth, fully invested according to the tested portfolio.",
       "Suggested returns are in dollars, on the US market; proxy classes follow a neighboring series."
     ],
     "notAdvice": "This is a projection tool, not a forecast or investment advice."
@@ -1521,7 +1540,7 @@
       "month": "1 month",
       "year": "1 year",
       "noAmount": "Without your sheet, losses are shown in % only.",
-      "amountNote": "Amounts based on {amount}: your gross assets today, without the part with no history."
+      "amountNote": "Amounts based on {amount}: your plan’s start, without the part that has no history."
     },
     "frontier": {
       "title": "Efficient frontier",
@@ -1574,7 +1593,7 @@
     "kpi": {
       "chance": "Chance of reaching the goal",
       "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
-      "noGoal": "No upcoming goal: set it above.",
+      "noGoal": "No upcoming goal: set it in your plan.",
       "median": "Median wealth",
       "medianHint": "In {date}: half of the draws do better.",
       "range": "In the worst 10%",
@@ -1609,9 +1628,9 @@
     "sourceLink": "See the data",
     "limits": [
       "The future is made of past years, reshuffled: nothing worse than the worst US year since 1928.",
-      "US market, in dollars, before inflation: the goal is compared in the money of the time.",
+      "US market, in dollars. The contribution and the goal follow your plan’s inflation, not that of each year drawn.",
       "Rebalanced every January 1, no fees or taxes; each year's return spread over its twelve months.",
-      "The start is your net worth, entirely invested according to the chosen allocation; your debts don't change.",
+      "The start is your net financial wealth, fully invested according to the tested portfolio.",
       "Proxy classes follow a neighboring series; the part with no history is invested like the rest."
     ]
   },
@@ -1622,7 +1641,7 @@
     "kpi": {
       "chance": "Chance of reaching the goal",
       "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
-      "noGoal": "No upcoming goal: set it above.",
+      "noGoal": "No upcoming goal: set it in your plan.",
       "median": "Median wealth",
       "medianHint": "In {date}: half of the draws do better.",
       "crisisTime": "Time spent in crisis",
@@ -1670,8 +1689,8 @@
     "limits": [
       "Only two regimes, estimated on 98 years: other splits are possible (boom years versus ordinary years, for example).",
       "The regime is estimated on US stocks; in each regime, your allocation's return follows a normal distribution with its average and volatility.",
-      "US market, in dollars, before inflation: the goal is compared in the money of the time.",
-      "Rebalanced every January 1, no fees or taxes; the start is your net worth, invested according to the chosen allocation.",
+      "US market, in dollars. The contribution and the goal follow your plan’s inflation.",
+      "Rebalanced every January 1, without fees or taxes; the start is your net financial wealth, invested according to the tested portfolio.",
       "Proxy classes follow a neighboring series; the part with no history is invested like the rest."
     ]
   },
@@ -1681,11 +1700,11 @@
     "kpi": {
       "chance": "Chance of reaching the goal",
       "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
-      "noGoal": "No upcoming goal: set it above.",
+      "noGoal": "No upcoming goal: set it in your plan.",
       "median": "Median wealth",
       "medianHint": "In {date}, in the money of the time.",
       "real": "In today's money",
-      "realHint": "The same median wealth, once the simulated inflation is removed.",
+      "realHint": "In today’s value, with the simulated inflation removed instead of your plan’s.",
       "worst": "Worst situation",
       "worstHint": "Average return of a simulated year: {situation}."
     },
@@ -1730,7 +1749,7 @@
     },
     "chart": {
       "title": "Range of your wealth",
-      "note": "{runs} paths: median, half of the draws (25-75%) and eight in ten (10-90%), contributions included, in the money of the time.",
+      "note": "{runs} paths: median, half of the draws (25-75%) and eight out of ten (10-90%), contributions included.",
       "date": "Date",
       "summary": "{name}: median wealth {median} in {date}, that is {real} in today's money."
     },
@@ -1741,7 +1760,7 @@
       "Stocks depend little on these variables from one year to the next: randomness dominates.",
       "Credit spreads are not simulated: no long enough series here.",
       "US market and economy, in dollars; US inflation for today's money.",
-      "Rebalanced every January 1, no fees or taxes; the start is your net worth, invested according to the chosen allocation."
+      "Rebalanced every January 1, without fees or taxes; the start is your net financial wealth, invested according to the tested portfolio."
     ]
   },
   "login": {
@@ -1786,8 +1805,8 @@
       "net": "Net"
     },
     "help": {
-      "gross": "Gross: your assets, without debts. Applies to Flow, Snapshot, Envelopes and Models.",
-      "net": "Net: your assets minus your debts. Applies to Flow, Snapshot, Envelopes and Models."
+      "gross": "Gross: your assets, without debts. Applies to Flow, Snapshot and Envelopes.",
+      "net": "Net: your assets minus your debts. Applies to Flow, Snapshot and Envelopes."
     },
     "fixed": {
       "net": "Always net on this page: your assets minus your debts. The Gross / Net button doesn’t change it.",
@@ -2192,7 +2211,7 @@
     }
   },
   "targetPage": {
-    "lead": "Choose the allocation you're aiming for in a given year, compare it with your wealth today, and see year by year where to put your contributions to get there.",
+    "lead": "Choose the allocation you aim for by your plan’s year, compare it with your wealth today, and see year by year where to put your contributions to reach it.",
     "today": "Today",
     "other": "Others (crypto, collectibles…)",
     "points": "{points} pts",
@@ -2204,63 +2223,49 @@
     "settings": {
       "title": "Your target",
       "lead": "Saved on your profile: you'll find it on all your devices.",
-      "year": "Target year",
       "basis": "Set by",
       "bases": {
         "types": "Asset types",
         "classes": "Model classes"
       },
-      "monthly": "Monthly contribution ({currency})",
-      "monthlyHint": "Empty: the average of the last 12 full months of the inout table, {amount} (a month with no row counts as zero).",
-      "monthlyNone": "Empty: 0 (no inout table to suggest an average).",
       "fromCurrent": "Start from my current allocation",
       "fromModel": "Start from a model portfolio…",
       "clear": "Clear all",
       "sliderA11y": "Target share for {name}",
       "inputA11y": "Target share for {name}, in percent",
-      "finalAmount": "Target amount in {year}",
-      "rate": "Average compound interest",
+      "finalAmount": "Projected amount in {year}",
       "ratePerYear": "% a year",
-      "rateHint": "Assumed average annual return, spread over the twelve months and applied to the whole wealth. Empty: no return.",
       "projection": "Projection",
       "allocation": "Target allocation",
-      "yearHint": "In {years} year. | In {years} years.",
       "breakdown": {
         "today": "Wealth today",
         "contributions": "Contributions",
         "interest": "Compound interest",
         "withdrawals": "Withdrawals"
       },
-      "groups": {
-        "horizon": "Horizon",
-        "return": "Return",
-        "contributions": "Contributions",
-        "withdrawals": "Withdrawals"
-      },
-      "monthlyEnd": "Until",
+      "monthlyEnd": "Last year of contributions",
       "monthlyEndHint": "Contributions until {year} included.",
-      "monthlyEndEmpty": "End empty: until the target year.",
-      "withdrawal": "Per year ({currency})",
-      "withdrawalStart": "From",
-      "withdrawalGrowth": "Rise %",
-      "withdrawalEmpty": "An amount withdrawn every year, rising by {growth}% a year (for example to follow inflation). Empty: no withdrawal.",
+      "monthlyEndEmpty": "Without a last year, you contribute until your plan’s date.",
+      "withdrawal": "Withdrawal per year ({currency})",
+      "withdrawalStart": "First year of withdrawal",
+      "withdrawalGrowth": "Yearly increase in the withdrawal (%)",
+      "withdrawalEmpty": "No withdrawal before your plan’s date.",
       "withdrawalAfter": "Withdrawals start in {start}, after {year}: they do not change the target amount.",
-      "withdrawalHint": "{first} withdrawn in {start}, then +{growth}% every year: {last} in {year}.",
-      "goalShared": "Year, monthly contribution and return: those of your goal, kept on your account and shared with Simulation (Monte Carlo, Scenarios…). Changing them here changes your goal.",
-      "goalNew": "Year, monthly contribution and return are kept in your goal, on your account: Simulation (Monte Carlo, Scenarios…) will use them.",
+      "withdrawalHint": "{amount} in today’s value withdrawn each year from {start}, then +{growth}% a year.",
       "financialPart": "{name} · financial",
       "usagePart": "{name} · personal use",
       "financialLead": "What your target allocates, to 100%: your investments and cash.",
-      "usageLead": "For each personal-use asset type, the amount you aim for, in today’s {currency} (empty: today’s amount). The site adjusts it for inflation up to the target year. Not in the action plan: your contributions only go to the financial part. The list follows your choice of what counts as personal use.",
+      "usageLead": "For each personal-use asset type, the amount you aim for, in today’s {currency} (empty: today’s amount). The site adjusts it for inflation up to your plan’s year. Outside the action plan: your contributions only go to financial assets. The list follows your choice of what counts as personal use.",
       "usageTitle": "Targeted personal-use assets, by asset type",
-      "usageInflation": "Inflation",
-      "usageInflationHint": "Empty: none. The ECB aims for 2% a year.",
-      "usageYear": "Target year",
-      "usageYearHint": "Empty: {year}, your target’s year.",
       "usageReset": "Back to today’s amounts",
       "usageInputA11y": "{name}: target amount in today’s {currency}",
       "usageInflatedRow": "{amount} in {year}",
-      "usageTotal": "Total: {today} today · {wanted} targeted in today’s value · {inflated} in {year}"
+      "usageTotal": "Total: {today} today · {wanted} targeted in today’s value · {inflated} in {year}",
+      "unit": {
+        "real": "{rate}% return and {inflation}% inflation a year, contribution every month. In today’s value.",
+        "nominal": "{rate}% return a year, contribution every month, following inflation ({inflation}%). In nominal value."
+      },
+      "advanced": "Advanced settings: end of contributions, withdrawals"
     },
     "compare": {
       "title": "Today and your target",
@@ -2307,12 +2312,15 @@
       "buyBack": "Buy {amount} of {name}",
       "sell": "Sell {amount} of {name}",
       "nothing": "No action needed.",
-      "assumption": "Simple assumptions: an average compound interest ({rate}% a year), no inflation, amounts in the display currency, one contribution every month, withdrawals spread over the year and taken from each category according to its weight. The first row also counts the months left this year; the last one stops at your goal date. Recompute the plan after each sync.",
       "tableCaption": "Year-by-year action plan: amount to put in or buy (+) and to sell (−) by category",
       "year": "Year",
       "legend": "+: to put in (or to buy back in the last year) · −: to sell. Hover over a cell for the full sentence.",
       "withdrawal": "Withdrawal",
-      "withdrawalText": "Withdrawal of {amount}, taken from each category according to its weight"
+      "withdrawalText": "Withdrawal of {amount}, taken from each category according to its weight",
+      "assumption": {
+        "real": "Simple assumptions: {rate}% return and {inflation}% inflation a year, amounts in today’s value, a contribution every month, withdrawals spread over the year and taken from each category by weight. The first row also counts the months left this year; the last one stops at your plan’s date.",
+        "nominal": "Simple assumptions: {rate}% return a year, amounts in nominal value, a contribution every month that follows inflation ({inflation}%), withdrawals spread over the year and taken from each category by weight. The first row also counts the months left this year; the last one stops at your plan’s date."
+      }
     },
     "growth": {
       "title": "Your wealth year by year until {year}",
@@ -2345,30 +2353,11 @@
     "noExpenses": "Enter your yearly expenses in Your assumptions: the budget tab doesn’t give any.",
     "settings": {
       "title": "Your assumptions",
-      "lead": "Kept on your account. Monthly savings and return are those of your goal, shared with Target and Simulation. Amounts in today’s value.",
+      "lead": "Kept on your account. Contribution, return, inflation and withdrawal rate are in your plan, at the top of the page. Amounts in today’s value.",
       "expenses": {
         "label": "Expenses per year ({currency})",
         "budget": "Empty: those of the budget tab, {amount} a year.",
         "none": "What you spend in a year, savings excluded."
-      },
-      "withdrawalRate": {
-        "label": "Withdrawal rate",
-        "hint": "Share of your capital withdrawn each year. At 4%, your FIRE number is {multiple} times your expenses."
-      },
-      "monthly": {
-        "label": "Monthly savings ({currency})",
-        "goal": "Your goal’s, {amount} a month.",
-        "inout": "Empty: the average of your last 12 months (inout tab), {amount}.",
-        "budget": "Empty: the budget tab’s savings, {amount}.",
-        "none": "Empty: no savings."
-      },
-      "rate": {
-        "label": "Average return",
-        "hint": "Empty: 5% a year. Your goal’s."
-      },
-      "inflation": {
-        "label": "Inflation",
-        "hint": "Empty: 2% a year. The real return is your return minus inflation."
       },
       "birthYear": {
         "label": "Year of birth",
@@ -3473,16 +3462,16 @@
     },
     "goal": {
       "title": "Your goal",
-      "lead": "The Monte Carlo simulation ({runs} paths) with the settings of its page: the same chance as there.",
+      "lead": "The Monte Carlo simulation of your plan ({runs} paths), on your net financial wealth: the same chance as on its page.",
       "chance": "Chance of reaching your goal",
       "chanceHint": "{amount} by {date}",
       "goal": "Goal",
       "median": "Median net worth on {date}",
       "medianHint": "Half the paths do better",
       "monthly": "Assumed monthly contribution",
-      "monthlyHint": "The one set in Monte Carlo",
-      "fromProfile": "Your goal is kept on your profile; the assumptions are set in",
-      "proposed": "No goal of your own yet: one is proposed. Set yours in"
+      "monthlyHint": "The one in your plan",
+      "fromProfile": "Amount in today’s value. Set your plan in",
+      "proposed": "Your plan has no amount and date of your own yet: values are suggested. Set them in"
     },
     "notes": {
       "title": "Your decisions for {year}",
@@ -4226,9 +4215,9 @@
     "safety": "Safety",
     "liquidity": "Liquidity",
     "barycenter": "Your center of gravity",
-    "barycenterLine": "Your wealth leans towards: {parts}.",
+    "barycenterLine": "Your financial wealth leans towards: {parts}.",
     "barycenterParts": "return {r}, safety {s}, liquidity {l}",
-    "share": "{share} of your wealth",
+    "share": "{share} of your financial wealth",
     "notHeld": "You don’t hold any",
     "excluded": "Left out of the triangle because they lose value: {types}.",
     "unknown": "Asset types not placed (unknown family): {types}.",
@@ -4248,8 +4237,7 @@
       "privateEquity": "Private equity",
       "crypto": "Cryptocurrencies"
     },
-    "noteGross": "Positions are indicative, not investment advice. Gross amounts: the assets of the portfolio tab, without debts.",
-    "noteNet": "Positions are indicative, not investment advice. Net amounts: the assets of the portfolio tab minus their debts (a mortgage reduces the weight of real estate).",
+    "noteNet": "Indicative positions, not investment advice. Your net financial wealth: the assets in the portfolio tab minus their debts, without what you use yourself (home, car…).",
     "dropped": "Left out in net mode because their debts exceed their assets: {families}."
   },
   "usageWealth": {

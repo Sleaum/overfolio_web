@@ -1,11 +1,11 @@
 <!--
   Page « FIRE » de la rubrique Models (/models/fire, menu à gauche : ModelsLayout.vue) : ton indépendance financière.
   Sous le nombre FIRE : ce que tes revenus couvrent déjà (components/fire/FireIncome.vue, onglet income).
-  Calculs : lib/fire.js ; réglages gardés sur le profil (lib/fireSettings.js), rendement et épargne mensuelle partagés
-  avec ton objectif (lib/goal.js : Target, Simulation). Toujours en net, sur le seul patrimoine financier
+  Calculs : lib/fire.js ; épargne mensuelle, rendement, inflation, taux de retrait et départ : ton plan (bandeau du haut,
+  composables/usePlan.js) ; le reste gardé sur le profil (lib/fireSettings.js). Toujours en net, sur le seul patrimoine financier
   (lib/usageWealth.js : ta résidence et ta voiture ne te versent rien), en monnaie d'aujourd'hui.
-  1. Tes hypothèses : dépenses annuelles (vide : celles de l'onglet budget), taux de retrait, épargne mensuelle,
-     rendement, inflation, année de naissance, âge de la retraite, revenu d'un temps partiel.
+  1. Tes hypothèses : dépenses annuelles (vide : celles de l'onglet budget), année de naissance, âge de la retraite,
+     revenu d'un temps partiel, pension estimée.
   2. Ton nombre FIRE : dépenses / taux de retrait, ta progression, les paliers Lean, FIRE et Fat avec leur date.
   3. Ta date d'indépendance : la phrase, deux leviers (épargner plus, dépenser moins), la trajectoire (lib/charts/fire.js),
      et, avec les revenus de l'onglet budget, les années selon ton taux d'épargne.
@@ -113,7 +113,7 @@
         </div>
         <div class="p-4 sm:p-6">
           <p class="max-w-3xl text-lg text-ink" data-testid="fire-date-sentence">{{ dateSentence }}</p>
-          <p class="mt-1 text-sm text-ink-3">{{ t('firePage.date.assumption', { monthly: formatAmount(monthly.value), rate: formatDecimal(rate), inflation: formatDecimal(inflation), real: formatDecimal(plan.real) }) }}</p>
+          <p class="mt-1 text-sm text-ink-3">{{ t('firePage.date.assumption', { monthly: formatAmount(monthly), rate: formatDecimal(rate), inflation: formatDecimal(inflation), real: formatDecimal(plan.real) }) }}</p>
           <!-- Leviers -->
           <ul class="mt-5 grid gap-3 md:grid-cols-2">
             <li class="rounded-lg bg-wash p-4" data-testid="fire-lever-more">
@@ -132,7 +132,7 @@
           <FireSpending
             :financial="financial"
             :expenses="expenses.value"
-            :monthly="monthly.value"
+            :monthly="monthly"
             :rate="rate"
             :inflation="inflation"
             :withdrawal-rate="withdrawalRate"
@@ -194,7 +194,7 @@
       <FireBridge
         :financial="financial"
         :expenses="expenses.value"
-        :monthly="monthly.value"
+        :monthly="monthly"
         :rate="rate"
         :inflation="inflation"
         :withdrawal-rate="withdrawalRate"
@@ -215,22 +215,18 @@ import { useI18n } from 'vue-i18n'
 import BaseChart from '../components/charts/BaseChart.vue'
 import FireBridge from '../components/fire/FireBridge.vue'
 import FirePensionAges from '../components/fire/FirePensionAges.vue'
+import { usePlan } from '../composables/usePlan.js'
 import { useTable } from '../composables/useTable.js'
 import { useTheme } from '../composables/useTheme.js'
 import FireIncome from '../components/fire/FireIncome.vue'
 import { budgetSavings } from '../lib/budgetSavings.js'
 import { firePathOption, savingsCurveOption } from '../lib/charts/fire.js'
-import { displayCurrency } from '../lib/displayCurrency.js'
 import { FIRE_DEFAULTS, firePath, firePlan, savingsRateCurve } from '../lib/fire.js'
 import { FIRE_LIMITS, fireError, fireSettings, updateFire } from '../lib/fireSettings.js'
 import FireSpending from '../components/fire/FireSpending.vue'
 import { currencyLabel, formatAmount, formatDecimal, formatMonthKey, formatNumber, percent } from '../lib/format.js'
-import { goalFor, profileGoal, updateGoal } from '../lib/goal.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { chartInk } from '../lib/palette.js'
-import { averageContribution } from '../lib/simulation.js'
-import { currentAmounts } from '../lib/target.js'
-import { splitUsage, usageSubtypes } from '../lib/usageWealth.js'
 import FireOrder from '../components/fire/FireOrder.vue'
 
 const { t } = useI18n()
@@ -240,18 +236,13 @@ const INPUT = 'w-full rounded-lg border border-line-strong bg-paper px-3 py-2 ta
 const today = new Date().toISOString().slice(0, 10)
 const thisYear = Number(today.slice(0, 4))
 
-const portfolio = useTable('portfolio')
-const inout = useTable('inout') // facultative : épargne mensuelle proposée
+const { ready, portfolio, current } = usePlan()
 const budget = useTable('budget') // facultative : dépenses et revenus du mois
 
-const loading = computed(() => !portfolio.data.value && !portfolio.error.value)
+const loading = computed(() => !ready.value)
 
-// Patrimoine financier net : sans le patrimoine d'usage ; sans colonne Sub Asset, tout le patrimoine net
-const financial = computed(() => {
-  const split = splitUsage(portfolio.data.value, usageSubtypes.value, 'net')
-  if (split) return split.financial
-  return currentAmounts(portfolio.data.value, 'types', 'net')?.total ?? null
-})
+// Départ du plan : ton patrimoine financier net (null sans feuille lisible ni départ réglé)
+const financial = computed(() => (current.value.origin.start === 'default' ? null : current.value.start))
 
 // Budget du mois (onglet budget) : revenus, épargne, dépenses ; null sans onglet ou sans flux
 const month = computed(() => {
@@ -261,30 +252,16 @@ const month = computed(() => {
     return null
   }
 })
-const suggestedContribution = computed(() => {
-  try {
-    return averageContribution(inout.data.value)
-  } catch {
-    return null
-  }
-})
-
-// Réglages : ceux du profil, sinon l'onglet budget, sinon les valeurs par défaut (chacun dit d'où il vient)
-const mine = computed(() => goalFor(profileGoal.value, displayCurrency.value))
+// Dépenses : celles du profil, sinon l'onglet budget
 const expenses = computed(() => {
   if (typeof fireSettings.value.expenses === 'number') return { value: fireSettings.value.expenses, source: 'mine' }
   if (month.value?.expenses > 0) return { value: month.value.expenses * 12, source: 'budget' }
   return { value: null, source: 'none' }
 })
-const monthly = computed(() => {
-  if (mine.value.monthly !== null) return { value: mine.value.monthly, source: 'goal' }
-  if (suggestedContribution.value !== null) return { value: suggestedContribution.value, source: 'inout' }
-  if (month.value?.savingsFound) return { value: month.value.savings, source: 'budget' }
-  return { value: 0, source: 'none' }
-})
-const rate = computed(() => mine.value.rate ?? FIRE_DEFAULTS.rate)
-const inflation = computed(() => fireSettings.value.inflation ?? FIRE_DEFAULTS.inflation)
-const withdrawalRate = computed(() => fireSettings.value.withdrawalRate ?? FIRE_DEFAULTS.withdrawalRate)
+const monthly = computed(() => current.value.monthly)
+const rate = computed(() => current.value.rate)
+const inflation = computed(() => current.value.inflation)
+const withdrawalRate = computed(() => current.value.withdrawalRate)
 const pensionAge = computed(() => fireSettings.value.pensionAge ?? FIRE_DEFAULTS.pensionAge)
 
 const plan = computed(() =>
@@ -293,7 +270,7 @@ const plan = computed(() =>
     : firePlan({
         financial: financial.value,
         expenses: expenses.value.value,
-        monthly: monthly.value.value,
+        monthly: monthly.value,
         rate: rate.value,
         inflation: inflation.value,
         withdrawalRate: withdrawalRate.value,
@@ -314,14 +291,12 @@ function parse(raw, { min, max, step = 1 }) {
   return Math.min(max, Math.max(min, Math.round(value / step) * step))
 }
 const setFire = (key, step) => (raw) => updateFire({ [key]: parse(raw, { ...FIRE_LIMITS[key], step }) })
-const setGoal = (key, limits) => (raw) => updateGoal({ [key]: parse(raw, limits) }, displayCurrency.value)
 
-const sourceHint = (key, source, values = {}) => t(`firePage.settings.${key}.${source}`, values)
 // Dépenses : vide, celles de l'onglet budget (12 fois celles du mois) ; sinon il faut les indiquer
 const expensesHint = computed(() => {
   const fromBudget = month.value?.expenses > 0 ? formatAmount(month.value.expenses * 12) : null
-  if (fromBudget) return sourceHint('expenses', 'budget', { amount: fromBudget })
-  return sourceHint('expenses', 'none')
+  if (fromBudget) return t('firePage.settings.expenses.budget', { amount: fromBudget })
+  return t('firePage.settings.expenses.none')
 })
 const fields = computed(() => [
   {
@@ -334,53 +309,6 @@ const fields = computed(() => [
     max: FIRE_LIMITS.expenses.max,
     step: 100,
     set: setFire('expenses', 1),
-  },
-  {
-    id: 'fire-retrait',
-    label: t('firePage.settings.withdrawalRate.label'),
-    value: fireSettings.value.withdrawalRate,
-    placeholder: String(FIRE_DEFAULTS.withdrawalRate),
-    unit: '%',
-    hint: t('firePage.settings.withdrawalRate.hint', { multiple: formatDecimal(100 / withdrawalRate.value) }),
-    min: 1,
-    max: 10,
-    step: 0.1,
-    set: setFire('withdrawalRate', 0.1),
-  },
-  {
-    id: 'fire-epargne',
-    label: t('firePage.settings.monthly.label', { currency: currencyLabel() }),
-    value: mine.value.monthly,
-    placeholder: suggestedContribution.value !== null ? String(Math.round(suggestedContribution.value)) : '0',
-    hint: sourceHint('monthly', monthly.value.source, { amount: formatAmount(monthly.value.value) }),
-    min: 0,
-    max: 1e9,
-    step: 50,
-    set: setGoal('monthly', { min: 0, max: 1e9, step: 1 }),
-  },
-  {
-    id: 'fire-rendement',
-    label: t('firePage.settings.rate.label'),
-    value: mine.value.rate,
-    placeholder: String(FIRE_DEFAULTS.rate),
-    unit: t('targetPage.settings.ratePerYear'),
-    hint: t('firePage.settings.rate.hint'),
-    min: -20,
-    max: 50,
-    step: 0.1,
-    set: setGoal('rate', { min: -20, max: 50, step: 0.1 }),
-  },
-  {
-    id: 'fire-inflation',
-    label: t('firePage.settings.inflation.label'),
-    value: fireSettings.value.inflation,
-    placeholder: String(FIRE_DEFAULTS.inflation),
-    unit: t('targetPage.settings.ratePerYear'),
-    hint: t('firePage.settings.inflation.hint'),
-    min: -5,
-    max: 20,
-    step: 0.1,
-    set: setFire('inflation', 0.1),
   },
   {
     id: 'fire-naissance',
@@ -475,7 +403,7 @@ const pathYears = computed(() => {
 })
 const ink = computed(() => chartInk(theme.isDark.value ? 'dark' : 'light'))
 const pathChart = computed(() =>
-  firePathOption(firePath({ start: financial.value, monthly: monthly.value.value, rate: plan.value.real, fromYear: thisYear, years: pathYears.value }), plan.value.levels, ink.value),
+  firePathOption(firePath({ start: financial.value, monthly: monthly.value, rate: plan.value.real, fromYear: thisYear, years: pathYears.value }), plan.value.levels, ink.value),
 )
 const pathSummary = computed(() => t('firePage.path.summary', { number: formatAmount(plan.value.number), years: formatNumber(pathYears.value) }))
 

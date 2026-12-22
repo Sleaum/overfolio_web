@@ -28,15 +28,15 @@ describe('targetAlerts', () => {
   it('catégories à plus de 5 points de la cible, sans le patrimoine d’usage', () => {
     const target = { basis: 'types', types: { 'public equity': 60, fiat: 40 } }
     // Financier : 80 000 actions (80 %), 20 000 liquidités (20 %)
-    expect(targetAlerts(portfolio(), target, USAGE, 'gross').map((item) => [item.key, Math.round(item.gap)])).toEqual([
+    expect(targetAlerts(portfolio(), target, USAGE).map((item) => [item.key, Math.round(item.gap)])).toEqual([
       ['public equity', -20],
       ['fiat', 20],
     ])
   })
 
   it('sans cible complète : rien', () => {
-    expect(targetAlerts(portfolio(), { basis: 'types', types: { fiat: 30 } }, USAGE, 'gross')).toEqual([])
-    expect(targetAlerts(portfolio(), null, USAGE, 'gross')).toEqual([])
+    expect(targetAlerts(portfolio(), { basis: 'types', types: { fiat: 30 } }, USAGE)).toEqual([])
+    expect(targetAlerts(portfolio(), null, USAGE)).toEqual([])
   })
 })
 
@@ -55,7 +55,7 @@ describe('concentrationAlerts', () => {
 describe('monthAlerts', () => {
   it('rien à signaler', () => {
     const quiet = portfolio({ rows: portfolio().rows.filter((row) => row.Instrument !== 'Apple') })
-    expect(monthAlerts({ tables: { portfolio: quiet, budget: budget(2000) }, usage: USAGE, mode: 'gross', today })).toEqual([])
+    expect(monthAlerts({ tables: { portfolio: quiet, budget: budget(2000) }, usage: USAGE, today })).toEqual([])
   })
 
   it('liquidités sous 3 mois, synchronisation ancienne, cellules illisibles', () => {
@@ -76,10 +76,10 @@ describe('monthAlerts', () => {
 
   it('dette écrite en positif : signalée avec son nom', () => {
     const rows = [...portfolio().rows, { Asset: 'real estate', Instrument: 'Loan', 'Liabilities Master Currency': 90000 }]
-    const alerts = monthAlerts({ tables: { portfolio: portfolio({ rows }) }, usage: USAGE, mode: 'gross', today })
+    const alerts = monthAlerts({ tables: { portfolio: portfolio({ rows }) }, usage: USAGE, today })
     expect(alerts.find((alert) => alert.key === 'debt')).toEqual({ key: 'debt', names: ['Loan'] })
     rows[rows.length - 1]['Liabilities Master Currency'] = -90000
-    expect(monthAlerts({ tables: { portfolio: portfolio({ rows }) }, usage: USAGE, mode: 'gross', today }).map((alert) => alert.key)).not.toContain('debt')
+    expect(monthAlerts({ tables: { portfolio: portfolio({ rows }) }, usage: USAGE, today }).map((alert) => alert.key)).not.toContain('debt')
   })
 
   it('seuils', () => {

@@ -233,14 +233,16 @@ import { annualReview, defaultYear, reviewYears } from '../lib/annualReview.js'
 import { getBenchmarks } from '../lib/api.js'
 import { BENCHMARK_NAMES, alignBenchmark, selectedBenchmarks } from '../lib/benchmarks.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
-import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatNumber, percent } from '../lib/format.js'
+import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { budgetSavings } from '../lib/budgetSavings.js'
 import { fireSettings } from '../lib/fireSettings.js'
 import { freedomMonths } from '../lib/freedomMonths.js'
 import { profileGoal } from '../lib/goal.js'
-import { RUNS, loadMonteCarloSettings, monteCarloParams, monteCarloProposed } from '../lib/monteCarloSettings.js'
+import { RUNS, loadMonteCarloSettings, monteCarloParams, monteCarloStart } from '../lib/monteCarloSettings.js'
+import { resolvePlan } from '../lib/plan.js'
+import { legacyPlan } from '../lib/planLegacy.js'
+import { readPlanSheet } from '../lib/planSheet.js'
 import { MAX_NOTE_LENGTH, annualNotes, annualNotesError, saveNote } from '../lib/annualNotes.js'
-import { readPortfolio } from '../lib/simulation.js'
 import { readWealth } from '../lib/returns.js'
 import { exportPage, pdfExport } from '../lib/pdfExport.js'
 import { useRouter } from 'vue-router'
@@ -444,32 +446,26 @@ const returnFigures = computed(() => {
   ]
 })
 
-// 8. Ton objectif : la simulation de Monte Carlo avec les réglages de sa page (point de départ : portfolio)
-const simStart = computed(() => {
-  if (status.value !== 'ready' || !portfolio.data.value) return null
-  try {
-    const read = readPortfolio(portfolio.data.value)
-    return read.assets.length ? { ...read, date: read.date || today } : null
-  } catch {
-    return null // positions illisibles : Monte Carlo le dit sur sa page
-  }
-})
-const simSettings = computed(() => {
-  if (!simStart.value) return null
-  const proposed = monteCarloProposed(simStart.value, {
-    history: history.data.value,
-    inout: inout.data.value,
-    goal: profileGoal.value,
-    currency: displayCurrency.value,
-  })
-  return loadMonteCarloSettings(simStart.value, proposed, displayCurrency.value)
-})
+// 8. Ton objectif : la simulation de Monte Carlo de ton plan (lib/plan.js), sur ta répartition d'aujourd'hui, avec les
+// réglages avancés de sa page
+const planSheet = computed(() =>
+  status.value === 'ready' && portfolio.data.value
+    ? readPlanSheet({ portfolio: portfolio.data.value, inout: inout.data.value, history: history.data.value, usage: usageSubtypes.value, today })
+    : null,
+)
+const plan = computed(() =>
+  planSheet.value
+    ? resolvePlan({ goal: { ...profileGoal.value, source: 'today' }, legacy: legacyPlan(), currency: displayCurrency.value, sheet: planSheet.value, from: planSheet.value.from })
+    : null,
+)
+const simStart = computed(() => (plan.value ? monteCarloStart({ plan: plan.value, positions: planSheet.value.positions, from: planSheet.value.from }) : null))
+const simSettings = computed(() => (simStart.value ? loadMonteCarloSettings(simStart.value, displayCurrency.value) : null))
 const profileHasGoal = computed(() => Boolean(profileGoal.value?.amount && profileGoal.value?.date))
 const simulation = ref(null)
 let worker = null
 let lastId = 0
 watch(
-  () => (simStart.value && simSettings.value ? monteCarloParams(simStart.value, simSettings.value) : null),
+  () => (simStart.value && simSettings.value ? monteCarloParams(simStart.value, simSettings.value, plan.value) : null),
   (params) => {
     if (!params?.goal) {
       simulation.value = null
@@ -491,23 +487,23 @@ watch(
 onBeforeUnmount(() => worker?.terminate())
 
 const goalFigures = computed(() => {
-  const s = simSettings.value
+  const p = plan.value
   const result = simulation.value
-  if (!s || !result || result.goalChance === null) return []
+  if (!p?.date || !result || result.goalChance === null) return []
   const last = result.years[result.years.length - 1]
-  const median = (s.real ? last.real : last.nominal)[2]
-  const date = formatDateLong(s.goalDate)
+  const median = last.real[2] // en monnaie d'aujourd'hui, comme le montant visé
+  const date = formatMonthYear(p.date)
   return [
     {
       key: 'chance',
       label: t('annualReview.goal.chance'),
       value: percent(result.goalChance),
       negative: result.goalChance < 0.4,
-      hint: t('annualReview.goal.chanceHint', { amount: formatAmount(s.goalAmount), date }),
+      hint: t('annualReview.goal.chanceHint', { amount: formatAmount(p.amount), date }),
     },
-    { key: 'goal', label: t('annualReview.goal.goal'), value: formatAmount(s.goalAmount), hint: date },
+    { key: 'goal', label: t('annualReview.goal.goal'), value: formatAmount(p.amount), hint: date },
     { key: 'median', label: t('annualReview.goal.median', { date }), value: formatAmount(median), hint: t('annualReview.goal.medianHint') },
-    { key: 'monthly', label: t('annualReview.goal.monthly'), value: formatAmount(s.contribution || 0), hint: t('annualReview.goal.monthlyHint') },
+    { key: 'monthly', label: t('annualReview.goal.monthly'), value: formatAmount(p.monthly), hint: t('annualReview.goal.monthlyHint') },
   ]
 })
 

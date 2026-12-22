@@ -99,8 +99,8 @@ import { useTheme } from '../../composables/useTheme.js'
 import { estateGenerationsOption } from '../../lib/charts/estate.js'
 import { DEFAULT_GRANDCHILDREN, GOVERNANCE, HEIR_PORTFOLIO, LIFE_AGE, lifestyle, twoGenerations } from '../../lib/estateDurability.js'
 import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
-import { FIRE_DEFAULTS } from '../../lib/fire.js'
 import { fireSettings } from '../../lib/fireSettings.js'
+import { planInflation } from '../../lib/planLegacy.js'
 import { formatAmount, formatDecimal, percent } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { chartInk } from '../../lib/palette.js'
@@ -159,7 +159,7 @@ const generationsOption = computed(() => {
 // Dépenses de FIRE (devise d'affichage) en euros, à défaut des tiennes
 const fireExpenses = computed(() => (fireSettings.value.expenses ? props.toEur(fireSettings.value.expenses) : null))
 const expenses = computed(() => settings.value.lifestyle ?? fireExpenses.value ?? null)
-const inflation = computed(() => (fireSettings.value.inflation ?? FIRE_DEFAULTS.inflation) / 100)
+const inflation = computed(() => planInflation() / 100)
 function setLifestyle(raw) {
   const text = String(raw).trim()
   const value = Number(text.replace(',', '.'))

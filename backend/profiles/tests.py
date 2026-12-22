@@ -277,7 +277,7 @@ class UsageSubtypesTests(SignedInTestCase):
 
 
 class GoalTests(SignedInTestCase):
-    """Objectif : PUT /api/profile/ {"goal": {"amount": 500000, "date": "2040-01-01", "monthly": 800, "rate": 5}}."""
+    """Plan : PUT /api/profile/ {"goal": {"amount": 500000, "date": "2040-01-01", "monthly": 800, "rate": 5}}."""
 
     url = "/api/profile/"
 
@@ -293,6 +293,12 @@ class GoalTests(SignedInTestCase):
         self.assertEqual(body["theme"], "dark")
         self.assertEqual(self.put({"goal": {"amount": None, "date": "2041-06-30"}}).json()["goal"], {"amount": None, "date": "2041-06-30"})
         self.assertEqual(self.put({"goal": {}}).json()["goal"], {})
+
+    def test_whole_plan_is_saved(self):
+        plan = {"monthly": 800, "rate": 5, "inflation": 2.5, "withdrawalRate": 3.5, "start": 100000,
+                "source": "model:sixtyForty", "solve": "date", "currency": "EUR"}
+        self.assertEqual(self.put({"goal": plan}).json()["goal"], plan)
+        self.assertEqual(self.put({"goal": {"solve": None, "source": "target"}}).json()["goal"], {"solve": None, "source": "target"})
 
     def test_annual_notes_are_saved_and_replaced(self):
         self.assertEqual(self.client.get(self.url).json()["annual_notes"], {})
@@ -310,7 +316,8 @@ class GoalTests(SignedInTestCase):
 
     def test_invalid_goal(self):
         for value in ([], {"amount": -1}, {"amount": "500000"}, {"date": "2040-02-30"}, {"rate": 80}, {"monthly": True},
-                      {"currency": "XXX"}, {"other": 1}, None):
+                      {"currency": "XXX"}, {"inflation": 40}, {"withdrawalRate": 0}, {"start": -1}, {"source": "autre"},
+                      {"source": "today\n"}, {"solve": "rate"}, {"solve": []}, {"other": 1}, None):
             response = self.put({"goal": value})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_goal"), value)
 

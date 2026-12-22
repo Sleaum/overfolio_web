@@ -3,24 +3,29 @@
 //
 // Modèle : le patrimoine de départ est placé selon la répartition testée, rééquilibrée chaque 1er janvier ; chaque
 // année a un rendement (fixe, ou tiré au hasard selon la méthode), réparti à rythme constant sur ses douze mois ;
-// le versement mensuel s'ajoute à la fin de chaque mois. Montants courants (avant inflation), sans frais ni impôts.
+// le versement mensuel s'ajoute à la fin de chaque mois. Montants courants, sans frais ni impôts ; avec `inflation`, tout
+// est en monnaie d'aujourd'hui : le rendement perd la hausse des prix, et le versement et l'objectif gardent leur pouvoir
+// d'achat (lib/plan.js ; priceLevel les remet en monnaie courante).
 
 import { RETURNS, YEARS } from './backtestData.js'
+
+export { addMonths, monthsBetween } from './dates.js'
 
 /** Centiles de l'éventail, comme Monte Carlo : 10, 25, 50, 75 et 90 %. */
 export const PERCENTILES = [0.1, 0.25, 0.5, 0.75, 0.9]
 
 /**
  * Valeurs d'une trajectoire en fin de chaque année et au dernier mois : [{ month, value }], plus le premier mois où
- * l'objectif est atteint (`reached`, ou null). `yearReturn(k)` : rendement de l'année k (0 = la première).
+ * l'objectif est atteint (`reached`, ou null). `yearReturn(k)` : rendement de l'année k (0 = la première) ; `inflation` :
+ * par an (0.02), pour un résultat en monnaie d'aujourd'hui.
  */
-export function projectPath(yearReturn, { start, contribution = 0, months, goal = null }) {
+export function projectPath(yearReturn, { start, contribution = 0, months, goal = null, inflation = 0 }) {
   const checkpoints = []
   let value = Math.max(0, start)
   let reached = goal !== null && value >= goal ? 0 : null
   let factor = 1
   for (let m = 1; m <= months; m++) {
-    if ((m - 1) % 12 === 0) factor = (1 + yearReturn((m - 1) / 12)) ** (1 / 12)
+    if ((m - 1) % 12 === 0) factor = ((1 + yearReturn((m - 1) / 12)) / (1 + inflation)) ** (1 / 12)
     value = Math.max(0, value * factor + contribution)
     if (reached === null && goal !== null && value >= goal) reached = m
     if (m % 12 === 0 || m === months) checkpoints.push({ month: m, value })
@@ -44,7 +49,7 @@ export function quantile(sorted, p) {
  * `everChance` : part de ceux qui l'atteignent au moins une fois d'ici là, même s'ils repassent dessous ensuite.
  * `onRun(run, path)` (facultatif) reçoit chaque trajectoire (projectPath) : pour relier un résultat à son tirage.
  */
-export function projectRuns(drawYear, { runs, start, contribution, months, goal = null, onRun = null }) {
+export function projectRuns(drawYear, { runs, start, contribution, months, goal = null, inflation = 0, onRun = null }) {
   const width = Math.ceil(months / 12)
   const columns = Array.from({ length: width }, () => new Float64Array(runs))
   const finals = new Float64Array(runs)
@@ -52,7 +57,7 @@ export function projectRuns(drawYear, { runs, start, contribution, months, goal 
   let reached = 0
   let checkpointMonths = []
   for (let r = 0; r < runs; r++) {
-    const path = projectPath((k) => drawYear(r, k), { start, contribution, months, goal })
+    const path = projectPath((k) => drawYear(r, k), { start, contribution, months, goal, inflation })
     path.checkpoints.forEach((point, c) => (columns[c][r] = point.value))
     if (r === 0) checkpointMonths = path.checkpoints.map((point) => point.month)
     finals[r] = path.final
@@ -100,18 +105,4 @@ export function rollingAnnualized(series, length) {
     out.push(value ** (1 / length) - 1)
   }
   return out.sort((a, b) => a - b)
-}
-
-/** Nombre de mois entre deux dates « AAAA-MM-JJ » (au mois près). */
-export function monthsBetween(fromIso, toIso) {
-  const [y1, m1] = fromIso.split('-').map(Number)
-  const [y2, m2] = toIso.split('-').map(Number)
-  return (y2 - y1) * 12 + (m2 - m1)
-}
-
-/** Date « AAAA-MM-01 » située `months` mois après `fromIso`. */
-export function addMonths(fromIso, months) {
-  const [y, m] = fromIso.split('-').map(Number)
-  const total = y * 12 + (m - 1) + months
-  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}-01`
 }
