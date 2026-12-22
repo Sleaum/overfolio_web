@@ -58,6 +58,7 @@ const blank = (value) => value === null || value === undefined || String(value).
  * Actif et dette d'une ligne : { assets (≥ 0), debts (≤ 0) }.
  * Sans aucune des deux colonnes remplies (anciens relevés), la colonne de la devise d'affichage décide :
  * positive = actif, négative = dette.
+ * Un montant négatif dans la colonne des actifs (découvert, compte sur marge) est une dette.
  * Une ligne sans libellé (un objectif : seulement une date et un montant) n'est ni l'un ni l'autre.
  */
 function rowParts(row, cols) {
@@ -68,7 +69,7 @@ function rowParts(row, cols) {
     const value = toNumber(row[cols.legacy])
     return { assets: Math.max(value, 0), debts: Math.min(value, 0) }
   }
-  return { assets: Math.max(assets, 0), debts: Math.min(debts, 0) }
+  return { assets: Math.max(assets, 0), debts: Math.min(debts, 0) + Math.min(assets, 0) }
 }
 
 function columnsOf(table) {
@@ -106,13 +107,29 @@ export function amountTable(table, mode) {
   return { ...table, rows }
 }
 
-/** Totaux de la table : { assets (≥ 0), debts (≤ 0) }, pour les repères de la page Snapshot. */
 /** Fonction (ligne) -> { assets (≥ 0), debts (≤ 0) } pour les lignes de `table`, mêmes règles qu'amountTotals. */
 export function rowAmounts(table) {
   const cols = columnsOf(table)
   return (row) => rowParts(row, cols)
 }
 
+/**
+ * Lignes dont la dette est écrite en positif (« Liabilities Master Currency » > 0) : elles ne sont comptées ni comme actif
+ * ni comme dette. Renvoie leurs noms (instrument, sinon type d'actif), pour l'alerte de Snapshot.
+ */
+export function positiveDebts(table) {
+  const columns = table?.columns ?? []
+  const liabilities = findColumn(columns, LIABILITIES)
+  if (!liabilities) return []
+  const instrument = findColumn(columns, ['Instrument'])
+  const asset = findColumn(columns, ['Asset'])
+  const names = (table.rows ?? [])
+    .filter((row) => toNumber(row[liabilities]) > 0)
+    .map((row) => toLabel(instrument ? row[instrument] : '', '') || toLabel(asset ? row[asset] : ''))
+  return [...new Set(names)]
+}
+
+/** Totaux de la table : { assets (≥ 0), debts (≤ 0) }, pour les repères de la page Snapshot. */
 export function amountTotals(table) {
   const cols = columnsOf(table)
   let assets = 0

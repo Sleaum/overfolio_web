@@ -51,6 +51,7 @@ export function readPortfolio(table) {
       const name = toLabel(row[cols.asset]).toLowerCase()
       assets.set(name, (assets.get(name) ?? 0) + value)
     }
+    else debt -= value // découvert, compte sur marge : une dette, comme dans lib/amounts.js
     if (liabilities) debt += Math.abs(Math.min(0, toNumber(row[liabilities])))
   }
   return {

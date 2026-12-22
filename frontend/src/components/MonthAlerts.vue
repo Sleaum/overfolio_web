@@ -69,6 +69,8 @@ const alerts = computed(() =>
         }
       case 'sync':
         return { ...alert, text: t('monthAlerts.sync', { days: alert.days }), to: '/googlesheet', link: MENU_NAMES.sheet }
+      case 'debt':
+        return { ...alert, text: t('monthAlerts.debt', { names: alert.names.join(', ') }), to: '/googlesheet', link: MENU_NAMES.sheet }
       default:
         return {
           ...alert,

@@ -233,6 +233,17 @@ class ProjectionTests(SignedInTestCase):
         self.assertEqual(btc["Assets Master Currency"], 37500)
         self.assertEqual(btc["USD"], 1160)  # colonne calculée de « Patrimoine par devise »
 
+    def test_rate_of_the_positions_not_of_next_month(self):
+        """Dollar plus cher après la date des positions : le mois prochain garde les montants de portfolio (Snapshot)."""
+        ExchangeRate.objects.create(date=datetime.date(2026, 11, 27), currency="USD", rate=Decimal("1.25"))
+        ExchangeRate.objects.create(date=datetime.date(2026, 11, 27), currency="THB", rate=Decimal("40"))
+        btc, loan = self.get("?projection=1&currency=USD")["rows"][-2:]
+        positions = self.client.get("/api/data/portfolio/?currency=USD&values=raw").json()["rows"]
+        self.assertEqual(btc["Assets Master Currency"], 1160)
+        self.assertEqual(btc["Assets Master Currency"], positions[0]["Assets Master Currency"])
+        self.assertEqual(loan["Liabilities Master Currency"], positions[1]["Liabilities Master Currency"])
+        self.assertEqual(btc["USD"], 1160)  # « Patrimoine par devise » : même taux
+
     def test_only_when_asked_and_month_not_recorded(self):
         self.assertIsNone(self.get("")["projection"])
         self.assertEqual(len(self.get("")["rows"]), 2)

@@ -74,6 +74,14 @@ describe('monthAlerts', () => {
     ])
   })
 
+  it('dette écrite en positif : signalée avec son nom', () => {
+    const rows = [...portfolio().rows, { Asset: 'real estate', Instrument: 'Loan', 'Liabilities Master Currency': 90000 }]
+    const alerts = monthAlerts({ tables: { portfolio: portfolio({ rows }) }, usage: USAGE, mode: 'gross', today })
+    expect(alerts.find((alert) => alert.key === 'debt')).toEqual({ key: 'debt', names: ['Loan'] })
+    rows[rows.length - 1]['Liabilities Master Currency'] = -90000
+    expect(monthAlerts({ tables: { portfolio: portfolio({ rows }) }, usage: USAGE, mode: 'gross', today }).map((alert) => alert.key)).not.toContain('debt')
+  })
+
   it('seuils', () => {
     expect(ALERT_LIMITS).toEqual({ gapPoints: 5, months: 3, syncDays: 35, line: 0.2 })
   })
