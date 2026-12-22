@@ -1,4 +1,4 @@
-// Models > FIRE (indépendance financière, « Financial Independence, Retire Early ») : ton nombre FIRE, ta progression,
+// Plan > FIRE (indépendance financière, « Financial Independence, Retire Early ») : ton nombre FIRE, ta progression,
 // ta date d'indépendance, l'effet de tes leviers, et les paliers Coast FIRE et Barista FIRE.
 //
 // - Nombre FIRE : tes dépenses annuelles / ton taux de retrait (4 % : la « règle des 4 % », soit 25 fois tes dépenses).

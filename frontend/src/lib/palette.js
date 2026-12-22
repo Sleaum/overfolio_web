@@ -351,7 +351,7 @@ export function assignAssetColors(names) {
   return { colors, overflow }
 }
 
-// Nuances d'une couleur de type d'actif (page Models : sous-classes d'une même famille dans les camemberts)
+// Nuances d'une couleur de type d'actif (Allocation > Classic : sous-classes d'une même famille dans les camemberts)
 
 /** Mélange `hex` avec du blanc (`amount` > 0) ou du noir (`amount` < 0), de 0 à 1. */
 export function shade(hex, amount) {

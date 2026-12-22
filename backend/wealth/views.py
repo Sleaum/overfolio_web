@@ -55,7 +55,7 @@ def table_response(request, owner, name):
 
     # Valeurs de la feuille + ce que le site calcule avec les taux BCE (wealth/currencies.py) :
     # montants convertis en euros, et devises choisies sur le profil (graphique Patrimoine par devise)
-    # ?currency=THB : montants dans la devise d'affichage choisie dans l'en-tête (pages Charts et Simulation)
+    # ?currency=THB : montants dans la devise d'affichage choisie dans l'en-tête (pages Charts et Plan)
     display = (request.GET.get("currency") or "EUR").strip().upper()
     if display not in ISO_CODES:
         return error_response("Devise non valable.", "invalid_currency", 400)

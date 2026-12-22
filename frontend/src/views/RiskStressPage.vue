@@ -1,18 +1,16 @@
 <!--
-  Page « Stress testing » de la rubrique Simulation (/simulation/stress-testing, menu à gauche : SimulationLayout.vue) :
+  Risk, méthode « Stress testing » (/plan/risk, rubrique Plan : PlanLayout.vue) :
   les grandes crises (1929, 1973-1974, 2000-2002, 2008, 2020, 2022) rejouées sur une répartition, la perte en % et en
   montant, catégorie par catégorie, et un choc sur mesure (la variation de chaque classe d'actifs, réglée à la main).
-  Portefeuille testé, au choix : ta répartition d'aujourd'hui, ta cible de Models > Target ou un portefeuille modèle
-  (composables/useTestedPortfolio.js). Montants : ton patrimoine brut d'aujourd'hui (formatAmount : masqués par
-  Privacy). Calculs : lib/stress.js ; graphique : lib/charts/stress.js. Choix gardés par le navigateur
+  Portefeuille testé et montant de départ : ceux de ton plan (composables/useTestedPortfolio.js ; formatAmount : masqués
+  par Privacy). Calculs : lib/stress.js ; graphique : lib/charts/stress.js. Choix gardés par le navigateur
   (lib/preferences.js, « stress »).
 -->
 <template>
   <div>
     <header class="max-w-3xl">
-      <p class="text-sm font-semibold text-ink-3">{{ MENU_NAMES.stress }}</p>
-      <h1 class="mt-1 text-h2 text-ink">{{ t('simMethods.stress.title') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('stressPage.lead') }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('simMethods.stress.title') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('stressPage.lead') }}</p>
     </header>
 
     <!-- Montant testé : le départ de ton plan -->
@@ -196,9 +194,8 @@ import AppButton from '../components/ui/AppButton.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
-import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
 import { SOURCE } from '../lib/backtestData.js'
 import {

@@ -1,4 +1,4 @@
-// Page Macro factors de la rubrique Simulation (/simulation/macro-factors) : l'inflation, la croissance et les taux
+// Page Macro factors de la rubrique Plan (/plan/projection/macro-factors) : l'inflation, la croissance et les taux
 // simulés ensemble, et les rendements des actifs qui en découlent. Fonctions pures : testables sans navigateur.
 //
 // Modèle, estimé sur 1930-2025 (lib/macroData.js pour les variables, lib/backtestData.js pour les rendements) :

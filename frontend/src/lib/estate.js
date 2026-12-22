@@ -1,4 +1,4 @@
-// Models > Estate : ta succession selon ta famille, d'après les règles françaises de lib/estateRules.js. Montants en
+// Plan > Estate : ta succession selon ta famille, d'après les règles françaises de lib/estateRules.js. Montants en
 // euros (la page convertit depuis et vers la devise d'affichage). Une information chiffrée, pas un conseil : le notaire
 // reste celui qui valide. Fonctions pures, testées dans tests/estate.test.js.
 //

@@ -1,4 +1,4 @@
-// Models > Estate, « Risques » (components/estate/EstateRisks.vue) : les points faibles de ta transmission, chacun
+// Plan > Estate, « Risques » (components/estate/EstateRisks.vue) : les points faibles de ta transmission, chacun
 // avec un voyant ('ok', 'watch' : à surveiller, 'alert' : à traiter). Fonctions pures, testées dans
 // tests/estateRisks.test.js.
 // - liquidité : les droits de succession face à ce qui se vend vite dans la succession (liquidités, actions, ETF,

@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Durabilité » (views/ModelsEstatePage.vue, avant le dossier) : ce que devient ton patrimoine sur deux
+  Plan > Estate, « Durabilité » (views/EstatePage.vue, avant le dossier) : ce que devient ton patrimoine sur deux
   générations (twoGenerations de lib/estateDurability.js, graphique lib/charts/estate.js, masquable :
   models-estate-generations), combien de temps chaque enfant peut vivre comme toi avec ce qu'il reçoit (lifestyle :
   années couvertes, rendement réel nécessaire jusqu'à ses 90 ans, pour vivre des revenus, simulation de Monte-Carlo),

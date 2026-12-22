@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { CONFIG_FILE, withRedirects } from '../scripts/redirects.js'
 import { getChart } from '../src/lib/charts/index.js'
 import { sitePages } from '../src/lib/pdfExport.js'
-import { SIMULATION_MENU } from '../src/lib/simulationMenu.js'
 import { VISIBILITY_KINDS, VISIBILITY_PATH } from '../src/lib/access.js'
 import { LEGACY_CHART_SLUGS, LEGACY_PAGES, legacyChartSlug } from '../src/router/legacyPaths.js'
 
@@ -11,8 +10,18 @@ describe('anciennes adresses', () => {
   it('chaque page mène à une page du site', () => {
     // + les pages de la rubrique Visibility (propriétaire seulement : pas dans le PDF du site)
     const visibility = VISIBILITY_KINDS.map((kind) => `${VISIBILITY_PATH}/${kind}`)
-    const pages = new Set([...sitePages(), ...SIMULATION_MENU.map((item) => item.to), '/charts', ...visibility])
+    const pages = new Set([...sitePages(), '/charts', ...visibility])
     for (const [from, to] of Object.entries(LEGACY_PAGES)) expect(pages, from).toContain(to)
+  })
+
+  it('Simulation et Models mènent à la même page, dans Plan', () => {
+    expect(LEGACY_PAGES['/simulation']).toBe('/plan/projection')
+    expect(LEGACY_PAGES['/simulation/scenarios']).toBe('/plan/projection/scenarios')
+    expect(LEGACY_PAGES['/simulation/stress-testing']).toBe('/plan/risk')
+    expect(LEGACY_PAGES['/models/target']).toBe('/plan/allocation')
+    expect(LEGACY_PAGES['/models/fire']).toBe('/plan/fire')
+    // Une seule redirection : jamais d'une ancienne adresse à une autre
+    for (const to of Object.values(LEGACY_PAGES)) expect(LEGACY_PAGES[to]).toBeUndefined()
   })
 
   it('chaque graphique mène à un graphique qui existe, ou à la page qui l’a remplacé', () => {

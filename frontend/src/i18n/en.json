@@ -35,7 +35,7 @@
   },
   "displayCurrency": {
     "label": "Currency",
-    "title": "Currency of the Charts and Simulation pages",
+    "title": "Currency of the Charts and Plan pages",
     "euros": "euros",
     "convertedNote": "Amounts converted from {from} to {to} at the ECB rate of each row’s date.",
     "unconvertedNote": "{count} row without an ECB rate for its date is not counted in {to}; run “Refresh all” on the GoogleSheet page again later. | {count} rows without an ECB rate for their date are not counted in {to}; run “Refresh all” on the GoogleSheet page again later."
@@ -78,11 +78,8 @@
     "strategy": "Stock strategy",
     "envelopes": "Envelopes",
     "volatility": "Volatility",
-    "simulation": "Simulation",
     "monteCarlo": "Monte Carlo simulation",
     "models": "Model portfolios",
-    "modelsTarget": "Target allocation",
-    "modelsFire": "Financial independence (FIRE)",
     "notFound": "Page not found",
     "performance": "Wealth performance",
     "subscription": "Subscription",
@@ -91,11 +88,8 @@
     "sheetDemo": "Try it with a demo sheet",
     "owner": "Site administration",
     "ownerCharts": "Charts shown",
-    "ownerSimulation": "Simulation charts",
-    "ownerModels": "Models charts",
     "ownerResources": "Resources sections",
     "annualReview": "Annual review",
-    "modelsEstate": "Passing on your wealth",
     "macroRates": "Interest rates",
     "ownerMacro": "Macro charts",
     "macroInflation": "Inflation",
@@ -104,7 +98,11 @@
     "macroOverview": "Economic outlook",
     "macroMarkets": "Markets",
     "macroMegatrends": "Megatrends",
-    "macroCalendar": "Central bank calendar"
+    "macroCalendar": "Central bank calendar",
+    "target": "Target allocation",
+    "fire": "Financial independence (FIRE)",
+    "estate": "Passing on your wealth",
+    "ownerPlan": "Plan charts"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -347,7 +345,7 @@
         "The diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
         "Goals stretch the time axis: the slider at the bottom lets you zoom in on the records."
       ],
-      "goalProfile": "Goal: your plan’s target amount (Simulation, Models), adjusted for inflation up to its date; the goal rows in history are only a fallback."
+      "goalProfile": "Goal: your plan’s target amount (Plan section), adjusted for inflation up to its date; the goal rows in history are only a fallback."
     },
     "envelopes": {
       "none": "No investment envelope in the {table} table: it needs an Envelope (or Account) column and at least one row of shares, ETFs or funds.",
@@ -591,7 +589,7 @@
       },
       "advice": {
         "q": "Does Overfolio tell me what to buy or sell?",
-        "a": "No. Overfolio shows what’s in your sheet: it recommends no investment. The Simulation page projects scenarios from your own assumptions, without predicting anything. Its charts help you see the big picture before you make your own decisions."
+        "a": "No. Overfolio shows what’s in your sheet: it recommends no investment. The Plan section projects scenarios from your own assumptions, without predicting anything. Its charts help you see the big picture before you make your own decisions."
       }
     },
     "product": {
@@ -617,7 +615,7 @@
       },
       "explore": {
         "title": "Explore",
-        "text": "Charts for your history and breakdown, Simulation to project your wealth, Models to compare yourself and aim for a target.",
+        "text": "Charts for your history and breakdown, Plan to aim for an amount, project your wealth and measure your risks.",
         "demo": "No subscription needed either: the {menu} page shows you every kind of chart with sample profiles and made-up data. A way to see whether Overfolio gives you what you expect.",
         "demoLink": "See the {menu} profiles"
       }
@@ -840,7 +838,7 @@
     },
     "target": {
       "title": "Gap to your target",
-      "lead": "Your net financial wealth today, split {by}, compared with the target set in Target. Gap: target share minus today’s share.",
+      "lead": "Your net financial wealth today, split {by}, compared with the target set in Allocation. Gap: target share minus today’s share.",
       "by": {
         "types": "by asset type",
         "classes": "by model class"
@@ -1139,40 +1137,27 @@
     "hide": "Hide",
     "byClassHelp": "Assumptions taken from each class’s returns since 1928 (Damodaran), which you can change. Your plan’s start is invested according to the tested allocation."
   },
-  "simulationLayout": {
-    "soon": "soon"
-  },
   "simMethods": {
-    "planned": "What the page will show",
-    "shared": "On each page, you'll choose the portfolio to test: your allocation today, your target from Models > Target, or a model portfolio from Classic. Historical methods will use long-run public market returns (stocks, bonds, cash, real estate, gold), with their source.",
-    "backToMonteCarlo": "In the meantime, open Monte Carlo",
     "backtest": {
-      "title": "Historical backtesting",
-      "lead": "Replays an asset allocation on real past data to measure its returns, maximum losses (drawdowns) and volatility."
+      "title": "Historical backtesting"
     },
     "stress": {
-      "title": "Stress testing",
-      "lead": "Puts the portfolio through extreme shocks (stock market crash, inflation spike, sharp rate rise, liquidity crisis) to test its resilience."
+      "title": "Stress testing"
     },
     "scenarios": {
-      "title": "Scenario analysis",
-      "lead": "Projects the portfolio's growth under a few fixed assumptions (central, optimistic, pessimistic), without random draws."
+      "title": "Scenario analysis"
     },
     "parametric": {
-      "title": "Parametric models",
-      "lead": "Computes risk and return measures directly with formulas, without random draws: parametric Value-at-Risk, Markowitz efficient frontier."
+      "title": "Parametric models"
     },
     "bootstrap": {
-      "title": "Block bootstrap",
-      "lead": "Draws at random from real historical returns, in blocks of consecutive years, to keep sequences and extreme years."
+      "title": "Block bootstrap"
     },
     "regimes": {
-      "title": "Regime-switching models",
-      "lead": "Makes the market switch between several states (expansion and crisis, low and high volatility), with probabilities of moving from one to another (Markov chain)."
+      "title": "Regime-switching models"
     },
     "macro": {
-      "title": "Macroeconomic factor simulation",
-      "lead": "Links asset returns to a few key variables (interest rates, growth, inflation, credit spreads) simulated together."
+      "title": "Macroeconomic factor simulation"
     }
   },
   "testedPortfolio": {
@@ -1180,21 +1165,21 @@
       "label": "Tested portfolio",
       "mine": "Yours",
       "today": "Your allocation today",
-      "target": "Your target (Models > Target)",
-      "models": "Model portfolios (Models > Classic)",
+      "target": "Your target (Plan > Allocation)",
+      "models": "Model portfolios (Allocation > Classic)",
       "todayShort": "Your portfolio",
       "targetShort": "Your target",
       "todayHint": "Your net financial wealth, grouped by asset class. A class with more debt than assets counts as 0.",
-      "targetHint": "The target allocation you saved in Models > Target.",
-      "modelHint": "A model portfolio from Models > Classic, with its published allocation."
+      "targetHint": "The target allocation you saved in Plan > Allocation.",
+      "modelHint": "A model portfolio from Allocation > Classic, with its published allocation."
     },
     "loading": "Reading your sheet…",
     "unavailable": {
       "title": "This portfolio can't be tested right now",
       "sheet": "Your sheet couldn't be read: {message}",
       "sheetEmpty": "Your sheet doesn't have any assets to test yet.",
-      "target": "You haven't saved a complete target (100%) in Models > Target yet.",
-      "openTarget": "Open Models > Target",
+      "target": "You haven't saved a complete target (100%) in Plan > Allocation yet.",
+      "openTarget": "Open Plan > Allocation",
       "nothing": "None of the asset classes in this allocation has a historical series (for example, crypto only).",
       "tryModel": "Test the 60/40 instead"
     },
@@ -1220,7 +1205,7 @@
     "close": "Close",
     "keep": "Keep in the plan",
     "drop": "Back to the plan",
-    "lead": "These values apply to every Simulation and Models page. They are kept on your account. Leave the amount, the date or the contribution empty and the site works it out.",
+    "lead": "These values apply to every Plan page. They are kept on your account. Leave the amount, the date or the contribution empty and the site works it out.",
     "trialLead": "Change a value to see what it does here. Your plan and the other pages stay the same.",
     "saveError": "Your plan could not be saved: {message}",
     "solved": "calculated",
@@ -1267,12 +1252,41 @@
       "monthlySheet": "Average of your last 12 months (inout tab). It rises with inflation.",
       "monthlyNone": "No readable inout tab: set your contribution.",
       "monthlySolved": "Calculated: what to invest each month to reach this amount by that date.",
-      "rate": "Empty: {value}%. For Target, FIRE and the calculated field; the other methods use their own returns.",
+      "rate": "Empty: {value}%. For Allocation, Compound, FIRE and the calculated field; the other methods use their own returns.",
       "inflation": "Empty: {value}%, the ECB’s goal.",
       "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn each year, for FIRE and after your goal.",
       "start": "Set by hand, instead of your sheet.",
       "startSheet": "Your net financial wealth, read from your sheet: without your home or car.",
       "startNone": "Your sheet can’t be read: set the starting amount."
+    }
+  },
+  "planPages": {
+    "methods": "Methods",
+    "allocation": {
+      "question": "How should you allocate your wealth?",
+      "lead": "The allocation you aim for, the gap with today and the plan to reach it; and the best-known model portfolios for inspiration."
+    },
+    "projection": {
+      "question": "Where are you heading?",
+      "lead": "Your wealth up to your plan’s date, with six methods: they all read the same plan, only the way of imagining the future changes."
+    },
+    "risk": {
+      "question": "How much could you lose?",
+      "lead": "The great crises, the last hundred years of markets and the risk measures, applied to your plan’s tested portfolio."
+    },
+    "fire": {
+      "question": "When can you stop working?",
+      "lead": "The day your investments pay for your expenses: your FIRE number, where you stand, when you get there and what brings it closer. On your financial wealth only: your home and car pay you nothing."
+    },
+    "estate": {
+      "question": "What will you pass on?",
+      "lead": "What your family would receive if you died today, how much inheritance tax they would pay, and how to reduce it."
+    },
+    "compound": {
+      "title": "Compound interest",
+      "lead": "Your plan with the same return every year ({rate}% a year): the simplest projection. The action plan in Allocation starts from it.",
+      "under": "{gap} short of your goal of {goal}.",
+      "over": "{gap} above your goal of {goal}."
     }
   },
   "projectionInputs": {
@@ -2211,7 +2225,7 @@
     }
   },
   "targetPage": {
-    "lead": "Choose the allocation you aim for by your plan’s year, compare it with your wealth today, and see year by year where to put your contributions to reach it.",
+    "lead": "Your target for your plan’s year, the gap with your wealth today and, year by year, where to put your contributions to reach it.",
     "today": "Today",
     "other": "Others (crypto, collectibles…)",
     "points": "{points} pts",
@@ -2235,7 +2249,6 @@
       "inputA11y": "Target share for {name}, in percent",
       "finalAmount": "Projected amount in {year}",
       "ratePerYear": "% a year",
-      "projection": "Projection",
       "allocation": "Target allocation",
       "breakdown": {
         "today": "Wealth today",
@@ -2347,7 +2360,6 @@
     }
   },
   "firePage": {
-    "lead": "The day your investments pay for your expenses: your FIRE number, where you stand, when you get there and what brings it closer. On your financial wealth only: your home and car pay you nothing.",
     "disclaimer": "Simple projections, not investment advice: your actual returns, inflation and expenses will vary.",
     "saveError": "Saving failed: {message}",
     "noExpenses": "Enter your yearly expenses in Your assumptions: the budget tab doesn’t give any.",
@@ -2626,7 +2638,6 @@
     "never": "With this spending, you no longer reach your FIRE number within 100 years."
   },
   "estatePage": {
-    "lead": "What your family would receive if you died today, how much inheritance tax they would pay, and how to reduce it.",
     "disclaimer": "Figures based on French rules checked on {date}, not advice: a notary is the one to confirm your situation.",
     "saveError": "Saving failed: {message}",
     "noData": "The portfolio table isn't in the database yet: the page will appear after a sync (GoogleSheet page).",
@@ -3549,15 +3560,15 @@
     "help": "Privacy: replaces every amount with •••••; percentages stay visible."
   },
   "subscription": {
-    "reserved": "The Charts, Simulation, Models and Resources pages are for subscribers only.",
+    "reserved": "The Charts, Plan, Macro and Resources pages are for subscribers only.",
     "sheet": "Your account already has access to the GoogleSheet page: connect your sheet, click Refresh all and check that Overfolio reads your tabs correctly.",
     "soon": "Online subscription is coming soon to this page.",
     "openSheet": "Open GoogleSheet",
     "full": "Your account has access to the whole site.",
     "continue": "Continue",
-    "ended": "Your subscription has ended. The Charts, Simulation, Models and Resources pages are for subscribers only.",
+    "ended": "Your subscription has ended. The Charts, Plan, Macro and Resources pages are for subscribers only.",
     "plan": "Annual subscription",
-    "benefitAll": "The whole site: Charts, Simulation, Models and Resources, on top of GoogleSheet.",
+    "benefitAll": "The whole site: Charts, Plan, Macro and Resources, on top of GoogleSheet.",
     "benefitTrial": "{days}-day free trial: nothing is charged before the trial ends.",
     "benefitCancel": "Cancel anytime from “Manage my subscription”.",
     "benefitStripe": "Secure payment with Stripe: Overfolio never sees your card.",
@@ -3595,7 +3606,7 @@
       },
       "unpaid": {
         "title": "Payment pending",
-        "text": "The renewal was not paid and access to Charts, Simulation, Models and Resources is closed. Update your payment method in “Manage my subscription” to get it back."
+        "text": "The renewal was not paid and access to Charts, Plan, Macro and Resources is closed. Update your payment method in “Manage my subscription” to get it back."
       }
     },
     "cancel": "Cancel my subscription",
@@ -3822,7 +3833,7 @@
       "short": "Unavailable during the demo",
       "title": "Unavailable during the demo: leave the demo (GoogleSheet > Demo) to come back.",
       "page": "{menu} isn’t available during the demo. Leave the demo to come back to it.",
-      "note": "During the demo, Simulation, Models, Macro and Resources are closed."
+      "note": "During the demo, Plan, Macro and Resources are closed."
     }
   },
   "owner": {
@@ -4114,7 +4125,7 @@
     "doneLabel": "Steps completed",
     "inProgress": "In progress · {text}",
     "next": "Next step:",
-    "ready": "Your data is in the database: Charts, Simulation and Models use it.",
+    "ready": "Your data is in the database: Charts and Plan use it.",
     "status": {
       "done": "Done",
       "current": "In progress",
@@ -4171,8 +4182,6 @@
     "saveFailed": "Saving failed: {reason}",
     "snapshotDonut": "Your wealth ring",
     "volatilityPeriods": "Volatility (all periods)",
-    "intro_simulation": "Choose which charts the Simulation pages show. A hidden chart disappears for every account, yours included, along with its card. Each change is saved right away.",
-    "intro_models": "Choose which charts the Models pages show. A hidden chart disappears for every account, yours included; the rest of the page stays the same. Each change is saved right away.",
     "intro_resources": "Choose which sections (books, videos, platforms, software, websites) each Resources page shows. A hidden section disappears for everyone, visitors included, and also leaves the “Format” filter. Each change is saved right away.",
     "sectionCountNone": "All {total} sections are shown.",
     "sectionCount": "{hidden} section hidden out of {total} | {hidden} sections hidden out of {total}",
@@ -4190,7 +4199,8 @@
       "estateGifts": "Gift calendar (Estate)",
       "estateGenerations": "Your wealth over two generations (Estate)"
     },
-    "intro_macro": "Choose which charts the Macro pages show. A hidden chart disappears for every account, yours included; the rest of the page stays the same. Each change is saved right away."
+    "intro_macro": "Choose which charts the Macro pages show. A hidden chart disappears for every account, yours included; the rest of the page stays the same. Each change is saved right away.",
+    "intro_plan": "Choose which charts the Plan pages show. A hidden chart disappears for every account, yours included, along with its card. Each change is saved right away."
   },
   "budgetSavings": {
     "title": "Your savings this month",
@@ -4246,7 +4256,7 @@
     "usage": "Personal-use assets",
     "excluded": "Personal-use assets left out ({subtypes}): you don’t rebalance your home. Can be changed below the Charts menu.",
     "title": "Financial wealth and personal-use assets",
-    "lead": "Your financial wealth is your investments and cash: what works for you. Your personal-use assets are the things you use (home, car…), with their loans. Both make up your wealth, but only the financial part counts for the gap to your target, the alerts and Target: you don’t rebalance your home. Annual review follows both from one year to the next.",
+    "lead": "Your financial wealth is your investments and cash: what works for you. Your personal-use assets are the things you use (home, car…), with their loans. Both make up your wealth, but only the financial part counts for the gap to your target, the alerts and Allocation: you don’t rebalance your home. Annual review follows both from one year to the next.",
     "share": "{pct} of the total",
     "barLabel": "Financial wealth {financial}, personal-use assets {usage}",
     "summaryLead": "Your home, your car… count in your wealth, but apart from your investments.",
@@ -4268,7 +4278,7 @@
     "warnUsage": "Usually personal use: something you use",
     "noSub": "No sub-type",
     "total": "Total",
-    "tableNote": "Asset types and sub-types come from the Asset and Sub Asset columns of portfolio. Your choice is kept on your account and applies to Snapshot, Performance, Annual review, the gap to your target, the alerts and Target."
+    "tableNote": "Asset types and sub-types come from the Asset and Sub Asset columns of portfolio. Your choice is kept on your account and applies to Snapshot, Performance, Annual review, the gap to your target, the alerts and Allocation."
   },
   "unrealized": {
     "title": "Unrealized gains",

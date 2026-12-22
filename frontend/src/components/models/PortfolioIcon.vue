@@ -1,5 +1,5 @@
 <!--
-  Dessin d'un portefeuille modèle (page Models), en formes géométriques pleines, sans contour, sur une grille de 48.
+  Dessin d'un portefeuille modèle (Allocation > Classic), en formes géométriques pleines, sans contour, sur une grille de 48.
   All Weather : parapluie demi-cercle, soleil et gouttes · Permanent : quatre quarts de cercle égaux, un par climat ·
   Golden Butterfly : les mêmes quarts en ailes dorées (c'est un Permanent modifié) · Dragon : corps en demi-cercles,
   tête en triangle, flamme · 60/40 : balance, la boule la plus lourde côté actions · Three-Fund : trois barres ·

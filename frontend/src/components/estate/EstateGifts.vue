@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Calendrier de donations » (views/ModelsEstatePage.vue, après Par actif) : tes donations déjà
+  Plan > Estate, « Calendrier de donations » (views/EstatePage.vue, après Par actif) : tes donations déjà
   faites (profil estate.gifts), ce que tu peux donner sans droits aujourd'hui à chaque enfant et petit-enfant
   (availableAt de lib/estateGifts.js), la mesure temporaire pour un logement tant qu'elle est en vigueur, ce que permet
   la nue-propriété, le calendrier jusqu'à tes 90 ans (giftPlan, graphique lib/charts/estate.js, masquable :

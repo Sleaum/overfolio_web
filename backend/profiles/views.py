@@ -162,7 +162,7 @@ def _clean_goal(value):
     return goal
 
 
-# Réglages de Models > FIRE : bornes de chaque valeur (None accepté partout) ; entiers pour les années et l'âge
+# Réglages de Plan > FIRE : bornes de chaque valeur (None accepté partout) ; entiers pour les années et l'âge
 FIRE_FIELDS = {
     "expenses": (0, 1e9, False),
     "withdrawalRate": (1, 10, False),
@@ -256,7 +256,7 @@ def _clean_annual_notes(value):
     return notes
 
 
-# Cible de Models > Target : années possibles, nombre de lignes au plus par répartition
+# Cible de Plan > Allocation : années possibles, nombre de lignes au plus par répartition
 TARGET_YEARS = (2000, 2200)
 TARGET_BASES = {"types", "classes"}
 MAX_TARGET_ITEMS = 60
@@ -291,7 +291,7 @@ def _clean_target(value):
     `usageTargets` : patrimoine d'usage visé, un montant en monnaie d'aujourd'hui par type d'actif (0 à 1e11 ; absent =
     son montant d'aujourd'hui) ; `usageInflation` : inflation en % par an pour l'ajuster (-5 à 20, None = aucune) ;
     `usageYear` : son année cible (None = celle de la cible). `rate` : rendement annuel moyen en % (intérêts composés
-    de Models > Target), de -20 à 50 ; `monthlyEnd` : dernière année de versements ; `withdrawal` : retrait par an (0 à
+    de Plan > Allocation), de -20 à 50 ; `monthlyEnd` : dernière année de versements ; `withdrawal` : retrait par an (0 à
     1e9) ; `withdrawalStart` : première année de retrait ; `withdrawalGrowth` : hausse annuelle du retrait en %, de -10
     à 20. Chacun peut être None.
     """
@@ -355,18 +355,18 @@ def profile_detail(request):
       {"asset_colors": {"crypto": "#f9ab00"}} couleurs des types d'actifs (remplacées en entier ; {} = par défaut) ;
       {"theme": "dark"}                   mode ("light", "dark", ou "" pour suivre le système) ;
       {"chart_currencies": ["EUR", "THB"]} devises de « Patrimoine par devise » ([] = toutes) ;
-      {"display_currency": "THB"}         devise des pages Charts et Simulation ("" = euro) ;
+      {"display_currency": "THB"}         devise des pages Charts et Plan ("" = euro) ;
       {"volatility_months": [1, 3, 6]}    périodes de Volatility, en mois ([] = 1, 3 et 12) ;
       {"performance_days": [30, 90]}      périodes de « Variation par sous-type » (Snapshot), en jours ;
       {"snapshot_since": "2026-03-01"}    date de départ de « Depuis une date » (Snapshot ; "" = aucune) ;
-      {"model_target": {…}}               cible de Models > Target (voir _clean_target ; {} = effacée) ;
+      {"model_target": {…}}               cible de Plan > Allocation (voir _clean_target ; {} = effacée) ;
       {"usage_subtypes": ["Residence"]}   sous-types de patrimoine d'usage (Snapshot, Target ; [] = aucun ;
                                           null = liste par défaut du site) ;
       {"goal": {"amount": 500000, …}}     ton objectif (voir _clean_goal ; {} = effacé) ;
       {"annual_notes": {"2025": "…"}}     tes décisions pour l'année suivante, une note par année (Annual review ;
                                           remplacées en entier, une note vide est retirée) ;
-      {"fire": {"expenses": 30000, …}}    réglages de Models > FIRE (voir _clean_fire ; {} = effacés) ;
-      {"estate": {"status": "married", …}} réglages de Models > Estate (voir estate.py ; {} = effacés) ;
+      {"fire": {"expenses": 30000, …}}    réglages de Plan > FIRE (voir _clean_fire ; {} = effacés) ;
+      {"estate": {"status": "married", …}} réglages de Plan > Estate (voir estate.py ; {} = effacés) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).

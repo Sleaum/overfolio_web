@@ -1,4 +1,4 @@
-// Devise d'affichage des pages Charts et Simulation (menu du compte en haut à droite, CurrencySelect.vue).
+// Devise d'affichage des pages Charts et Plan (menu du compte en haut à droite, CurrencySelect.vue).
 //
 // - Liste : l'euro et les devises cotées par la BCE le dernier jour publié (GET /api/fx/currencies/), avec ce taux.
 // - Choix : par défaut l'euro. Gardé par le navigateur (préférence « currency » de lib/preferences.js) ; avec un compte
@@ -69,7 +69,7 @@ function latestRate(code) {
 }
 
 /**
- * Montant converti d'une devise à l'autre au dernier taux (réglages de la Simulation enregistrés dans une autre
+ * Montant converti d'une devise à l'autre au dernier taux (réglages de Monte Carlo enregistrés dans une autre
  * devise). null si un taux manque.
  */
 export function convertLatest(amount, from, to) {

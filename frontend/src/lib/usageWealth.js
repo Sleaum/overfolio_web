@@ -1,6 +1,6 @@
 // Patrimoine d'usage : ta résidence, ta voiture… Des biens que tu utilises plutôt que des placements. Ils restent dans
 // ton patrimoine (anneau, variations de Snapshot), mais sont mis à part du patrimoine financier, et laissés hors de
-// l'écart à ta cible (Snapshot) et de Models > Target : on ne rééquilibre pas sa résidence.
+// l'écart à ta cible (Snapshot) et de Plan > Allocation : on ne rééquilibre pas sa résidence.
 //
 // Reconnus par leur sous-type (colonne Sub Asset de portfolio, majuscules et accents ignorés). La liste est gardée sur
 // le profil (usage_subtypes, PUT /api/profile/) : retrouvée sur tous tes appareils. Pas encore choisie (null) : la
@@ -215,7 +215,7 @@ export function splitUsage(portfolio, names, mode = 'net', reference = portfolio
   return { financial, usage, subtypes: [...found.values()] }
 }
 
-/** Table portfolio avec ses seules lignes de patrimoine d'usage (Models > Target : répartition de l'usage). */
+/** Table portfolio avec ses seules lignes de patrimoine d'usage (Plan > Allocation : répartition de l'usage). */
 export function onlyUsage(portfolio, names, reference = portfolio) {
   if (!portfolio) return portfolio
   if (!findColumn(portfolio.columns, ['Sub Asset'])) return { ...portfolio, rows: [] }
@@ -223,7 +223,7 @@ export function onlyUsage(portfolio, names, reference = portfolio) {
   return { ...portfolio, rows: portfolio.rows.filter((row) => isUsageRow(row)) }
 }
 
-/** Table portfolio sans ses lignes de patrimoine d'usage (écart à la cible de Snapshot, Models > Target). */
+/** Table portfolio sans ses lignes de patrimoine d'usage (écart à la cible de Snapshot, Plan > Allocation). */
 export function withoutUsage(portfolio, names, reference = portfolio) {
   if (!portfolio) return portfolio
   const sub = findColumn(portfolio.columns, ['Sub Asset'])

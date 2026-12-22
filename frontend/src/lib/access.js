@@ -5,11 +5,11 @@
 //   membres        GoogleSheet (/googlesheet, /googlesheet/tutorial, /googlesheet/monthly-copy, /googlesheet/demo) et abonnement (/abonnement) : compte
 //                  connecté, même sans accès complet, pour brancher sa feuille et vérifier qu'Overfolio la lit bien ;
 //                  et Charts en mode démo (lib/demo.js) : les feuilles de démo seulement, jamais la sienne ;
-//   accès complet  tout le reste (Charts, Simulation, Models, Macro…) ;
-//   en démo        (profil de démo choisi, lib/demo.js) Simulation, Models, Macro et Resources sont fermés à tout compte
-//                  connecté : la garde mène à la page Demo, qui dit pourquoi (?locked=simulation…) ;
-//   propriétaire   page Admin (/owner) et rubrique Visibility (/visibility/charts, /visibility/simulation,
-//                  /visibility/models, /visibility/macro, /visibility/resources) : seulement le propriétaire du site (OWNER_EMAILS),
+//   accès complet  tout le reste (Charts, Plan, Macro…) ;
+//   en démo        (profil de démo choisi, lib/demo.js) Plan, Macro et Resources sont fermés à tout compte
+//                  connecté : la garde mène à la page Demo, qui dit pourquoi (?locked=plan…) ;
+//   propriétaire   page Admin (/owner) et rubrique Visibility (/visibility/charts, /visibility/plan,
+//                  /visibility/macro, /visibility/resources) : seulement le propriétaire du site (OWNER_EMAILS),
 //                  les autres vont à l'accueil.
 //
 // Le serveur refuse de toute façon l'API à qui n'a pas le droit (401, 402 subscription_required) : la garde du
@@ -20,9 +20,9 @@ import { DEMO_PATH, demoLockedSection, isChartsPath } from './demo.js'
 
 export const SUBSCRIPTION_PATH = '/abonnement'
 export const OWNER_PATH = '/owner'
-// Rubrique Visibility (views/VisibilityLayout.vue) : /visibility/charts, /simulation, /models, /macro, /resources
+// Rubrique Visibility (views/VisibilityLayout.vue) : /visibility/charts, /plan, /macro, /resources
 export const VISIBILITY_PATH = '/visibility'
-export const VISIBILITY_KINDS = ['charts', 'simulation', 'models', 'macro', 'resources']
+export const VISIBILITY_KINDS = ['charts', 'plan', 'macro', 'resources']
 
 /** Vrai pour une page du propriétaire seulement : Admin et toute la rubrique Visibility. */
 export const isOwnerPath = (path) => path === OWNER_PATH || path === VISIBILITY_PATH || path.startsWith(`${VISIBILITY_PATH}/`)
@@ -39,7 +39,7 @@ export const isPublicPath = (path) => PUBLIC_PATHS.has(path) || path === RESOURC
  * qui ouvre Charts à un membre.
  */
 export function guardTarget(to, session, demo = '') {
-  // Démo en cours : Simulation, Models, Macro et Resources fermés (Resources aussi, bien que publique)
+  // Démo en cours : Plan, Macro et Resources fermés (Resources aussi, bien que publique)
   const locked = demo && session.authenticated ? demoLockedSection(to.path) : ''
   if (locked) return { path: DEMO_PATH, query: { locked } }
   if (isPublicPath(to.path)) return true

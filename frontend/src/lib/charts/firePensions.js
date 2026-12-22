@@ -1,4 +1,4 @@
-// Models > FIRE, « Ta retraite selon l'âge de départ » : mois par mois (abscisse), le total touché depuis chaque âge de
+// Plan > FIRE, « Ta retraite selon l'âge de départ » : mois par mois (abscisse), le total touché depuis chaque âge de
 // départ (ordonnée), en trait plein, et ce total placé au fur et à mesure au rendement choisi, en pointillés, de la
 // même couleur (pensionCurves de lib/firePensions.js). Une nuance de bleu par âge, du plus jeune (la plus marquée) au
 // plus âgé, la même qu'il soit affiché ou non ; les âges affichés se choisissent par des cases à cocher au-dessus du

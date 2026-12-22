@@ -1,5 +1,5 @@
 // Catalogues des éléments que le propriétaire peut masquer pour tous, page par page : graphiques de Charts (page
-// /visibility/charts), de Simulation, de Models et de Macro (/visibility/simulation, /visibility/models, /visibility/macro),
+// /visibility/charts), de Plan et de Macro (/visibility/plan, /visibility/macro),
 // rubriques des pages de Resources (« Resources visibility »). Chaque élément a un identifiant stable
 // (lib/hiddenCharts.js) et un titre dans la langue active.
 
@@ -8,6 +8,7 @@ import { t } from '../i18n/index.js'
 import { ATTRIBUTES } from './strategy.js'
 import { FLOW_CHARTS, SNAPSHOT_CHARTS, ENVELOPE_CHARTS, VOLATILITY_BOTTOM, STATIC_CHARTS } from './charts/index.js'
 import { VOLATILITY_ID, resourceSectionId } from './hiddenCharts.js'
+import { PLAN_METHODS } from './planMenu.js'
 import { RESOURCE_ASSETS, RESOURCE_FORMATS, resourcesFor } from './resources.js'
 
 const fromSpec = (spec) => ({
@@ -75,61 +76,44 @@ export const CHART_CATALOG = [
 export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((chart) => chart.id))
 
 
-// ---- Rubrique Visibility : pages Simulation, Models, Macro et Resources (/visibility/simulation, /models, /macro, /resources)
-// Même liste de masqués que Charts (lib/hiddenCharts.js) ; identifiants préfixés par la rubrique et la page.
+// ---- Rubrique Visibility : pages Plan, Macro et Resources (/visibility/plan, /visibility/macro, /visibility/resources)
+// Même liste de masqués que Charts (lib/hiddenCharts.js).
 
-/** Graphiques des pages de Simulation, page par page (dans l'ordre du menu). Masqué : toute sa carte disparaît. */
-export const SIMULATION_CATALOG = [
-  {
-    key: 'monteCarlo',
-    charts: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle'), own('simulation-monteCarlo-withdrawals', 'simulationPage.withdrawals.chartName')],
-  },
-  { key: 'scenarios', charts: [own('simulation-scenarios-curves', 'scenariosPage.chart.title')] },
-  { key: 'stress', charts: [own('simulation-stress-crises', 'stressPage.chart.title')] },
-  { key: 'backtest', charts: [own('simulation-backtest-curves', 'chartVisibility.items.backtestCurves')] },
-  { key: 'parametric', charts: [own('simulation-parametric-frontier', 'parametricPage.frontier.title')] },
-  { key: 'bootstrap', charts: [own('simulation-bootstrap-fan', 'bootstrapPage.chart.title')] },
-  {
-    key: 'regimes',
-    charts: [own('simulation-regimes-history', 'regimesPage.regimes.title'), own('simulation-regimes-fan', 'regimesPage.chart.title')],
-  },
-  {
-    key: 'macro',
-    charts: [own('simulation-macro-factors', 'macroPage.factors.title'), own('simulation-macro-fan', 'macroPage.chart.title')],
-  },
-].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
+// Graphiques de chaque méthode de la rubrique Plan (clés de lib/planMenu.js). Les identifiants gardent leur nom d'origine
+// (`simulation-…`, `models-…`, du temps de Simulation et de Models) : un choix de Visibility déjà fait reste.
+const PLAN_CHARTS = {
+  target: [own('models-target-pies', 'chartVisibility.items.targetPies'), own('snapshot-triangle', 'triangle.title')],
+  classic: [own('models-classic-pies', 'chartVisibility.items.classicPies')],
+  monteCarlo: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle')],
+  compound: [own('models-target-growth', 'chartVisibility.items.targetGrowth')],
+  scenarios: [own('simulation-scenarios-curves', 'scenariosPage.chart.title')],
+  bootstrap: [own('simulation-bootstrap-fan', 'bootstrapPage.chart.title')],
+  regimes: [own('simulation-regimes-history', 'regimesPage.regimes.title'), own('simulation-regimes-fan', 'regimesPage.chart.title')],
+  macro: [own('simulation-macro-factors', 'macroPage.factors.title'), own('simulation-macro-fan', 'macroPage.chart.title')],
+  stress: [own('simulation-stress-crises', 'stressPage.chart.title')],
+  backtest: [own('simulation-backtest-curves', 'chartVisibility.items.backtestCurves')],
+  parametric: [own('simulation-parametric-frontier', 'parametricPage.frontier.title')],
+  fire: [
+    own('models-fire-income', 'chartVisibility.items.fireIncome'),
+    own('models-fire-path', 'chartVisibility.items.firePath'),
+    own('models-fire-savings', 'chartVisibility.items.fireSavings'),
+    own('simulation-monteCarlo-withdrawals', 'simulationPage.withdrawals.chartName'),
+    own('models-fire-pensions', 'chartVisibility.items.firePensions'),
+  ],
+  estate: [
+    own('models-estate-children', 'chartVisibility.items.estateChildren'),
+    own('models-estate-assets', 'chartVisibility.items.estateAssets'),
+    own('models-estate-gifts', 'chartVisibility.items.estateGifts'),
+    own('models-estate-generations', 'chartVisibility.items.estateGenerations'),
+  ],
+}
 
-/** Graphiques des pages de Models. */
-export const MODELS_CATALOG = [
-  {
-    key: 'target',
-    charts: [
-      own('models-target-pies', 'chartVisibility.items.targetPies'),
-      // Identifiant d'origine (le triangle était sur Snapshot) : un choix de Visibility déjà fait reste
-      own('snapshot-triangle', 'triangle.title'),
-      own('models-target-growth', 'chartVisibility.items.targetGrowth'),
-    ],
-  },
-  {
-    key: 'fire',
-    charts: [
-      own('models-fire-income', 'chartVisibility.items.fireIncome'),
-      own('models-fire-path', 'chartVisibility.items.firePath'),
-      own('models-fire-savings', 'chartVisibility.items.fireSavings'),
-      own('models-fire-pensions', 'chartVisibility.items.firePensions'),
-    ],
-  },
-  {
-    key: 'estate',
-    charts: [
-      own('models-estate-children', 'chartVisibility.items.estateChildren'),
-      own('models-estate-assets', 'chartVisibility.items.estateAssets'),
-      own('models-estate-gifts', 'chartVisibility.items.estateGifts'),
-      own('models-estate-generations', 'chartVisibility.items.estateGenerations'),
-    ],
-  },
-  { key: 'classic', charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
-].map((page) => ({ ...page, title: MENU_NAMES[page.key] }))
+/** Graphiques de la rubrique Plan, une carte par méthode, dans l'ordre du menu et des onglets. Masqué : toute sa carte disparaît. */
+export const PLAN_CATALOG = PLAN_METHODS.map((method) => ({
+  key: method.key,
+  title: method.page.methods.length > 1 ? `${method.page.title} · ${method.title}` : method.title,
+  charts: PLAN_CHARTS[method.key] ?? [],
+}))
 
 /** Graphiques des pages de Macro ; titre de chaque page : son entrée du menu (préfixe mac_). */
 export const MACRO_CATALOG = [

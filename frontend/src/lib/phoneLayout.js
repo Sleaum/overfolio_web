@@ -4,7 +4,7 @@
 // - la légende du haut (legendTop) passe sous le graphique, sur une ligne qui défile, et rend sa place au graphique ;
 // - les petits graphiques (Flow, Tes crédits) s'empilent sur une colonne ;
 // - un graphique en barres verticales qui le demande (spec.phone.horizontal) passe en barres horizontales, plus haut ;
-// - une grille de taille fixe (le triangle de Models > Target) est ramenée à la largeur de l'écran ;
+// - une grille de taille fixe (le triangle de Plan > Allocation) est ramenée à la largeur de l'écran ;
 // - un diagramme de flux (Budget) resserre sa marge et ses noms ;
 // - des barres trop fines pour leur filet de séparation (couleur du fond) le perdent, sinon le filet les cache.
 // Les options de lib/charts/ n'en savent rien : elles restent écrites pour un écran large.

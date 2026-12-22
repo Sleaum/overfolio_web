@@ -1,4 +1,4 @@
-// Thaïlande (Models > Estate, comparaison par pays) : l'impôt est payé par chaque héritier, seulement sur ce qu'il
+// Thaïlande (Plan > Estate, comparaison par pays) : l'impôt est payé par chaque héritier, seulement sur ce qu'il
 // reçoit d'un même défunt au-delà de 100 millions de bahts, à 5 % pour les descendants et ascendants, 10 % pour les
 // autres ; le conjoint marié est exonéré (un partenaire de PACS n'est pas un conjoint). Pas de réserve ni
 // d'abattement à la française : la même répartition qu'en France est taxée. L'assurance vie est comptée avec le reste.

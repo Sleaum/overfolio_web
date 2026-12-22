@@ -1,4 +1,4 @@
-// Models > FIRE, « Ce que tes revenus couvrent déjà » : tes revenus des 12 derniers mois, mois par mois (barres), et
+// Plan > FIRE, « Ce que tes revenus couvrent déjà » : tes revenus des 12 derniers mois, mois par mois (barres), et
 // tes dépenses d'un mois en ligne pointillée (incomeCoverage de lib/fireIncome.js).
 
 import { baseOption, categoryAxis, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'

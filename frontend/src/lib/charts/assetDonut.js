@@ -1,5 +1,5 @@
 // Anneau des types d'actifs : la répartition d'aujourd'hui, montrée de la même façon partout (components/AssetRing.vue) :
-// Portfolio Snapshot (lib/snapshot.js), Models > Classic (ta répartition face aux modèles) et Models > Target
+// Portfolio Snapshot (lib/snapshot.js), Allocation > Classic (ta répartition face aux modèles) et Plan > Allocation
 // (aujourd'hui et ta cible, par catégorie). L'anneau suit l'ordre fixe des couleurs (jamais l'ordre de taille) pour que chaque type garde sa place et sa
 // couleur d'une synchronisation à l'autre ; la liste à côté donne les montants, du plus gros au plus petit.
 

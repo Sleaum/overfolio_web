@@ -1,6 +1,6 @@
 <!--
-  Frontière avec un actif diversifiant (Simulation > Parametric, sous la frontière efficiente :
-  views/SimulationParametricPage.vue) : les actifs de ton
+  Frontière avec un actif diversifiant (Risk > Parametric, sous la frontière efficiente :
+  views/RiskParametricPage.vue) : les actifs de ton
   portefeuille testé, chacun séparément (celui de ton plan : composables/useTestedPortfolio.js), et un actif ajouté, choisi par
   onglet. Les paramètres de l'actif (rendement, volatilité, corrélation avec chacun des actifs) sont préremplis (historique de la période choisie, ou hypothèses de départ) et se règlent au curseur ;
   le levier emprunte au taux sans risque + spread. En tête de la carte, le résultat (meilleur ratio de Sharpe du
@@ -140,7 +140,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../charts/BaseChart.vue'
 import DataTableView from '../charts/DataTableView.vue'
-import PortfolioUnavailable from '../simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../plan/PortfolioUnavailable.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import { usePlan } from '../../composables/usePlan.js'
 import { useTestedPortfolio } from '../../composables/useTestedPortfolio.js'

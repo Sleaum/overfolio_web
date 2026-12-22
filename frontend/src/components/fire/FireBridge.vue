@@ -1,5 +1,5 @@
 <!--
-  Models > FIRE, « Le pont jusqu'à la retraite » (views/ModelsFirePage.vue) : avant l'âge de la retraite, ton capital
+  Plan > FIRE, « Le pont jusqu'à la retraite » (views/FirePage.vue) : avant l'âge de la retraite, ton capital
   paie toutes tes dépenses ; après, il ne complète que ce que ta pension ne couvre pas. La date à laquelle tu peux
   arrêter, comparée au seul nombre FIRE, et le détail (bridgePlan de lib/fire.js). La pension estimée est un réglage
   FIRE du profil (lib/fireSettings.js), sinon le montant de ta table des âges de départ (FirePensionAges.vue) à l'âge de

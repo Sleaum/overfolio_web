@@ -1,4 +1,4 @@
-// Models > FIRE, « Dans quel ordre retirer » (components/fire/FireOrder.vue) : tes enveloppes de placement rangées
+// Plan > FIRE, « Dans quel ordre retirer » (components/fire/FireOrder.vue) : tes enveloppes de placement rangées
 // dans l'ordre où puiser le jour venu, d'abord là où les gains sont le moins imposés, d'après les règles françaises
 // que le site connaît (lib/envelopeAccounts.js : PEA 5 ans, assurance vie 8 ans) et la date d'ouverture de chaque
 // enveloppe (onglet facultatif envelopes), regardées à ta date FIRE. Une information, pas un conseil fiscal.

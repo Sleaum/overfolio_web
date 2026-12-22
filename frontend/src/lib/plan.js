@@ -1,4 +1,4 @@
-// Ton plan : les huit informations que toutes les pages de Simulation et de Models partagent (montant visé, date,
+// Ton plan : les huit informations que toutes les pages de Plan partagent (montant visé, date,
 // versement mensuel, rendement, inflation, taux de retrait, départ, portefeuille testé). Une seule lecture pour tout le
 // site : ce que tu as réglé (lib/goal.js, sur ton compte), sinon ta feuille, sinon une valeur par défaut, la même partout.
 //

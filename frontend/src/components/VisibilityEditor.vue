@@ -1,6 +1,6 @@
 <!--
   Interrupteurs « Affiché / Masqué » des pages de la rubrique Visibility (views/VisibilityLayout.vue : /visibility/charts,
-  /visibility/simulation, /visibility/models, /visibility/resources), propriétaire seulement. Une carte par groupe (une page du site), une ligne par élément (graphique, ou rubrique d'une page de
+  /visibility/plan, /visibility/resources), propriétaire seulement. Une carte par groupe (une page du site), une ligne par élément (graphique, ou rubrique d'une page de
   Resources), et un bouton « Tout afficher » qui ne touche qu'aux éléments de cette page Admin.
   Les quatre pages partagent une seule liste, `session.hiddenCharts` (identifiants préfixés par la rubrique :
   lib/hiddenCharts.js) : chaque changement l'envoie entière, tout de suite (PUT /api/owner/charts/), et tout le site suit

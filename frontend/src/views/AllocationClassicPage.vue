@@ -1,5 +1,5 @@
 <!--
-  Page « Classic » de la rubrique Models (/models/classic, menu à gauche : ModelsLayout.vue) : les grands portefeuilles modèles.
+  Allocation, « Classic » (/plan/allocation/classic, rubrique Plan : PlanLayout.vue) : les grands portefeuilles modèles.
   1. Ton patrimoine face aux modèles : ta répartition par type d'actif (patrimoine financier net) et les trois modèles
      les plus proches, comparés par famille (lib/models.js).
      Ta répartition est l'anneau de Snapshot (components/AssetRing.vue), la liste des montants dessous.
@@ -14,8 +14,8 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <h1 class="text-h2 text-ink">{{ t('pages.models') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('modelsPage.lead') }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('pages.models') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('modelsPage.lead') }}</p>
       <p class="mt-2 text-sm text-ink-3">{{ t('modelsPage.disclaimer') }}</p>
     </header>
 

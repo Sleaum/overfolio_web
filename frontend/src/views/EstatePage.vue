@@ -1,5 +1,5 @@
 <!--
-  Page « Estate » de la rubrique Models (/models/estate, menu à gauche : ModelsLayout.vue) : la transmission de ton
+  Page « Estate » de la rubrique Plan (/plan/estate, menu à gauche : PlanLayout.vue) : la transmission de ton
   patrimoine. Des informations chiffrées d'après les règles françaises de lib/estateRules.js (date de vérification en
   haut de la page), pas un conseil : le notaire reste celui qui valide. Toujours en net (actifs moins dettes : on
   transmet ce qui reste), patrimoine financier et d'usage ensemble ; calculs en euros (lib/estate.js), montants
@@ -25,9 +25,7 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <h1 class="text-h2 text-ink">{{ t('pages.modelsEstate') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('estatePage.lead') }}</p>
-      <p class="mt-2 text-sm text-ink-3">{{ t('estatePage.disclaimer', { date: formatDateLong(RULES_CHECKED) }) }}</p>
+      <p class="text-sm text-ink-3">{{ t('estatePage.disclaimer', { date: formatDateLong(RULES_CHECKED) }) }}</p>
       <p v-if="estateSettings.proposed" class="mt-3 rounded-lg bg-wash px-4 py-3 text-sm font-medium text-warning" data-testid="estate-proposed-banner">{{ t('estatePage.proposedBanner') }}</p>
     </header>
 

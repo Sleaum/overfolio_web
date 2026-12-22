@@ -1,4 +1,4 @@
-// Rendements annuels historiques de la page Backtesting (/simulation/backtesting).
+// Rendements annuels historiques de la page Backtesting (/plan/risk/backtesting).
 //
 // Source : Aswath Damodaran (NYU Stern), « Historical Returns on Stocks, Bonds and Bills », mise à jour de janvier 2026
 // (https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html). Marché américain, en dollars,

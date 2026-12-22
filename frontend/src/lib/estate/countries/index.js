@@ -1,4 +1,4 @@
-// Pays connus de Models > Estate (comparaison par pays, components/estate/EstateCountries.vue). Chaque pays est un
+// Pays connus de Plan > Estate (comparaison par pays, components/estate/EstateCountries.vue). Chaque pays est un
 // module avec la même interface : { code, currency, heirTaxes(result, toLocal, options) } -> impôt de chaque héritier,
 // dans la devise du pays. Ajouter un pays : un fichier ici, ses règles dans lib/estateRules.js, ses textes dans les
 // fichiers de langue (estatePage.countries.names.<code>) et le code dans le schéma du profil (countries).

@@ -1,4 +1,4 @@
-// Cible de la page Models > Target, gardée sur le profil (PUT /api/profile/ {"model_target": …}) : celui du compte
+// Cible de la page Plan > Allocation, gardée sur le profil (PUT /api/profile/ {"model_target": …}) : celui du compte
 // connecté, sinon celui du site. Chargée avec le profil (lib/profile.js), enregistrée à chaque changement ;
 // enregistrement et retour en arrière : lib/profileSetting.js.
 // L'année, le versement, le rendement et l'inflation viennent de ton plan (lib/plan.js) ; ceux de la cible (year, monthly,

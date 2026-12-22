@@ -1,4 +1,4 @@
-// Variables macroéconomiques américaines de la page Macro factors (/simulation/macro-factors), une ligne par année :
+// Variables macroéconomiques américaines de la page Macro factors (/plan/projection/macro-factors), une ligne par année :
 //
 //   inflation   hausse des prix sur l'année, de décembre à décembre, en % : indice des prix à la consommation CPI-U
 //               du Bureau of Labor Statistics (série mensuelle, sans correction des variations saisonnières), repris

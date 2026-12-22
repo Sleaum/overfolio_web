@@ -1,6 +1,6 @@
 <!--
   Rangée de chiffres clés en tête de page, la même partout (Flow, Envelopes, Strategy, Volatility ; Performance et
-  Simulation ont la même forme) : un titre, une phrase, puis des cases (libellé, chiffre, une ligne d'aide), en 2 × 2
+  Monte Carlo ont la même forme) : un titre, une phrase, puis des cases (libellé, chiffre, une ligne d'aide), en 2 × 2
   sur téléphone, puis quatre (ou trois) sur grand écran. `items` : [{ key, label, value, hint, negative }] ; un montant y
   arrive déjà écrit par lib/format.js (masqué par Privacy).
 -->

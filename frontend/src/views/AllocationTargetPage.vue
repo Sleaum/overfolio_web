@@ -1,12 +1,11 @@
 <!--
-  Page « Target » de la rubrique Models (/models/target, menu à gauche : ModelsLayout.vue). Date, versement, rendement,
+  Allocation, « Target » (/plan/allocation, rubrique Plan : PlanLayout.vue). Date, versement, rendement,
   inflation et départ : ton plan (bandeau du haut, composables/usePlan.js), en monnaie d'aujourd'hui ou courante.
   1. Aujourd'hui et ta cible : deux anneaux (celui de Snapshot, components/AssetRing.vue) de ton patrimoine financier net,
      ce que la cible répartit ; sous chacun, avec du patrimoine d'usage, financier, usage (hors cible) et total
      (components/WealthSides.vue) ; puis le tableau des écarts. Puis le triangle rendement, sécurité, liquidité de ce que
      tu détiens (components/TriangleCard.vue, lib/charts/triangle.js).
-  2. Ta cible, en deux blocs. Projection de ton plan à rendement constant (components/plan/CompoundProjection.vue).
-     Répartition visée : base (tes types d'actifs ou les classes des modèles), points de départ, un pourcentage par
+  2. Ta cible : base (tes types d'actifs ou les classes des modèles), points de départ, un pourcentage par
      catégorie (curseur et champ), total à 100 %. Gardée sur le profil (lib/modelTarget.js, PUT /api/profile/
      {"model_target"}), retrouvée sur tous tes appareils. Avec du patrimoine d'usage, la répartition visée est en deux :
      le financier (curseurs ci-dessus, sans depreciating) et l'usage : un montant visé par type d'actif, en monnaie
@@ -18,8 +17,8 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <h1 class="text-h2 text-ink">{{ t('pages.modelsTarget') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('targetPage.lead') }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('pages.target') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('targetPage.lead') }}</p>
       <p class="mt-2 text-sm text-ink-3">{{ t('modelsPage.disclaimer') }}</p>
     </header>
 
@@ -164,13 +163,7 @@
         <p class="mt-1 text-sm text-ink-2">{{ t('targetPage.settings.lead') }}</p>
       </div>
 
-      <!-- A. Projection de ton plan à rendement constant (components/plan/CompoundProjection.vue) -->
-      <div v-if="current" class="border-b border-line p-4 sm:p-6">
-        <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-3">{{ t('targetPage.settings.projection') }}</h3>
-        <CompoundProjection :today="total" />
-      </div>
-
-      <!-- B. Répartition visée : base (types ou classes), points de départ, puis un pourcentage par catégorie -->
+      <!-- Répartition visée : base (types ou classes), points de départ, puis un pourcentage par catégorie -->
       <div class="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-line px-4 pb-3 pt-5 sm:px-6">
         <div class="mr-auto">
           <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-3">{{ t('targetPage.settings.allocation') }}</h3>
@@ -306,7 +299,7 @@
     <section aria-labelledby="titre-plan" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
       <div class="border-b border-line px-4 py-4 sm:px-6">
         <h2 id="titre-plan" class="text-h3 text-ink">{{ t('targetPage.plan.title', { year }) }}</h2>
-        <p class="mt-1 text-sm text-ink-2">{{ t('targetPage.plan.lead', { amount: formatAmount(flows.monthly) }) }}</p>
+        <p class="mt-1 text-sm text-ink-2">{{ t('targetPage.plan.lead', { amount: formatAmount(Math.max(0, flows.monthly)) }) }}</p>
       </div>
       <p v-if="!current" class="px-4 py-6 text-ink-2 sm:px-6">{{ t('targetPage.compare.noData') }}</p>
       <p v-else-if="!balanced" class="px-4 py-6 text-ink-2 sm:px-6">{{ t('targetPage.plan.invalidSum') }}</p>
@@ -356,7 +349,6 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import TriangleCard from '../components/TriangleCard.vue'
 import AssetRing from '../components/AssetRing.vue'
 import WealthSides from '../components/WealthSides.vue'
-import CompoundProjection from '../components/plan/CompoundProjection.vue'
 import { useCompound } from '../composables/useCompound.js'
 import { usePlan } from '../composables/usePlan.js'
 import { amountNote } from '../lib/amounts.js'

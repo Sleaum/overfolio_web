@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Montages » (views/ModelsEstatePage.vue, après la comparaison par pays) : trois fiches, SCI avec
+  Plan > Estate, « Montages » (views/EstatePage.vue, après la comparaison par pays) : trois fiches, SCI avec
   démembrement, société civile de portefeuille (le « family office » d'une famille) et trust, chacune avec ce qu'elle
   apporte, ce qu'elle coûte et ses contraintes. Pour la SCI et la société civile, un calcul (bareGiftSaving de
   lib/estateStructures.js) : le montant placé (par défaut, ton immobilier hors résidence, ou tes placements financiers,

@@ -1,12 +1,12 @@
 <!--
-  Rubrique à menu (Charts, Models, Simulation) : menu en colonne à gauche, page choisie à droite.
+  Rubrique à menu (Charts, Plan, Macro, GoogleSheet…) : menu en colonne à gauche, page choisie à droite.
   Sur petit écran, le menu devient une rangée d'onglets au-dessus de la page, qui défile horizontalement ;
   l'onglet actif y est ramené au milieu à chaque changement de page.
 
   Props :
   - title : nom du menu (MENU_NAMES, toujours en anglais), affiché au-dessus des entrées et lu par les lecteurs d'écran ;
   - items : [{ key, to, title, badge?, section? }] ; badge : petite mention à droite du titre (« bientôt ») ;
-    section : titre d'un groupe d'entrées, posé avant celle-ci (Simulation : « Advanced ») ; sur mobile, un trait ;
+    section : titre d'un groupe d'entrées, posé avant celle-ci ; sur mobile, un trait ;
   - activeKey : clé de l'entrée active, si la rubrique la calcule elle-même ; sans elle, l'entrée dont `to` est
     l'adresse de la page ;
   - width : { column, content } : classes de largeur de la colonne (« lg:w-56 ») et du conteneur

@@ -1,4 +1,4 @@
-// Réglages de la page Models > FIRE, gardés sur le profil (fire, PUT /api/profile/) : retrouvés sur tous tes appareils.
+// Réglages de la page Plan > FIRE, gardés sur le profil (fire, PUT /api/profile/) : retrouvés sur tous tes appareils.
 // { expenses: dépenses annuelles (vide : celles de l'onglet budget), withdrawalRate: taux de retrait en % (vide : 4),
 //   inflation: % par an (vide : 2), birthYear: année de naissance, pensionAge: âge de la retraite (vide : 64),
 //   partTime: revenu mensuel d'un temps partiel (Barista FIRE), pension: pension mensuelle estimée (le pont jusqu'à la
@@ -6,7 +6,7 @@
 //   pensionStart: date du premier départ (AAAA-MM), pensionYield: rendement des sommes placées (% par an, vide : 3),
 //   pensionHorizon: jusqu'à quel âge (vide : 90), pensionHidden: âges décochés sur le graphique (les autres sont
 //   affichés) } ; chaque valeur peut manquer.
-// Le rendement et l'épargne mensuelle sont ceux de ton objectif (lib/goal.js), partagés avec Target et Simulation.
+// Le rendement et l'épargne mensuelle sont ceux de ton objectif (lib/goal.js), partagés avec toute la rubrique Plan.
 
 import { createProfileSetting } from './profileSetting.js'
 

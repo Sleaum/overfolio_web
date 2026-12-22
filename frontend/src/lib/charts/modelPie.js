@@ -1,4 +1,4 @@
-// Camembert d'un portefeuille modèle (page Models, colonne Répartition et cartes) : ECharts, comme les autres graphiques.
+// Camembert d'un portefeuille modèle (Allocation > Classic, colonne Répartition et cartes) : ECharts, comme les autres graphiques.
 // Chaque part porte le nom court de sa classe d'actifs (modelsPage.short) ; au survol, l'infobulle du site donne tout :
 // nom complet, part, famille et enveloppe où la loger en France (rubrique modelsPage.france.bricks).
 // Couleurs : celles des types d'actifs (lib/models.js, modelColors) ; encres et filets : thème ECharts du mode.

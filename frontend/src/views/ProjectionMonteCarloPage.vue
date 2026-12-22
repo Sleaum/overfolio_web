@@ -1,7 +1,7 @@
 <!--
-  Page « Monte Carlo » de la rubrique Simulation (/simulation, menu à gauche : SimulationLayout.vue) : simulation de
-  Monte-Carlo de ton patrimoine financier net, avec la probabilité d'atteindre ton objectif, puis « Après ton objectif :
-  vivre de ton capital » (components/plan/WithdrawalPhase.vue). Montant visé, date, versement, inflation, départ et
+  Projection, méthode « Monte Carlo » (/plan/projection, rubrique Plan : PlanLayout.vue) : simulation de
+  Monte-Carlo de ton patrimoine financier net, avec la probabilité d'atteindre ton objectif (vivre de ton capital ensuite :
+  page FIRE). Montant visé, date, versement, inflation, départ et
   portefeuille testé : ton plan (bandeau du haut, composables/usePlan.js). Ici, les réglages avancés, repliés : frais, prêt,
   hypothèses par type d'actif, retenus par le navigateur (composables/useMonteCarlo.js). Calculs dans lib/simulation.js,
   exécutés dans un Web Worker (lib/simulation.worker.js). Montants dans la devise d'affichage, en monnaie d'aujourd'hui
@@ -10,8 +10,8 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <h1 class="text-h2 text-ink">{{ t('pages.monteCarlo') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('pages.monteCarlo') }}</h2>
+      <p class="mt-2 text-ink-2">
         {{ t('simulationPage.lead', { runs: runsLabel }) }}
       </p>
       <ConversionNote :table="portfolio.data.value" class="mt-2" />
@@ -64,8 +64,6 @@
           </template>
         </div>
       </section>
-
-      <WithdrawalPhase v-if="plan.date" class="mt-8" :plan="plan" :settings="settings" :params="params" />
 
       <!-- Réglages avancés, repliés : le plan suffit pour commencer -->
       <details class="group mt-8 rounded-xl border border-line bg-paper shadow-soft" data-testid="mc-advanced">
@@ -155,8 +153,7 @@ import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import ConversionNote from '../components/ConversionNote.vue'
-import WithdrawalPhase from '../components/plan/WithdrawalPhase.vue'
-import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useMonteCarlo, useSimulationWorker } from '../composables/useMonteCarlo.js'
 import { usePlan } from '../composables/usePlan.js'
 import { fanOption } from '../lib/charts/simulationFan.js'

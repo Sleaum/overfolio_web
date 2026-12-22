@@ -7,7 +7,7 @@
   - une phrase sur l'endroit où ils sont gardés (sur le compte, ou par ce navigateur) ;
   - connecté : « Mon abonnement » (page /abonnement : état, paiement, portail Stripe) ;
   - propriétaire du site seulement : « Admin » (page /owner : comptes, abonnements, activité) et « Visibility »
-    (rubrique /visibility : ce que le site affiche ou masque pour tous dans Charts, Simulation, Models et Resources) ;
+    (rubrique /visibility : ce que le site affiche ou masque pour tous dans Charts, Plan et Resources) ;
   - « Se connecter avec Google » (vers /newpage, retour ensuite sur la page en cours) ou « Se déconnecter ».
   Menu accessible : aria-expanded, Échap et clic à l'extérieur le ferment, le focus revient au bouton.
   variant="mobile" : le même contenu en liste, dans le menu burger des petits écrans (sous 640 px).

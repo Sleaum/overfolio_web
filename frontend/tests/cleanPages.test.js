@@ -28,7 +28,7 @@ describe('Snapshot, Envelopes et Volatility lisent les lignes propres', () => {
 
 })
 
-describe('Strategy, Simulation, Models et Target lisent les lignes propres', () => {
+describe('Strategy, Plan et Target lisent les lignes propres', () => {
   it('construisent leur résultat à partir de portfolio', () => {
     const portfolio = portfolioCleanTable()
     // Sans colonne d'attribut (ni Area, ni Sector…), Strategy dit lesquelles manquent (plus d'anneau « Instruments »)

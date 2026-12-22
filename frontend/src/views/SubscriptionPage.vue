@@ -1,6 +1,6 @@
 <!--
   Page d'abonnement (/abonnement), ouverte à tout compte connecté.
-  - Membre (sans accès complet) : c'est là que mènent Charts, Simulation et Models (garde du routeur, lib/access.js ;
+  - Membre (sans accès complet) : c'est là que mènent Charts et Plan (garde du routeur, lib/access.js ;
     réponse 402 de l'API, lib/api.js). Bouton qui ouvre la page de paiement hébergée par Stripe (abonnement annuel,
     essai gratuit au premier abonnement), lien vers la page GoogleSheet, ouverte aux membres.
   - Abonné : état de l'abonnement (essai, renouvellement, résiliation, paiement refusé) et « Gérer mon abonnement »

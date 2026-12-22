@@ -1,4 +1,4 @@
-// Page Bootstrap de la rubrique Simulation (/simulation/bootstrap) : des milliers de trajectoires faites de vraies
+// Page Bootstrap de la rubrique Plan (/plan/projection/bootstrap) : des milliers de trajectoires faites de vraies
 // années de marché (1928-2025, lib/backtestData.js), tirées au hasard par blocs d'années consécutives. Fonctions pures.
 //
 // - Chaque tirage enchaîne des blocs de `block` années consécutives, chacun commençant à une année prise au hasard ;

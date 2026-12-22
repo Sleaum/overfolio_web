@@ -1,4 +1,4 @@
-// Triangle rendement, sécurité, liquidité de la page Models > Target (components/TriangleCard.vue, sous « Aujourd'hui et ta cible »).
+// Triangle rendement, sécurité, liquidité de la page Plan > Allocation (components/TriangleCard.vue, sous « Aujourd'hui et ta cible »).
 // Chaque famille de placements a une place fixe dans le triangle : un compromis entre les trois sommets, donné en
 // parts (rendement, sécurité, liquidité) qui font 1. Les lignes de portfolio sont rangées dans une famille d'après
 // Asset, Sub Asset, Account et Instrument. Le barycentre est la moyenne de ces places pondérée par les montants

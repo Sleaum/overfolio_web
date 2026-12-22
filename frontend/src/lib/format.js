@@ -161,7 +161,7 @@ export function formatDecimal(value) {
   return Number.isFinite(n) ? oneDecimal().format(n) : '–'
 }
 
-/** 0.456 -> "0,46" (toujours deux décimales : corrélations de Simulation > Parametric). */
+/** 0.456 -> "0,46" (toujours deux décimales : corrélations de Risk > Parametric). */
 export function formatDecimal2(value) {
   const n = Number(value)
   return Number.isFinite(n) ? twoDecimals().format(n) : '–'

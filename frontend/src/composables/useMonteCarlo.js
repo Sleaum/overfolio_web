@@ -3,7 +3,7 @@
 // (components/plan/WithdrawalPhase.vue) : les mêmes réglages, donc les mêmes trajectoires.
 //
 //   const { state, start, settings, params, reset } = useMonteCarlo()
-//   state      { status: 'loading' | 'unavailable' | 'ready', message, link } (components/simulation/PortfolioUnavailable.vue)
+//   state      { status: 'loading' | 'unavailable' | 'ready', message, link } (components/plan/PortfolioUnavailable.vue)
 //   settings   réglages avancés (réactifs), retenus par le navigateur (préférence `simulation`)
 //   const { result, computing } = useSimulationWorker('fan', () => ({ params: params.value }))
 

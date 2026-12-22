@@ -1,5 +1,5 @@
 <!--
-  Models > Estate : la feuille du dossier de transmission, en lecture seule (components/estate/EstateDossier.vue
+  Plan > Estate : la feuille du dossier de transmission, en lecture seule (components/estate/EstateDossier.vue
   l'affiche en aperçu et l'imprime seule). Ta famille, ce que tu possèdes par enveloppe (envelopeGroups de
   lib/estateAssets.js), tes contrats d'assurance vie, l'estimation des droits, tes démarches, tes interlocuteurs, où
   sont tes documents et les instructions d'accès à tes cryptos. Jamais de clé, de phrase de récupération ni de mot de

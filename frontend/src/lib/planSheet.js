@@ -1,5 +1,5 @@
 // Ce que ta feuille apporte à ton plan (lib/plan.js) : patrimoine financier net d'aujourd'hui, versement moyen, prochaine
-// ligne d'objectif. Utilisé par composables/usePlan.js (Simulation, Models) et Annual review.
+// ligne d'objectif. Utilisé par composables/usePlan.js (Plan) et Annual review.
 
 import { averageContribution, readGoals, readPortfolio } from './simulation.js'
 import { withoutUsage } from './usageWealth.js'

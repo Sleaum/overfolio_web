@@ -1,4 +1,4 @@
-// Models > Estate, « Par actif » (components/estate/EstateAssets.vue) : chaque ligne de portfolio reçoit un régime de
+// Plan > Estate, « Par actif » (components/estate/EstateAssets.vue) : chaque ligne de portfolio reçoit un régime de
 // transmission, déduit de son enveloppe et de son type, et que tu peux changer (gardé sur le profil : assetRegimes) :
 // - 'estate' : dans la succession, au barème ;
 // - 'residence' : dans la succession, ta résidence principale (20 % de moins si ta famille l'occupe) ;

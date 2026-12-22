@@ -1,4 +1,4 @@
-// Page Stress testing de la rubrique Simulation (/simulation/stress-testing) : les grandes crises rejouées sur une
+// Page Stress testing de la rubrique Plan (/plan/risk) : les grandes crises rejouées sur une
 // répartition, et un choc sur mesure. Fonctions pures : testables sans navigateur.
 //
 // Chaque crise est la baisse des actions américaines de leur plus haut à leur plus bas (S&P 500, cours de clôture,

@@ -79,6 +79,7 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import { OWNER_PATH, SUBSCRIPTION_PATH, VISIBILITY_PATH } from '../lib/access.js'
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
 import { DEMO_PATH } from '../lib/demo.js'
+import { PLAN_PATH } from '../lib/planMenu.js'
 import { canCancel, subscriptionState } from '../lib/subscription.js'
 
 // Fichier de public/ : lien direct, pas d'import (Vite refuse de charger /logo.svg comme module dans les tests)
@@ -112,8 +113,7 @@ const columns = computed(() => {
       links: [
         { to: '/googlesheet', label: MENU_NAMES.sheet },
         { to: '/charts', label: MENU_NAMES.charts },
-        { to: '/simulation', label: MENU_NAMES.simulation },
-        { to: '/models', label: MENU_NAMES.models },
+        { to: PLAN_PATH, label: MENU_NAMES.plan },
         { to: '/macro', label: MENU_NAMES.macroSection },
       ],
     },

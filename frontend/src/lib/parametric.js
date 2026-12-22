@@ -1,4 +1,4 @@
-// Page Parametric de la rubrique Simulation (/simulation/parametric) : mesures de risque et de rendement calculées par
+// Page Parametric de la rubrique Plan (/plan/risk/parametric) : mesures de risque et de rendement calculées par
 // des formules, sans tirage au hasard. Fonctions pures : testables sans navigateur.
 //
 // - Paramètres : moyenne, volatilité (écart type) et corrélations des rendements annuels des séries historiques

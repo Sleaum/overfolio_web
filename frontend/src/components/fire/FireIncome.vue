@@ -1,5 +1,5 @@
 <!--
-  Models > FIRE, « Ce que tes revenus couvrent déjà » (views/ModelsFirePage.vue) : les revenus de tes placements des
+  Plan > FIRE, « Ce que tes revenus couvrent déjà » (views/FirePage.vue) : les revenus de tes placements des
   12 derniers mois (onglet facultatif income : dividendes, loyers, intérêts…) rapportés à tes dépenses annuelles, un an
   plus tôt, par type, et mois par mois face à tes dépenses d'un mois (lib/fireIncome.js, lib/charts/fireIncome.js).
   Sans l'onglet ou sans revenu sur la période, une phrase dit comment l'ajouter. Prop `expenses` : dépenses annuelles.

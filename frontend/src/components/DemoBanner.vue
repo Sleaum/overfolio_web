@@ -1,6 +1,6 @@
 <!--
   Bandeau du mode démo, en haut de la rubrique Charts (GraphiquesLayout.vue, lib/demo.js) : le profil dont la feuille
-  de démo est affichée, ce que montre la démo (et que Simulation, Models, Macro et Resources sont fermés pendant ce
+  de démo est affichée, ce que montre la démo (et que Plan, Macro et Resources sont fermés pendant ce
   temps), et une seule sortie : Quitter la démo.
   En quittant, un compte sans accès complet revient sur la page Demo (sa propre feuille, dans Charts, est
   réservée aux abonnés) ; un compte avec accès complet reste sur la page et retrouve sa feuille.

@@ -79,11 +79,11 @@
           testid="annual-figures"
         >
           <p v-if="!review.flowsKnown" class="px-4 pb-4 text-sm text-ink-2 sm:px-6">{{ t('annualReview.noInout') }}</p>
-          <!-- Mois de liberté gagnés : la hausse du financier en mois de dépenses (Models > FIRE, lib/freedomMonths.js) -->
+          <!-- Mois de liberté gagnés : la hausse du financier en mois de dépenses (Plan > FIRE, lib/freedomMonths.js) -->
           <p v-if="freedom" class="mx-4 mb-4 rounded-lg bg-accent-wash px-4 py-3 text-sm text-ink sm:mx-6" data-testid="annual-freedom">
             <span class="font-semibold">{{ t('annualReview.freedom.title', { months: formatDecimal(freedom.months) }) }}</span>
             {{ freedomText }}
-            <router-link to="/models/fire" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ t('annualReview.freedom.link', { menu: MENU_NAMES.fire }) }}</router-link>
+            <router-link to="/plan/fire" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ t('annualReview.freedom.link', { menu: MENU_NAMES.fire }) }}</router-link>
           </p>
         </KeyFigures>
 
@@ -184,7 +184,7 @@
         >
           <p class="px-4 pb-4 text-sm text-ink-3 sm:px-6">
             {{ profileHasGoal ? t('annualReview.goal.fromProfile') : t('annualReview.goal.proposed') }}
-            <router-link to="/simulation" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.monteCarlo }}</router-link>
+            <router-link to="/plan/projection" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.monteCarlo }}</router-link>
           </p>
         </KeyFigures>
 
@@ -323,7 +323,7 @@ const yearFigures = computed(() => {
 })
 
 // Mois de liberté gagnés : la hausse du patrimoine financier (sinon du net) en mois de tes dépenses, celles de
-// Models > FIRE (profil fire), sinon 12 fois celles de l'onglet budget ; rien sans dépenses
+// Plan > FIRE (profil fire), sinon 12 fois celles de l'onglet budget ; rien sans dépenses
 const yearExpenses = computed(() => {
   if (typeof fireSettings.value.expenses === 'number') return fireSettings.value.expenses
   try {

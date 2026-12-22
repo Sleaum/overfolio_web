@@ -14,10 +14,10 @@ describe('Charts s’ouvre sur Snapshot', () => {
     expect(pages.indexOf('/charts/snapshot')).toBeLessThan(pages.indexOf('/charts/flow'))
   })
 
-  it('PDF pendant la démo : sans Simulation, Models, Macro ni Resources', () => {
-    expect(sitePages('')).toContain('/simulation')
+  it('PDF pendant la démo : sans Plan, Macro ni Resources', () => {
+    expect(sitePages('')).toEqual(expect.arrayContaining(['/plan/allocation', '/plan/projection', '/plan/projection/compound', '/plan/risk', '/plan/fire', '/plan/estate']))
     const demo = sitePages('young')
     expect(demo).toContain('/charts/snapshot')
-    expect(demo.filter((path) => /^\/(simulation|models|macro|resources)(\/|$)/.test(path))).toEqual([])
+    expect(demo.filter((path) => /^\/(plan|macro|resources)(\/|$)/.test(path))).toEqual([])
   })
 })

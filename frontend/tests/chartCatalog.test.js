@@ -1,20 +1,41 @@
 import { describe, expect, it } from 'vitest'
-import { CHART_CATALOG, MODELS_CATALOG, RESOURCES_CATALOG, SIMULATION_CATALOG } from '../src/lib/chartCatalog.js'
-import { SIMULATION_MENU } from '../src/lib/simulationMenu.js'
+import { CHART_CATALOG, MACRO_CATALOG, PLAN_CATALOG, RESOURCES_CATALOG } from '../src/lib/chartCatalog.js'
 import { RESOURCE_ASSETS, sectionsFor } from '../src/lib/resources.js'
 
 const ids = (catalog) => catalog.flatMap((page) => page.charts.map((chart) => chart.id))
 
-describe('catalogues des éléments masquables (Chart, Simulation, Models et Resources visibility)', () => {
+describe('catalogues des éléments masquables (Charts, Plan, Macro et Resources)', () => {
   it('chaque identifiant est unique, toutes pages Admin confondues (une seule liste en base)', () => {
-    const all = [CHART_CATALOG, SIMULATION_CATALOG, MODELS_CATALOG, RESOURCES_CATALOG].flatMap(ids)
+    const all = [CHART_CATALOG, PLAN_CATALOG, MACRO_CATALOG, RESOURCES_CATALOG].flatMap(ids)
     expect(new Set(all).size).toBe(all.length)
     expect(all.length).toBeLessThanOrEqual(200) // MAX_HIDDEN du serveur (ownerpanel/models.py)
     expect(all.every((id) => id.length <= 80)).toBe(true)
   })
 
-  it('Simulation : une carte par méthode du menu, dans le même ordre', () => {
-    expect(SIMULATION_CATALOG.map((page) => page.key)).toEqual(SIMULATION_MENU.map((item) => item.key))
+  it('Plan : une carte par méthode, dans l’ordre du menu et des onglets, chacune avec ses graphiques', () => {
+    expect(PLAN_CATALOG.map((page) => page.title)).toEqual([
+      'Allocation · Target',
+      'Allocation · Classic',
+      'Projection · Monte Carlo',
+      'Projection · Compound',
+      'Projection · Scenarios',
+      'Projection · Bootstrap',
+      'Projection · Regimes',
+      'Projection · Macro factors',
+      'Risk · Stress testing',
+      'Risk · Backtesting',
+      'Risk · Parametric',
+      'FIRE',
+      'Estate',
+    ])
+    expect(PLAN_CATALOG.every((page) => page.charts.length)).toBe(true)
+  })
+
+  it('Plan : les identifiants d’avant la réunion de Simulation et de Models sont gardés', () => {
+    const plan = ids(PLAN_CATALOG)
+    for (const id of ['simulation-monteCarlo-fan', 'simulation-monteCarlo-withdrawals', 'models-target-growth', 'snapshot-triangle', 'models-fire-path', 'models-classic-pies']) {
+      expect(plan).toContain(id)
+    }
   })
 
   it('Resources : une page par actif, une ligne par format présent sur la page', () => {
@@ -23,12 +44,5 @@ describe('catalogues des éléments masquables (Chart, Simulation, Models et Res
       const formats = [...new Set(sectionsFor(page.key).map((section) => section.format))]
       expect(page.charts.map((chart) => chart.id)).toEqual(formats.map((format) => `resources-${page.key}-${format}`))
     }
-  })
-})
-
-describe('menu de Simulation en deux groupes', () => {
-  it('l’essentiel d’abord, puis « Advanced » avant les méthodes avancées', () => {
-    expect(SIMULATION_MENU.map((item) => item.key)).toEqual(['monteCarlo', 'scenarios', 'stress', 'backtest', 'parametric', 'bootstrap', 'regimes', 'macro'])
-    expect(SIMULATION_MENU.filter((item) => item.section).map((item) => [item.key, item.section])).toEqual([['parametric', 'Advanced']])
   })
 })

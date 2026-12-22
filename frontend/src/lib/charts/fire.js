@@ -1,4 +1,4 @@
-// Graphiques de Models > FIRE (views/ModelsFirePage.vue), en monnaie d'aujourd'hui :
+// Graphiques de Plan > FIRE (views/FirePage.vue), en monnaie d'aujourd'hui :
 // - trajectoire : ton patrimoine financier année par année avec ton épargne et le rendement réel (courbe bleue), et
 //   les paliers Lean, FIRE et Fat en lignes horizontales pointillées (firePath, firePlan de lib/fire.js) ;
 // - taux d'épargne : les années jusqu'à l'indépendance selon la part de tes revenus que tu épargnes (savingsRateCurve),

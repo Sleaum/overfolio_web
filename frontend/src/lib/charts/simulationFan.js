@@ -1,4 +1,4 @@
-// Graphique en éventail de la page Simulation : médiane, fourchette 25-75 % et fourchette 10-90 % du patrimoine net,
+// Graphique en éventail des méthodes de Projection : médiane, fourchette 25-75 % et fourchette 10-90 % du patrimoine net,
 // année par année, avec l'objectif en losange.
 
 import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'

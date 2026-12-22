@@ -35,7 +35,7 @@
   },
   "displayCurrency": {
     "label": "Devise",
-    "title": "Devise des pages Charts et Simulation",
+    "title": "Devise des pages Charts et Plan",
     "euros": "euros",
     "convertedNote": "Montants convertis de {from} en {to} au taux de la BCE du jour de chaque ligne.",
     "unconvertedNote": "{count} ligne sans taux de la BCE pour son jour n’est pas comptée en {to} ; relance « Tout actualiser » sur la page GoogleSheet plus tard. | {count} lignes sans taux de la BCE pour leur jour ne sont pas comptées en {to} ; relance « Tout actualiser » sur la page GoogleSheet plus tard."
@@ -78,11 +78,8 @@
     "strategy": "Stratégie actions",
     "envelopes": "Enveloppes",
     "volatility": "Volatilité",
-    "simulation": "Simulation",
     "monteCarlo": "Simulation de Monte-Carlo",
     "models": "Portefeuilles modèles",
-    "modelsTarget": "Allocation cible",
-    "modelsFire": "Indépendance financière (FIRE)",
     "notFound": "Page introuvable",
     "performance": "Performance du patrimoine",
     "subscription": "Abonnement",
@@ -91,11 +88,8 @@
     "sheetDemo": "Essayer avec une feuille de démo",
     "owner": "Administration du site",
     "ownerCharts": "Graphiques affichés",
-    "ownerSimulation": "Graphiques de Simulation",
-    "ownerModels": "Graphiques de Models",
     "ownerResources": "Rubriques de Resources",
     "annualReview": "Bilan de l’année",
-    "modelsEstate": "Transmission du patrimoine",
     "macroRates": "Taux d’intérêt",
     "ownerMacro": "Graphiques de Macro",
     "macroInflation": "Inflation",
@@ -104,7 +98,11 @@
     "macroOverview": "La conjoncture",
     "macroMarkets": "Marchés",
     "macroMegatrends": "Grandes tendances",
-    "macroCalendar": "Calendrier des banques centrales"
+    "macroCalendar": "Calendrier des banques centrales",
+    "target": "Allocation cible",
+    "fire": "Indépendance financière (FIRE)",
+    "estate": "Transmission du patrimoine",
+    "ownerPlan": "Graphiques de Plan"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -347,7 +345,7 @@
         "Les losanges sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
         "Les objectifs étirent l’axe du temps : le curseur du bas permet de zoomer sur les relevés."
       ],
-      "goalProfile": "Objectif : le montant visé de ton plan (Simulation, Models), ajusté de l’inflation jusqu’à sa date ; les lignes d’objectif de history ne servent plus qu’en secours."
+      "goalProfile": "Objectif : le montant visé de ton plan (rubrique Plan), ajusté de l’inflation jusqu’à sa date ; les lignes d’objectif de history ne servent plus qu’en secours."
     },
     "envelopes": {
       "none": "Aucune enveloppe de placement dans la table {table} : il faut une colonne Envelope (ou Account) et au moins une ligne d’actions, d’ETF ou de fonds.",
@@ -591,7 +589,7 @@
       },
       "advice": {
         "q": "Overfolio me dit-il quoi acheter ou vendre ?",
-        "a": "Non. Overfolio montre ce que contient ta feuille : il ne recommande aucun placement. La page Simulation projette des scénarios à partir de tes propres hypothèses, sans rien prédire. Ses graphiques t’aident à voir ta situation d’ensemble avant de prendre tes propres décisions."
+        "a": "Non. Overfolio montre ce que contient ta feuille : il ne recommande aucun placement. La rubrique Plan projette des scénarios à partir de tes propres hypothèses, sans rien prédire. Ses graphiques t’aident à voir ta situation d’ensemble avant de prendre tes propres décisions."
       }
     },
     "product": {
@@ -617,7 +615,7 @@
       },
       "explore": {
         "title": "Explore",
-        "text": "Charts pour l’historique et la répartition, Simulation pour projeter ton patrimoine, Models pour te comparer et viser une cible.",
+        "text": "Charts pour l’historique et la répartition, Plan pour viser un montant, projeter ton patrimoine et mesurer tes risques.",
         "demo": "Sans abonnement non plus : la page {menu} te montre chaque type de graphique avec des profils types aux données fictives. De quoi voir si Overfolio t’apporte ce que tu en attends.",
         "demoLink": "Voir les profils de {menu}"
       }
@@ -840,7 +838,7 @@
     },
     "target": {
       "title": "Écart à ta cible",
-      "lead": "Ton patrimoine financier net d’aujourd’hui, réparti {by}, comparé à la cible réglée dans Target. Écart : part visée moins part d’aujourd’hui.",
+      "lead": "Ton patrimoine financier net d’aujourd’hui, réparti {by}, comparé à la cible réglée dans Allocation. Écart : part visée moins part d’aujourd’hui.",
       "by": {
         "types": "par type d’actif",
         "classes": "par classe des modèles"
@@ -1139,40 +1137,27 @@
     "hide": "Masquer",
     "byClassHelp": "Hypothèses tirées des rendements de chaque classe depuis 1928 (Damodaran), modifiables. Le départ de ton plan est placé selon la répartition testée."
   },
-  "simulationLayout": {
-    "soon": "bientôt"
-  },
   "simMethods": {
-    "planned": "Ce que la page montrera",
-    "shared": "Sur chaque page, tu choisiras le portefeuille à tester : ta répartition d'aujourd'hui, ta cible de Models > Target ou un portefeuille modèle de Classic. Les méthodes historiques utiliseront des rendements de marché publics sur longue période (actions, obligations, monétaire, immobilier, or), avec leur source.",
-    "backToMonteCarlo": "En attendant, ouvrir Monte Carlo",
     "backtest": {
-      "title": "Backtesting historique",
-      "lead": "Rejoue une allocation d'actifs sur des données réelles passées pour mesurer ses rendements, ses pertes maximales (drawdowns) et sa volatilité."
+      "title": "Backtesting historique"
     },
     "stress": {
-      "title": "Tests de résistance",
-      "lead": "Soumet le portefeuille à des chocs extrêmes (krach boursier, pic d'inflation, hausse brutale des taux, crise de liquidité) pour tester sa résilience."
+      "title": "Tests de résistance"
     },
     "scenarios": {
-      "title": "Analyse de scénarios",
-      "lead": "Projette l'évolution du portefeuille selon quelques hypothèses fixes (scénario central, optimiste, pessimiste), sans tirage aléatoire."
+      "title": "Analyse de scénarios"
     },
     "parametric": {
-      "title": "Modèles paramétriques",
-      "lead": "Calcule directement des mesures de risque et de rendement par des formules, sans tirage aléatoire : Value-at-Risk paramétrique, frontière efficiente de Markowitz."
+      "title": "Modèles paramétriques"
     },
     "bootstrap": {
-      "title": "Bootstrap par blocs",
-      "lead": "Tire au hasard dans les rendements historiques réels, par blocs d'années consécutives, pour garder les enchaînements et les années extrêmes."
+      "title": "Bootstrap par blocs"
     },
     "regimes": {
-      "title": "Modèles à régimes",
-      "lead": "Fait alterner le marché entre plusieurs états (expansion et crise, volatilité faible et forte), avec des probabilités de passer de l'un à l'autre (chaîne de Markov)."
+      "title": "Modèles à régimes"
     },
     "macro": {
-      "title": "Simulation par facteurs macroéconomiques",
-      "lead": "Relie les rendements des actifs à quelques variables clés (taux d'intérêt, croissance, inflation, écarts de crédit) simulées ensemble."
+      "title": "Simulation par facteurs macroéconomiques"
     }
   },
   "testedPortfolio": {
@@ -1180,21 +1165,21 @@
       "label": "Portefeuille testé",
       "mine": "Le tien",
       "today": "Ta répartition d’aujourd’hui",
-      "target": "Ta cible (Models > Target)",
-      "models": "Portefeuilles modèles (Models > Classic)",
+      "target": "Ta cible (Plan > Allocation)",
+      "models": "Portefeuilles modèles (Allocation > Classic)",
       "todayShort": "Ton portefeuille",
       "targetShort": "Ta cible",
       "todayHint": "Ton patrimoine financier net, rangé par classe d’actifs. Une classe plus endettée que possédée compte pour 0.",
-      "targetHint": "La répartition cible que tu as enregistrée dans Models > Target.",
-      "modelHint": "Un portefeuille modèle de Models > Classic, avec sa répartition publiée."
+      "targetHint": "La répartition cible que tu as enregistrée dans Plan > Allocation.",
+      "modelHint": "Un portefeuille modèle de Allocation > Classic, avec sa répartition publiée."
     },
     "loading": "Lecture de ta feuille…",
     "unavailable": {
       "title": "Ce portefeuille ne peut pas être testé pour l’instant",
       "sheet": "Ta feuille n’a pas pu être lue : {message}",
       "sheetEmpty": "Ta feuille ne contient encore aucun actif à tester.",
-      "target": "Tu n’as pas encore enregistré de cible complète (100 %) dans Models > Target.",
-      "openTarget": "Ouvrir Models > Target",
+      "target": "Tu n’as pas encore enregistré de cible complète (100 %) dans Plan > Allocation.",
+      "openTarget": "Ouvrir Plan > Allocation",
       "nothing": "Aucune classe d’actifs de cette répartition n’a de série historique (par exemple, uniquement des cryptos).",
       "tryModel": "Tester le 60/40 à la place"
     },
@@ -1220,7 +1205,7 @@
     "close": "Fermer",
     "keep": "Garder dans le plan",
     "drop": "Revenir au plan",
-    "lead": "Ces valeurs valent pour toutes les pages de Simulation et de Models. Elles sont gardées sur ton compte. Laisse le montant, la date ou le versement vide : le site le calcule.",
+    "lead": "Ces valeurs valent pour toutes les pages de Plan. Elles sont gardées sur ton compte. Laisse le montant, la date ou le versement vide : le site le calcule.",
     "trialLead": "Change une valeur pour voir ce que cela donne ici. Ton plan et les autres pages ne bougent pas.",
     "saveError": "Ton plan n’a pas pu être enregistré : {message}",
     "solved": "calculé",
@@ -1267,12 +1252,41 @@
       "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout). Il augmente avec l’inflation.",
       "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
       "monthlySolved": "Calculé : ce qu’il faut verser pour atteindre ce montant à cette date.",
-      "rate": "Vide : {value} %. Pour Target, FIRE et le champ calculé ; les autres méthodes ont leurs propres rendements.",
+      "rate": "Vide : {value} %. Pour Allocation, Compound, FIRE et le champ calculé ; les autres méthodes ont leurs propres rendements.",
       "inflation": "Vide : {value} %, ce que vise la BCE.",
       "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an, pour FIRE et après ton objectif.",
       "start": "Réglé à la main, à la place de ta feuille.",
       "startSheet": "Ton patrimoine financier net, lu dans ta feuille : sans ta résidence ni ta voiture.",
       "startNone": "Ta feuille n’est pas lisible : règle le montant de départ."
+    }
+  },
+  "planPages": {
+    "methods": "Méthodes",
+    "allocation": {
+      "question": "Comment répartir ton patrimoine ?",
+      "lead": "La répartition que tu vises, l’écart avec aujourd’hui et le plan pour l’atteindre ; et les grands portefeuilles modèles pour t’en inspirer."
+    },
+    "projection": {
+      "question": "Où vas-tu arriver ?",
+      "lead": "Ton patrimoine jusqu’à la date de ton plan, par six méthodes : elles lisent toutes le même plan, seule la façon d’imaginer l’avenir change."
+    },
+    "risk": {
+      "question": "Combien peux-tu perdre ?",
+      "lead": "Les grandes crises, les cent dernières années de marché et les mesures de risque, appliquées au portefeuille testé de ton plan."
+    },
+    "fire": {
+      "question": "Quand peux-tu arrêter de travailler ?",
+      "lead": "Le jour où tes placements paient tes dépenses : ton nombre FIRE, où tu en es, quand tu y arrives et ce qui t’en rapproche. Sur ton seul patrimoine financier : ta résidence et ta voiture ne te versent rien."
+    },
+    "estate": {
+      "question": "Que vas-tu transmettre ?",
+      "lead": "Ce que recevraient tes proches si tu décédais aujourd’hui, combien de droits ils paieraient, et comment les réduire."
+    },
+    "compound": {
+      "title": "Intérêts composés",
+      "lead": "Ton plan avec le même rendement chaque année ({rate} % par an) : la projection la plus simple. Le plan d’actions d’Allocation part d’elle.",
+      "under": "Il manque {gap} pour atteindre ton objectif de {goal}.",
+      "over": "{gap} de plus que ton objectif de {goal}."
     }
   },
   "projectionInputs": {
@@ -2211,7 +2225,7 @@
     }
   },
   "targetPage": {
-    "lead": "Choisis la répartition que tu vises pour l’année de ton plan, compare-la à ton patrimoine d’aujourd’hui, et vois année par année où placer tes versements pour l’atteindre.",
+    "lead": "Ta cible pour l’année de ton plan, l’écart avec ton patrimoine d’aujourd’hui et, année par année, où placer tes versements pour l’atteindre.",
     "today": "Aujourd'hui",
     "other": "Autres (crypto, objets…)",
     "points": "{points} pts",
@@ -2235,7 +2249,6 @@
       "inputA11y": "Part visée pour {name}, en pourcentage",
       "finalAmount": "Montant projeté en {year}",
       "ratePerYear": "% par an",
-      "projection": "Projection",
       "allocation": "Répartition visée",
       "breakdown": {
         "today": "Patrimoine d'aujourd'hui",
@@ -2347,7 +2360,6 @@
     }
   },
   "firePage": {
-    "lead": "Le jour où tes placements paient tes dépenses : ton nombre FIRE, où tu en es, quand tu y arrives et ce qui t’en rapproche. Sur ton seul patrimoine financier : ta résidence et ta voiture ne te versent rien.",
     "disclaimer": "Des projections simples, pas un conseil en investissement : tes rendements, l’inflation et tes dépenses réels varieront.",
     "saveError": "L’enregistrement a échoué : {message}",
     "noExpenses": "Indique tes dépenses annuelles dans Tes hypothèses : l’onglet budget n’en donne pas.",
@@ -2626,7 +2638,6 @@
     "never": "Avec cette dépense, tu n’atteins plus ton nombre FIRE avant 100 ans."
   },
   "estatePage": {
-    "lead": "Ce que recevraient tes proches si tu décédais aujourd’hui, combien de droits ils paieraient, et comment les réduire.",
     "disclaimer": "Des chiffres d’après les règles françaises vérifiées le {date}, pas un conseil : un notaire reste celui qui valide ta situation.",
     "saveError": "L’enregistrement a échoué : {message}",
     "noData": "La table portfolio n’est pas encore dans la base : la page s’affichera après une synchronisation (page GoogleSheet).",
@@ -3549,15 +3560,15 @@
     "help": "Privacy : remplace tous les montants par ••••• ; les pourcentages restent visibles."
   },
   "subscription": {
-    "reserved": "Les pages Charts, Simulation, Models et Resources sont réservées aux abonnés.",
+    "reserved": "Les pages Charts, Plan, Macro et Resources sont réservées aux abonnés.",
     "sheet": "Ton compte a déjà accès à la page GoogleSheet : branche ta feuille, clique sur Tout actualiser et vérifie qu’Overfolio lit bien tes onglets.",
     "soon": "L’abonnement en ligne arrive bientôt sur cette page.",
     "openSheet": "Ouvrir GoogleSheet",
     "full": "Ton compte a accès à tout le site.",
     "continue": "Continuer",
-    "ended": "Ton abonnement est terminé. Les pages Charts, Simulation, Models et Resources sont réservées aux abonnés.",
+    "ended": "Ton abonnement est terminé. Les pages Charts, Plan, Macro et Resources sont réservées aux abonnés.",
     "plan": "Abonnement annuel",
-    "benefitAll": "Tout le site : Charts, Simulation, Models et Resources, en plus de GoogleSheet.",
+    "benefitAll": "Tout le site : Charts, Plan, Macro et Resources, en plus de GoogleSheet.",
     "benefitTrial": "{days} jours d’essai gratuit : rien n’est débité avant la fin de l’essai.",
     "benefitCancel": "Résiliable à tout moment dans « Gérer mon abonnement ».",
     "benefitStripe": "Paiement sécurisé par Stripe : Overfolio ne voit jamais ta carte.",
@@ -3595,7 +3606,7 @@
       },
       "unpaid": {
         "title": "Paiement en attente",
-        "text": "Le renouvellement n’a pas été payé et l’accès à Charts, Simulation, Models et Resources est coupé. Mets à jour ton moyen de paiement dans « Gérer mon abonnement » pour le retrouver."
+        "text": "Le renouvellement n’a pas été payé et l’accès à Charts, Plan, Macro et Resources est coupé. Mets à jour ton moyen de paiement dans « Gérer mon abonnement » pour le retrouver."
       }
     },
     "cancel": "Résilier mon abonnement",
@@ -3822,7 +3833,7 @@
       "short": "Indisponible pendant la démo",
       "title": "Indisponible pendant la démo : quitte la démo (GoogleSheet > Demo) pour y revenir.",
       "page": "{menu} n’est pas accessible pendant la démo. Quitte la démo pour y revenir.",
-      "note": "Pendant la démo, Simulation, Models, Macro et Resources sont fermés."
+      "note": "Pendant la démo, Plan, Macro et Resources sont fermés."
     }
   },
   "owner": {
@@ -4114,7 +4125,7 @@
     "doneLabel": "Étapes terminées",
     "inProgress": "En cours · {text}",
     "next": "Prochaine étape :",
-    "ready": "Tes données sont en base : Charts, Simulation et Models les utilisent.",
+    "ready": "Tes données sont en base : Charts et Plan les utilisent.",
     "status": {
       "done": "Fait",
       "current": "En cours",
@@ -4171,8 +4182,6 @@
     "saveFailed": "L’enregistrement a échoué : {reason}",
     "snapshotDonut": "Anneau de ton patrimoine",
     "volatilityPeriods": "Volatilité (toutes les périodes)",
-    "intro_simulation": "Choisis les graphiques des pages de Simulation que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris, avec sa carte. Chaque changement est enregistré tout de suite.",
-    "intro_models": "Choisis les graphiques des pages de Models que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris ; le reste de la page ne change pas. Chaque changement est enregistré tout de suite.",
     "intro_resources": "Choisis les rubriques (livres, vidéos, plateformes, logiciels, sites) que chaque page de Resources affiche. Une rubrique masquée disparaît pour tous, visiteurs compris, et sort aussi du filtre « Format ». Chaque changement est enregistré tout de suite.",
     "sectionCountNone": "Les {total} rubriques sont affichées.",
     "sectionCount": "{hidden} rubrique masquée sur {total} | {hidden} rubriques masquées sur {total}",
@@ -4190,7 +4199,8 @@
       "estateGifts": "Calendrier de donations (Estate)",
       "estateGenerations": "Ton patrimoine sur deux générations (Estate)"
     },
-    "intro_macro": "Choisis les graphiques des pages de Macro que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris ; le reste de la page ne change pas. Chaque changement est enregistré tout de suite."
+    "intro_macro": "Choisis les graphiques des pages de Macro que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris ; le reste de la page ne change pas. Chaque changement est enregistré tout de suite.",
+    "intro_plan": "Choisis les graphiques des pages de Plan que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris, avec sa carte. Chaque changement est enregistré tout de suite."
   },
   "budgetSavings": {
     "title": "Ton épargne du mois",
@@ -4246,7 +4256,7 @@
     "usage": "Patrimoine d’usage",
     "excluded": "Hors patrimoine d’usage ({subtypes}) : on ne rééquilibre pas sa résidence. Réglable sous le menu de Charts.",
     "title": "Patrimoine financier et patrimoine d’usage",
-    "lead": "Ton patrimoine financier, ce sont tes placements et tes liquidités : ce qui travaille pour toi. Ton patrimoine d’usage, ce sont les biens que tu utilises (résidence, voiture…), avec leurs prêts. Les deux font ton patrimoine, mais seul le financier compte pour l’écart à ta cible, les alertes et Target : on ne rééquilibre pas sa résidence. Annual review suit les deux d’une année à l’autre.",
+    "lead": "Ton patrimoine financier, ce sont tes placements et tes liquidités : ce qui travaille pour toi. Ton patrimoine d’usage, ce sont les biens que tu utilises (résidence, voiture…), avec leurs prêts. Les deux font ton patrimoine, mais seul le financier compte pour l’écart à ta cible, les alertes et Allocation : on ne rééquilibre pas sa résidence. Annual review suit les deux d’une année à l’autre.",
     "share": "{pct} du total",
     "barLabel": "Patrimoine financier {financial}, patrimoine d’usage {usage}",
     "summaryLead": "Ta résidence, ta voiture… comptent dans ton patrimoine, mais à part de tes placements.",
@@ -4268,7 +4278,7 @@
     "warnUsage": "D’habitude usage : un bien que tu utilises",
     "noSub": "Sans sous-type",
     "total": "Total",
-    "tableNote": "Les types d’actifs et les sous-types viennent des colonnes Asset et Sub Asset de portfolio. Ton choix est gardé sur ton compte et vaut pour Snapshot, Performance, Annual review, l’écart à ta cible, les alertes et Target."
+    "tableNote": "Les types d’actifs et les sous-types viennent des colonnes Asset et Sub Asset de portfolio. Ton choix est gardé sur ton compte et vaut pour Snapshot, Performance, Annual review, l’écart à ta cible, les alertes et Allocation."
   },
   "unrealized": {
     "title": "Plus-values latentes",

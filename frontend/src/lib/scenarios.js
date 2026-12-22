@@ -1,4 +1,4 @@
-// Page Scenarios de la rubrique Simulation (/simulation/scenarios) : trois projections sans hasard (pessimiste,
+// Page Scenarios de la rubrique Plan (/plan/projection/scenarios) : trois projections sans hasard (pessimiste,
 // centrale, optimiste) jusqu'à ton objectif, avec un rendement fixe par classe d'actifs. Fonctions pures.
 //
 // Rendements proposés, par classe d'actifs (série historique de CLASS_SERIES, lib/backtest.js ; Damodaran, 1928-2025) :

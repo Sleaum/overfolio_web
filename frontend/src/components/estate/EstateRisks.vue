@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Risques » (views/ModelsEstatePage.vue, après le calendrier de donations) : un voyant par risque
+  Plan > Estate, « Risques » (views/EstatePage.vue, après le calendrier de donations) : un voyant par risque
   (estateRisks de lib/estateRisks.js) : liquidité, indivision, concentration, cryptos, démarches (faite ou non, date de
   la dernière revue, gardées sur ton compte : estate.checks) et risque législatif (les règles en discussion, avec ce
   qu'elles changeraient à tes droits, et une case pour calculer toute la page avec elles : estate.proposed).

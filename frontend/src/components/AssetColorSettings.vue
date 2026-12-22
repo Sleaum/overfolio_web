@@ -3,7 +3,7 @@
   Liste : les types habituels (ASSET_ORDER) puis ceux trouvés dans la table `portfolio`.
   Un clic sur un type ouvre ses teintes ; si la teinte est déjà prise, les deux types échangent leurs couleurs.
   Le choix est enregistré en base, sur le profil (lib/palette.js → /api/profile/), et tous les graphiques du site le prennent
-  aussitôt (Charts, Simulation, Models, Demo).
+  aussitôt (Charts, Plan, Demo).
   Sur grand écran le bloc est ouvert ; sur petit écran il est replié sous les onglets.
 -->
 <template>

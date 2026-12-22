@@ -3,7 +3,7 @@ import { onLocaleChange, t } from '../i18n/index.js'
 // La page d'accueil est chargée tout de suite ; les autres pages sont chargées à la demande (bundle d'entrée plus léger,
 // et ECharts n'est téléchargé que lorsqu'on ouvre une page de graphiques).
 import HeroSection from '../views/HeroSection.vue'
-import { UPCOMING_METHODS } from '../lib/simulationMenu.js'
+import { PLAN_METHODS, PLAN_PAGES, PLAN_PATH } from '../lib/planMenu.js'
 import { RESOURCE_ASSETS } from '../lib/resources.js'
 import { LEGACY_PAGES, legacyChartSlug } from './legacyPaths.js'
 import { session, sessionReady } from '../lib/auth.js'
@@ -11,6 +11,23 @@ import { SUBSCRIPTION_PATH, VISIBILITY_PATH, guardTarget, isPublicPath } from '.
 import { demoLockedSection, demoProfile } from '../lib/demo.js'
 
 // Adresses : le nom anglais du menu, en minuscules, sous sa rubrique (convention et anciennes adresses : legacyPaths.js)
+
+// Vue de chaque méthode de la rubrique Plan (clés de lib/planMenu.js)
+const PLAN_VIEWS: Record<string, () => Promise<unknown>> = {
+  target: () => import('../views/AllocationTargetPage.vue'),
+  classic: () => import('../views/AllocationClassicPage.vue'),
+  monteCarlo: () => import('../views/ProjectionMonteCarloPage.vue'),
+  compound: () => import('../views/ProjectionCompoundPage.vue'),
+  scenarios: () => import('../views/ProjectionScenariosPage.vue'),
+  bootstrap: () => import('../views/ProjectionBootstrapPage.vue'),
+  regimes: () => import('../views/ProjectionRegimesPage.vue'),
+  macro: () => import('../views/ProjectionMacroPage.vue'),
+  stress: () => import('../views/RiskStressPage.vue'),
+  backtest: () => import('../views/RiskBacktestPage.vue'),
+  parametric: () => import('../views/RiskParametricPage.vue'),
+  fire: () => import('../views/FirePage.vue'),
+  estate: () => import('../views/EstatePage.vue'),
+}
 
 const routes: RouteRecordRaw[] = [
   { path: '/', name: 'Home', component: HeroSection, meta: { titleKey: 'pages.home' } },
@@ -36,13 +53,13 @@ const routes: RouteRecordRaw[] = [
   { path: '/owner', name: 'Owner', component: () => import('../views/OwnerPage.vue'), meta: { titleKey: 'pages.owner' } },
   {
     // Rubrique Visibility (propriétaire seulement) : menu à gauche, ce que le site affiche ou masque pour tous
-    // (lib/hiddenCharts.js) : graphiques de Charts, de Simulation, de Models et de Macro, rubriques de Resources. /visibility ouvre Charts.
+    // (lib/hiddenCharts.js) : graphiques de Charts, de Plan et de Macro, rubriques de Resources. /visibility ouvre Charts.
     path: VISIBILITY_PATH,
     component: () => import('../views/VisibilityLayout.vue'),
     children: [
       { path: '', redirect: `${VISIBILITY_PATH}/charts` },
       { path: 'charts', name: 'Visibility-charts', component: () => import('../views/OwnerChartsPage.vue'), meta: { titleKey: 'pages.ownerCharts' } },
-      ...(['simulation', 'models', 'macro', 'resources'] as const).map((kind) => ({
+      ...(['plan', 'macro', 'resources'] as const).map((kind) => ({
         path: kind,
         name: `Visibility-${kind}`,
         component: () => import('../views/OwnerVisibilityPage.vue'),
@@ -84,62 +101,18 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    // Rubrique Simulation : menu des méthodes à gauche (SimulationLayout.vue, lib/simulationMenu.js) ; /simulation ouvre
-    // Monte Carlo, /simulation/backtesting le Backtesting, /simulation/stress-testing le Stress testing, /simulation/scenarios
-    // les Scenarios, /simulation/parametric les modèles paramétriques,
-    // /simulation/bootstrap le Bootstrap, /simulation/regimes les modèles à régimes,
-    // /simulation/macro-factors les facteurs macroéconomiques. Les méthodes encore en préparation ont une page de présentation (SimulationMethodPage.vue).
-    path: '/simulation',
-    component: () => import('../views/SimulationLayout.vue'),
+    // Rubrique Plan : cinq pages dans le menu de gauche (PlanLayout.vue), chacune avec ses méthodes en onglets
+    // (lib/planMenu.js, seule source des adresses) : /plan/allocation, /plan/projection, /plan/risk, /plan/fire,
+    // /plan/estate, puis /plan/projection/scenarios… ; /plan ouvre Allocation. Vues : PLAN_VIEWS.
+    path: PLAN_PATH,
+    component: () => import('../views/PlanLayout.vue'),
     children: [
-      { path: '', name: 'Simulation', component: () => import('../views/SimulationMonteCarloPage.vue'), meta: { titleKey: 'pages.monteCarlo' } },
-      {
-        path: 'backtesting',
-        name: 'Simulation-backtest',
-        component: () => import('../views/SimulationBacktestPage.vue'),
-        meta: { titleKey: 'simMethods.backtest.title' },
-      },
-      {
-        path: 'stress-testing',
-        name: 'Simulation-stress',
-        component: () => import('../views/SimulationStressPage.vue'),
-        meta: { titleKey: 'simMethods.stress.title' },
-      },
-      {
-        path: 'scenarios',
-        name: 'Simulation-scenarios',
-        component: () => import('../views/SimulationScenariosPage.vue'),
-        meta: { titleKey: 'simMethods.scenarios.title' },
-      },
-      {
-        path: 'parametric',
-        name: 'Simulation-parametric',
-        component: () => import('../views/SimulationParametricPage.vue'),
-        meta: { titleKey: 'simMethods.parametric.title' },
-      },
-      {
-        path: 'bootstrap',
-        name: 'Simulation-bootstrap',
-        component: () => import('../views/SimulationBootstrapPage.vue'),
-        meta: { titleKey: 'simMethods.bootstrap.title' },
-      },
-      {
-        path: 'regimes',
-        name: 'Simulation-regimes',
-        component: () => import('../views/SimulationRegimesPage.vue'),
-        meta: { titleKey: 'simMethods.regimes.title' },
-      },
-      {
-        path: 'macro-factors',
-        name: 'Simulation-macro',
-        component: () => import('../views/SimulationMacroPage.vue'),
-        meta: { titleKey: 'simMethods.macro.title' },
-      },
-      ...UPCOMING_METHODS.map((item) => ({
-        path: item.to.replace('/simulation/', ''),
-        name: `Simulation-${item.key}`,
-        component: () => import('../views/SimulationMethodPage.vue'),
-        meta: { titleKey: `simMethods.${item.key}.title`, method: item.key },
+      { path: '', name: 'Plan', redirect: PLAN_PAGES[0].to },
+      ...PLAN_METHODS.map((method) => ({
+        path: method.to,
+        name: `Plan-${method.page.key}-${method.key}`,
+        component: PLAN_VIEWS[method.key],
+        meta: { titleKey: method.titleKey, page: method.page.key, units: method.units },
       })),
     ],
   },
@@ -160,20 +133,6 @@ const routes: RouteRecordRaw[] = [
       { path: 'markets', name: 'MacroMarkets', component: () => import('../views/MacroMarketsPage.vue'), meta: { titleKey: 'pages.macroMarkets' } },
       { path: 'megatrends', name: 'MacroMegatrends', component: () => import('../views/MacroMegatrendsPage.vue'), meta: { titleKey: 'pages.macroMegatrends' } },
       { path: 'calendar', name: 'MacroCalendar', component: () => import('../views/MacroCalendarPage.vue'), meta: { titleKey: 'pages.macroCalendar' } },
-    ],
-  },
-  {
-    // Rubrique Models : menu à gauche (ModelsLayout.vue), Target (/models/target, ta répartition cible et le plan pour
-    // l'atteindre ; /models y mène), FIRE (/models/fire, ton indépendance financière), Estate (/models/estate, la
-    // transmission de ton patrimoine) et Classic (/models/classic, les portefeuilles modèles)
-    path: '/models',
-    component: () => import('../views/ModelsLayout.vue'),
-    children: [
-      { path: '', name: 'Models', redirect: '/models/target' },
-      { path: 'target', name: 'ModelsTarget', component: () => import('../views/ModelsTargetPage.vue'), meta: { titleKey: 'pages.modelsTarget' } },
-      { path: 'fire', name: 'ModelsFire', component: () => import('../views/ModelsFirePage.vue'), meta: { titleKey: 'pages.modelsFire' } },
-      { path: 'estate', name: 'ModelsEstate', component: () => import('../views/ModelsEstatePage.vue'), meta: { titleKey: 'pages.modelsEstate' } },
-      { path: 'classic', name: 'ModelsClassic', component: () => import('../views/ModelsClassicPage.vue'), meta: { titleKey: 'pages.models' } },
     ],
   },
   // Anciennes adresses : la même page à sa nouvelle adresse, avec sa requête et son ancre

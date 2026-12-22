@@ -1,4 +1,4 @@
-// Models > FIRE, « Ta retraite selon l'âge de départ » (components/fire/FirePensionAges.vue) : d'après les estimations
+// Plan > FIRE, « Ta retraite selon l'âge de départ » (components/fire/FirePensionAges.vue) : d'après les estimations
 // d'info-retraite.fr (un montant net par mois pour chaque âge de départ), ce que tu toucherais au total, mois après
 // mois, pour chaque âge de départ ; et ce que deviendraient ces sommes si tu les plaçais au fur et à mesure, à un
 // rendement réglable. Montants en valeur d'aujourd'hui (les estimations le sont) : le rendement se compte au-delà de

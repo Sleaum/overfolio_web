@@ -1,5 +1,5 @@
 <!--
-  Models > Target : triangle rendement, sécurité, liquidité de ce que tu détiens (lib/charts/triangle.js). Chaque famille
+  Plan > Allocation : triangle rendement, sécurité, liquidité de ce que tu détiens (lib/charts/triangle.js). Chaque famille
   de placements à sa place, les familles détenues en points pleins (taille selon le poids), ton barycentre en losange ;
   aucun montant affiché. Sur le patrimoine financier net donné par la page. Masquable pour tous
   (Visibility, identifiant d'origine `snapshot-triangle` gardé : le bloc était sur Snapshot, un choix déjà fait reste).

@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Ta succession aujourd'hui » (views/ModelsEstatePage.vue) : qui reçoit quoi et combien de droits,
+  Plan > Estate, « Ta succession aujourd'hui » (views/EstatePage.vue) : qui reçoit quoi et combien de droits,
   d'après ta famille et le régime de chaque ligne (succession de lib/estate.js : succession et assurance vie), puis le
   graphique des droits selon le nombre d'enfants (taxByChildren, lib/charts/estate.js ; masquable :
   models-estate-children). Props : `params` (estateParams, en euros), `result` (succession(params)), `toDisplay`

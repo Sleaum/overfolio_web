@@ -19,7 +19,7 @@ describe('mode démo (lib/demo.js)', () => {
     expect(isChartsPath('/charts')).toBe(true)
     expect(isChartsPath('/charts/strategy')).toBe(true)
     expect(isChartsPath('/chartsx')).toBe(false)
-    expect(isChartsPath('/simulation')).toBe(false)
+    expect(isChartsPath('/plan')).toBe(false)
     expect(isChartsPath('/googlesheet/demo')).toBe(false)
   })
 

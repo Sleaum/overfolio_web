@@ -1,5 +1,5 @@
 <!--
-  Page « Scenarios » de la rubrique Simulation (/simulation/scenarios, menu à gauche : SimulationLayout.vue) : trois
+  Projection, méthode « Scenarios » (/plan/projection/scenarios, rubrique Plan : PlanLayout.vue) : trois
   projections sans hasard (pessimiste, centrale, optimiste) de ton patrimoine jusqu'à ton objectif, avec un rendement
   fixe par classe d'actifs, modifiable, et tes versements. Portefeuille testé : composables/useTestedPortfolio.js ;
   départ, versement et objectif : composables/useProjection.js. Calculs : lib/scenarios.js et lib/projection.js ;
@@ -9,9 +9,8 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <p class="text-sm font-semibold text-ink-3">{{ MENU_NAMES.scenarios }}</p>
-      <h1 class="mt-1 text-h2 text-ink">{{ t('simMethods.scenarios.title') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('scenariosPage.lead') }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('simMethods.scenarios.title') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('scenariosPage.lead') }}</p>
     </header>
 
     <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
@@ -122,10 +121,9 @@ import AppButton from '../components/ui/AppButton.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { useProjection } from '../composables/useProjection.js'
-import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
 import { SOURCE } from '../lib/backtestData.js'
 import { addMonths } from '../lib/projection.js'

@@ -1,5 +1,5 @@
 <!--
-  Portefeuille à tester pas encore prêt (méthodes de Simulation) : la feuille se charge, ou le portefeuille choisi ne
+  Portefeuille à tester pas encore prêt (méthodes de Projection et de Risk) : la feuille se charge, ou le portefeuille choisi ne
   peut pas être testé (feuille illisible ou vide, cible pas réglée, rien qui ait un historique). `state` vient de
   composables/useTestedPortfolio.js ; le bouton émet `fallback` pour tester le 60/40 à la place.
 -->

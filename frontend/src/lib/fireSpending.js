@@ -1,4 +1,4 @@
-// Models > FIRE, « Ce que coûte une dépense » (components/fire/FireSpending.vue) : de combien une dépense repousse ta
+// Plan > FIRE, « Ce que coûte une dépense » (components/fire/FireSpending.vue) : de combien une dépense repousse ta
 // date d'indépendance. Une fois : ton capital d'aujourd'hui baisse d'autant. Chaque mois : tes dépenses montent (ton
 // nombre FIRE aussi) et ton épargne baisse d'autant. Durées en mois avec leur fraction, pour qu'un petit achat compte
 // en jours. Fonctions pures, testées dans tests/fireSpending.test.js.

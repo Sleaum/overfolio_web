@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Ta famille » (views/ModelsEstatePage.vue) : ta situation, la part du patrimoine qui t'appartient,
+  Plan > Estate, « Ta famille » (views/EstatePage.vue) : ta situation, la part du patrimoine qui t'appartient,
   ton conjoint ou partenaire, tes enfants (année de naissance, enfant commun, situation de handicap), la donation au
   dernier vivant et l'option de ton conjoint, ou le testament en faveur de ton partenaire de PACS, et tes petits-enfants
   (pour les donations ; retirer quelqu'un retire ses donations : removeBeneficiary). Gardés sur ton compte
