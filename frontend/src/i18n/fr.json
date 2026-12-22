@@ -1471,7 +1471,8 @@
       "class": "Classe d’actifs",
       "share": "Part",
       "cell": "Rendement annuel, {scenario}, {cls}",
-      "portfolio": "Ton portefeuille"
+      "portfolio": "Ton portefeuille",
+      "portfolioNote": "Le rendement de ton portefeuille vient de ses propres périodes, répartition rééquilibrée chaque année : ce n’est pas la moyenne des classes, dont les mauvaises périodes ne tombent pas toutes ensemble. Si tu changes une case, il bouge de l’écart, à hauteur de la part de la classe."
     },
     "excluded": "{share} de la répartition (cryptos, autres placements) n’a pas de série historique : dans la projection, elle est placée comme le reste.",
     "limitsTitle": "Source et limites",

@@ -101,6 +101,7 @@
               </tr>
             </tfoot>
           </table>
+          <p class="mt-4 max-w-3xl text-sm text-ink-2">{{ t('scenariosPage.returns.portfolioNote') }}</p>
           <p v-if="tested.excluded > 0.0005" class="mt-4 text-sm text-ink-2">{{ t('scenariosPage.excluded', { share: percent(tested.excluded) }) }}</p>
           <p v-if="tested.classes.some((row) => row.proxy)" class="mt-2 text-sm text-ink-3">{{ t('testedPortfolio.proxyHelp') }}</p>
         </div>
@@ -203,7 +204,7 @@ function setCell(scenario, cls, raw) {
 const runs = computed(() => {
   if (pageState.value.status !== 'ready') return []
   const goal = projection.goal.value
-  return runScenarios(tested.value, (scenario, cls) => (Number(cell(scenario, cls)) || 0) / 100, {
+  return runScenarios(tested.value, prefs.returns, {
     ...projection.values.value,
     months: projection.months.value,
     goal: goal?.amount ?? null,

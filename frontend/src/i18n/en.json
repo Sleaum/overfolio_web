@@ -1471,7 +1471,8 @@
       "class": "Asset class",
       "share": "Weight",
       "cell": "Yearly return, {scenario}, {cls}",
-      "portfolio": "Your portfolio"
+      "portfolio": "Your portfolio",
+      "portfolioNote": "Your portfolio's return comes from its own periods, with the allocation rebalanced every year: it isn't the average of the classes, whose bad periods don't all happen at the same time. If you change a box, it moves by the difference, in proportion to the class's weight."
     },
     "excluded": "{share} of the allocation (crypto, other investments) has no historical series: in the projection, it is invested like the rest.",
     "limitsTitle": "Source and limits",

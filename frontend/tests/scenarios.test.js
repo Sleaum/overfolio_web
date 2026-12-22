@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { RETURNS } from '../src/lib/backtestData.js'
 import { testable } from '../src/lib/backtest.js'
 import { addMonths, annualized, monthsBetween, projectPath, projectRuns, quantile, rollingAnnualized } from '../src/lib/projection.js'
-import { SCENARIOS, defaultReturns, runScenarios, scenarioReturn, seriesDefaults, windowYears } from '../src/lib/scenarios.js'
+import { SCENARIOS, defaultReturns, runScenarios, scenarioReturns, seriesDefaults, windowYears } from '../src/lib/scenarios.js'
 
 describe('projection mois par mois', () => {
   it('sans versement : le départ grossit du rendement annuel, réparti sur douze mois', () => {
@@ -76,15 +76,34 @@ describe('scénarios', () => {
     expect(table.central.equity).toBe(Math.round(annualized('stocks') * 1000) / 10)
   })
 
-  it('rendement du portefeuille : moyenne pondérée des classes', () => {
+  it('rendement du portefeuille : ses propres périodes, pas la moyenne des classes', () => {
+    const alone = scenarioReturns(testable({ equity: 100 }), {}, 15)
+    for (const key of SCENARIOS) expect(alone[key]).toBeCloseTo(seriesDefaults('stocks', 15)[key], 12) // une seule classe : inchangé
+
+    const tested = testable({ equity: 60, bondsMid: 30, gold: 10 })
+    const rates = scenarioReturns(tested, {}, 15)
+    const mix = RETURNS.stocks.map((r, i) => 0.6 * r + 0.3 * RETURNS.bonds[i] + 0.1 * RETURNS.gold[i])
+    expect(rates.central).toBeCloseTo(annualized(mix), 12)
+    expect(rates.pessimistic).toBeCloseTo(quantile(rollingAnnualized(mix, 15), 0.1), 12)
+    expect(rates.optimistic).toBeCloseTo(quantile(rollingAnnualized(mix, 15), 0.9), 12)
+    const average = (key) => 0.6 * seriesDefaults('stocks', 15)[key] + 0.3 * seriesDefaults('bonds', 15)[key] + 0.1 * seriesDefaults('gold', 15)[key]
+    expect(rates.pessimistic).toBeGreaterThan(average('pessimistic') + 0.01)
+    expect(rates.optimistic).toBeLessThan(average('optimistic') - 0.01)
+  })
+
+  it('une classe modifiée à la main déplace le rendement de sa part × l’écart', () => {
     const tested = testable({ equity: 60, bondsMid: 40 })
-    expect(scenarioReturn(tested, (cls) => ({ equity: 0.08, bondsMid: 0.03 })[cls])).toBeCloseTo(0.06, 12)
+    const base = scenarioReturns(tested, {}, 15)
+    const edited = scenarioReturns(tested, { central: { equity: 5 } }, 15)
+    expect(edited.central - base.central).toBeCloseTo(0.6 * (0.05 - annualized('stocks')), 12)
+    expect(edited.pessimistic).toBe(base.pessimistic)
+    expect(scenarioReturns(testable({ equity: 100 }), { central: { equity: 5 } }, 15).central).toBeCloseTo(0.05, 12)
   })
 
   it('trois projections à rendement fixe, et le mois où l’objectif est atteint', () => {
     const tested = testable({ equity: 100 })
-    const rates = { pessimistic: 0, central: 0.05, optimistic: 0.1 }
-    const runs = runScenarios(tested, (scenario) => rates[scenario], { start: 1000, contribution: 0, months: 120, goal: 1500 })
+    const edited = { pessimistic: { equity: 0 }, central: { equity: 5 }, optimistic: { equity: 10 } }
+    const runs = runScenarios(tested, edited, { start: 1000, contribution: 0, months: 120, goal: 1500 })
     expect(runs.map((run) => run.key)).toEqual(SCENARIOS)
     expect(runs[0].reached).toBeNull()
     expect(runs[2].final).toBeCloseTo(1000 * 1.1 ** 10, 6)

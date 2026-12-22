@@ -81,15 +81,18 @@ export function weightedYear(weights, i) {
   return r
 }
 
+/** Rendements annuels d'une série (son nom), ou la liste elle-même (celle d'un portefeuille), à partir de YEARS[0]. */
+const yearly = (series) => (Array.isArray(series) ? series : RETURNS[series])
+
 /** Rendement annualisé (géométrique) d'une série sur ses données, de `from` à `to` inclus. */
 export function annualized(series, from = YEARS[0], to = YEARS[YEARS.length - 1]) {
-  const list = RETURNS[series].slice(from - YEARS[0], to - YEARS[0] + 1)
+  const list = yearly(series).slice(from - YEARS[0], to - YEARS[0] + 1)
   return list.reduce((value, r) => value * (1 + r), 1) ** (1 / list.length) - 1
 }
 
 /** Rendements annualisés de toutes les périodes de `length` années consécutives d'une série, triés. */
 export function rollingAnnualized(series, length) {
-  const list = RETURNS[series]
+  const list = yearly(series)
   const out = []
   for (let i = 0; i + length <= list.length; i++) {
     let value = 1
