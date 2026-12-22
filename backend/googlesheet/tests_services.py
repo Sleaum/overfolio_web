@@ -1,4 +1,5 @@
 """Erreurs de gspread et de requests traduites en SheetAPIError : mêmes codes, messages et paramètres partout."""
+import datetime
 from types import MappingProxyType
 from unittest import mock
 
@@ -112,3 +113,39 @@ class DetectCurrencyTests(TestCase):
         self.assertEqual(detect_currency(values, 2, values[1]), "THB")  # la plus proche de la colonne des montants
         self.assertEqual(detect_currency([["Date", "Assets Master Currency"]], 1, ["Date", "Assets Master Currency"]), "EUR")
         self.assertEqual(detect_currency([["usd"], ["Date", "Assets Master Currency"]], 2, []), "USD")
+
+
+class DatedValuesTests(TestCase):
+    """Dates lues avec un compte Google : les mêmes qu'avec le lien public, quel que soit leur format d'affichage."""
+
+    def read(self, shown, serials):
+        worksheet = mock.Mock()
+        worksheet.get_all_values.side_effect = lambda value_render_option, date_time_render_option: (
+            serials if date_time_render_option == "SERIAL_NUMBER" else shown
+        )
+        return services._read_values(worksheet)
+
+    def test_dates_do_not_depend_on_the_display_format(self):
+        header = ["Date", "Ticker", "Quantity"]
+        # 1er juillet et 26 décembre 2026, affichés à l'américaine, à la française, en lettres, puis en ISO
+        for july, december in [
+            ("7/1/2026", "12/26/2026"),
+            ("01/07/2026", "26/12/2026"),
+            ("1 juil. 2026", "26 déc. 26"),
+            ("2026-07-01", "2026-12-26"),
+        ]:
+            with self.subTest(july=july):
+                values = self.read(
+                    [header, [july, "AAA", 46204], [december, "BBB", 3]],
+                    [header, [46204, "AAA", 46204], [46382.75, "BBB", 3]],
+                )
+                self.assertEqual(values, [header, ["2026-07-01", "AAA", 46204], ["2026-12-26", "BBB", 3]])
+
+    def test_same_date_as_the_public_link(self):
+        day = datetime.datetime(2026, 7, 1)
+        self.assertEqual(self.read([["7/1/2026"]], [[46204]]), [[services._public_cell(day)]])
+
+    def test_other_cells_are_left_alone(self):
+        shown = [["1:30:00", "#N/A", services.LOADING, "", "note", True], ["seule"]]
+        serials = [[0.0625, 46204, 46204, 46204, "note", True]]
+        self.assertEqual(self.read(shown, serials), shown)
