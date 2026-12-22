@@ -346,7 +346,7 @@ const mainKpis = computed(() => {
       key: 'irr',
       label: t('performancePage.irr'),
       value: pct(r.irr),
-      hint: t('performancePage.irrHint'),
+      hint: r.fullYear ? t('performancePage.irrHint') : t('performancePage.needYear'),
       tone: toneOf(r.irr),
     },
     {
@@ -408,7 +408,7 @@ const riskKpis = computed(() => {
       key: 'sharpe',
       label: t('performancePage.sharpe'),
       value: r.sharpe === null ? '–' : formatDecimal(r.sharpe),
-      hint: r.sharpe === null ? needMore : t('performancePage.sharpeHint', { rate: percent(r.riskFree) }),
+      hint: r.sharpe !== null ? t('performancePage.sharpeHint', { rate: percent(r.riskFree) }) : r.fullYear ? needMore : t('performancePage.needYear'),
       tone: toneOf(r.sharpe),
     },
     {

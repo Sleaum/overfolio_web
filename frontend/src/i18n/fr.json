@@ -2577,6 +2577,7 @@
     "volatility": "Volatilité",
     "volatilityHint": "par an, sur {count} relevé | par an, sur {count} relevés",
     "needMore": "il faut au moins {count} relevés",
+    "needYear": "seulement sur un an ou plus",
     "sharpe": "Ratio de Sharpe",
     "sharpeHint": "avec un taux sans risque de {rate}",
     "bestMonth": "Meilleur mois",
@@ -2616,8 +2617,8 @@
       "Performance (TWR, rendement pondéré par le temps) : ce qu’ont rapporté tes placements, sans dépendre du montant ni du moment de tes versements. C’est elle qu’on compare à un indice ou à un fonds.",
       "Rendement annuel (IRR, rendement pondéré par les montants) : le taux annuel qui fait de ton patrimoine de départ et de chacun de tes versements ton patrimoine d’arrivée. Il dit ce qu’a rapporté ton argent, selon le moment où tu l’as placé.",
       "Entre deux relevés, un versement compte au prorata du temps passé placé (méthode de Dietz modifiée). Plus tes relevés sont fréquents, plus les chiffres sont précis.",
-      "Perte maximale : la plus forte baisse de la performance cumulée depuis un sommet. Volatilité : écart-type des performances entre deux relevés, ramené à un an. Ratio de Sharpe : (performance annuelle − taux sans risque) ÷ volatilité ; au-dessus de 1, le risque pris a été bien payé.",
-      "La période commence au relevé qui clôt le mois d’avant. Un relevé daté du 1er au 15 clôt le mois précédent : 2026 part de celui du 31 décembre 2025 ou du 5 janvier 2026. Sur moins d’un an, la performance n’est pas ramenée à un an."
+      "Perte maximale : la plus forte baisse de la performance cumulée depuis un sommet. Volatilité : écart-type des performances entre deux relevés, ramené à un an ; un relevé manquant n’est pas compté comme un mois. Ratio de Sharpe : (performance annuelle − taux sans risque) ÷ volatilité ; au-dessus de 1, le risque pris a été bien payé.",
+      "La période commence au relevé qui clôt le mois d’avant. Un relevé daté du 1er au 15 clôt le mois précédent : 2026 part de celui du 31 décembre 2025 ou du 5 janvier 2026. Sur moins d’un an, aucun taux annuel : ni performance annuelle, ni rendement annuel (IRR), ni ratio de Sharpe."
     ],
     "footer": "Les chiffres viennent des onglets history et inout de ta feuille. Pour les mettre à jour, utilise le bouton Tout actualiser de la page {sheet}."
   },

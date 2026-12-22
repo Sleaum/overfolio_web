@@ -141,6 +141,37 @@ describe('computeReturns', () => {
     expect(b.irr).toBeCloseTo(0.045, 2)
   })
 
+  it('aucun taux annuel sur moins d’un an : IRR, performance annuelle et Sharpe', () => {
+    const monthly = (count) =>
+      Array.from({ length: count + 1 }, (_, i) => point(new Date(Date.UTC(2025, i, 5)).toISOString().slice(0, 10), 1000 * (1 + 0.01 * i + (i % 2 ? 0.02 : 0))))
+    const short = computeReturns(monthly(7), [])
+    expect([short.twrAnnual, short.irr, short.sharpe, short.fullYear]).toEqual([null, null, null, false])
+    expect(short.volatility).not.toBeNull()
+    const year = computeReturns(monthly(12), [])
+    expect(year.irr).toBeCloseTo(year.twr, 3)
+    expect(year.sharpe).toBeCloseTo(year.twrAnnual / year.volatility, 10)
+  })
+
+  it('un relevé manquant n’est pas un mois : volatilité, meilleur mois et mois en hausse sans lui, performance avec', () => {
+    const rates = [0.02, -0.01, 0.03, 0, -0.02, 0.04, 0.01, 0.05, 0.06, 0.05, 0.07, 0.02, -0.02, 0.01, 0.03, -0.01]
+    let value = 1000
+    const all = [point('2025-01-05', value), ...rates.map((rate, i) => point(new Date(Date.UTC(2025, i + 1, 5)).toISOString().slice(0, 10), (value *= 1 + rate)))]
+    const full = computeReturns(all, [])
+    const gap = computeReturns(all.filter((_, i) => i < 8 || i > 11), []) // quatre relevés manquants, après de fortes hausses
+    expect(gap.twr).toBeCloseTo(full.twr, 10)
+    expect(gap.best.rate).toBeCloseTo(0.04, 10)
+    expect(gap.returnsCount).toBe(gap.steps.length - 1)
+    const kept = gap.steps.filter((step) => step !== gap.steps[7]).map((step) => step.rate)
+    const average = kept.reduce((sum, rate) => sum + rate, 0) / kept.length
+    const spread = Math.sqrt(kept.reduce((sum, rate) => sum + (rate - average) ** 2, 0) / (kept.length - 1))
+    expect(gap.volatility / (spread * Math.sqrt(12))).toBeCloseTo(1, 1)
+  })
+
+  it('des relevés trimestriels réguliers gardent leur volatilité', () => {
+    const quarters = Array.from({ length: 9 }, (_, i) => point(new Date(Date.UTC(2024, i * 3, 31)).toISOString().slice(0, 10), 1000 * (i % 2 ? 1.05 : 1)))
+    expect(computeReturns(quarters, []).returnsCount).toBe(8)
+  })
+
   it('ignore les versements hors de la période', () => {
     const r = computeReturns([point('2026-01-31', 100), point('2026-02-28', 110)], [flow('2026-01-31', 50), flow('2026-03-15', 70)])
     expect(r.flowsCount).toBe(0)
