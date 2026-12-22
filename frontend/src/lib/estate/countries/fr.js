@@ -1,4 +1,4 @@
-// France (Models > Estate, comparaison par pays) : les droits sont ceux de `succession` (lib/estate.js), qui suit déjà
+// France (Plan > Estate, comparaison par pays) : les droits sont ceux de `succession` (lib/estate.js), qui suit déjà
 // les règles françaises. Montants en euros.
 
 export default {

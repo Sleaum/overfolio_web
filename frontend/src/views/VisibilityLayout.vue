@@ -1,6 +1,6 @@
 <!--
   Rubrique « Visibility » (/visibility) : propriétaire du site seulement (menu du compte, sous « Admin »). Menu à gauche
-  (Charts, Simulation, Models, Macro, Resources : noms des rubriques, toujours en anglais), page choisie à droite :
+  (Charts, Plan, Macro, Resources : noms des rubriques, toujours en anglais), page choisie à droite :
   ce que le site affiche ou masque pour tous, dans chaque rubrique (components/VisibilityEditor.vue).
   /visibility ouvre Charts. Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
@@ -15,7 +15,7 @@ import { VISIBILITY_KINDS, VISIBILITY_PATH } from '../lib/access.js'
 
 const WIDTH = { column: 'lg:w-48', content: 'page-container' }
 
-// Nom de chaque rubrique ; Macro a sa clé à elle (MENU_NAMES.macro est l'entrée Macro factors de Simulation)
+// Nom de chaque rubrique ; Macro a sa clé à elle (MENU_NAMES.macro est la méthode Macro factors de Projection)
 const TITLE_KEYS = { macro: 'macroSection' }
 
 const MENU = VISIBILITY_KINDS.map((key) => ({ key, to: `${VISIBILITY_PATH}/${key}`, title: MENU_NAMES[TITLE_KEYS[key] ?? key] }))

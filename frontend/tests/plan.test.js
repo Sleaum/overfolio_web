@@ -115,6 +115,17 @@ describe('monnaie d’aujourd’hui et monnaie courante : la même simulation', 
     expect(Object.values(plan.final).reduce((sum, value) => sum + value, 0)).toBeCloseTo(nominal, 4)
   })
 
+  it('versement négatif : un retrait qui suit les prix, dans la projection comme dans le plan d’actions', () => {
+    const span = { fromYear: 2026, toYear: 2036, start: from, end: '2036-01-15' }
+    const inReal = projectTotals({ today: 300000, monthly: -500, rate: (1.05 / 1.02 - 1) * 100, ...span }).at(-1)
+    const nominal = projectTotals({ today: 300000, monthly: -500, rate: 5, indexation: 2, ...span }).at(-1)
+    expect(inReal.total).toBeCloseTo(futureValue({ start: 300000, monthly: -500, rate: (1.05 / 1.02 - 1) * 100, months }), 4)
+    expect(nominal.total / inReal.total).toBeCloseTo(level, 6)
+    expect(inReal).toMatchObject({ contributions: 0, withdrawals: 60000 })
+    const plan = buildPlan({ amounts: { fiat: 300000 }, target: { fiat: 100 }, monthly: -500, rate: 5, indexation: 2, ...span })
+    expect(plan.final.fiat).toBeCloseTo(nominal.total, 4)
+  })
+
   it('Monte Carlo sans volatilité retombe sur le calcul du plan', () => {
     const result = simulate({
       assets: [{ name: 'fiat', amount: 100000, mu: 0.05, sigma: 0, rho: 0, invest: true, fees: false }],

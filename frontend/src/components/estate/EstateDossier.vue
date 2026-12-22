@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Dossier de transmission » (views/ModelsEstatePage.vue, en dernier) : ce que tes proches doivent
+  Plan > Estate, « Dossier de transmission » (views/EstatePage.vue, en dernier) : ce que tes proches doivent
   trouver le jour venu. Tu notes tes interlocuteurs (notaire, banques, assureurs…), où sont tes documents et où sont
   les instructions d'accès à tes cryptos, gardés sur ton compte (estate.contacts, documents, cryptoWhere). Jamais de
   clé, de phrase de récupération ni de mot de passe : un texte qui y ressemble n'est pas enregistré (looksSecret, et le

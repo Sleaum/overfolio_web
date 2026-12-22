@@ -1,5 +1,5 @@
 <!--
-  Petit camembert en SVG (page Models) : une part par tranche, le pourcentage écrit dans les parts de 15 % ou plus
+  Petit camembert en SVG (Allocation > Classic) : une part par tranche, le pourcentage écrit dans les parts de 15 % ou plus
   (camembert de 56 px et plus),
   chaque part détaillée au survol (title) et l'ensemble lu par les lecteurs d'écran (aria-label).
   En SVG plutôt qu'en ECharts : léger (onze camemberts sur la page) et bien rendu par l'export PDF.

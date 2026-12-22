@@ -1,5 +1,5 @@
 """
-Réglages de Models > Estate (la transmission de ton patrimoine), gardés sur le profil (champ `estate`) : schéma et
+Réglages de Plan > Estate (la transmission de ton patrimoine), gardés sur le profil (champ `estate`) : schéma et
 validation. Le même schéma est dans frontend/src/lib/estateSettings.js (ESTATE_SCHEMA) : les garder identiques.
 
 Chaque clé du schéma a une forme :

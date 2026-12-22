@@ -33,7 +33,7 @@ export function useCompound() {
     const growth = withdrawalGrowth ?? inflation
     const firstYear = withdrawalStart ?? thisYear + 1
     return {
-      monthly: Math.max(0, monthly),
+      monthly,
       monthlyEnd,
       rate: inReal ? real : rate,
       indexation: inReal ? 0 : inflation,

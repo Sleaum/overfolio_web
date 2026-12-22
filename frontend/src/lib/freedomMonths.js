@@ -1,6 +1,6 @@
 // Annual review, « mois de liberté gagnés » : de combien de mois de tes dépenses ton patrimoine financier a grandi dans
 // l'année, et la part qui vient du seul gain de tes placements (le reste : tes versements). Les dépenses sont celles de
-// Models > FIRE (profil fire, sinon 12 fois celles de l'onglet budget). Fonction pure, testée dans
+// Plan > FIRE (profil fire, sinon 12 fois celles de l'onglet budget). Fonction pure, testée dans
 // tests/freedomMonths.test.js.
 
 /**

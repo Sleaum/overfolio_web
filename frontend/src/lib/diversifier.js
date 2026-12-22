@@ -5,7 +5,7 @@
 //
 // - Actifs du portefeuille : ses classes d'actifs exprimées en séries historiques de Damodaran (testable() de
 //   lib/backtest.js) ; chaque série détenue est un actif, avec sa moyenne, sa volatilité et ses corrélations sur la
-//   période choisie (lib/parametric.js). La part sans historique (cryptos…) est mise de côté, comme dans Simulation.
+//   période choisie (lib/parametric.js). La part sans historique (cryptos…) est mise de côté, comme dans les autres méthodes.
 // - Actif ajouté : rendement attendu, volatilité et corrélation avec chacun des actifs du portefeuille. Préremplis par
 //   l'historique quand la série existe (or, immobilier, monétaire), sinon par des hypothèses de départ écrites ici
 //   (managed futures, bitcoin, sur mesure : corrélation `corrStocks` avec les actions, `corrBonds` avec les
@@ -26,7 +26,7 @@ import { LAST_YEAR, RETURNS, YEARS } from './backtestData.js'
 import { BITCOIN_FIRST_YEAR, BITCOIN_LAST_YEAR, BITCOIN_RETURNS } from './bitcoinData.js'
 import { PARAM_SERIES, frontier, portfolioStats } from './parametric.js'
 
-/** Périodes proposées : celles de Simulation, plus les 10 dernières années (avec le bitcoin). */
+/** Périodes proposées : celles de Parametric, plus les 10 dernières années (avec le bitcoin). */
 export const DIVERSIFIER_PERIODS = { ...PRESETS, last10: [LAST_YEAR - 9, LAST_YEAR] }
 
 /** Le bitcoin a-t-il un rendement pour chaque année de la période ? */

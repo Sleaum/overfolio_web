@@ -1,18 +1,16 @@
 <!--
-  Page « Backtesting » de la rubrique Simulation (/simulation/backtesting, menu à gauche : SimulationLayout.vue) :
+  Risk, méthode « Backtesting » (/plan/risk/backtesting, rubrique Plan : PlanLayout.vue) :
   rejoue une répartition sur les rendements annuels historiques du marché américain (1928 à aujourd'hui,
   lib/backtestData.js), avec rééquilibrage chaque année, et la compare au 100 % actions et au 60/40.
-  Portefeuille testé, au choix : ta répartition d'aujourd'hui (table portfolio, actifs bruts), ta cible de
-  Models > Target (profil), ou un portefeuille modèle de Models > Classic. Calculs : lib/backtest.js ;
+  Portefeuille testé : celui de ton plan (composables/useTestedPortfolio.js). Calculs : lib/backtest.js ;
   graphique : lib/charts/backtest.js. Choix retenus par le navigateur (lib/preferences.js, « backtest »).
   Valeurs en base 100 (100 investis au départ), pas en montants : rien à masquer avec le bouton Privacy.
 -->
 <template>
   <div>
     <header class="max-w-3xl">
-      <p class="text-sm font-semibold text-ink-3">{{ MENU_NAMES.backtest }}</p>
-      <h1 class="mt-1 text-h2 text-ink">{{ t('simMethods.backtest.title') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('backtestPage.lead') }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('simMethods.backtest.title') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('backtestPage.lead') }}</p>
     </header>
 
     <!-- Période rejouée ; le portefeuille est celui de ton plan -->
@@ -176,9 +174,8 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
-import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
 import { LAST_YEAR, SOURCE, YEARS } from '../lib/backtestData.js'
 import { PRESETS, clampPeriod, runBacktest } from '../lib/backtest.js'

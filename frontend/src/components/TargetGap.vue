@@ -1,5 +1,5 @@
 <!--
-  Snapshot : écart entre ta répartition d'aujourd'hui et ta cible de Models > Target (lib/modelTarget.js, sur le
+  Snapshot : écart entre ta répartition d'aujourd'hui et ta cible de Plan > Allocation (lib/modelTarget.js, sur le
   profil), et ce qu'il faudrait déplacer aujourd'hui pour la rejoindre (gapToday de lib/target.js). Toujours sur le
   patrimoine financier net (sans la résidence ni la voiture, lib/usageWealth.js), comme Target : le même écart partout,
   quel que soit le bouton Brut / Net. Sans cible complète (100 %), une phrase renvoie vers Target.
@@ -17,8 +17,8 @@
     <!-- Pas de cible, ou une cible qui ne fait pas 100 % -->
     <p v-if="!gap" class="px-4 py-5 text-ink-2 sm:px-6">
       {{ missing }}
-      <router-link to="/models/target" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
-        {{ MENU_NAMES.target }}</router-link
+      <router-link to="/plan/allocation" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
+        {{ MENU_NAMES.allocation }}</router-link
       >
     </p>
 
@@ -59,8 +59,8 @@
       </ul>
       <p class="border-t border-line px-4 py-3 text-xs text-ink-3 sm:px-6">
         {{ t('snapshotPage.target.hint', { year: target.year }) }}
-        <router-link to="/models/target" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
-          {{ MENU_NAMES.target }}</router-link
+        <router-link to="/plan/allocation" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
+          {{ MENU_NAMES.allocation }}</router-link
         >
       </p>
     </template>

@@ -1,4 +1,4 @@
-// Rendements annuels du bitcoin, pour la frontière avec un actif diversifiant (Models > Target, lib/diversifier.js) :
+// Rendements annuels du bitcoin, pour la frontière avec un actif diversifiant (Plan > Allocation, lib/diversifier.js) :
 // période « 10 dernières années », onglet Bitcoin et part en cryptos de ton portefeuille.
 //
 // Source : ChartRow, « Bitcoin returns by year » (https://chartrow.com/quote/btc-usd/returns), relevé de juillet 2026.

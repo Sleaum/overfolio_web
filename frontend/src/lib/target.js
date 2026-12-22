@@ -1,4 +1,4 @@
-// Page Models > Target (/models/target) : ta répartition cible à une date, l'écart avec aujourd'hui, et le plan
+// Page Plan > Allocation (/plan/allocation) : ta répartition cible à une date, l'écart avec aujourd'hui, et le plan
 // d'actions année par année pour l'atteindre. Fonctions pures (testables sans navigateur), sauf les couleurs.
 //
 // Deux façons de régler la cible (`basis`) :
@@ -6,7 +6,7 @@
 // - 'classes' : les classes d'actifs des modèles (lib/models.js : actions, obligations longues, or…) ; ta feuille y est
 //               rangée par type, et pour commodity par sous-type (gold → or, le reste → matières premières).
 //
-// Projection mois par mois, de la date des positions à la date de ton objectif, comme Simulation > Scenarios
+// Projection mois par mois, de la date des positions à la date de ton objectif, comme Projection > Scenarios
 // (lib/projection.js) : le rendement annuel est réparti sur douze mois et chaque versement travaille dès son mois. Les
 // mêmes montants, le même versement et le même rendement donnent la même somme sur les deux pages.
 //
@@ -156,17 +156,18 @@ export const WITHDRAWAL_GROWTH = 3
 /**
  * Versement et retrait d'une année. options : { monthly, monthlyEnd, withdrawal, withdrawalStart, withdrawalGrowth,
  * fromYear } :
- * - versements : 12 × `monthly` chaque année jusqu'à `monthlyEnd` inclus (vide : sans fin) ;
+ * - versements : 12 × `monthly` chaque année jusqu'à `monthlyEnd` inclus (vide : sans fin) ; négatif (`drain`) : un
+ *   retrait chaque mois, comme dans les autres projections (lib/projection.js) ;
  * - retrait : `withdrawal` par an à partir de `withdrawalStart` (vide : l'année prochaine), qui augmente chaque année
  *   de `withdrawalGrowth` % (vide : WITHDRAWAL_GROWTH, 3 %).
  */
 export function yearFlows(options, year) {
   const { monthly, monthlyEnd, withdrawal, withdrawalStart, withdrawalGrowth, fromYear } = options
-  const contribution = monthlyEnd == null || year <= monthlyEnd ? Math.max(0, Number(monthly) || 0) * 12 : 0
+  const flow = monthlyEnd == null || year <= monthlyEnd ? (Number(monthly) || 0) * 12 : 0
   const start = withdrawalStart ?? fromYear + 1
   const base = Math.max(0, Number(withdrawal) || 0)
   const growth = 1 + (withdrawalGrowth ?? WITHDRAWAL_GROWTH) / 100
-  return { contribution, withdrawal: base > 0 && year >= start ? base * growth ** (year - start) : 0 }
+  return { contribution: Math.max(0, flow), drain: Math.max(0, -flow), withdrawal: base > 0 && year >= start ? base * growth ** (year - start) : 0 }
 }
 
 const monthIndex = (iso) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1
@@ -212,8 +213,8 @@ export function projectTotals({ today, monthly = 0, monthlyEnd = null, rate = 0,
     for (const calendar of months) {
       const flows = yearFlows(options, calendar)
       total *= growth
-      const out = Math.min(flows.withdrawal / 12, Math.max(0, total))
       prices *= monthlyIndex
+      const out = Math.min((flows.withdrawal + flows.drain * prices) / 12, Math.max(0, total))
       const paid = (flows.contribution / 12) * prices
       total = total - out + paid
       contributions += paid
@@ -323,12 +324,12 @@ export function buildPlan({ amounts, target, monthly, monthlyEnd = null, rate = 
       for (const key of keys) current[key] *= growth
       // Retrait du mois : pris dans chaque catégorie selon son poids (la répartition ne bouge pas)
       const before = sum()
-      const out = Math.min(flows.withdrawal / 12, Math.max(0, before))
+      prices *= monthlyIndex
+      const out = Math.min((flows.withdrawal + flows.drain * prices) / 12, Math.max(0, before))
       if (out > 0 && before > 0) for (const key of keys) current[key] -= (current[key] / before) * out
       withdrawn += out
 
       // 1. Versement du mois : d'abord ce qui manque, au prorata ; le reste selon la cible
-      prices *= monthlyIndex
       const paid = (flows.contribution / 12) * prices
       if (!(paid > 0)) continue
       const total = sum() + paid

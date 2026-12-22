@@ -1,5 +1,5 @@
 <!--
-  Page « FIRE » de la rubrique Models (/models/fire, menu à gauche : ModelsLayout.vue) : ton indépendance financière.
+  Page « FIRE » de la rubrique Plan (/plan/fire, menu à gauche : PlanLayout.vue) : ton indépendance financière.
   Sous le nombre FIRE : ce que tes revenus couvrent déjà (components/fire/FireIncome.vue, onglet income).
   Calculs : lib/fire.js ; épargne mensuelle, rendement, inflation, taux de retrait et départ : ton plan (bandeau du haut,
   composables/usePlan.js) ; le reste gardé sur le profil (lib/fireSettings.js). Toujours en net, sur le seul patrimoine financier
@@ -9,6 +9,7 @@
   2. Ton nombre FIRE : dépenses / taux de retrait, ta progression, les paliers Lean, FIRE et Fat avec leur date.
   3. Ta date d'indépendance : la phrase, deux leviers (épargner plus, dépenser moins), la trajectoire (lib/charts/fire.js),
      et, avec les revenus de l'onglet budget, les années selon ton taux d'épargne.
+     Puis vivre de ton capital, une fois ton objectif atteint (components/plan/WithdrawalPhase.vue).
   4. Coast FIRE et Barista FIRE.
   5. Le pont jusqu'à la retraite (components/fire/FireBridge.vue), avec la pension estimée.
   6. Ta retraite selon l'âge de départ (components/fire/FirePensionAges.vue) : estimations d'info-retraite.fr, cumul
@@ -17,9 +18,7 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <h1 class="text-h2 text-ink">{{ t('pages.modelsFire') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('firePage.lead') }}</p>
-      <p class="mt-2 text-sm text-ink-3">{{ t('firePage.disclaimer') }}</p>
+      <p class="text-sm text-ink-3">{{ t('firePage.disclaimer') }}</p>
     </header>
 
     <!-- 1. Tes hypothèses -->
@@ -151,6 +150,9 @@
         </div>
       </section>
 
+      <!-- Vivre de ton capital après ton objectif : taux sûr, trois stratégies (components/plan/WithdrawalPhase.vue) -->
+      <WithdrawalPhase v-if="livable" class="mt-10" :plan="current" :settings="settings" :params="params" />
+
       <!-- Dans quel ordre retirer, à ta date FIRE : enveloppes et dates clés (components/fire/FireOrder.vue) -->
       <FireOrder :portfolio="portfolio.data.value" :fire-iso="fireIso" />
 
@@ -206,6 +208,8 @@
       <!-- 6. Ta retraite selon l'âge de départ : estimations d'info-retraite.fr, cumul touché et placé (components/fire/FirePensionAges.vue) -->
       <FirePensionAges :birth-year="fireSettings.birthYear ?? null" :pension-age="pensionAge" />
     </template>
+    <!-- Sans dépenses connues : elle ne dépend que de ton plan -->
+    <WithdrawalPhase v-if="livable && !plan" class="mt-10" :plan="current" :settings="settings" :params="params" />
   </div>
 </template>
 
@@ -215,6 +219,8 @@ import { useI18n } from 'vue-i18n'
 import BaseChart from '../components/charts/BaseChart.vue'
 import FireBridge from '../components/fire/FireBridge.vue'
 import FirePensionAges from '../components/fire/FirePensionAges.vue'
+import WithdrawalPhase from '../components/plan/WithdrawalPhase.vue'
+import { useMonteCarlo } from '../composables/useMonteCarlo.js'
 import { usePlan } from '../composables/usePlan.js'
 import { useTable } from '../composables/useTable.js'
 import { useTheme } from '../composables/useTheme.js'
@@ -240,6 +246,10 @@ const { ready, portfolio, current } = usePlan()
 const budget = useTable('budget') // facultative : dépenses et revenus du mois
 
 const loading = computed(() => !ready.value)
+
+// Vivre de ton capital une fois l'objectif atteint : les trajectoires de Monte Carlo (Projection), avec ses hypothèses
+const { state, settings, params } = useMonteCarlo()
+const livable = computed(() => state.value.status === 'ready' && Boolean(current.value.date))
 
 // Départ du plan : ton patrimoine financier net (null sans feuille lisible ni départ réglé)
 const financial = computed(() => (current.value.origin.start === 'default' ? null : current.value.start))

@@ -6,7 +6,7 @@
   - la peur sur les marchés : le VIX, son humeur (vixMood) et sa place dans l'historique depuis 2000 (shareBelow) ;
   - deux graphiques ramenés à 100 au début de la période : les indices boursiers (couleur de leur zone), l'or, le
     pétrole et le dollar ;
-  - pourquoi pas de ratio de valorisation (CAPE, PER) : pas de source libre ; et un lien vers Simulation > Stress testing.
+  - pourquoi pas de ratio de valorisation (CAPE, PER) : pas de source libre ; et un lien vers Risk > Stress testing.
   Données : GET /api/macro/markets/ (Yahoo Finance, backend/macro/markets.py ; lib/macroBoard.js : useMacroMarkets).
 -->
 <template>
@@ -69,7 +69,7 @@
       <p class="mt-3 max-w-3xl text-ink-2">{{ t('macroBoard.markets.valuationNote') }}</p>
       <p class="mt-3 max-w-3xl text-ink-2">
         {{ t('macroBoard.markets.stressNote') }}
-        <router-link to="/simulation/stress-testing" class="font-semibold text-accent underline-offset-4 hover:underline">{{ MENU_NAMES.simulation }} · {{ MENU_NAMES.stress }}</router-link>
+        <router-link to="/plan/risk" class="font-semibold text-accent underline-offset-4 hover:underline">{{ MENU_NAMES.risk }} · {{ MENU_NAMES.stress }}</router-link>
       </p>
     </section>
   </MacroPage>

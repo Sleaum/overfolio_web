@@ -1,4 +1,4 @@
-// Graphiques de Models > Estate (views/ModelsEstatePage.vue), montants dans la devise d'affichage :
+// Graphiques de Plan > Estate (views/EstatePage.vue), montants dans la devise d'affichage :
 // - droits selon le nombre d'enfants : la même succession avec 1 à 5 enfants (taxByChildren de lib/estate.js), droits
 //   en barres (ton nombre d'enfants dans une autre nuance) et taux réel en courbe grise, sur un second axe ;
 // - par actif : ce qui est dans la succession, hors succession et à part, empilé par type d'actif ;

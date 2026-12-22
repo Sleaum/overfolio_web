@@ -1,5 +1,5 @@
 <!--
-  Bandeau « Ton plan », en haut de chaque page de Simulation et de Models (composables/usePlan.js, donné par le layout) :
+  Bandeau « Ton plan », en haut de chaque page de Plan (composables/usePlan.js, donné par le layout) :
   une ligne résume le plan ; « Modifier » ouvre le panneau des huit champs (PlanFields.vue), le même partout, et une
   valeur changée vaut pour toutes les pages. « Essayer » ouvre le même panneau pour cette page seulement : l'essai est
   signalé, on le garde dans le plan ou on revient au plan. Montants avec formatAmount (masqués par Privacy).
@@ -58,7 +58,7 @@
 
     <div v-if="units && ready" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
       <SegmentedControl :model-value="planUnit" :options="unitOptions" :label="t('planBar.unit')" compact @update:model-value="setPlanUnit" />
-      <p class="text-sm text-ink-2">{{ t(`planBar.unitHelp.${planUnit}`, { inflation: formatDecimal(current.inflation) }) }}</p>
+      <p class="text-sm text-ink-2 max-sm:sr-only">{{ t(`planBar.unitHelp.${planUnit}`, { inflation: formatDecimal(current.inflation) }) }}</p>
     </div>
   </section>
 </template>

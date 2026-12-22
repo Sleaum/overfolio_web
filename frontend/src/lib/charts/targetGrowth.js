@@ -1,4 +1,4 @@
-// Graphique « année / montant » en bas de « Ta cible » (page Models > Target) : ton patrimoine total chaque année,
+// Graphique « année / montant » de Projection > Compound : ton patrimoine total chaque année,
 // d'aujourd'hui à l'année visée, en barres empilées : ce que tu as aujourd'hui (gris), tes versements cumulés (bleu)
 // et les intérêts composés cumulés (bleu nuit) au-dessus de zéro ; les retraits cumulés (rouge) en dessous, s'il y en
 // a. Total de l'année = la somme des quatre. Données : projectTotals() de lib/target.js.

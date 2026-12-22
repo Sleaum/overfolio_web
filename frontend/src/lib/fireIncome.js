@@ -1,4 +1,4 @@
-// Models > FIRE, « Ce que tes revenus couvrent déjà » (components/fire/FireIncome.vue) : les revenus de tes placements
+// Plan > FIRE, « Ce que tes revenus couvrent déjà » (components/fire/FireIncome.vue) : les revenus de tes placements
 // (onglet facultatif income, lib/income.js : dividendes, loyers, intérêts…) des 12 derniers mois entiers, rapportés à
 // tes dépenses annuelles, et la même chose un an plus tôt. Fonction pure, testée dans tests/fireIncome.test.js.
 

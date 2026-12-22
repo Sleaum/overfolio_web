@@ -7,7 +7,7 @@
     croissance (avec un lien vers la page de chaque chiffre) ;
   - ce qui a changé récemment : taux directeurs qui ont bougé dans les 3 derniers mois (lastMove), phases qui viennent
     de changer (phaseChange), règle de Sahm au-dessus du seuil ;
-  - pour aller plus loin : Simulation > Regimes et Macro factors.
+  - pour aller plus loin : Projection > Regimes et Macro factors.
   Données : GET /api/macro/ (les séries des autres pages, gardées pour la visite ; lib/macroBoard.js).
 -->
 <template>
@@ -58,11 +58,11 @@
       <h2 id="titre-plus-loin" class="text-h3 text-ink">{{ t('macroBoard.overview.furtherTitle') }}</h2>
       <ul class="mt-3 space-y-2 text-ink-2">
         <li>
-          <router-link to="/simulation/regimes" class="font-semibold text-accent underline-offset-4 hover:underline">{{ MENU_NAMES.simulation }} · {{ MENU_NAMES.regimes }}</router-link>
+          <router-link to="/plan/projection/regimes" class="font-semibold text-accent underline-offset-4 hover:underline">{{ MENU_NAMES.projection }} · {{ MENU_NAMES.regimes }}</router-link>
           — {{ t('macroBoard.overview.regimes') }}
         </li>
         <li>
-          <router-link to="/simulation/macro-factors" class="font-semibold text-accent underline-offset-4 hover:underline">{{ MENU_NAMES.simulation }} · {{ MENU_NAMES.macro }}</router-link>
+          <router-link to="/plan/projection/macro-factors" class="font-semibold text-accent underline-offset-4 hover:underline">{{ MENU_NAMES.projection }} · {{ MENU_NAMES.macro }}</router-link>
           — {{ t('macroBoard.overview.factors') }}
         </li>
       </ul>

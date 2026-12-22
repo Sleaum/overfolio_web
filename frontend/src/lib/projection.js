@@ -1,4 +1,4 @@
-// Projections jusqu'à un objectif, communes aux méthodes de Simulation qui avancent dans le temps (Scenarios,
+// Projections jusqu'à un objectif, communes aux méthodes de Projection qui avancent dans le temps (Scenarios,
 // Bootstrap, Regimes, Macro factors). Fonctions pures : testables sans navigateur.
 //
 // Modèle : le patrimoine de départ est placé selon la répartition testée, rééquilibrée chaque 1er janvier ; chaque

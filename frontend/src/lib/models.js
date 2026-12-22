@@ -1,4 +1,4 @@
-// Page Classic de Models (/models/classic) : portefeuilles modèles (lazy portfolios), leurs répartitions, et ta proximité avec chacun.
+// Allocation > Classic (/plan/allocation/classic) : portefeuilles modèles (lazy portfolios), leurs répartitions, et ta proximité avec chacun.
 // Fonctions pures, sauf les couleurs (lues dans les choix de couleurs des types d'actifs, réactifs : à lire dans un computed).
 //
 // Couleurs : chaque classe d'actifs prend la couleur d'un type d'actif du site (« Couleurs des actifs », sous le menu de GoogleSheet),

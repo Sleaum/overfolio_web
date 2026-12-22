@@ -1,5 +1,5 @@
 <!--
-  Models > FIRE, « Ce que coûte une dépense » (views/ModelsFirePage.vue, sous les leviers) : de combien une dépense
+  Plan > FIRE, « Ce que coûte une dépense » (views/FirePage.vue, sous les leviers) : de combien une dépense
   repousse ta date d'indépendance, une fois (ton capital baisse d'autant) ou chaque mois (tes dépenses montent, ton
   épargne baisse) ; en jours pour un petit achat (spendingCost de lib/fireSpending.js). Montant et choix restent dans la
   page (rien n'est gardé). Props : les mêmes hypothèses que firePlan.

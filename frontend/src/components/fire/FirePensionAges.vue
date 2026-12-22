@@ -1,5 +1,5 @@
 <!--
-  Models > FIRE, « Ta retraite selon l'âge de départ » (views/ModelsFirePage.vue, après le pont) : tes estimations
+  Plan > FIRE, « Ta retraite selon l'âge de départ » (views/FirePage.vue, après le pont) : tes estimations
   d'info-retraite.fr, un montant net par mois pour chaque âge de départ, gardées sur ton compte (profil fire :
   pensions, pensionStart, pensionYield, pensionHorizon). Le graphique (lib/charts/firePensions.js) : mois par mois, le
   total touché depuis chaque âge de départ (trait plein) et ce total placé au fur et à mesure au rendement choisi

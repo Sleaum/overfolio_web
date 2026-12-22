@@ -5,13 +5,13 @@
   Props :
   - status, error ({ message, status }), missingTable, problem, empty, reload : ceux de usePageModel ;
   - table : nom de la table, pour le message « pas encore dans la base » et le lien vers la page GoogleSheet ;
-  - kind : « page » (une page entière : Snapshot, Strategy, Simulation) ou « chart » (un graphique : textes et
+  - kind : « page » (une page entière : Snapshot, Strategy) ou « chart » (un graphique : textes et
     encadrés des graphiques) ;
   - loadingText : texte du chargement (par défaut, celui d'un graphique) ;
   - loadingHeight, emptyHeight : hauteur des encadrés (classes Tailwind écrites en entier) ;
   - emptyLink : lien vers la page GoogleSheet aussi quand il n'y a rien à afficher ;
   - errorTitle : un seul titre pour toute erreur (table illisible ou données inadaptées), avec le message tel quel
-    et toujours le lien vers la page GoogleSheet (page Simulation).
+    et toujours le lien vers la page GoogleSheet.
 -->
 <template>
   <div

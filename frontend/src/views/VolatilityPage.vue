@@ -3,7 +3,7 @@
   et 1 an par défaut), comme la page « Portfolio Volatility » de l'ancien rapport Data Studio. Un graphique par période :
   on en ajoute ou on en retire avec WindowsPicker.vue (lib/volatilityWindows.js). Calculs : lib/charts/volatility.js.
   En bas : tableau de corrélation entre les placements (lib/charts/correlation.js). La frontière avec un actif
-  diversifiant est dans Simulation > Parametric, à côté de la frontière efficiente.
+  diversifiant est dans Risk > Parametric, à côté de la frontière efficiente.
   En tête : chiffres clés (components/KeyFigures.vue, volatilityFigures) : la variation pondérée de chaque période.
 -->
 <template>

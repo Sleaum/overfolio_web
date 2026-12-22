@@ -1,5 +1,5 @@
 <!--
-  Page « Bootstrap » de la rubrique Simulation (/simulation/bootstrap, menu à gauche : SimulationLayout.vue) : des
+  Projection, méthode « Bootstrap » (/plan/projection/bootstrap, rubrique Plan : PlanLayout.vue) : des
   milliers de trajectoires de ton patrimoine faites de vraies années de marché (1928-2025), tirées par blocs d'années
   consécutives, jusqu'à ton objectif : éventail (médiane, fourchettes), chance d'atteindre l'objectif, taille des blocs
   à régler et comparaison avec une loi normale (comme Monte Carlo). Portefeuille : composables/useTestedPortfolio.js ;
@@ -10,9 +10,8 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <p class="text-sm font-semibold text-ink-3">{{ MENU_NAMES.bootstrap }}</p>
-      <h1 class="mt-1 text-h2 text-ink">{{ t('simMethods.bootstrap.title') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('bootstrapPage.lead', { runs: formatNumber(RUNS) }) }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('simMethods.bootstrap.title') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('bootstrapPage.lead', { runs: formatNumber(RUNS) }) }}</p>
     </header>
 
     <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-reglages">
@@ -76,7 +75,7 @@
           </table>
           <p class="mt-4 text-sm text-ink-3">
             {{ t('bootstrapPage.compare.monteCarlo') }}
-            <RouterLink to="/simulation" class="font-semibold text-accent underline-offset-4 hover:underline">{{ MENU_NAMES.monteCarlo }}</RouterLink>
+            <RouterLink to="/plan/projection" class="font-semibold text-accent underline-offset-4 hover:underline">{{ MENU_NAMES.monteCarlo }}</RouterLink>
           </p>
         </div>
       </section>
@@ -103,7 +102,7 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { useProjection } from '../composables/useProjection.js'
 import { MENU_NAMES } from '../i18n/menu.js'

@@ -1,4 +1,4 @@
-// Models > Estate, « Durabilité » (components/estate/EstateDurability.vue) : ce que devient ton patrimoine sur deux
+// Plan > Estate, « Durabilité » (components/estate/EstateDurability.vue) : ce que devient ton patrimoine sur deux
 // générations, et combien de temps chaque enfant peut vivre comme toi avec ce qu'il reçoit. En monnaie d'aujourd'hui.
 // - deux générations : ta succession d'aujourd'hui, puis celle de chaque enfant à ses propres enfants (mêmes règles,
 //   sans rendement ni dépense entre les deux) ;

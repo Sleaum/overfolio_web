@@ -1,5 +1,5 @@
 // Anciennes adresses des pages -> nouvelles. Convention : l'adresse reprend le nom anglais du menu (i18n/menu.js), en
-// minuscules avec des tirets, sous sa rubrique (/charts/flow, /models/target…). /newpage ne change pas (CLAUDE.md).
+// minuscules avec des tirets, sous sa rubrique (/charts/flow, /plan/projection…). /newpage ne change pas (CLAUDE.md).
 //
 // Seule source des redirections :
 // - le routeur (router/index.ts) les applique dans le navigateur, y compris avec le serveur de développement ;
@@ -18,20 +18,36 @@ export const LEGACY_PAGES = {
   '/strategie': '/charts/strategy',
   '/enveloppes': '/charts/envelopes',
   '/volatilite': '/charts/volatility',
-  '/modeles': '/models/classic', // ancienne adresse des portefeuilles modèles (Classic)
-  '/modeles/target': '/models/target',
-  '/models/diversifier': '/simulation/parametric', // menu Diversifier retiré : sa frontière est sur la page Parametric
+  // Simulation et Models réunies dans la rubrique Plan
+  '/simulation': '/plan/projection',
+  '/simulation/scenarios': '/plan/projection/scenarios',
+  '/simulation/bootstrap': '/plan/projection/bootstrap',
+  '/simulation/regimes': '/plan/projection/regimes',
+  '/simulation/macro-factors': '/plan/projection/macro-factors',
+  '/simulation/macro': '/plan/projection/macro-factors',
+  '/simulation/stress-testing': '/plan/risk',
+  '/simulation/stress': '/plan/risk',
+  '/simulation/backtesting': '/plan/risk/backtesting',
+  '/simulation/backtest': '/plan/risk/backtesting',
+  '/simulation/parametric': '/plan/risk/parametric',
+  '/simulation/parametrique': '/plan/risk/parametric',
+  '/models': '/plan/allocation',
+  '/models/target': '/plan/allocation',
+  '/models/classic': '/plan/allocation/classic',
+  '/models/fire': '/plan/fire',
+  '/models/estate': '/plan/estate',
+  '/models/diversifier': '/plan/risk/parametric', // menu Diversifier retiré : sa frontière est sur la page Parametric
+  '/modeles': '/plan/allocation/classic', // ancienne adresse des portefeuilles modèles (Classic)
+  '/modeles/target': '/plan/allocation',
   // Variation mensuelle retirée de Flow : la performance par mois, versements mis à part, est sur Performance
   '/charts/monthly-change': '/charts/performance',
-  '/simulation/backtest': '/simulation/backtesting',
-  '/simulation/stress': '/simulation/stress-testing',
-  '/simulation/parametrique': '/simulation/parametric',
-  '/simulation/macro': '/simulation/macro-factors',
   // Pages du propriétaire réunies sous le menu Visibility
   '/owner/charts': '/visibility/charts',
-  '/owner/simulation': '/visibility/simulation',
-  '/owner/models': '/visibility/models',
+  '/owner/simulation': '/visibility/plan',
+  '/owner/models': '/visibility/plan',
   '/owner/resources': '/visibility/resources',
+  '/visibility/simulation': '/visibility/plan',
+  '/visibility/models': '/visibility/plan',
 }
 
 /** Page d'un graphique : /graphiques/<ancien> -> /charts/<nouveau>. */

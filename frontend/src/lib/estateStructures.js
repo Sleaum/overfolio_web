@@ -1,4 +1,4 @@
-// Models > Estate, « Montages » (components/estate/EstateStructures.vue) : ce que rapportent, en droits, une SCI ou une
+// Plan > Estate, « Montages » (components/estate/EstateStructures.vue) : ce que rapportent, en droits, une SCI ou une
 // société civile de portefeuille dont tu donnes la nue-propriété des parts, face à leur coût annuel. Le trust n'a pas
 // de calcul : vu de France, il est taxé au barème selon le lien de parenté (60 % sinon), il ne fait pas économiser de
 // droits. Une information chiffrée, pas un conseil. Fonctions pures, testées dans tests/estateStructures.test.js.

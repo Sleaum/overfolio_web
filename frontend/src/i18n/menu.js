@@ -6,15 +6,22 @@ export const MENU_NAMES = {
   // En-tête et pied de page
   sheet: 'GoogleSheet',
   charts: 'Charts',
-  simulation: 'Simulation',
-  models: 'Models',
+  plan: 'Plan',
   // Menu de la rubrique GoogleSheet (SheetLayout.vue), dans l'ordre du menu
   connection: 'Connection',
   monthlyCopy: 'Monthly copy',
   demo: 'Demo',
   tutorial: 'Tutorial',
-  // Menu de la rubrique Simulation (SimulationLayout.vue, lib/simulationMenu.js)
+  // Rubrique Plan (PlanLayout.vue, lib/planMenu.js) : ses cinq pages, puis les méthodes de chacune (onglets)
+  allocation: 'Allocation',
+  projection: 'Projection',
+  risk: 'Risk',
+  fire: 'FIRE',
+  estate: 'Estate',
+  target: 'Target',
+  classic: 'Classic',
   monteCarlo: 'Monte Carlo',
+  compound: 'Compound',
   backtest: 'Backtesting',
   stress: 'Stress testing',
   scenarios: 'Scenarios',
@@ -22,12 +29,6 @@ export const MENU_NAMES = {
   bootstrap: 'Bootstrap',
   regimes: 'Regimes',
   macro: 'Macro factors',
-  advanced: 'Advanced', // titre des méthodes avancées du menu de Simulation (lib/simulationMenu.js)
-  // Menu de la rubrique Models (ModelsLayout.vue)
-  target: 'Target',
-  fire: 'FIRE',
-  estate: 'Estate',
-  classic: 'Classic',
   // Rubrique Macro (MacroLayout.vue) : son nom, puis ses entrées (préfixe mac_ : « macro » est déjà Macro factors)
   macroSection: 'Macro',
   mac_overview: 'Overview',
@@ -50,7 +51,7 @@ export const MENU_NAMES = {
   // Menu du compte, propriétaire seulement (AccountMenu.vue, page /owner)
   owner: 'Admin',
   // Rubrique /visibility (VisibilityLayout.vue) : ce que le site affiche ou masque pour tous ; son menu reprend les noms
-  // des rubriques (Charts, Simulation, Models, Resources)
+  // des rubriques (Charts, Plan, Macro, Resources)
   visibility: 'Visibility',
   // Rubrique Resources (ResourcesLayout.vue, lib/resources.js) : une entrée par actif
   resources: 'Resources',

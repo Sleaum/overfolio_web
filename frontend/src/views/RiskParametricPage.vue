@@ -1,5 +1,5 @@
 <!--
-  Page « Parametric » de la rubrique Simulation (/simulation/parametric, menu à gauche : SimulationLayout.vue) : mesures
+  Risk, méthode « Parametric » (/plan/risk/parametric, rubrique Plan : PlanLayout.vue) : mesures
   calculées par des formules, sans tirage au hasard. Value-at-Risk et perte moyenne au-delà (CVaR) à 95 % et 99 %, sur
   un mois et sur un an ; frontière efficiente de Markowitz et place de ton portefeuille ; frontière avec un actif
   diversifiant (components/models/DiversifierFrontier.vue) ; rendements, volatilités et corrélations utilisés. Portefeuille testé : composables/useTestedPortfolio.js. Calculs : lib/parametric.js ;
@@ -9,9 +9,8 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <p class="text-sm font-semibold text-ink-3">{{ MENU_NAMES.parametric }}</p>
-      <h1 class="mt-1 text-h2 text-ink">{{ t('simMethods.parametric.title') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('parametricPage.lead') }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('simMethods.parametric.title') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('parametricPage.lead') }}</p>
     </header>
 
     <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-reglages">
@@ -168,9 +167,8 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
-import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
 import { SOURCE } from '../lib/backtestData.js'
 import { PRESETS } from '../lib/backtest.js'

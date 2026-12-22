@@ -63,8 +63,14 @@ describe('buildPlan : versements puis ventes', () => {
     expect(plan.final).toEqual({ equity: 50, gold: 50 })
   })
 
-  it('un versement négatif ou non numérique compte pour 0', () => {
-    for (const monthly of [-50, 'abc', null]) {
+  it('un versement négatif est un retrait, jamais au-delà de ce qui reste', () => {
+    const plan = (monthly) => buildPlan({ amounts: { a: 100, b: 0 }, target: { a: 50, b: 50 }, monthly, fromYear: 2026, toYear: 2027 })
+    expect(plan(-5).steps[0].total).toBeCloseTo(40)
+    expect(plan(-50).steps[0].total).toBeCloseTo(0)
+  })
+
+  it('un versement non numérique compte pour 0', () => {
+    for (const monthly of ['abc', null]) {
       const plan = buildPlan({ amounts: { a: 100, b: 0 }, target: { a: 50, b: 50 }, monthly, fromYear: 2026, toYear: 2027 })
       expect(plan.steps[0].total).toBe(100)
     }
@@ -212,7 +218,7 @@ describe('intérêt composé moyen', () => {
     expect(last.total).toBeCloseTo(1000 + last.contributions + last.interest)
   })
 
-  it('même somme que Simulation > Scenarios, de la date des positions à celle de l’objectif', () => {
+  it('même somme que Projection > Scenarios, de la date des positions à celle de l’objectif', () => {
     for (const [start, end] of [['2026-12-18', '2040-12-31'], ['2026-07-15', '2040-06-01'], ['2026-11-30', '2027-01-01']]) {
       const args = { monthly: 1500, rate: 6, fromYear: 2026, toYear: Number(end.slice(0, 4)), start, end }
       const scenario = projectPath(() => 0.06, { start: 120000, contribution: 1500, months: monthsBetween(start, end) })
@@ -264,6 +270,7 @@ describe('fin des versements et retraits', () => {
     expect(yearFlows({ ...base, monthlyEnd: 2028 }, 2028).contribution).toBe(1200)
     expect(yearFlows({ ...base, monthlyEnd: 2028 }, 2029).contribution).toBe(0)
     expect(yearFlows(base, 2050).contribution).toBe(1200) // sans fin
+    expect(yearFlows({ ...base, monthly: -100 }, 2030)).toMatchObject({ contribution: 0, drain: 1200 }) // négatif : un retrait
   })
 
   it('retrait à partir de son année, +3 % par an par défaut', () => {

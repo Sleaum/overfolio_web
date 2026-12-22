@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Par actif » (views/ModelsEstatePage.vue, après ta succession) : chaque ligne de portfolio et son
+  Plan > Estate, « Par actif » (views/EstatePage.vue, après ta succession) : chaque ligne de portfolio et son
   régime de transmission (lib/estateAssets.js : dans la succession, résidence principale, assurance vie, pacte Dutreil,
   pas à toi), déduit de son enveloppe et de son type et modifiable (profil estate.assetRegimes) ; le graphique empilé
   par groupe et par type d'actif (lib/charts/estate.js, masquable : models-estate-assets) ; les droits qu'entraîne

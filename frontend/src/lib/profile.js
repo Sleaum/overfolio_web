@@ -31,12 +31,12 @@ export const SETTINGS = [
   volatilityWindows, // périodes de Volatility (compte connecté)
   performanceWindows, // périodes de Snapshot (compte connecté)
   snapshotSinceSetting, // date de « Depuis une date » de Snapshot (compte connecté)
-  modelTargetSetting, // cible de Models > Target
+  modelTargetSetting, // cible de Plan > Allocation
   usageSetting, // sous-types de patrimoine d'usage (Snapshot, écart à la cible, Target)
-  goalSetting, // ton objectif (Simulation)
+  goalSetting, // ton plan (toute la rubrique Plan)
   annualNotesSetting, // tes décisions pour l'année suivante (Annual review)
-  fireSetting, // réglages de Models > FIRE
-  estateSetting, // réglages de Models > Estate (ta famille, ta transmission)
+  fireSetting, // réglages de Plan > FIRE
+  estateSetting, // réglages de Plan > Estate (ta famille, ta transmission)
 ]
 
 export async function loadProfile() {

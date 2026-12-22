@@ -133,7 +133,7 @@ class VolatilityMonthsTests(SignedInTestCase):
 
 
 class ModelTargetTests(SignedInTestCase):
-    """Cible de Models > Target, gardée sur le profil."""
+    """Cible de Plan > Allocation, gardée sur le profil."""
 
     def put(self, body):
         return self.client.put("/api/profile/", json.dumps(body), content_type="application/json")
@@ -324,7 +324,7 @@ class GoalTests(SignedInTestCase):
 
 
 class FireTests(SignedInTestCase):
-    """Réglages de Models > FIRE : PUT /api/profile/ {"fire": {...}}."""
+    """Réglages de Plan > FIRE : PUT /api/profile/ {"fire": {...}}."""
 
     url = "/api/profile/"
 
@@ -384,7 +384,7 @@ class FireTests(SignedInTestCase):
 
 
 class EstateTests(SignedInTestCase):
-    """Réglages de Models > Estate : PUT /api/profile/ {"estate": {...}} (schéma : estate.py)."""
+    """Réglages de Plan > Estate : PUT /api/profile/ {"estate": {...}} (schéma : estate.py)."""
 
     url = "/api/profile/"
 

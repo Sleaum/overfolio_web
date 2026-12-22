@@ -1,5 +1,5 @@
 <!--
-  Page « Regimes » de la rubrique Simulation (/simulation/regimes, menu à gauche : SimulationLayout.vue) : un marché qui
+  Projection, méthode « Regimes » (/plan/projection/regimes, rubrique Plan : PlanLayout.vue) : un marché qui
   alterne entre expansion et crise (chaîne de Markov estimée sur 1928-2025), les deux régimes avec leurs rendements,
   leur volatilité et leur durée moyenne, des trajectoires de ton patrimoine jusqu'à l'objectif, et l'effet du temps
   passé en crise. Portefeuille : composables/useTestedPortfolio.js ; départ, versement, objectif :
@@ -10,9 +10,8 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <p class="text-sm font-semibold text-ink-3">{{ MENU_NAMES.regimes }}</p>
-      <h1 class="mt-1 text-h2 text-ink">{{ t('simMethods.regimes.title') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('regimesPage.lead') }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('simMethods.regimes.title') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('regimesPage.lead') }}</p>
     </header>
 
     <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
@@ -135,10 +134,9 @@ import { useI18n } from 'vue-i18n'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { useProjection } from '../composables/useProjection.js'
-import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
 import { RETURNS, SOURCE } from '../lib/backtestData.js'
 import { MODEL, RUNS, crisisEffect, duration, regimePortfolio, runRegimes, stationary } from '../lib/regimes.js'

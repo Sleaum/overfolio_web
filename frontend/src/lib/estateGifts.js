@@ -1,4 +1,4 @@
-// Models > Estate, « Calendrier de donations » (components/estate/EstateGifts.vue) : ce que tu peux donner sans droits
+// Plan > Estate, « Calendrier de donations » (components/estate/EstateGifts.vue) : ce que tu peux donner sans droits
 // à chaque enfant et petit-enfant, aujourd'hui et à chaque recharge, et ce que ça change face à une transmission au
 // décès. Règles de lib/estateRules.js, montants en euros, monnaie d'aujourd'hui (sans rendement ni inflation).
 // - abattement : 100 000 € d'un parent à chaque enfant, 31 865 € à chaque petit-enfant, rechargés 15 ans après ;

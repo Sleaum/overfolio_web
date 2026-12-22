@@ -1,5 +1,5 @@
 <!--
-  Page « Macro factors » de la rubrique Simulation (/simulation/macro-factors, menu à gauche : SimulationLayout.vue) :
+  Projection, méthode « Macro factors » (/plan/projection/macro-factors, rubrique Plan : PlanLayout.vue) :
   l'inflation, la croissance et le taux à 10 ans simulés ensemble (VAR estimé sur 1930-2025), les rendements des
   actifs qui en découlent selon leurs sensibilités, ton patrimoine jusqu'à l'objectif (en monnaie courante et
   d'aujourd'hui), et les situations où ton portefeuille souffre le plus. Portefeuille :
@@ -10,9 +10,8 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <p class="text-sm font-semibold text-ink-3">{{ MENU_NAMES.macro }}</p>
-      <h1 class="mt-1 text-h2 text-ink">{{ t('simMethods.macro.title') }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t('macroPage.lead') }}</p>
+      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('simMethods.macro.title') }}</h2>
+      <p class="mt-2 text-ink-2">{{ t('macroPage.lead') }}</p>
     </header>
 
     <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
@@ -145,10 +144,9 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
+import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { useProjection } from '../composables/useProjection.js'
-import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
 import { SOURCE } from '../lib/backtestData.js'
 import { MACRO_SOURCES, MACRO_YEARS } from '../lib/macroData.js'

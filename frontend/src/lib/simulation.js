@@ -1,4 +1,4 @@
-// Simulation de Monte-Carlo du patrimoine (page /simulation). Fonctions pures : testables sans navigateur.
+// Simulation de Monte-Carlo du patrimoine (Projection > Monte Carlo, /plan/projection). Fonctions pures : testables sans navigateur.
 //
 // Modèle, mois par mois, pour chaque tirage :
 // - chaque type d'actif a un rendement annuel attendu (mu) et une volatilité (sigma) ; le rendement d'un mois est

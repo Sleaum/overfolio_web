@@ -57,7 +57,7 @@ export const TUTORIAL_TABS = [
   {
     name: 'portfolio',
     required: true,
-    pages: ['snapshot', 'envelopes', 'strategy', 'models', 'simulation'],
+    pages: ['snapshot', 'envelopes', 'strategy', 'plan'],
     essential: ['date', 'asset', 'instrument', 'assets'],
     optional: ['sub', 'envelope', 'area', 'quantity', 'liabilities', 'invested', 'fees', 'rate', 'payment', 'end', 'ticker'],
     example: {
@@ -73,7 +73,7 @@ export const TUTORIAL_TABS = [
   {
     name: 'history',
     required: false,
-    pages: ['flow', 'performance', 'volatility', 'envelopes', 'snapshot', 'simulation'],
+    pages: ['flow', 'performance', 'volatility', 'envelopes', 'snapshot', 'plan'],
     sameAs: 'portfolio',
     essential: ['date', 'asset', 'instrument', 'assets'],
     optional: ['sub', 'envelope', 'area', 'quantity', 'liabilities'],
@@ -90,7 +90,7 @@ export const TUTORIAL_TABS = [
   {
     name: 'inout',
     required: false,
-    pages: ['performance', 'flow', 'simulation'],
+    pages: ['performance', 'flow', 'plan'],
     essential: ['date', 'in'],
     optional: ['out', 'tax'],
     example: {

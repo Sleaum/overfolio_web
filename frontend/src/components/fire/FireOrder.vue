@@ -1,5 +1,5 @@
 <!--
-  Models > FIRE, « Dans quel ordre retirer » (views/ModelsFirePage.vue) : tes enveloppes de placement (portfolio, sans
+  Plan > FIRE, « Dans quel ordre retirer » (views/FirePage.vue) : tes enveloppes de placement (portfolio, sans
   le patrimoine d'usage, montants nets) rangées dans l'ordre où puiser à ta date FIRE, d'abord là où les gains sont le
   moins imposés : assurance vie passée 8 ans (jusqu'à l'abattement), PEA passé 5 ans, compte-titres ; puis le matelas
   (livrets) et ce qui attend (date d'ouverture inconnue, date clé pas encore passée, PER et PEE bloqués). Dates

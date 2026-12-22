@@ -1,5 +1,5 @@
 // Valeurs du plan autrefois réglées sur une seule page (FIRE, Target), lues en secours tant que ton plan (lib/goal.js) ne
-// les a pas ; et l'inflation du plan, pour les pages et graphiques hors de Simulation et de Models.
+// les a pas ; et l'inflation du plan, pour les pages et graphiques hors de Plan.
 
 import { fireSettings } from './fireSettings.js'
 import { profileGoal } from './goal.js'
@@ -20,5 +20,5 @@ export function legacyPlan() {
   }
 }
 
-/** Inflation de ton plan, en % par an (réactive), pour les pages hors de Simulation et de Models. */
+/** Inflation de ton plan, en % par an (réactive), pour les pages hors de Plan. */
 export const planInflation = () => profileGoal.value.inflation ?? legacyPlan().inflation ?? PLAN_DEFAULTS.inflation

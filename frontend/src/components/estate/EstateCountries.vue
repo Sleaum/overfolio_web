@@ -1,5 +1,5 @@
 <!--
-  Models > Estate, « Selon le pays » (views/ModelsEstatePage.vue, après les risques) : la même succession taxée en
+  Plan > Estate, « Selon le pays » (views/EstatePage.vue, après les risques) : la même succession taxée en
   France et en Thaïlande, côte à côte (modules de lib/estate/countries/), avec où vit chacun (profil
   estate.countries : toi, ton conjoint, chaque enfant ; France par défaut) et qui taxe quoi (whoTaxes). Pas de
   convention entre la France et la Thaïlande pour les successions : la même succession peut être taxée deux fois, la

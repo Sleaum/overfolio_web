@@ -1,5 +1,5 @@
 <!--
-  Devise d'affichage des pages Charts et Simulation : une ligne du menu du compte (AccountSettings.vue, variant="row"). Menu natif du navigateur, accessible au clavier et aux lecteurs d'écran : la liste donne le code et le
+  Devise d'affichage des pages Charts et Plan : une ligne du menu du compte (AccountSettings.vue, variant="row"). Menu natif du navigateur, accessible au clavier et aux lecteurs d'écran : la liste donne le code et le
   nom de chaque devise dans la langue active ; fermé, le menu ne montre que le code (texte posé par-dessus le menu
   rendu transparent). Liste, choix et enregistrement : lib/displayCurrency.js.
 -->

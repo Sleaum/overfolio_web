@@ -27,7 +27,7 @@ describe("garde du routeur selon le niveau d'accès", () => {
     expect(guardTarget(route('/googlesheet'), member)).toBe(true)
     expect(guardTarget(route('/googlesheet/tutorial'), member)).toBe(true)
     expect(guardTarget(route('/abonnement'), member)).toBe(true)
-    for (const path of ['/charts/flow', '/simulation', '/models/target', '/page-inconnue']) {
+    for (const path of ['/charts/flow', '/plan/projection', '/plan/allocation', '/page-inconnue']) {
       expect(guardTarget(route(path), member)).toEqual({ path: '/abonnement', query: { next: path } })
     }
   })
@@ -42,24 +42,23 @@ describe("garde du routeur selon le niveau d'accès", () => {
     expect(guardTarget(route('/charts/flow'), visitor, 'young')).toEqual({ path: '/newpage', query: { next: '/charts/flow' } })
   })
 
-  it('démo en cours : Simulation, Models, Macro et Resources fermés, la page Demo dit pourquoi', () => {
+  it('démo en cours : Plan, Macro et Resources fermés, la page Demo dit pourquoi', () => {
     for (const session of [member, full, owner]) {
-      expect(guardTarget(route('/simulation/scenarios'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'simulation' } })
-      expect(guardTarget(route('/models/target'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'models' } })
+      expect(guardTarget(route('/plan/projection/scenarios'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'plan' } })
       expect(guardTarget(route('/macro'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'macro' } })
       expect(guardTarget(route('/resources/bitcoin'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'resources' } })
     }
     // Charts, GoogleSheet et Visibility restent ouverts ; sans démo, rien ne change ; un visiteur garde Resources
     expect(guardTarget(route('/charts/flow'), full, 'young')).toBe(true)
     expect(guardTarget(route('/googlesheet'), full, 'young')).toBe(true)
-    expect(guardTarget(route('/visibility/simulation'), owner, 'young')).toBe(true)
-    expect(guardTarget(route('/simulation'), full, '')).toBe(true)
+    expect(guardTarget(route('/visibility/plan'), owner, 'young')).toBe(true)
+    expect(guardTarget(route('/plan/projection'), full, '')).toBe(true)
     expect(guardTarget(route('/resources'), visitor, 'young')).toBe(true)
-    expect(guardTarget(route('/simulationx'), full, 'young')).toBe(true)
+    expect(guardTarget(route('/planx'), full, 'young')).toBe(true)
   })
 
   it('accès complet : tout le site', () => {
-    for (const path of ['/googlesheet', '/charts/flow', '/simulation', '/models', '/abonnement']) {
+    for (const path of ['/googlesheet', '/charts/flow', '/plan', '/plan/fire', '/abonnement']) {
       expect(guardTarget(route(path), full)).toBe(true)
     }
     expect([visitor, member, full].map(hasFullAccess)).toEqual([false, false, true])

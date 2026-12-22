@@ -1,4 +1,4 @@
-// Réglages de la page Models > Estate, gardés sur le profil (estate, PUT /api/profile/) : retrouvés sur tous tes
+// Réglages de la page Plan > Estate, gardés sur le profil (estate, PUT /api/profile/) : retrouvés sur tous tes
 // appareils. Schéma : ESTATE_SCHEMA, le même que backend/profiles/estate.py (les garder identiques). Chaque forme :
 // ['bool'], ['number', min, max], ['int', min, max], ['choice', [valeurs]], ['text', longueur], ['note', longueur]
 // (texte refusé s'il ressemble à un secret : looksSecret), ['date'], ['list', nombre, forme], ['object', { clé: forme }],

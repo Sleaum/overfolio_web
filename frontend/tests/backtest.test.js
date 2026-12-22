@@ -75,7 +75,7 @@ describe('répartitions testées', () => {
     expect(result.classes.find((row) => row.cls === 'bondsLong').proxy).toBe(true)
   })
 
-  it('cible de Models > Target : réglée en types ou en classes ; null si incomplète', () => {
+  it('cible de Plan > Allocation : réglée en types ou en classes ; null si incomplète', () => {
     expect(targetClasses({ basis: 'types', types: { 'public equity': 70, fiat: 20, crypto: 10 }, classes: {} })).toEqual({
       equity: 70,
       cash: 20,

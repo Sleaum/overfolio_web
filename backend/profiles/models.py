@@ -23,7 +23,7 @@ class Profile(models.Model):
     theme = models.CharField(max_length=10, blank=True, default="", choices=[("light", "clair"), ("dark", "sombre")])
     # Devises affichées dans « Patrimoine par devise » : ["EUR", "USD"…] ; vide = toutes celles disponibles
     chart_currencies = models.JSONField(default=list, blank=True)
-    # Devise d'affichage des pages Charts et Simulation (menu de l'en-tête) : code ISO ; vide = euro.
+    # Devise d'affichage des pages Charts et Plan (menu de l'en-tête) : code ISO ; vide = euro.
     # Gardée ici pour un compte connecté ; un visiteur la garde dans son navigateur (lib/preferences.js).
     display_currency = models.CharField(max_length=3, blank=True, default="")
     # Périodes de la page Volatility, en mois : [1, 3, 12…] ; vide = 1 mois, 3 mois et 1 an.
@@ -34,7 +34,7 @@ class Profile(models.Model):
     # Date de départ de « Depuis une date » de Snapshot (AAAA-MM-JJ) ; vide = aucune. Gardée ici pour un compte connecté ;
     # un visiteur la garde dans son navigateur (lib/preferences.js)
     snapshot_since = models.CharField(max_length=10, blank=True, default="")
-    # Cible de la page Models > Target : {"year": 2040, "basis": "types" ou "classes", "types": {type: %},
+    # Cible de la page Plan > Allocation : {"year": 2040, "basis": "types" ou "classes", "types": {type: %},
     # "classes": {classe: %}, "monthly": versement mensuel, "monthlyEnd": dernière année des versements, "rate": intérêt
     # composé moyen en % par an, "withdrawal": retrait par an, "withdrawalStart": première année des retraits,
     # "withdrawalGrowth": hausse des retraits en % par an} (chaque valeur peut être null) ; vide = rien de réglé.
@@ -42,10 +42,10 @@ class Profile(models.Model):
     model_target = models.JSONField(default=dict, blank=True)
     # Sous-types de patrimoine d'usage (résidence, voiture…) : ["Residence", "Vehicle"] (valeurs de la colonne Sub Asset,
     # sans tenir compte des majuscules). Mis à part du patrimoine financier sur Snapshot, et hors de l'écart à la cible
-    # et de Models > Target. null = pas encore choisis : le site prend sa liste par défaut (lib/usageWealth.js) ;
+    # et de Plan > Allocation. null = pas encore choisis : le site prend sa liste par défaut (lib/usageWealth.js) ;
     # [] = aucun. Validés par _clean_usage (views.py).
     usage_subtypes = models.JSONField(null=True, blank=True, default=None)
-    # Ton plan, un seul pour tout le site (bandeau « Ton plan » de Simulation et de Models) : {"amount": montant visé en
+    # Ton plan, un seul pour tout le site (bandeau « Ton plan » de Plan) : {"amount": montant visé en
     # monnaie d'aujourd'hui, "date": "AAAA-MM-JJ", "monthly": versement mensuel, "rate": rendement moyen en % par an,
     # "inflation": % par an (null = 2), "withdrawalRate": taux de retrait en % (null = 4), "start": patrimoine de départ
     # (null = ton patrimoine financier net, lu dans la feuille), "source": portefeuille testé ("today", "target" ou
@@ -56,7 +56,7 @@ class Profile(models.Model):
     # Tes décisions pour l'année suivante, notées sur la page Annual review : {"2025": "texte"} (une note par année du
     # bilan) ; vide = aucune. Validées par _clean_annual_notes (views.py).
     annual_notes = models.JSONField(default=dict, blank=True)
-    # Réglages de Models > FIRE : {"expenses": dépenses annuelles (null = celles de l'onglet budget), "withdrawalRate" et
+    # Réglages de Plan > FIRE : {"expenses": dépenses annuelles (null = celles de l'onglet budget), "withdrawalRate" et
     # "inflation" (anciens : désormais dans `goal`, lus en secours), "birthYear": année de naissance, "pensionAge":
     # âge de la retraite (null = 64), "partTime": revenu mensuel d'un temps partiel (Barista FIRE), "pension": pension
     # mensuelle estimée (pont jusqu'à la retraite), "pensions": {"64": montant mensuel} (retraite selon l'âge de
@@ -64,7 +64,7 @@ class Profile(models.Model):
     # décochés sur le graphique} ; chaque valeur peut
     # manquer ou être null. Validé par _clean_fire (views.py).
     fire = models.JSONField(default=dict, blank=True)
-    # Réglages de Models > Estate (la transmission de ton patrimoine) : ta famille, et ce que chaque étape de la page
+    # Réglages de Plan > Estate (la transmission de ton patrimoine) : ta famille, et ce que chaque étape de la page
     # ajoute. Schéma et validation : estate.py (ESTATE_SCHEMA, le même que frontend/src/lib/estateSettings.js).
     estate = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le

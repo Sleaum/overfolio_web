@@ -7,8 +7,8 @@
   les premières lignes de son onglet portfolio, tel que le serveur le lit (GET /api/demo/<profil>/data/portfolio/).
   « Explorer Charts », au-dessus des cartes, lance la démo du profil choisi (lib/demo.js : Charts lit alors la feuille
   du profil) et ouvre sa page conseillée. Ouverte aux membres (lib/access.js).
-  Pendant la démo, Simulation, Models, Macro et Resources sont fermés (lib/demo.js) : l'encadré « Démo en cours » le dit,
-  et nomme la rubrique demandée quand la garde du routeur y mène (?locked=simulation…).
+  Pendant la démo, Plan, Macro et Resources sont fermés (lib/demo.js) : l'encadré « Démo en cours » le dit,
+  et nomme la rubrique demandée quand la garde du routeur y mène (?locked=plan…).
 -->
 <template>
   <div>
@@ -17,7 +17,7 @@
       <p class="mt-3 text-lead text-ink-2">{{ t('demo.lead') }}</p>
     </header>
 
-    <!-- Démo en cours ; arrivée d'une rubrique fermée pendant la démo (?locked=simulation… : garde de lib/access.js) -->
+    <!-- Démo en cours ; arrivée d'une rubrique fermée pendant la démo (?locked=plan… : garde de lib/access.js) -->
     <div v-if="demoProfile" class="mt-6 flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-line-strong bg-accent-wash px-4 py-3" role="status" data-testid="demo-active">
       <div class="min-w-0 flex-1 basis-60">
         <p v-if="lockedMenu" class="font-semibold text-ink" data-testid="demo-locked">{{ t('demo.locked.page', { menu: lockedMenu }) }}</p>
@@ -174,7 +174,7 @@ const filter = ref('all')
 const selected = ref(demoProfile.value)
 
 const profileName = (id) => t(`demo.profiles.${id}.name`)
-// Rubrique fermée d'où vient la garde du routeur (?locked=simulation…), seulement pendant la démo
+// Rubrique fermée d'où vient la garde du routeur (?locked=plan…), seulement pendant la démo
 const route = useRoute()
 const lockedMenu = computed(() => {
   const key = typeof route.query.locked === 'string' ? route.query.locked : ''

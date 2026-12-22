@@ -1,4 +1,4 @@
-// Règles de transmission connues du site (Models > Estate), toutes ici, datées. La page affiche la date à laquelle
+// Règles de transmission connues du site (Plan > Estate), toutes ici, datées. La page affiche la date à laquelle
 // elles ont été vérifiées (RULES_CHECKED) ; les montants sont en euros pour la France.
 //
 // Chaque règle : { id, value, source, from?, to?, status?, key? }
@@ -136,7 +136,7 @@ export function ruleOf(id, { date = new Date().toISOString().slice(0, 10), propo
   return (proposed && found.find((rule) => rule.status === 'proposed')) || found.find((rule) => rule.status !== 'proposed') || null
 }
 
-/** Règles en discussion qui pourraient s'appliquer le `date` (Risques de Models > Estate). */
+/** Règles en discussion qui pourraient s'appliquer le `date` (Risques de Plan > Estate). */
 export function proposedRules(date = new Date().toISOString().slice(0, 10)) {
   return RULES.filter((rule) => rule.status === 'proposed' && (!rule.to || date <= rule.to))
 }

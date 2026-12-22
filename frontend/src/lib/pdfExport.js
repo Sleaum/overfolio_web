@@ -12,10 +12,11 @@ import { nextTick, reactive } from 'vue'
 import { allCharts } from './charts/index.js'
 import { demoLockedSection, demoProfile } from './demo.js'
 import { visibleSpecs } from './hiddenCharts.js'
+import { PLAN_METHODS } from './planMenu.js'
 
 /**
  * Toutes les pages du site, dans l'ordre des menus ; les pages de chaque graphique à la suite de Charts. Pendant la
- * démo (`demo` : profil choisi), sans Simulation, Models, Macro ni Resources, fermés (lib/demo.js).
+ * démo (`demo` : profil choisi), sans Plan, Macro ni Resources, fermés (lib/demo.js).
  */
 export function sitePages(demo = demoProfile.value) {
   const pages = [
@@ -29,18 +30,7 @@ export function sitePages(demo = demoProfile.value) {
     '/charts/strategy',
     '/charts/volatility',
     ...visibleSpecs(allCharts()).map((chart) => `/charts/${chart.slug}`), // Volatility : les périodes choisies ; sans les masqués
-    '/simulation',
-    '/simulation/scenarios',
-    '/simulation/stress-testing',
-    '/simulation/backtesting',
-    '/simulation/parametric',
-    '/simulation/bootstrap',
-    '/simulation/regimes',
-    '/simulation/macro-factors',
-    '/models/target',
-    '/models/fire',
-    '/models/estate',
-    '/models/classic',
+    ...PLAN_METHODS.map((method) => method.to),
     '/macro/overview',
     '/macro/rates',
     '/macro/inflation',

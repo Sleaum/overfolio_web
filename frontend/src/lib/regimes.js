@@ -1,4 +1,4 @@
-// Page Regimes de la rubrique Simulation (/simulation/regimes) : un marché qui alterne entre deux états, expansion et
+// Page Regimes de la rubrique Plan (/plan/projection/regimes) : un marché qui alterne entre deux états, expansion et
 // crise, avec des probabilités de passer de l'un à l'autre (chaîne de Markov). Fonctions pures.
 //
 // - Estimation (modèle de Hamilton, algorithme de Baum-Welch) sur les rendements annuels des actions américaines
