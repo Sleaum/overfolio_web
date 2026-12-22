@@ -569,7 +569,7 @@ import { MODELS } from '../lib/models.js'
 import { clearTarget, fromGoal, targetError, targetView, updateTarget } from '../lib/modelTarget.js'
 import { CONTEXT, NEGATIVE, chartInk, seriesColor } from '../lib/palette.js'
 import { useTheme } from '../composables/useTheme.js'
-import { averageContribution } from '../lib/simulation.js'
+import { averageContribution, readPortfolio } from '../lib/simulation.js'
 import { BASES, TOLERANCE, WITHDRAWAL_GROWTH, buildPlan, categories, categoryColors, categoryLabel, currentAmounts, formatPoints, targetAmounts, targetSum, usageGoal, wealthSides, yearFlows } from '../lib/target.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { onlyUsage, splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
@@ -580,7 +580,8 @@ const theme = useTheme()
 
 const field =
   'rounded-lg border border-line-strong bg-paper px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-const thisYear = new Date().getFullYear()
+const today = new Date().toISOString().slice(0, 10)
+const thisYear = Number(today.slice(0, 4))
 
 const portfolio = useTable('portfolio')
 const inout = useTable('inout') // facultative : versement mensuel proposé
@@ -776,6 +777,15 @@ const flows = computed(() => ({
   withdrawalStart: target.value.withdrawalStart,
   withdrawalGrowth: target.value.withdrawalGrowth,
 }))
+// De la date des positions à la date de ton objectif, comme les pages de Simulation (composables/useProjection.js)
+const positionsDate = computed(() => {
+  try {
+    return readPortfolio(portfolio.data.value).date || today
+  } catch {
+    return today // portfolio pas encore lue, ou sans les colonnes attendues
+  }
+})
+const span = computed(() => ({ fromYear: thisYear, toYear: target.value.year, start: positionsDate.value, end: target.value.date }))
 const contributionHint = computed(() => {
   const base = suggested.value != null ? t('targetPage.settings.monthlyHint', { amount: formatAmount(suggested.value) }) : t('targetPage.settings.monthlyNone')
   const end = target.value.monthlyEnd
@@ -804,11 +814,11 @@ const targetParts = computed(() =>
   finalAmounts.value ? ringParts((key) => finalAmounts.value.rows[key]?.wanted ?? 0, finalAmounts.value.finalTotal) : [],
 )
 
-// Somme finale à la date cible (aujourd'hui + versements, sans rendement) et montant visé par catégorie :
+// Somme finale à la date de l'objectif (aujourd'hui + versements + rendement) et montant visé par catégorie :
 // cible % × somme finale ; « À investir ou vendre » = montant visé − montant d'aujourd'hui (lib/target.js)
 const finalAmounts = computed(() =>
   current.value
-    ? targetAmounts({ amounts: current.value.amounts, target: shares.value, ...flows.value, fromYear: thisYear, toYear: target.value.year })
+    ? targetAmounts({ amounts: current.value.amounts, target: shares.value, ...flows.value, ...span.value })
     : null,
 )
 const targetTotal = computed(() => targetSum(shares.value))
@@ -857,7 +867,7 @@ const signedAmount = (value) => (Math.abs(value) < 0.5 ? '–' : `${value > 0 ? 
 // 3. Plan d'actions
 const plan = computed(() => {
   if (!current.value || !balanced.value) return null
-  return buildPlan({ amounts: current.value.amounts, target: shares.value, ...flows.value, fromYear: thisYear, toYear: target.value.year })
+  return buildPlan({ amounts: current.value.amounts, target: shares.value, ...flows.value, ...span.value })
 })
 
 // Une ligne par année où il y a quelque chose à faire ; dans chaque case, + (verser, acheter) ou − (vendre, retirer)
@@ -896,7 +906,7 @@ const planColumns = computed(() => {
 const planSummary = computed(() => {
   const p = plan.value
   if (!p) return ''
-  if (p.reachedYear === thisYear) return t('targetPage.plan.already')
+  if (p.already) return t('targetPage.plan.already')
   if (p.reachedYear !== null) return t('targetPage.plan.reached', { year: p.reachedYear })
   return t('targetPage.plan.needSales', { year: target.value.year })
 })
