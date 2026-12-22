@@ -650,7 +650,7 @@ Onglets utilisés :
 
 > **Ancien nom `_history`** : l'onglet d'historique s'appelle désormais `history`. Renomme l'onglet `_history` en `history` dans ta feuille Google. À la mise à jour, la base suit seule (migration `googlesheet 0005`) : les tables `_history` déjà synchronisées deviennent `history`, et `_history` est remplacé par `history` dans les listes d'onglets à synchroniser enregistrées. Seule la feuille est à renommer. Si tu as `SHEET_SYNC_TABS` dans `.env`, remplace-y aussi `_history` par `history`.
 
-La lecture détecte seule la ligne d'en-tête. Les nombres sont lus en valeurs brutes (pas de format régional ni de symbole monétaire).
+La lecture détecte seule la ligne d'en-tête. Les nombres sont lus en valeurs brutes (pas de format régional ni de symbole monétaire). Les dates sont lues d'après leur valeur, pas leur affichage : `7/1/2026` dans une feuille américaine donne bien le 1er juillet, avec un compte Google (`_read_values` de `googlesheet/services.py`, deux lectures par onglet) comme par lien public.
 
 ### Relevé du mois (GoogleSheet > Monthly copy)
 

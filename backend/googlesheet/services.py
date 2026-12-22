@@ -5,6 +5,7 @@ import re
 import time
 import zipfile
 from contextlib import contextmanager
+from itertools import zip_longest
 from typing import Any, List, Optional, Tuple
 
 import gspread
@@ -13,11 +14,13 @@ from requests.exceptions import RequestException
 
 from fx.rates import ISO_CODES
 
-from .schema import ASSETS, normalize_name
+from .schema import ASSETS, normalize_name, to_date
 
 logger = logging.getLogger(__name__)
 
 _NUMBER_RE = re.compile(r"^-?(0|[1-9]\d*)(\.\d+)?$")
+
+LOADING = "Loading..."  # case d'une formule pas encore calculée, telle que l'API la renvoie
 
 
 class SheetError(Exception):
@@ -165,15 +168,35 @@ def detect_currency(values: List[list], header_row: int, columns: List[str]) -> 
 def _read_values(worksheet) -> List[List[Any]]:
     """
     Valeurs brutes (nombres réels, indépendants de la langue de la feuille : pas de
-    "1 234,50" ni de symbole monétaire), avec les dates en texte comme affichées.
+    "1 234,50" ni de symbole monétaire), avec les dates en texte « AAAA-MM-JJ », comme par lien public.
+
+    Une date affichée « 7/1/2026 » ne dit pas si le mois ou le jour vient en premier : l'onglet est donc lu deux fois,
+    avec les dates telles qu'affichées puis en numéros de série. Une cellule en texte d'un côté et en numéro de l'autre
+    est une date, écrite d'après son numéro.
     """
     try:
-        return worksheet.get_all_values(
-            value_render_option="UNFORMATTED_VALUE",
-            date_time_render_option="FORMATTED_STRING",
+        values = worksheet.get_all_values(
+            value_render_option="UNFORMATTED_VALUE", date_time_render_option="FORMATTED_STRING"
+        )
+        serials = worksheet.get_all_values(
+            value_render_option="UNFORMATTED_VALUE", date_time_render_option="SERIAL_NUMBER"
         )
     except TypeError:  # très ancienne version de gspread
         return worksheet.get_all_values()
+    return [
+        [_dated_cell(cell, other[index] if index < len(other) else None) for index, cell in enumerate(row)]
+        for row, other in zip_longest(values, serials[: len(values)], fillvalue=[])
+    ]
+
+
+def _dated_cell(shown: Any, serial: Any) -> Any:
+    """Cellule affichée `shown`, et la même lue en numéro de série : la date « AAAA-MM-JJ » si c'en est une."""
+    if not isinstance(shown, str) or isinstance(serial, bool) or not isinstance(serial, (int, float)):
+        return shown
+    if not shown.strip() or shown.startswith("#") or shown == LOADING:  # formule en erreur ou en calcul : pas une date
+        return shown
+    day = to_date(serial)  # None pour une heure ou une durée : laissée telle qu'affichée
+    return day.isoformat() if day else shown
 
 
 # ---------- Lecture par lien public (solution 1 : feuille partagée « Tous les utilisateurs disposant du lien ») ----------

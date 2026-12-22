@@ -10,7 +10,7 @@ from django.utils import timezone
 from . import config
 from .models import SheetRow, SheetTable
 from .schema import ASSETS, to_number
-from .services import SheetError, detect_currency, open_spreadsheet, parse_values, read_worksheet_values
+from .services import LOADING, SheetError, detect_currency, open_spreadsheet, parse_values, read_worksheet_values
 from .signals import tables_synced
 
 logger = logging.getLogger(__name__)
@@ -47,7 +47,6 @@ class SyncResults(list):
 
 # Cases d'une formule pas encore calculée (« Loading... ») ou en erreur (#N/A…), telles que l'API les renvoie. Une
 # feuille qu'on n'a pas ouverte depuis la veille (=TODAY(), GOOGLEFINANCE…) peut être lue en plein recalcul.
-LOADING = "Loading..."
 FORMULA_ERRORS = ("#N/A", "#ERROR!", "#REF!", "#VALUE!", "#NAME?", "#DIV/0!", "#NUM!", "#NULL!")
 RETRY_SECONDS = (3, 6)  # attentes avant de relire un onglet encore en calcul
 
