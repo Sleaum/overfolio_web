@@ -1,14 +1,15 @@
 <!--
   Carte d'un graphique pour une page qui en réunit plusieurs (Portfolio Flow) : titre, date des données,
   graphique ou tableau, et lien vers la page détaillée. Les données sont chargées par la page, une seule fois par table.
-  Mêmes quatre états que ChartView : chargement, erreur, données inadaptées, aucune donnée.
+  Mêmes quatre états que ChartView : chargement, erreur, données inadaptées, aucune donnée. `spec.replacedBy()` : phrase
+  écrite à la place du graphique, sous ses réglages (« Patrimoine par devise » avec une seule devise).
 -->
 <template>
   <section class="rounded-xl border border-line bg-paper shadow-soft" :aria-labelledby="titleId">
-    <ChartHeader v-model:view="view" :title-id="titleId" :title="spec.title" :note="subtitle" :switchable="status === 'ready'">
+    <ChartHeader v-model:view="view" :title-id="titleId" :title="spec.title" :note="subtitle" :switchable="status === 'ready' && !replacement">
       <!-- Choix propre au graphique (spec.toggle : Patrimoine par devise, axe depuis 0 ou depuis le minimum), à gauche de
            Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
-      <template v-if="spec.toggle && status === 'ready'" #extra>
+      <template v-if="spec.toggle && status === 'ready' && !replacement" #extra>
         <SegmentedControl
           :model-value="spec.toggle.value.value"
           :options="spec.toggle.options"
@@ -17,14 +18,23 @@
           @update:model-value="spec.toggle.set"
         />
       </template>
-      <!-- Périodes au choix (graphique de Snapshot, en jours) : pastilles, ajout et retrait -->
-      <template v-if="spec.windows" #below>
-        <WindowsPicker :store="spec.windows.store" :format="spec.windows.format" :unit="spec.windows.unit" :testid="spec.windows.testid" />
+      <!-- Périodes au choix (graphique de Snapshot, en jours) ou devises (« Patrimoine par devise ») : pastilles -->
+      <template v-if="spec.windows || model?.currencies" #below>
+        <CurrencyPicker
+          v-if="model?.currencies"
+          :available="model.currencies.available"
+          :selected="model.currencies.selected"
+          :more="model.currencies.more"
+          @changed="reload"
+        />
+        <WindowsPicker v-if="spec.windows" :store="spec.windows.store" :format="spec.windows.format" :unit="spec.windows.unit" :testid="spec.windows.testid" />
       </template>
     </ChartHeader>
 
     <div class="p-4 sm:p-6">
+      <p v-if="replacement && status === 'ready'" class="text-ink-2" data-testid="chart-replaced">{{ replacement }}</p>
       <PageState
+        v-else
         :status="status"
         :error="error"
         :missing-table="missingTable"
@@ -77,6 +87,7 @@ import { computed, ref, toRef } from 'vue'
 import { usePageModel } from '../../composables/usePageModel.js'
 import { buildChart } from '../../lib/amounts.js'
 import PageState from '../PageState.vue'
+import CurrencyPicker from './CurrencyPicker.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
 import ShareBars from './ShareBars.vue'
@@ -95,6 +106,7 @@ const props = defineProps({
 })
 
 const view = ref('chart')
+const replacement = computed(() => props.spec.replacedBy?.() ?? '')
 const titleId = computed(() => `carte-${props.spec.slug}`)
 
 // La table est chargée par la page (une seule fois pour toutes ses cartes) et arrive en props

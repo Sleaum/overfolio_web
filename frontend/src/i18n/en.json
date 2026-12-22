@@ -283,7 +283,7 @@
         "Each currency has its own scale: the scales are set so that, in the first month of the chosen period, all bars have the same height. Only the main currency's scale is shown on the left; the amounts in the other currencies are in the tooltip and the table.",
         "Above the chart, “From 0” starts each scale at 0; “From the minimum” starts it just below the smallest amount of the period (the lowest currency and month): the gaps between currencies look bigger, but a bar’s height no longer reads as an amount from 0. Your choice is kept by this browser.",
         "After that, a bar taller than the others means your wealth grew more in that currency: the gap comes from exchange rates. The tooltip gives the change since the first month. A month's amount is that of its last record.",
-        "Tick the currencies to show at the top of the Flow page (or above the chart on its own page), or add one with “Add a currency”: your choice is saved (to your account if you are signed in). The display currency, chosen to the right of the menu, is always ticked.",
+        "Tick the currencies to show above the chart, or add one with “Add a currency”: your choice is saved (to your account if you are signed in). The display currency, chosen in the account menu at the top right, is always ticked.",
         "Amounts in other currencies are calculated by the site with the European Central Bank (ECB) reference rates, on the date of each record. Your sheet only needs the amounts in euros."
       ],
       "noColumn": "No amount per currency in the “{table}” table: it needs the Assets Master Currency column (or an EUR, USD… column) and ECB rates in the database. Available columns: {available}.",
@@ -659,7 +659,7 @@
     "keepOne": "Keep at least one currency",
     "add": "Add a currency",
     "main": "main",
-    "mainHint": "Display currency, the one used by the other charts: always ticked. You change it at the top of the page, to the right of the menu."
+    "mainHint": "Display currency, the one used by the other charts: always ticked. You change it in the account menu, at the top right."
   },
   "benchmarkPicker": {
     "label": "Compare with",
@@ -738,7 +738,7 @@
     "wholePeriod": "Whole period",
     "monthsNote": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole period.",
     "monthsNoteYear": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole of {year}.",
-    "singleCurrency": "With a single currency, “Wealth by currency” isn’t shown: it would repeat “Wealth and trend”. Tick a second currency to see it at the bottom of the page."
+    "singleCurrency": "With a single currency, this chart would repeat “Wealth and trend”. Tick or add a second currency to show it."
   },
   "flowSummary": {
     "title": "Key figures for the period",

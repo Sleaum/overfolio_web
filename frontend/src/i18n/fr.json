@@ -283,7 +283,7 @@
         "Chaque devise a sa propre échelle : elles sont réglées pour que, le premier mois de la période choisie, toutes les barres aient la même hauteur. Seule l’échelle de la devise principale est affichée à gauche ; les montants des autres devises sont dans l’infobulle et dans le tableau.",
         "Au-dessus du graphique, « Depuis 0 » fait partir chaque échelle de 0 ; « Depuis le minimum » la fait partir juste sous le plus petit montant de la période (la devise et le mois les plus bas) : les écarts entre devises paraissent plus grands, mais la hauteur d’une barre ne se lit plus comme un montant depuis 0. Ton choix est gardé par ce navigateur.",
         "Ensuite, une barre plus haute que les autres veut dire que ton patrimoine a plus progressé dans cette devise : l’écart vient des taux de change. L’infobulle donne la variation depuis le premier mois. Le montant d’un mois est celui du dernier relevé de ce mois.",
-        "Coche les devises à afficher en haut de la page Flow (ou au-dessus du graphique sur sa page), ou ajoutes-en une avec « Ajouter une devise » : ton choix est enregistré (sur ton compte si tu es connecté). La devise d’affichage, choisie à droite du menu, est toujours cochée.",
+        "Coche les devises à afficher au-dessus du graphique, ou ajoutes-en une avec « Ajouter une devise » : ton choix est enregistré (sur ton compte si tu es connecté). La devise d’affichage, choisie dans le menu du compte en haut à droite, est toujours cochée.",
         "Les montants en devises sont calculés par le site avec les taux de référence de la Banque centrale européenne (BCE), au jour de chaque relevé. Ta feuille n’a besoin que des montants en euros."
       ],
       "noColumn": "Aucun montant par devise dans la table « {table} » : il faut la colonne Assets Master Currency (ou une colonne EUR, USD…) et des taux de la BCE en base. Colonnes disponibles : {available}.",
@@ -659,7 +659,7 @@
     "keepOne": "Garde au moins une devise",
     "add": "Ajouter une devise",
     "main": "principale",
-    "mainHint": "Devise d’affichage, celle des autres graphiques : toujours cochée. Tu la changes en haut de la page, à droite du menu."
+    "mainHint": "Devise d’affichage, celle des autres graphiques : toujours cochée. Tu la changes dans le menu du compte, en haut à droite."
   },
   "benchmarkPicker": {
     "label": "Comparer avec",
@@ -738,7 +738,7 @@
     "wholePeriod": "Toute la période",
     "monthsNote": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute la période.",
     "monthsNoteYear": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute l’année {year}.",
-    "singleCurrency": "Avec une seule devise, « Patrimoine par devise » n’est pas affiché : il répéterait « Patrimoine et tendance ». Coche une deuxième devise pour le voir en bas de la page."
+    "singleCurrency": "Avec une seule devise, ce graphique répéterait « Patrimoine et tendance ». Coche ou ajoute une deuxième devise pour l’afficher."
   },
   "flowSummary": {
     "title": "Chiffres clés de la période",

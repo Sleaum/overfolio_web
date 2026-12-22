@@ -1,7 +1,7 @@
 <!--
-  Choix des devises de « Patrimoine par devise » (en haut de la page Flow, ou au-dessus du graphique sur sa page) :
-  une case à bascule par devise disponible (aria-pressed). La devise d'affichage de l'en-tête est la devise
-  principale : toujours cochée, on la change dans l'en-tête. Le choix est enregistré sur le profil (lib/currencies.js).
+  Choix des devises de « Patrimoine par devise » (dans son cadre sur Flow, et au-dessus du graphique sur sa page) :
+  une case à bascule par devise disponible (aria-pressed). La devise d'affichage est la devise principale : toujours
+  cochée, on la change dans le menu du compte. Le choix est enregistré sur le profil (lib/currencies.js).
   Props : `available` (codes qui ont une colonne), `selected` (codes affichés), `more` (codes que le serveur peut
   calculer en plus, taux BCE) : menu « Ajouter une devise ». Événement `changed` après l'ajout d'une devise : la page
   recharge la table pour recevoir sa colonne.

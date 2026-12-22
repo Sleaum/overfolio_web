@@ -50,7 +50,6 @@ const tableOf = (name) => Object.entries(tables).find(([key]) => key.split('+')[
 
 const cards = computed(() =>
   props.charts
-    .filter((spec) => !spec.hidden?.()) // graphique qui ne s'affiche que dans un mode (ex. « Tes dettes » en Brut)
     .filter((spec) => isSlugVisible(spec.slug)) // masqué pour tous par le propriétaire (rubrique Visibility)
     .map((spec) => {
       const table = tables[tableKey(spec)]

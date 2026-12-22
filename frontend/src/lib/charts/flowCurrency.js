@@ -121,15 +121,16 @@ export function currencyOption(months, series, principal = displayCurrency.value
 }
 
 /**
- * Vrai si tu n'as gardé qu'une devise (celle d'affichage) : le graphique répéterait « Patrimoine et tendance », il n'est
- * pas affiché sur Flow (ChartGroup.vue, `hidden`). Sans choix (liste vide), toutes les devises connues : affiché.
+ * Vrai si tu n'as gardé qu'une devise (celle d'affichage) : le graphique répéterait « Patrimoine et tendance ». Sur Flow,
+ * son cadre garde le choix des devises et une phrase à la place du graphique (`replacedBy`, ChartCard.vue). Sans choix
+ * (liste vide), toutes les devises connues : graphique affiché.
  */
 export const singleCurrency = () =>
   chartCurrencies.value.length > 0 && new Set([...chartCurrencies.value, displayCurrency.value]).size < 2
 
 export default {
   slug: 'wealth-by-currency',
-  hidden: singleCurrency, // en une seule devise, il répète « Patrimoine et tendance »
+  replacedBy: () => (singleCurrency() ? t('flowPage.singleCurrency') : ''), // il répéterait « Patrimoine et tendance »
   amounts: true, // suit le bouton Brut / Net (lib/amounts.js)
   get title() {
     return t('charts.currency.title')
