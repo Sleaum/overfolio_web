@@ -79,7 +79,8 @@ export function assetLines(portfolio, names, overrides = {}) {
  * Lignes (montants en euros) et réglages -> ce que `succession` attend : { estate, residence, residenceGross, dutreil,
  * insurance } ; `residence` : nette de son prêt ; `residenceGross` : avant lui (base de l'abattement de 20 %).
  * `share` (0 à 1) : ta part de ce qui est dans la succession ; un contrat d'assurance vie compte en entier (tu en es
- * l'assuré). `contracts` : réglages de chaque contrat (profil insurance : { after70, beneficiaries }), par enveloppe.
+ * l'assuré). `contracts` : réglages de chaque contrat (profil insurance : { after70, after70Value,
+ * beneficiaries }), par enveloppe.
  */
 export function assetTotals(lines, { share = 1, contracts = {} } = {}) {
   let estate = 0
@@ -105,6 +106,7 @@ export function assetTotals(lines, { share = 1, contracts = {} } = {}) {
     key,
     value,
     after70: contracts[key]?.after70 ?? 0,
+    after70Value: contracts[key]?.after70Value ?? null,
     beneficiaries: contracts[key]?.beneficiaries ?? 'children',
   }))
   return { estate, residence, residenceGross, dutreil, insurance }

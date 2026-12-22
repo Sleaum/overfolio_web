@@ -11,7 +11,7 @@
 //   ou un enfant mineur ou handicapé l'occupe ; 75 % de moins sur des parts sous pacte Dutreil.
 // - L'assurance vie, hors succession : par bénéficiaire, 152 500 € puis 20 % et 31,25 % sur les primes versées avant
 //   70 ans (990 I) ; les primes après 70 ans, au-delà de 30 500 € pour tous, entrent dans la part taxée de chacun
-//   (757 B) ; conjoint et partenaire exonérés.
+//   (757 B), et leurs gains sont exonérés ; conjoint et partenaire exonérés.
 
 import { rule } from './estateRules.js'
 
@@ -178,7 +178,8 @@ const add = (map, key, value) => map.set(key, (map.get(key) ?? 0) + value)
  * Ta succession aujourd'hui, et ton assurance vie. Paramètres (estateParams) : `estate` (ce qui est dans la
  * succession, ta part), `residence` et `dutreil` (la part de `estate` qui est ta résidence principale, nette de son prêt,
  * tes parts sous pacte Dutreil), `residenceGross` (la valeur de la résidence avant le prêt : l'abattement de 20 % porte
- * sur elle, article 764 bis, et le prêt se déduit ensuite en entier), `insurance` ([{ key, value, after70, beneficiaries }] : chaque contrat), la famille, et
+ * sur elle, article 764 bis, et le prêt se déduit ensuite en entier), `insurance` ([{ key, value, after70, after70Value, beneficiaries }] : chaque
+ * contrat ; `after70Value` : ce que valent aujourd'hui ses primes d'après 70 ans, gains compris, à défaut les primes), la famille, et
  * `allowanceUsed` (abattement déjà pris par des donations de moins de 15 ans, par enfant : allowanceUsedAt).
  * Renvoie { reason } quand elle ne se calcule pas : 'noEstate' (rien à transmettre), 'outOfScope' (voir devolution),
  * 'spouseAge' (l'usufruit demande l'année de naissance du conjoint). Sinon :
@@ -197,7 +198,10 @@ export function succession({ estate = 0, residence = 0, residenceGross = residen
   const inEstate = Math.max(0, estate)
   const contracts = insurance.map((contract) => {
     const value = Math.max(0, contract.value)
-    return { ...contract, value, after70: Math.min(Math.max(0, contract.after70 ?? 0), value) }
+    const premiums = Math.max(0, contract.after70 ?? 0)
+    // Ce que valent aujourd'hui les primes versées après 70 ans, gains compris : hors de l'article 990 I
+    const after70Value = premiums > 0 ? Math.min(contract.after70Value ?? premiums, value) : 0
+    return { ...contract, value, after70: Math.min(premiums, after70Value), after70Value }
   })
   const insured = contracts.reduce((sum, contract) => sum + contract.value, 0)
   if (!(inEstate > 0) && !(insured > 0)) return { reason: 'noEstate' }
@@ -216,14 +220,16 @@ export function succession({ estate = 0, residence = 0, residenceGross = residen
   const hasSpouse = status === 'married' || status === 'pacs'
   const count = children.length
 
-  // Assurance vie : part de chaque bénéficiaire, avant 70 ans (990 I) et primes après 70 ans (757 B)
+  // Assurance vie : part de chaque bénéficiaire, avant 70 ans (990 I), primes après 70 ans (757 B) et leurs gains, exonérés
   const before70 = new Map()
   const after70 = new Map()
+  const gains70 = new Map()
   const perContract = contracts.map((contract) => ({ contract, shares: beneficiaryShares(contract.beneficiaries, { hasSpouse, count }) }))
   for (const { contract, shares } of perContract) {
     for (const [key, part] of Object.entries(shares)) {
-      add(before70, key, part * (contract.value - contract.after70))
+      add(before70, key, part * (contract.value - contract.after70Value))
       add(after70, key, part * contract.after70)
+      add(gains70, key, part * (contract.after70Value - contract.after70))
     }
   }
   const exempt = (key) => key === 'spouse'
@@ -239,7 +245,7 @@ export function succession({ estate = 0, residence = 0, residenceGross = residen
   const tax990 = (key) => (exempt(key) ? 0 : bracketTax(Math.max(0, (before70.get(key) ?? 0) - law990.allowance), law990.brackets))
 
   const heirs = []
-  const insuranceOf = (key) => (before70.get(key) ?? 0) + (after70.get(key) ?? 0)
+  const insuranceOf = (key) => (before70.get(key) ?? 0) + (after70.get(key) ?? 0) + (gains70.get(key) ?? 0)
   const finish = (heir) => {
     const tax = round2(heir.estateTax + heir.insuranceTax)
     const total = heir.received + heir.insurance
@@ -267,7 +273,7 @@ export function succession({ estate = 0, residence = 0, residenceGross = residen
     let tax = 0
     let taxable = 0
     for (const [key, part] of Object.entries(shares)) {
-      const own = part * (contract.value - contract.after70)
+      const own = part * (contract.value - contract.after70Value)
       const all = before70.get(key) ?? 0
       if (all > 0) tax += (tax990(key) * own) / all
       const after = part * contract.after70

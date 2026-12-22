@@ -85,12 +85,13 @@ ESTATE_SCHEMA = {
     "governance": ("map", 10, 20, ("bool",)),
     # Régime choisi pour une ligne de portfolio (clé « enveloppe|nom ») quand il diffère de celui par défaut
     "assetRegimes": ("map", 300, 200, ("choice", ("estate", "residence", "lifeInsurance", "dutreil", "notMine"))),
-    # Chaque contrat d'assurance vie (clé : son enveloppe) : primes versées après 70 ans (en euros), bénéficiaires
+    # Chaque contrat d'assurance vie (clé : son enveloppe) : primes versées après 70 ans et leur valeur
+    # d'aujourd'hui, gains compris (en euros), bénéficiaires
     "insurance": (
         "map",
         50,
         200,
-        ("object", {"after70": ("number", 0, 1e10), "beneficiaries": ("choice", ("children", "spouse", "half"))}),
+        ("object", {"after70": ("number", 0, 1e10), "after70Value": ("number", 0, 1e10), "beneficiaries": ("choice", ("children", "spouse", "half"))}),
     ),
 }
 
