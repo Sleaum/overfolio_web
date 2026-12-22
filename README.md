@@ -1921,12 +1921,12 @@ La page `/charts/performance` répond à « qu'ont vraiment rapporté mes placem
 |---|---|
 | Entre deux relevés | gain = patrimoine d'arrivée − patrimoine de départ − versements ; rendement = gain ÷ (patrimoine de départ + versements pondérés par le temps passé placés), méthode de Dietz modifiée. Patrimoine de départ (pondéré) nul ou négatif : la sous-période n'est pas comptée, une note le dit |
 | Investi, Gain | Investi = patrimoine de départ + versements nets ; Gain = patrimoine d'arrivée − investi, et sa part de l'investi |
-| Performance (TWR) | Produit des (1 + rendement) des sous-périodes, moins 1 : ne dépend ni du montant ni du moment des versements. Ramenée à un an seulement sur un an ou plus |
-| Rendement annuel (IRR) | Taux annuel (XIRR, jours exacts) qui annule : − patrimoine de départ, − chaque versement à sa date, + patrimoine d'arrivée. Newton, puis dichotomie |
+| Performance (TWR) | Produit des (1 + rendement) des sous-périodes, moins 1 : ne dépend ni du montant ni du moment des versements. Ramenée à un an seulement sur un an ou plus (`MIN_YEAR_DAYS` : 350 jours, les relevés ne tombent pas toujours le même jour) |
+| Rendement annuel (IRR) | Taux annuel (XIRR, jours exacts) qui annule : − patrimoine de départ, − chaque versement à sa date, + patrimoine d'arrivée. Newton, puis dichotomie. « – » sur moins d'un an : un taux annuel exagère sur quelques mois |
 | Du départ à l'arrivée | Patrimoine de départ + versements − retraits + gain = patrimoine d'arrivée |
 | Perte maximale | Plus forte baisse de la performance cumulée depuis un sommet, avec les dates du sommet, du creux et du retour au sommet (« pas encore effacée » sinon) |
-| Volatilité | Écart-type des rendements des sous-périodes × √(nombre de sous-périodes par an). À partir de 6 rendements (`MIN_RETURNS`), sinon « – » |
-| Ratio de Sharpe | (performance annuelle − taux sans risque) ÷ volatilité. Taux sans risque saisi sur la page, 0 % par défaut, gardé par le navigateur (préférence `riskFree`) |
+| Volatilité | Écart-type des rendements des sous-périodes × √(nombre de sous-périodes par an). À partir de 6 rendements (`MIN_RETURNS`), sinon « – ». Un relevé manquant (sous-période de plus d'une fois et demie la durée habituelle) compte dans la performance, mais pas comme un mois : ni ici, ni dans le meilleur et le pire mois, ni dans les mois en hausse |
+| Ratio de Sharpe | (performance annuelle − taux sans risque) ÷ volatilité, sur un an ou plus. Taux sans risque saisi sur la page, 0 % par défaut, gardé par le navigateur (préférence `riskFree`) |
 | Meilleur, pire mois, mois en hausse | Sur les rendements des sous-périodes ; une sous-période de plus de 45 jours est désignée par ses dates plutôt que par un mois |
 
 **Les graphiques** : patrimoine net et investi (l'écart est le gain), ta performance face aux ETF (voir ci-dessous), performance cumulée, baisse depuis le sommet, performance par année civile (barre pâle et astérisque : année incomplète) et par mois (carte de chaleur, enregistrée dans `lib/echartsSetup.js` ; bleu en hausse, rouge en baisse). Chacun a sa vue Tableau.

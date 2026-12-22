@@ -423,7 +423,7 @@ const returnFigures = computed(() => {
   const dd = r.maxDrawdown
   return [
     { key: 'twr', label: t('annualReview.returns.twr'), value: formatChange(r.twr), negative: r.twr < 0, hint: t('annualReview.returns.twrHint') },
-    { key: 'irr', label: t('annualReview.returns.irr'), value: r.irr === null ? '–' : formatChange(r.irr), negative: r.irr < 0, hint: t('annualReview.returns.irrHint') },
+    { key: 'irr', label: t('annualReview.returns.irr'), value: r.irr === null ? '–' : formatChange(r.irr), negative: r.irr < 0, hint: r.fullYear ? t('annualReview.returns.irrHint') : t('performancePage.needYear') },
     {
       key: 'drawdown',
       label: t('annualReview.returns.drawdown'),

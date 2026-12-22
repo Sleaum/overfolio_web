@@ -25,7 +25,7 @@
 //   à chacun de tes versements, donne ton patrimoine d'arrivée. Il tient compte du moment de tes versements ;
 // - perte maximale (drawdown) : la plus forte baisse de la performance cumulée depuis un sommet ;
 // - volatilité : écart-type des rendements des sous-périodes, ramené à un an ; ratio de Sharpe : (performance annuelle
-//   - taux sans risque) / volatilité ;
+//   - taux sans risque) / volatilité. Taux annuels (IRR, Sharpe, performance annuelle) seulement sur un an ou plus ;
 // - meilleur et pire mois, part des mois en hausse, performance de chaque année civile et de chaque mois.
 
 import { findColumn, requireColumns, rowsOf, toNumber } from './aggregate.js'
@@ -40,6 +40,13 @@ const DAY = 86_400_000
 const YEAR_DAYS = 365.25
 /** En dessous de ce nombre de sous-périodes, volatilité et ratio de Sharpe ne disent rien : ils ne sont pas calculés. */
 export const MIN_RETURNS = 6
+/**
+ * Un taux annuel (performance annuelle, IRR, ratio de Sharpe) seulement sur un an, à deux semaines près (les relevés ne
+ * tombent pas toujours le même jour) : sur quelques mois, il exagère.
+ */
+export const MIN_YEAR_DAYS = 350
+/** Un relevé manquant : une sous-période de plus d'une fois et demie la durée habituelle ne compte pas comme « un mois ». */
+const LONG_STEP = 1.5
 
 const daysBetween = (a, b) => (isoToTimestamp(b) - isoToTimestamp(a)) / DAY
 
@@ -237,6 +244,7 @@ export const annualize = (total, days) => (days >= 1 && total > -1 ? (1 + total)
 /**
  * Tous les chiffres de la page pour des points de patrimoine (déjà réduits à la période) et des versements.
  * `riskFree` : taux sans risque annuel (0.02 = 2 %), pour le ratio de Sharpe.
+ * Taux annuels (`twrAnnual`, `irr`, `sharpe`) null sur moins d'un an (MIN_YEAR_DAYS, `fullYear`).
  * Retourne null s'il y a moins de deux relevés.
  */
 export function computeReturns(points, flows, { riskFree = 0 } = {}) {
@@ -300,10 +308,15 @@ export function computeReturns(points, flows, { riskFree = 0 } = {}) {
     { iso: end.iso, amount: end.value },
   ])
 
-  const rates = steps.filter((step) => step.rate !== null)
-  const meanDays = days / steps.length
+  // Relevé manquant : sa sous-période reste dans la performance, mais n'est pas un mois (volatilité, meilleur et pire
+  // mois, mois en hausse)
+  const lengths = new Map(steps.map((step) => [step, daysBetween(step.from, step.to)]))
+  const usual = [...lengths.values()].sort((x, y) => x - y)[Math.floor(steps.length / 2)]
+  const rates = steps.filter((step) => step.rate !== null && lengths.get(step) <= usual * LONG_STEP)
+  const meanDays = mean(rates.length ? rates.map((step) => lengths.get(step)) : [days])
   const volatility = rates.length >= MIN_RETURNS ? stdev(rates.map((step) => step.rate)) * Math.sqrt(YEAR_DAYS / meanDays) : null
-  const sharpe = volatility && twrAnnual !== null ? (twrAnnual - riskFree) / volatility : null
+  const fullYear = days >= MIN_YEAR_DAYS
+  const sharpe = volatility && twrAnnual !== null && fullYear ? (twrAnnual - riskFree) / volatility : null
   const ranked = [...rates].sort((x, y) => x.rate - y.rate)
 
   return {
@@ -318,8 +331,9 @@ export function computeReturns(points, flows, { riskFree = 0 } = {}) {
     gain,
     gainPct: totalInvested > 0 ? gain / totalInvested : null,
     twr,
-    twrAnnual: days >= YEAR_DAYS - 1 ? twrAnnual : null, // sur moins d'un an, un taux annuel exagère : non affiché
-    irr,
+    twrAnnual: fullYear ? twrAnnual : null, // sur moins d'un an, un taux annuel exagère : non affiché
+    irr: fullYear ? irr : null,
+    fullYear,
     maxDrawdown: drawdownInfo,
     volatility,
     sharpe,

@@ -2577,6 +2577,7 @@
     "volatility": "Volatility",
     "volatilityHint": "per year, over {count} record | per year, over {count} records",
     "needMore": "needs at least {count} records",
+    "needYear": "only over a year or more",
     "sharpe": "Sharpe ratio",
     "sharpeHint": "with a risk-free rate of {rate}",
     "bestMonth": "Best month",
@@ -2616,8 +2617,8 @@
       "Performance (TWR, time-weighted return): what your investments earned, regardless of the size or timing of your contributions. This is the figure to compare with an index or a fund.",
       "Annual return (IRR, money-weighted return): the annual rate that turns your starting wealth and each contribution into your ending wealth. It tells you what your money earned, given when you invested it.",
       "Between two records, a contribution counts in proportion to the time it was invested (modified Dietz method). The more often you record, the more accurate the figures.",
-      "Maximum loss: the largest drop in cumulative performance from a peak. Volatility: standard deviation of performance between two records, scaled to a year. Sharpe ratio: (annual performance − risk-free rate) ÷ volatility; above 1, the risk taken was well rewarded.",
-      "The period starts at the record that closes the month before. A record dated the 1st to the 15th closes the previous month: 2026 starts from the one of December 31, 2025 or January 5, 2026. Over less than a year, performance isn’t annualized."
+      "Maximum loss: the largest drop in cumulative performance from a peak. Volatility: standard deviation of performance between two records, scaled to a year; a missing record isn’t counted as a month. Sharpe ratio: (annual performance − risk-free rate) ÷ volatility; above 1, the risk taken was well rewarded.",
+      "The period starts at the record that closes the month before. A record dated the 1st to the 15th closes the previous month: 2026 starts from the one of December 31, 2025 or January 5, 2026. Over less than a year, no annual rate: no annualized performance, annual return (IRR) or Sharpe ratio."
     ],
     "footer": "The figures come from the history and inout tabs of your sheet. To update them, use the Refresh all button on the {sheet} page."
   },
