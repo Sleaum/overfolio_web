@@ -145,6 +145,23 @@ describe('simulate : cas sans hasard', () => {
     expect(result.years[0].nominal).toEqual(Array(5).fill(0))
   })
 
+  it('un actif vidé par les retraits : le reste est pris sur les autres placements, jamais sur la résidence', () => {
+    // Le livret (rendement −50 %) est vide avant l'autre placement : chaque retrait reste entier
+    const melting = flat(1000, { mu: -0.5 })
+    const home = flat(5000, { name: 'real estate', invest: false })
+    const total = (contribution, years = 1) => simulate({ assets: [melting, flat(3000), home], contribution, years, runs: 1 }).years.at(-1).nominal[0]
+    const only = simulate({ assets: [flat(3000)], contribution: -100, years: 2, runs: 1 }).years.at(-1).nominal[0]
+    expect(only).toBeCloseTo(600)
+    // Au mois où le livret est vide, le patrimoine baisse du retrait entier
+    expect(total(-100, 25 / 12) - total(-100, 26 / 12)).toBeCloseTo(100)
+    // Tout est vide : une ruine, et la résidence n'est pas touchée
+    const ruined = simulate({ assets: [melting, flat(3000), home], contribution: -500, years: 1, runs: 5 })
+    expect(ruined.ruin).toBe(1)
+    expect(ruined.years[0].nominal[0]).toBeCloseTo(5000)
+    // Un livret vidé, mais un retrait encore couvert : pas une ruine
+    expect(simulate({ assets: [melting, flat(3000)], contribution: -100, years: 26 / 12, runs: 5 }).ruin).toBe(0)
+  })
+
   it('une durée non entière ajoute un dernier point au dernier mois', () => {
     const result = simulate({ assets: [flat(1000)], years: 1.5, runs: 1, startYear: 2026 })
     expect(result.years.map((point) => point.month)).toEqual([12, 18])

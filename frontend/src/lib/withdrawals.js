@@ -9,7 +9,7 @@
 // Résultats en monnaie d'aujourd'hui (déflatés de l'inflation depuis aujourd'hui). safeWithdrawalRate cherche le taux
 // de départ du retrait fixe qui tient dans 95 % des cas. Fonctions pures, testées dans tests/withdrawals.test.js.
 
-import { PERCENTILES, TABLE_SIZE, quantile, randomGenerator, shockTable } from './simulation.js'
+import { PERCENTILES, TABLE_SIZE, quantile, randomGenerator, shockTable, takeShortfall } from './simulation.js'
 
 export const STRATEGIES = ['fixed', 'percent', 'guardrails']
 /** Garde-fous : seuils (en part du taux de départ) et ajustement du retrait. */
@@ -84,11 +84,15 @@ export function simulateWithdrawals(params, retirement) {
     let payment = contribution
     for (let m = 1; m <= accumulation; m++) {
       const market = draw()
+      let missing = 0
       for (let i = 0; i < n; i++) {
         let v = values[i] * Math.exp(drift[i] + vol[i] * (rho[i] * market + idio[i] * draw()))
         if (assets[i].fees) v *= 1 - monthlyFee
-        values[i] = Math.max(0, v + payment * split[i])
+        v += payment * split[i]
+        if (v < 0) missing -= v
+        values[i] = Math.max(0, v)
       }
+      if (missing > 0) takeShortfall(values, placed, missing)
       remainingDebt = Math.max(0, remainingDebt - debtPayment)
       if (m % 12 === 0) payment *= 1 + contributionGrowth
     }
