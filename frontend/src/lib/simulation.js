@@ -144,6 +144,18 @@ export function quantile(sorted, p) {
   return sorted[low] + (sorted[high] - sorted[low]) * (index - low)
 }
 
+/**
+ * Un retrait vide un actif (livret épuisé) : ce qui manque est pris sur les autres placements, en proportion de ce qu'il
+ * en reste. Modifie `values` et renvoie ce qui a pu être pris (moins que `missing` si tout est vide).
+ */
+export function takeShortfall(values, placed, missing) {
+  let available = 0
+  for (let i = 0; i < values.length; i++) if (placed[i]) available += values[i]
+  const taken = Math.min(missing, available)
+  if (taken > 0) for (let i = 0; i < values.length; i++) if (placed[i]) values[i] -= (taken * values[i]) / available
+  return taken
+}
+
 export const PERCENTILES = [0.1, 0.25, 0.5, 0.75, 0.9]
 
 /**
@@ -184,6 +196,8 @@ export function simulate(params) {
     investTotal > 0 ? (asset.invest ? asset.amount / investTotal : 0) : asset.invest ? 1 / Math.max(1, assets.filter((a) => a.invest).length) : 0,
   )
 
+  const placed = assets.map((asset) => Boolean(asset.invest))
+
   const checkpoints = [] // fin de chaque année (et dernier mois)
   for (let m = 12; m <= months; m += 12) checkpoints.push(m)
   if (checkpoints[checkpoints.length - 1] !== months) checkpoints.push(months)
@@ -202,18 +216,24 @@ export function simulate(params) {
     for (let m = 1; m <= months; m++) {
       const market = draw()
       let total = 0
+      let missing = 0
       for (let i = 0; i < n; i++) {
         const z = rho[i] * market + idio[i] * draw()
         let v = values[i] * Math.exp(drift[i] + vol[i] * z)
         if (assets[i].fees) v *= 1 - monthlyFee
         v += payment * split[i]
-        // Un retrait plus gros que ce qui reste vide l'actif : on ne descend pas sous zéro
+        // Un retrait plus gros que ce qui reste vide l'actif, sans descendre sous zéro : le reste est pris ailleurs
         if (v < 0) {
+          missing -= v
           v = 0
-          wentNegative = true
         }
         values[i] = v
         total += v
+      }
+      if (missing > 0) {
+        const taken = takeShortfall(values, placed, missing)
+        total -= taken
+        if (taken < missing - 1e-9) wentNegative = true
       }
       remainingDebt = Math.max(0, remainingDebt - debtPayment)
       const net = total - remainingDebt

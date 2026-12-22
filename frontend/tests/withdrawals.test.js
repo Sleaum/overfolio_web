@@ -53,6 +53,13 @@ describe('phase de retrait sans hasard', () => {
     expect(result.strategies.fixed.incomeMedian).toBeGreaterThan(0)
   })
 
+  it('retraits avant l’objectif : un livret vidé ne réduit pas les retraits', () => {
+    const placement = (amount, mu) => ({ name: 'fiat', amount, mu, sigma: 0, rho: 0, invest: true, fees: false })
+    const start = (months) =>
+      simulateWithdrawals(flat({ assets: [placement(1000, -0.5), placement(3000, 0)], years: months / 12, contribution: -100 }), { rate: 0.04, years: 1 }).start[2]
+    expect(start(25) - start(26)).toBeCloseTo(100, 6)
+  })
+
   it('taux sûr : le retrait fixe qui tient 30 ans sans rendement est 1/30', () => {
     expect(safeWithdrawalRate(flat(), { years: 30, runs: 20 })).toBe(0.033)
   })
