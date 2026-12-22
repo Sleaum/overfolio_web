@@ -16,6 +16,7 @@ import { monthClosings } from './dates.js'
 import { capitalize, formatAmount, formatAmountChange, formatChange, percent } from './format.js'
 import { lineKeyReader, matchLines } from './lineKeys.js'
 import { familyShade } from './palette.js'
+import { adjustForSplits } from './splits.js'
 import { t } from '../i18n/index.js'
 
 /**
@@ -156,6 +157,24 @@ export function dayChange(previous, mode, currentTotal) {
   return changeSince(base, previous.date, currentTotal)
 }
 
+/** Dernier relevé de chaque ligne de `history` jusqu'au `iso` : Map clé (lineKeyReader) -> { iso, amount, quantity }. */
+function lastRecords(history, iso) {
+  const last = new Map()
+  const [date, quantity, value] = ['Date', 'Quantity', 'Assets Master Currency'].map((name) => findColumn(history?.columns ?? [], [name]))
+  if (!date || !quantity || !value) return last
+  const keyOf = lineKeyReader(history.columns)
+  for (const row of rowsOf(history)) {
+    const [amount, units] = [toNumber(row[value]), toNumber(row[quantity])]
+    if (!row[date] || row[date] > iso || !(amount > 0 && units > 0)) continue
+    const key = keyOf(row)
+    const held = last.get(key)
+    if (held && held.iso > row[date]) continue
+    const same = held?.iso === row[date] ? held : { amount: 0, quantity: 0 }
+    last.set(key, { iso: row[date], amount: same.amount + amount, quantity: same.quantity + units })
+  }
+  return last
+}
+
 /**
  * Détail de la variation sur 24 h (`day` : { amount }) : part due aux prix des placements cotés, et le reste.
  * Prix d'une ligne la veille : `previous.prices` (prix gardés par le serveur à la synchronisation, déjà dans la devise
@@ -163,9 +182,10 @@ export function dayChange(previous, mode, currentTotal) {
  * prix = somme, sur les lignes cotées (hors liquidités, immobilier, biens qui se déprécient, objets : NOT_QUOTED) qui
  * avaient un prix la veille, de quantité d'aujourd'hui × (prix d'aujourd'hui − prix de la veille) : la même mesure que
  * « Variation par sous-type », à quantités constantes. Le reste : liquidités, immobilier, dettes, achats et ventes,
- * placements nouveaux. Renvoie { prices, rest, lines } ou null (pas de 24 h, ou relevé de la veille sans prix).
+ * placements nouveaux. `history` (facultatif) sert à reconnaître une division de titres depuis le dernier relevé
+ * (lib/splits.js). Renvoie { prices, rest, lines } ou null (pas de 24 h, ou relevé de la veille sans prix).
  */
-export function dayBreakdown(portfolio, previous, day) {
+export function dayBreakdown(portfolio, previous, day, history = null) {
   const prices = previous?.prices
   if (!day || !prices || !Object.keys(prices).length) return null
   const instrument = findColumn(portfolio.columns, ['Instrument'])
@@ -191,9 +211,19 @@ export function dayBreakdown(portfolio, previous, day) {
   let effect = 0
   let count = 0
   const before = matchLines([...lines.keys()], Object.keys(prices))
+  const last = lastRecords(history, previous.date)
+  const recorded = matchLines([...lines.keys()], [...last.keys()])
   for (const [key, line] of lines) {
-    const price = prices[before.get(key)]
-    if (!(price > 0)) continue // placement nouveau : dans le reste
+    const kept = prices[before.get(key)]
+    if (!(kept > 0)) continue // placement nouveau : dans le reste
+    // Division de titres depuis le dernier relevé : le prix de la veille est ramené aux parts d'aujourd'hui
+    const record = last.get(recorded.get(key))
+    const points = [
+      ...(record ? [{ iso: record.iso, price: record.amount / record.quantity, quantity: record.quantity }] : []),
+      { iso: previous.date, price: kept, quantity: null },
+      { iso: '', price: line.amount / line.units, quantity: line.units },
+    ]
+    const price = adjustForSplits(points)[points.length - 2][1]
     effect += line.amount - line.units * price
     count += 1
   }
@@ -445,7 +475,7 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
     changes: {
       ...(history ? periodChanges(amountTable(history, mode), asOf, current) : { year: null, month: null }),
       day,
-      dayDetail: dayBreakdown(portfolio, portfolio.previous_day, day), // détail du 24 h : prix des placements cotés et le reste
+      dayDetail: dayBreakdown(portfolio, portfolio.previous_day, day, history), // détail du 24 h : prix des placements cotés et le reste
       custom: history ? customChange(amountTable(history, mode), asOf, current, since) : null,
     },
   }

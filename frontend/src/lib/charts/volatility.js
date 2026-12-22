@@ -3,7 +3,7 @@
 //
 // Calcul, à partir de la table `history` avec le mois prochain (wealth/projection.py) :
 // - prix unitaire d'une ligne = Assets Master Currency / Quantity ; il intègre donc le change (un titre en dollars bouge
-//   aussi avec l'euro/dollar) mais pas tes achats ni tes ventes ;
+//   aussi avec l'euro/dollar) mais pas tes achats ni tes ventes, ni une division de titres (lib/splits.js) ;
 // - point d'arrivée : tes positions actuelles (lignes tirées de portfolio par le serveur), à la date des positions ;
 //   sans elles (mois déjà relevé dans la feuille), le dernier relevé de history ;
 // - point de départ : le même jour, 1, 3 ou 12 mois plus tôt (23 novembre -> 23 octobre). Prix connus d'une ligne : ses
@@ -30,6 +30,7 @@ import { assignAssetColors, chartInk } from '../palette.js'
 import { compactNumber, signedPercent } from './flowData.js'
 import { t } from '../../i18n/index.js'
 import { lineKeyReader, matchLines, shortTicker } from '../lineKeys.js'
+import { adjustForSplits } from '../splits.js'
 import { MAX_MONTHS } from '../volatilityWindows.js'
 
 export const NOT_QUOTED = new Set(['fiat', 'real estate', 'depreciating', 'exotic', 'cash', 'liquidités'])
@@ -129,15 +130,19 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   // l'emporte le même jour)
   const known = new Map([...end.keys()].map((key) => [key, new Map()]))
   const learn = (iso, prices) => {
-    for (const [key, other] of matchLines([...end.keys()], [...prices.keys()])) known.get(key).set(iso, prices.get(other))
+    for (const [key, other] of matchLines([...end.keys()], [...prices.keys()])) known.get(key).set(iso, { iso, ...prices.get(other) })
   }
-  for (const [iso, prices] of dailyPrices(table, latest)) learn(iso, prices)
-  for (const iso of before) learn(iso, new Map([...records.get(iso)].map(([key, entry]) => [key, price(entry)])))
+  for (const [iso, prices] of dailyPrices(table, latest)) learn(iso, new Map([...prices].map(([key, value]) => [key, { price: value, quantity: null }])))
+  for (const iso of before) learn(iso, new Map([...records.get(iso)].map(([key, entry]) => [key, { price: price(entry), quantity: entry.quantity }])))
   const pairs = new Map() // relevés utilisés pour l'estimation -> nombre de lignes (pour la phrase sous le graphique)
   let linePair = null // relevés qui encadrent le départ de la ligne en cours, s'il est dit « estimé »
   const priceAtReference = (key, now) => {
     linePair = null
-    const series = [...[...known.get(key)].sort(([a], [b]) => (a < b ? -1 : 1)), [latest, price(now)]]
+    // Prix ramenés aux parts d'aujourd'hui : une division de titres n'est pas une chute (lib/splits.js)
+    const series = adjustForSplits([
+      ...[...known.get(key).values()].sort((a, b) => (a.iso < b.iso ? -1 : 1)),
+      { iso: latest, price: price(now), quantity: now.quantity },
+    ])
     const exact = series.find(([iso]) => iso === reference)
     if (exact) return exact[1]
     const previous = series.filter(([iso]) => iso < reference).pop()

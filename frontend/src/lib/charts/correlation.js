@@ -18,6 +18,7 @@ import { isoToTimestamp } from '../dates.js'
 import { currencyLabel, formatDateLong, formatDecimal2, formatMonthKey } from '../format.js'
 import { BLUE, NEGATIVE, chartInk, textOn } from '../palette.js'
 import { t } from '../../i18n/index.js'
+import { splitRatio } from '../splits.js'
 import { NOT_QUOTED } from './volatility.js'
 
 export const MIN_COMMON = 6
@@ -89,7 +90,8 @@ export function correlations(table) {
       const a = byDate.get(dates[i - 1])
       const b = byDate.get(dates[i])
       if (isoToTimestamp(dates[i]) - isoToTimestamp(dates[i - 1]) > MAX_GAP_DAYS * DAY) continue
-      out.set(dates[i].slice(0, 7), b.amount / b.quantity / (a.amount / a.quantity) - 1)
+      // Division de titres entre les deux relevés : prix ramenés aux mêmes parts (lib/splits.js)
+      out.set(dates[i].slice(0, 7), (b.amount / b.quantity / (a.amount / a.quantity)) * splitRatio(a, b) - 1)
     }
     return out
   }
