@@ -42,6 +42,7 @@ describe('régime de chaque ligne', () => {
     const totals = assetTotals(lines, { share: 0.5, contracts: { 'Assurance vie Alpha': { after70: 10000, beneficiaries: 'half' } } })
     expect(totals.estate).toBe((300000 - 100000 + 50000) * 0.5)
     expect(totals.residence).toBe(100000)
+    expect(totals.residenceGross).toBe(150000) // la maison, avant son prêt
     expect(totals.insurance).toEqual([{ key: 'Assurance vie Alpha', value: 200000, after70: 10000, beneficiaries: 'half' }])
   })
 })
@@ -104,6 +105,15 @@ describe('pacte Dutreil et droits par ligne', () => {
     expect(taxes.get('a') / taxes.get('b')).toBeCloseTo(3, 6)
     expect(taxes.get('a') + taxes.get('b')).toBeCloseTo(r.estateTax, 6)
     expect(taxes.get('c')).toBeCloseTo(r.insuranceTax, 6)
+    expect([...taxes.values()].reduce((sum, tax) => sum + tax, 0)).toBeCloseTo(r.tax, 6)
+  })
+
+  it('par ligne, résidence avec un prêt : l’abattement sur la maison, le prêt en entier', () => {
+    const lines = assetLines(portfolio, ['Residence'])
+    const r = succession({ ...assetTotals(lines), status: 'married', spouseOption: 'quarter', children: kids(1), today: TODAY })
+    expect(r.cut).toBe(60000)
+    const taxes = lineTaxes(lines, { share: 1 }, r)
+    expect(taxes.get('Home|Maison') / taxes.get('Home|Prêt')).toBeCloseTo(240000 / -100000, 6)
     expect([...taxes.values()].reduce((sum, tax) => sum + tax, 0)).toBeCloseTo(r.tax, 6)
   })
 })

@@ -133,7 +133,7 @@ export function allowanceUsedAt(gifts = [], date) {
 
 /**
  * Réglages de la page (profil estate) et patrimoine -> paramètres de `succession`. `totals` : assetTotals de
- * lib/estateAssets.js (en euros : estate, residence, dutreil, insurance) ; `today` : AAAA-MM-JJ. Tes donations de
+ * lib/estateAssets.js (en euros : estate, residence, residenceGross, dutreil, insurance) ; `today` : AAAA-MM-JJ. Tes donations de
  * moins de 15 ans (profil gifts) réduisent l'abattement de chaque enfant (`allowanceUsed`) ; `proposed` : avec les
  * règles en discussion (profil proposed).
  */
@@ -143,6 +143,7 @@ export function estateParams(settings, { totals, today }) {
   return {
     estate: totals.estate,
     residence: Math.max(0, totals.residence ?? 0),
+    residenceGross: Math.max(0, totals.residenceGross ?? totals.residence ?? 0),
     dutreil: Math.max(0, totals.dutreil ?? 0),
     insurance: totals.insurance ?? [],
     status,
@@ -175,13 +176,14 @@ const add = (map, key, value) => map.set(key, (map.get(key) ?? 0) + value)
 
 /**
  * Ta succession aujourd'hui, et ton assurance vie. Paramètres (estateParams) : `estate` (ce qui est dans la
- * succession, ta part), `residence` et `dutreil` (la part de `estate` qui est ta résidence principale, tes parts sous
- * pacte Dutreil), `insurance` ([{ key, value, after70, beneficiaries }] : chaque contrat), la famille, et
+ * succession, ta part), `residence` et `dutreil` (la part de `estate` qui est ta résidence principale, nette de son prêt,
+ * tes parts sous pacte Dutreil), `residenceGross` (la valeur de la résidence avant le prêt : l'abattement de 20 % porte
+ * sur elle, article 764 bis, et le prêt se déduit ensuite en entier), `insurance` ([{ key, value, after70, beneficiaries }] : chaque contrat), la famille, et
  * `allowanceUsed` (abattement déjà pris par des donations de moins de 15 ans, par enfant : allowanceUsedAt).
  * Renvoie { reason } quand elle ne se calcule pas : 'noEstate' (rien à transmettre), 'outOfScope' (voir devolution),
  * 'spouseAge' (l'usufruit demande l'année de naissance du conjoint). Sinon :
  * - `estate`, `insurance`, `transmitted` (les deux) ;
- * - `residence` (comptée), `cutRate`, `cut` (0 si personne de ta famille ne l'occupe : `occupied`) ; `dutreil`,
+ * - `residence` (sa valeur avant le prêt), `cutRate`, `cut` (0 si personne de ta famille ne l'occupe : `occupied`) ; `dutreil`,
  *   `dutreilCut` (75 % exonérés) ; `base` : estate − cut − dutreilCut (la valeur déclarée) ; `usufruct` ;
  * - `heirs` : [{ key ('spouse', 'child-0'…), kind ('spouse', 'partner', 'child'), index, share,
  *   received (succession, avant les abattements sur la valeur), insurance (assurance vie reçue), allowance, taxable,
@@ -190,7 +192,7 @@ const add = (map, key, value) => map.set(key, (map.get(key) ?? 0) + value)
  * - `contracts` : [{ key, value, after70, tax990, taxable757 }] (pour répartir les droits par ligne) ;
  * - `estateTax`, `insuranceTax`, `tax`, `net`, `rate` : pour tout ce qui est transmis.
  */
-export function succession({ estate = 0, residence = 0, dutreil = 0, insurance = [], status = 'single', children = [], spouseAge = null, spouseOption = null, lastSurvivor = false, will = false, allowanceUsed = {}, today, proposed = false }) {
+export function succession({ estate = 0, residence = 0, residenceGross = residence, dutreil = 0, insurance = [], status = 'single', children = [], spouseAge = null, spouseOption = null, lastSurvivor = false, will = false, allowanceUsed = {}, today, proposed = false }) {
   const options = { date: today, proposed }
   const inEstate = Math.max(0, estate)
   const contracts = insurance.map((contract) => {
@@ -204,7 +206,7 @@ export function succession({ estate = 0, residence = 0, dutreil = 0, insurance =
   if (dev.spouse.usufruct > 0 && spouseAge === null) return { reason: 'spouseAge', devolution: dev }
   const usufruct = dev.spouse.usufruct > 0 ? usufructShare(spouseAge, options) : 0
   const occupied = status !== 'single' || children.some((child) => child.minor || child.disabled)
-  const counted = Math.min(Math.max(residence, 0), inEstate)
+  const counted = Math.max(residenceGross, 0)
   const cutRate = rule('fr.residence.cut', options)
   const cut = occupied ? cutRate * counted : 0
   const dutreilCounted = Math.min(Math.max(dutreil, 0), inEstate)

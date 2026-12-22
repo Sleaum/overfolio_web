@@ -2723,7 +2723,7 @@
       "spouseAge": "Your spouse receives a usufruct: enter their year of birth to value it."
     },
     "notes": {
-      "residence": "Your main home ({residence}) counts for {rate} less, that is {cut}: it is assumed to be lived in by your spouse, your partner or a minor child or a child with a disability.",
+      "residence": "Your main home ({residence}, before your loan) counts for {rate} less, that is {cut}: it is assumed to be lived in by your spouse, your partner or a minor child or a child with a disability.",
       "noResidenceCut": "Your main home counts at full value: according to your settings, no family member lives there with you.",
       "usufruct": "Your spouse's usufruct is worth {share} of full ownership at age {age} (article 669 of the French tax code). When your spouse dies, it ends tax-free: your children become full owners.",
       "noParents": "Without children, your parents are assumed to have died: if they are alive, each receives 1/4 and your spouse the rest.",

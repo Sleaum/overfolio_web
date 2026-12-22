@@ -8,8 +8,8 @@
 // Par défaut : une enveloppe d'assurance vie (ruleOf de lib/envelopeAccounts.js) -> lifeInsurance ; ton immobilier
 // d'usage (usageOwner) -> residence ; le reste -> estate. Fonctions pures, testées dans tests/estateAssets.test.js.
 
-import { findColumn, rowsOf, toLabel, toNumber } from './aggregate.js'
-import { amountTable } from './amounts.js'
+import { findColumn, rowsOf, toLabel } from './aggregate.js'
+import { rowAmounts } from './amounts.js'
 import { ruleOf } from './envelopeAccounts.js'
 import { rule } from './estateRules.js'
 import { usageOwner } from './usageWealth.js'
@@ -37,8 +37,8 @@ export function defaultRegime({ envelope = '', usageRealEstate = false }) {
 
 /**
  * Lignes de `portfolio` (montants nets de la devise d'affichage), regroupées par enveloppe et nom (Instrument, sinon
- * Sub Asset, sinon Asset) : [{ key, name, envelope, asset, value, auto, regime }], de la plus grosse à la plus petite
- * en valeur absolue. `auto` : le régime par défaut ; `regime` : celui choisi dans `overrides` (assetRegimes), sinon
+ * Sub Asset, sinon Asset) : [{ key, name, envelope, asset, value, gross, auto, regime }], de la plus grosse à la plus
+ * petite en valeur absolue. `gross` : sa valeur avant les dettes (l'abattement de la résidence se calcule dessus). `auto` : le régime par défaut ; `regime` : celui choisi dans `overrides` (assetRegimes), sinon
  * `auto`. [] sans colonne de montants.
  */
 export function assetLines(portfolio, names, overrides = {}) {
@@ -50,16 +50,18 @@ export function assetLines(portfolio, names, overrides = {}) {
   const subCol = findColumn(columns, ['Sub Asset'])
   const assetCol = findColumn(columns, ['Asset'])
   const ownerOf = usageOwner(portfolio, names)
+  const amountsOf = rowAmounts(portfolio)
   const lines = new Map()
-  for (const row of rowsOf(amountTable(portfolio, 'net'))) {
-    const amount = toNumber(row[value]) || 0
+  for (const row of rowsOf(portfolio)) {
+    const { assets, debts } = amountsOf(row)
     const envelope = envelopeCol ? toLabel(row[envelopeCol], '') : ''
     const asset = assetCol ? toLabel(row[assetCol], '') : ''
     const name = (instrumentCol && toLabel(row[instrumentCol], '')) || (subCol && toLabel(row[subCol], '')) || asset
     const key = lineKey(envelope, name)
     const owner = ownerOf(row)
-    const line = lines.get(key) ?? { key, name, envelope, asset, value: 0, usageRealEstate: false }
-    line.value += amount
+    const line = lines.get(key) ?? { key, name, envelope, asset, value: 0, gross: 0, usageRealEstate: false }
+    line.value += assets + debts
+    line.gross += assets
     if (owner && isRealEstate(owner.asset)) line.usageRealEstate = true
     lines.set(key, line)
   }
@@ -74,13 +76,15 @@ export function assetLines(portfolio, names, overrides = {}) {
 }
 
 /**
- * Lignes (montants en euros) et réglages -> ce que `succession` attend : { estate, residence, dutreil, insurance }.
+ * Lignes (montants en euros) et réglages -> ce que `succession` attend : { estate, residence, residenceGross, dutreil,
+ * insurance } ; `residence` : nette de son prêt ; `residenceGross` : avant lui (base de l'abattement de 20 %).
  * `share` (0 à 1) : ta part de ce qui est dans la succession ; un contrat d'assurance vie compte en entier (tu en es
  * l'assuré). `contracts` : réglages de chaque contrat (profil insurance : { after70, beneficiaries }), par enveloppe.
  */
 export function assetTotals(lines, { share = 1, contracts = {} } = {}) {
   let estate = 0
   let residence = 0
+  let residenceGross = 0
   let dutreil = 0
   const insured = new Map()
   for (const line of lines) {
@@ -91,7 +95,10 @@ export function assetTotals(lines, { share = 1, contracts = {} } = {}) {
       continue
     }
     estate += line.value * share
-    if (line.regime === 'residence') residence += line.value * share
+    if (line.regime === 'residence') {
+      residence += line.value * share
+      residenceGross += (line.gross ?? Math.max(line.value, 0)) * share
+    }
     if (line.regime === 'dutreil') dutreil += line.value * share
   }
   const insurance = [...insured].map(([key, value]) => ({
@@ -100,12 +107,12 @@ export function assetTotals(lines, { share = 1, contracts = {} } = {}) {
     after70: contracts[key]?.after70 ?? 0,
     beneficiaries: contracts[key]?.beneficiaries ?? 'children',
   }))
-  return { estate, residence, dutreil, insurance }
+  return { estate, residence, residenceGross, dutreil, insurance }
 }
 
 /**
  * Droits qu'entraîne chaque ligne (en euros), d'après le résultat de `succession` : les droits de succession répartis
- * au prorata de ce que chaque ligne ajoute à la valeur déclarée (résidence : 20 % de moins si ta famille l'occupe ;
+ * au prorata de ce que chaque ligne ajoute à la valeur déclarée (résidence : 20 % de moins sur sa valeur, avant le prêt, si ta famille l'occupe ;
  * Dutreil : 25 % ; assurance vie : ses primes après 70 ans au-delà de l'abattement), et l'impôt de l'article 990 I de
  * chaque contrat, réparti entre ses lignes selon leur valeur. Map clé -> droits ; une ligne de dette en retire.
  */
@@ -126,7 +133,7 @@ export function lineTaxes(lines, { share = 1 } = {}, result) {
   for (const line of lines) {
     let part = 0
     if (line.regime === 'estate') part = line.value * share
-    else if (line.regime === 'residence') part = line.value * share * (result.cut > 0 ? 1 - result.cutRate : 1)
+    else if (line.regime === 'residence') part = (line.value - (result.cut > 0 ? result.cutRate * (line.gross ?? Math.max(line.value, 0)) : 0)) * share
     else if (line.regime === 'dutreil') part = line.value * share * (1 - dutreilRate)
     else if (line.regime === 'lifeInsurance') {
       const name = line.envelope || line.key

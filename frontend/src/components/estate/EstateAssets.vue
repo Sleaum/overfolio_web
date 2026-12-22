@@ -154,7 +154,7 @@ function setRegime(line, value) {
 
 // Droits qu'entraîne chaque ligne (en euros)
 const taxes = computed(() => {
-  const linesEur = props.lines.map((line) => ({ ...line, value: props.toEur(line.value) ?? 0 }))
+  const linesEur = props.lines.map((line) => ({ ...line, value: props.toEur(line.value) ?? 0, gross: props.toEur(line.gross) ?? 0 }))
   return lineTaxes(linesEur, { share: props.share }, props.result)
 })
 
