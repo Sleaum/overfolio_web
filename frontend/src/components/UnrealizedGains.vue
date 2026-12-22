@@ -1,6 +1,7 @@
 <!--
   Envelopes : plus-values latentes (lib/unrealized.js), d'après la colonne facultative Invested de portfolio. Le total en
   tête, puis un tableau par enveloppe et un tableau par ligne (montant investi, valeur, plus-value en montant et en %).
+  Dans une autre devise que celle de la feuille, une phrase dit que le change depuis l'achat n'est pas compté.
   Sur la valeur de tes actifs, sans les dettes ; montants masqués par Privacy (lib/format.js). Sans colonne Invested,
   une phrase dit comment l'ajouter (page Tutorial).
 -->
@@ -24,6 +25,7 @@
           <template #invested>{{ formatAmount(gains.total.invested) }}</template>
         </i18n-t>
         <span class="block text-sm text-ink-3">{{ t('unrealized.coverage', { share: percent(gains.coverage) }) }}</span>
+        <span v-if="converted" class="block text-sm text-ink-3" data-testid="unrealized-converted">{{ t('unrealized.converted', converted) }}</span>
       </p>
       <!-- min-w-0 : sans lui, un tableau large élargit sa case de grille au lieu de défiler (page plus large que le téléphone) -->
       <div class="grid gap-6 p-4 sm:p-6">
@@ -56,6 +58,11 @@ const props = defineProps({
 })
 
 const gains = computed(() => unrealizedGains(props.portfolio))
+// Montants convertis dans une autre devise d'affichage : le montant investi l'est au taux des positions, pas de l'achat
+const converted = computed(() => {
+  const { currency: from, display_currency: to } = props.portfolio ?? {}
+  return from && to && from !== to ? { from, to } : null
+})
 const amounts = (item) => [formatAmount(item.invested), formatAmount(item.value), formatAmountChange(item.gain), formatChange(item.pct)]
 const heads = () => [t('unrealized.invested'), t('unrealized.value'), t('unrealized.gain'), t('unrealized.pct')]
 

@@ -2417,7 +2417,7 @@
       "age": "Tu auras {age} ans.",
       "reached": "Tu as atteint ton nombre FIRE : tes placements peuvent payer tes dépenses.",
       "never": "Au rythme actuel, tu n’atteins pas ton nombre FIRE avant 100 ans : épargne plus, ou vise un rendement plus haut.",
-      "assumption": "Avec {monthly} placés chaque mois, {rate} % de rendement et {inflation} % d’inflation par an, soit {real} % de rendement réel. Montants en valeur d’aujourd’hui."
+      "assumption": "Avec {monthly} placés chaque mois, une somme qui augmente avec l’inflation (sinon tu y arriveras plus tard), {rate} % de rendement et {inflation} % d’inflation par an, soit {real} % de rendement réel. Montants en valeur d’aujourd’hui."
     },
     "levers": {
       "more": {
@@ -2731,6 +2731,7 @@
       "noParents": "Sans enfant, on suppose que tes parents ne sont plus là : s’ils le sont, chacun reçoit 1/4 et ton conjoint le reste.",
       "noWill": "Sans testament, ton partenaire de PACS ne reçoit rien : tes enfants héritent de tout.",
       "disabled": "Un enfant en situation de handicap a {amount} d’abattement en plus.",
+      "furniture": "Tes meubles ne sont pas comptés : sans inventaire, le fisc ajoute 5 % de ta succession avant dettes, hors assurance vie (article 764 du CGI), et les droits sont un peu plus élevés.",
       "declared": "Valeurs du jour, sans frais de notaire. Tes donations de moins de 15 ans, au titre de l’abattement, réduisent celui de chaque enfant.",
       "dutreil": "Tes parts sous pacte Dutreil ({value}) comptent {rate} de moins, soit {cut}.",
       "insurance": "Les droits de chaque héritier comprennent ceux de son assurance vie, dont {tax} au titre de l’article 990 I ; les primes versées après 70 ans s’ajoutent à sa part taxée.",
@@ -4286,6 +4287,7 @@
     "lead": "Ce que vaut chaque ligne face à ce que tu y as investi (colonne Invested de portfolio : prix de revient, frais d’achat compris). Sur tes actifs, sans les dettes ; rien n’est encore vendu.",
     "none": "Ajoute une colonne « Invested » à ton onglet portfolio (le montant investi dans chaque ligne) pour voir tes plus-values latentes. Comment faire :",
     "total": "Plus-values latentes : {gain} ({pct}) sur {invested} investis.",
+    "converted": "Montants convertis de {from} en {to} au taux du jour des positions, montant investi compris : le change depuis ton achat n’est pas compté.",
     "coverage": "Sur {share} de tes actifs : ceux dont la feuille donne le montant investi.",
     "byEnvelope": "Par enveloppe",
     "byLine": "Par ligne",
@@ -4309,6 +4311,8 @@
       "interest": "Intérêts restants"
     },
     "monthsLeft": "{count} mois restant | {count} mois restants",
+    "conflict": "{name} : la mensualité et la date de fin se contredisent. Avec {payment} par mois à {rate} %, le prêt finirait en {computed}, pas en {end}. Vérifie Payment, Rate et End Date dans portfolio.",
+    "conflictNever": "{name} : à {rate} %, {payment} par mois ne remboursent jamais le capital. Vérifie Payment et Rate dans portfolio (c’est normal pour un prêt in fine, remboursé en une fois à la fin).",
     "hint": "≈ : calculé par le site, pour un prêt amortissable à mensualité constante : la mensualité d’après le taux et la date de fin, la fin d’après le taux et la mensualité, les intérêts restants mois par mois. Assurance et frais ne sont pas comptés.",
     "none": "Ajoute les colonnes Rate (taux), Payment (mensualité) et End Date (date de fin) sur la ligne de chaque prêt de ton onglet portfolio pour voir ce qu’il te reste à payer en intérêts. Comment faire :"
   },

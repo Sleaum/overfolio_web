@@ -57,6 +57,24 @@ describe('détail de tes crédits', () => {
     expect(overdraft).toMatchObject({ rate: null, payment: null, end: null, interestLeft: null, monthsLeft: null })
   })
 
+  it('signale une mensualité qui contredit la date de fin, ou qui ne rembourse jamais le prêt', () => {
+    const conflicts = (rows) => Object.fromEntries(creditDetails(table(COLS, rows), today).loans.map((loan) => [loan.name, loan.conflict]))
+    const result = conflicts([
+      ['real estate', 'Right', null, -100000, 3, 965.61, '2036-12-19'],
+      ['real estate', 'Insured', null, -90000, 3, 910, '2036-12-19'], // assurance comprise : quelques mois d'écart
+      ['real estate', 'Wrong', null, -80000, 3, 965.61, '2050-12-19'],
+      ['real estate', 'Interest only', null, -70000, 3, 175, '2036-12-19'],
+      ['real estate', 'No end', null, -60000, 3, 965.61, ''],
+      ['real estate', 'No rate', null, -50000, '', 965.61, '2050-12-19'],
+    ])
+    expect(result.Right).toBeNull()
+    expect(result.Insured).toBeNull()
+    expect(result.Wrong).toEqual({ end: '2034-09-01' }) // 93 mensualités
+    expect(result['Interest only']).toEqual({ end: null })
+    expect(result['No end']).toBeNull()
+    expect(result['No rate']).toBeNull()
+  })
+
   it('sans colonne de détail : les prêts, et l’invitation à les ajouter', () => {
     const { loans, known } = creditDetails(table(['Instrument', 'Liabilities Master Currency'], [['Loan', -5000]]), today)
     expect(known).toBe(false)

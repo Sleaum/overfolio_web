@@ -1,7 +1,8 @@
 <!--
   Flow, sous « Tes crédits » : le détail de chaque prêt (lib/credits.js), d'après la table portfolio. Capital restant
   dû, et si la ligne du prêt les donne (colonnes facultatives Rate, Payment, End Date) : taux, mensualité, date de fin
-  et intérêts qu'il reste à payer. Ce que le site calcule lui-même est marqué « ≈ » et expliqué dessous. Sans aucune
+  et intérêts qu'il reste à payer. Une mensualité qui contredit la date de fin, ou qui ne rembourse jamais le prêt, est
+  signalée sous le tableau. Ce que le site calcule lui-même est marqué « ≈ » et expliqué dessous. Sans aucune
   de ces colonnes, une phrase dit comment les ajouter (page Tutorial).
 -->
 <template>
@@ -48,6 +49,12 @@
         </tbody>
       </table>
     </div>
+    <ul v-if="conflicts.length" class="space-y-2 border-t border-line px-4 py-3 text-sm text-ink sm:px-6" data-testid="credit-conflicts">
+      <li v-for="item in conflicts" :key="item.name" class="flex gap-3">
+        <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-danger" aria-hidden="true"></span>
+        <span>{{ item.text }}</span>
+      </li>
+    </ul>
     <p class="border-t border-line px-4 py-3 text-xs text-ink-3 sm:px-6">
       <template v-if="known">{{ t('credits.hint') }}</template>
       <template v-else>
@@ -82,4 +89,17 @@ const asOf = computed(() => formatDateLong(asOfIso.value))
 const details = computed(() => creditDetails(portfolio.data.value, asOfIso.value))
 const loans = computed(() => details.value.loans)
 const known = computed(() => details.value.known)
+const conflicts = computed(() =>
+  loans.value
+    .filter((loan) => loan.conflict)
+    .map((loan) => {
+      const words = { name: loan.name, payment: formatAmount(loan.payment), rate: formatDecimal(loan.rate) }
+      return {
+        name: loan.name,
+        text: loan.conflict.end
+          ? t('credits.conflict', { ...words, computed: formatMonthYear(loan.conflict.end), end: formatMonthYear(loan.end) })
+          : t('credits.conflictNever', words),
+      }
+    }),
+)
 </script>

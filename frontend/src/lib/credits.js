@@ -9,6 +9,12 @@ import { findColumn, rowsOf, toLabel, toNumber } from './aggregate.js'
 const MAX_MONTHS = 720
 
 /**
+ * Écart toléré entre la fin écrite dans la feuille et celle que donne la mensualité : 6 mois, ou 10 % de la durée qui
+ * reste (une mensualité assurance comprise, un taux arrondi).
+ */
+const END_TOLERANCE = { months: 6, share: 0.1 }
+
+/**
  * Taux annuel en % : 1,5 pour 1,5 %, 0,2 pour 0,2 %. Le serveur lit déjà une cellule au format pourcentage dans cette
  * unité (backend/googlesheet/services.py) ; une feuille synchronisée avant garde sa fraction (0,015), reconnue sous 0,1
  * en attendant la prochaine synchronisation. null pour une cellule vide ou un taux impossible.
@@ -61,12 +67,21 @@ export function addMonthsIso(iso, months) {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}-01`
 }
 
+/** La mensualité saisie (`plan` : amortize) contredit-elle la fin saisie, dans `endMonths` mois (null : pas de fin) ? */
+function endConflict(plan, endMonths, todayIso) {
+  if (!plan) return { end: null }
+  if (endMonths === null) return null
+  const limit = Math.max(END_TOLERANCE.months, endMonths * END_TOLERANCE.share)
+  return Math.abs(plan.months - endMonths) > limit ? { end: addMonthsIso(todayIso, plan.months) } : null
+}
+
 /**
  * Prêts de `portfolio` (lignes dont le montant de dette est négatif), au `todayIso` :
- * [{ name, balance, rate, payment, paymentEstimated, end, endEstimated, monthsLeft, interestLeft }], du plus gros au
- * plus petit. Ce que la feuille ne donne pas vaut null ; avec le taux et la mensualité (ou le taux et la date de fin,
+ * [{ name, balance, rate, payment, paymentEstimated, end, endEstimated, monthsLeft, interestLeft, conflict }], du plus
+ * gros au plus petit. Ce que la feuille ne donne pas vaut null ; avec le taux et la mensualité (ou le taux et la date de fin,
  * dont on tire la mensualité), le site calcule les intérêts qu'il reste à payer et, sans date de fin, quand le prêt
- * finira. `known` : au moins une colonne de détail (taux, mensualité ou date de fin) est dans la feuille.
+ * finira. `conflict` : la mensualité de la feuille contredit le reste, { end: fin que donne la mensualité, ou null si elle
+ * ne rembourse jamais le prêt }, sinon null. `known` : au moins une colonne de détail (taux, mensualité ou date de fin) est dans la feuille.
  */
 export function creditDetails(portfolio, todayIso) {
   if (!portfolio?.columns) return { loans: [], known: false }
@@ -92,6 +107,7 @@ export function creditDetails(portfolio, todayIso) {
     }
     const plan = rate !== null && payment !== null ? amortize(balance, rate, payment) : null
     const monthsLeft = end ? monthsUntil(todayIso, end) : plan?.months ?? null
+    const conflict = rate !== null && given > 0 ? endConflict(plan, end ? monthsLeft : null, todayIso) : null
     loans.push({
       name: name ? toLabel(row[name]) : '',
       balance,
@@ -102,6 +118,7 @@ export function creditDetails(portfolio, todayIso) {
       endEstimated: !end && Boolean(plan),
       monthsLeft,
       interestLeft: plan ? plan.interest : null,
+      conflict,
     })
   }
   return { loans: loans.sort((a, b) => b.balance - a.balance), known: Boolean(rateCol || paymentCol || endCol) }
