@@ -5,34 +5,23 @@
 -->
 <template>
   <section class="rounded-xl border border-line bg-paper shadow-soft" :aria-labelledby="titleId">
-    <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-      <div class="min-w-0">
-        <h2 :id="titleId" class="text-h3 text-ink">{{ spec.title }}</h2>
-        <p class="mt-1 text-ink-2">{{ subtitle }}</p>
-      </div>
-      <!-- Choix propre au graphique (spec.toggle : Patrimoine par devise, axe depuis 0 ou depuis le minimum), juste à
-           gauche de Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
-      <div v-if="status === 'ready'" class="flex flex-wrap items-center gap-2">
+    <ChartHeader v-model:view="view" :title-id="titleId" :title="spec.title" :note="subtitle" :switchable="status === 'ready'">
+      <!-- Choix propre au graphique (spec.toggle : Patrimoine par devise, axe depuis 0 ou depuis le minimum), à gauche de
+           Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
+      <template v-if="spec.toggle && status === 'ready'" #extra>
         <SegmentedControl
-          v-if="spec.toggle"
           :model-value="spec.toggle.value.value"
           :options="spec.toggle.options"
           :label="spec.toggle.label"
           :data-testid="spec.toggle.testid"
           @update:model-value="spec.toggle.set"
         />
-        <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-      </div>
+      </template>
       <!-- Périodes au choix (graphique de Snapshot, en jours) : pastilles, ajout et retrait -->
-      <WindowsPicker
-        v-if="spec.windows"
-        class="w-full"
-        :store="spec.windows.store"
-        :format="spec.windows.format"
-        :unit="spec.windows.unit"
-        :testid="spec.windows.testid"
-      />
-    </header>
+      <template v-if="spec.windows" #below>
+        <WindowsPicker :store="spec.windows.store" :format="spec.windows.format" :unit="spec.windows.unit" :testid="spec.windows.testid" />
+      </template>
+    </ChartHeader>
 
     <div class="p-4 sm:p-6">
       <PageState
@@ -91,6 +80,7 @@ import PageState from '../PageState.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
 import ShareBars from './ShareBars.vue'
+import ChartHeader from './ChartHeader.vue'
 import DataTableView from './DataTableView.vue'
 import TableSyncLabel from './TableSyncLabel.vue'
 
@@ -103,11 +93,6 @@ const props = defineProps({
   reload: { type: Function, default: () => {} },
   shared: { type: Boolean, default: false }, // page de plusieurs graphiques : notes communes et synchronisation écrites par la page
 })
-
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 
 const view = ref('chart')
 const titleId = computed(() => `carte-${props.spec.slug}`)

@@ -14,7 +14,11 @@
   <section class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-diversifiant">
     <header class="border-b border-line px-4 pt-4 sm:px-6">
       <!-- Ce qu'apporte l'actif : meilleur Sharpe du portefeuille tel quel, puis avec lui -->
-      <p class="max-w-4xl text-h3 text-ink" aria-live="polite">{{ ready ? gainText : t('diversifierPage.title') }}</p>
+      <div class="flex items-start justify-between gap-x-3 sm:gap-x-6">
+        <p class="min-w-0 max-w-4xl text-h3 text-ink" aria-live="polite">{{ ready ? gainText : t('diversifierPage.title') }}</p>
+        <!-- Toujours en haut à droite du cadre, comme dans ChartHeader.vue -->
+        <SegmentedControl v-if="ready" v-model="view" compact class="shrink-0" :options="VIEWS" :label="t('chartUi.display')" data-testid="chart-view" />
+      </div>
       <div class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <PortfolioPicker id="div-source" v-model="prefs.source" :hint="hint" class="min-w-0 flex-1" />
         <div>
@@ -106,12 +110,9 @@
           </div>
         </div>
 
-        <div class="mt-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t border-line pt-5">
-          <div class="min-w-0 max-w-3xl">
-            <h2 id="titre-diversifiant" class="text-h3 text-ink">{{ t('diversifierPage.title') }}</h2>
-            <p class="mt-1 text-ink-2">{{ t('diversifierPage.lead') }}</p>
-          </div>
-          <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
+        <div class="mt-6 border-t border-line pt-5">
+          <h2 id="titre-diversifiant" class="text-h3 text-ink">{{ t('diversifierPage.title') }}</h2>
+          <p class="mt-1 max-w-3xl text-ink-2">{{ t('diversifierPage.lead') }}</p>
         </div>
         <DataTableView
           v-if="view === 'table'"

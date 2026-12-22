@@ -14,13 +14,14 @@
 -->
 <template>
   <section v-if="isChartVisible(id)" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" :aria-labelledby="`titre-${id}`">
-    <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-      <div class="min-w-0 max-w-3xl">
-        <h2 :id="`titre-${id}`" class="text-h3 text-ink">{{ title }}</h2>
-        <p v-if="note" class="mt-1 text-ink-2">{{ note }}</p>
-      </div>
-      <SegmentedControl v-if="lines.length" v-model="view" :options="views" :label="t('chartUi.displayOf', { title })" />
-    </header>
+    <ChartHeader
+      v-model:view="view"
+      :title-id="`titre-${id}`"
+      :title="title"
+      :note="note"
+      :switch-label="t('chartUi.displayOf', { title })"
+      :switchable="Boolean(lines.length)"
+    />
     <div class="p-4 sm:p-6">
       <p v-if="!lines.length" class="rounded-lg bg-wash px-4 py-6 text-center text-ink-2">{{ t('macroBoard.noValues') }}</p>
       <template v-else>
@@ -37,8 +38,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../charts/BaseChart.vue'
+import ChartHeader from '../charts/ChartHeader.vue'
 import DataTableView from '../charts/DataTableView.vue'
-import SegmentedControl from '../ui/SegmentedControl.vue'
 import { zoneLinesOption, zoneLinesTable } from '../../lib/charts/macroBoard.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
 
@@ -57,11 +58,6 @@ const props = defineProps({
 const { t } = useI18n()
 
 const view = ref('chart')
-const views = computed(() => [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-])
-
 const option = computed(() => zoneLinesOption(props.lines, { freq: props.freq, zero: props.zero, reference: props.reference, unit: props.unit }))
 const table = computed(() => zoneLinesTable(props.lines, { freq: props.freq, periodTitle: t('macroBoard.period'), unit: props.unit }))
 </script>

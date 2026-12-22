@@ -70,20 +70,16 @@
       <!-- Courbes -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-backtest-curves')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-courbes">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0">
-            <h2 id="titre-courbes" class="text-h3 text-ink">
-              {{ prefs.metric === 'value' ? t('backtestPage.chart.valueTitle', { year: period.from }) : t('backtestPage.chart.drawdownTitle') }}
-            </h2>
-            <p class="mt-1 text-ink-2">
-              {{ prefs.metric === 'value' ? t('backtestPage.chart.valueNote') : t('backtestPage.chart.drawdownNote') }}
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
+        <ChartHeader
+          v-model:view="view"
+          title-id="titre-courbes"
+          :title="prefs.metric === 'value' ? t('backtestPage.chart.valueTitle', { year: period.from }) : t('backtestPage.chart.drawdownTitle')"
+          :note="prefs.metric === 'value' ? t('backtestPage.chart.valueNote') : t('backtestPage.chart.drawdownNote')"
+        >
+          <template #extra>
             <SegmentedControl v-model="prefs.metric" :options="METRICS" :label="t('backtestPage.chart.metric')" />
-            <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-          </div>
-        </header>
+          </template>
+        </ChartHeader>
         <div class="p-4 sm:p-6">
           <DataTableView v-if="view === 'table'" :columns="table.columns" :rows="table.rows" :numeric="table.numeric" :caption="t('backtestPage.chart.tableCaption')" />
           <BaseChart v-else :option="option" :height="420" :min-width="560" :label="summary" />
@@ -180,6 +176,7 @@ import AppSelect from '../components/ui/AppSelect.vue'
 import { useI18n } from 'vue-i18n'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
@@ -198,10 +195,6 @@ const { t } = useI18n()
 const METRICS = [
   { value: 'value', label: t('backtestPage.chart.metrics.value') },
   { value: 'drawdown', label: t('backtestPage.chart.metrics.drawdown') },
-]
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
 ]
 const sourceDate = formatMonthYear(Date.parse(`${SOURCE.updated}-01T00:00:00Z`))
 

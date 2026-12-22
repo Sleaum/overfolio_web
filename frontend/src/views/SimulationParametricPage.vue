@@ -75,13 +75,12 @@
       <!-- Frontière efficiente -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-parametric-frontier')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-frontiere">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0 max-w-3xl">
-            <h2 id="titre-frontiere" class="text-h3 text-ink">{{ t('parametricPage.frontier.title') }}</h2>
-            <p class="mt-1 text-ink-2">{{ t('parametricPage.frontier.note') }}</p>
-          </div>
-          <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-        </header>
+        <ChartHeader
+          v-model:view="view"
+          title-id="titre-frontiere"
+          :title="t('parametricPage.frontier.title')"
+          :note="t('parametricPage.frontier.note')"
+        />
         <div class="p-4 sm:p-6">
           <DataTableView v-if="view === 'table'" :columns="curveTable.columns" :rows="curveTable.rows" :numeric="[true, true]" :caption="t('parametricPage.frontier.title')" />
           <BaseChart v-else :option="option" :height="420" :min-width="480" :label="summary" />
@@ -168,6 +167,7 @@ import DiversifierFrontier from '../components/models/DiversifierFrontier.vue'
 import { useI18n } from 'vue-i18n'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
@@ -184,10 +184,6 @@ import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 const PERIODS = Object.keys(PRESETS).map((key) => ({ value: key, label: t(`parametricPage.periods.${key}`, { year: PRESETS[key][0] }) }))
 
 function load() {

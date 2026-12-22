@@ -38,13 +38,12 @@
       <!-- Les deux régimes -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-regimes-history')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-regimes">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0 max-w-3xl">
-            <h2 id="titre-regimes" class="text-h3 text-ink">{{ t('regimesPage.regimes.title') }}</h2>
-            <p class="mt-1 text-ink-2">{{ t('regimesPage.regimes.note', { years: crisisYears }) }}</p>
-          </div>
-          <SegmentedControl v-model="historyView" :options="VIEWS" :label="t('chartUi.display')" />
-        </header>
+        <ChartHeader
+          v-model:view="historyView"
+          title-id="titre-regimes"
+          :title="t('regimesPage.regimes.title')"
+          :note="t('regimesPage.regimes.note', { years: crisisYears })"
+        />
         <div class="p-4 sm:p-6">
           <DataTableView v-if="historyView === 'table'" :columns="historyTable.columns" :rows="historyTable.rows" :numeric="[false, true, true]" :caption="t('regimesPage.regimes.chartTitle')" />
           <BaseChart v-else :option="historyOption" :height="300" :min-width="640" :label="t('regimesPage.regimes.chartTitle')" />
@@ -81,13 +80,12 @@
       <!-- Éventail -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-regimes-fan')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0 max-w-3xl">
-            <h2 id="titre-eventail" class="text-h3 text-ink">{{ t('regimesPage.chart.title') }}</h2>
-            <p class="mt-1 text-ink-2">{{ t('regimesPage.chart.note', { runs: formatNumber(RUNS) }) }}</p>
-          </div>
-          <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-        </header>
+        <ChartHeader
+          v-model:view="view"
+          title-id="titre-eventail"
+          :title="t('regimesPage.chart.title')"
+          :note="t('regimesPage.chart.note', { runs: formatNumber(RUNS) })"
+        />
         <div class="p-4 sm:p-6">
           <DataTableView v-if="view === 'table'" :columns="table.columns" :rows="table.rows" :numeric="table.numeric" :caption="t('regimesPage.chart.title')" />
           <BaseChart v-else :option="option" :height="420" :min-width="480" :label="summary" />
@@ -140,8 +138,8 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
@@ -161,10 +159,6 @@ import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 const yearsText = (n) => t('regimesPage.years', { count: formatDecimal(n) }, n)
 
 function load() {

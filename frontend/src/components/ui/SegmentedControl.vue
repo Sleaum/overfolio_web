@@ -9,8 +9,11 @@
       :key="option.value"
       type="button"
       :aria-pressed="option.value === modelValue"
-      class="rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors duration-150"
-      :class="option.value === modelValue ? 'bg-paper text-ink shadow-soft' : 'text-ink-2 hover:text-ink'"
+      class="rounded-md font-medium transition-colors duration-150"
+      :class="[
+        compact ? 'px-2 py-1.5 text-xs sm:px-3.5 sm:text-sm' : 'px-3.5 py-1.5 text-sm',
+        option.value === modelValue ? 'bg-paper text-ink shadow-soft' : 'text-ink-2 hover:text-ink',
+      ]"
       @click="emit('update:modelValue', option.value)"
     >
       {{ option.label }}
@@ -23,6 +26,7 @@ defineProps({
   modelValue: { type: String, required: true },
   options: { type: Array, required: true }, // [{ value, label }]
   label: { type: String, required: true },
+  compact: { type: Boolean, default: false }, // plus petit sur téléphone (à côté d'un titre)
 })
 
 const emit = defineEmits(['update:modelValue'])

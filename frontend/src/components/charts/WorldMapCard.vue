@@ -5,13 +5,14 @@
 -->
 <template>
   <section class="rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="strategie-carte">
-    <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-      <div class="min-w-0">
-        <h2 id="strategie-carte" class="text-h3 text-ink">{{ t('strategyMap.title') }}</h2>
-        <p class="mt-1 text-sm text-ink-2">{{ subtitle }}</p>
-      </div>
-      <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.displayOf', { title: t('strategyMap.title') })" />
-    </header>
+    <ChartHeader
+      v-model:view="view"
+      title-id="strategie-carte"
+      :title="t('strategyMap.title')"
+      :note="subtitle"
+      small
+      :switch-label="t('chartUi.displayOf', { title: t('strategyMap.title') })"
+    />
 
     <div class="p-4 sm:p-6">
       <DataTableView
@@ -59,8 +60,8 @@ import { computed, onMounted, ref } from 'vue'
 import { loadWorldMap, worldMapOption } from '../../lib/charts/worldMap.js'
 import { formatAmount, percent } from '../../lib/format.js'
 import AppButton from '../ui/AppButton.vue'
-import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
+import ChartHeader from './ChartHeader.vue'
 import DataTableView from './DataTableView.vue'
 
 const { t } = useI18n()
@@ -69,10 +70,6 @@ const props = defineProps({
   map: { type: Object, required: true }, // champ `map` de buildStrategy
 })
 
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 const view = ref('chart')
 
 // Frontières des pays : chargées à l'affichage de la carte

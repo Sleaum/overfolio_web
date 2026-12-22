@@ -38,16 +38,16 @@
       <!-- Les variables simulées -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-macro-factors')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-facteurs">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0 max-w-3xl">
-            <h2 id="titre-facteurs" class="text-h3 text-ink">{{ t('macroPage.factors.title') }}</h2>
-            <p class="mt-1 text-ink-2">{{ t('macroPage.factors.note', { year: LAST_MACRO_YEAR, inflation: percent(MODEL.var.last[0]), growth: percent(MODEL.var.last[1]), rate: percent(MODEL.var.last[2]) }) }}</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
+        <ChartHeader
+          v-model:view="factorView"
+          title-id="titre-facteurs"
+          :title="t('macroPage.factors.title')"
+          :note="t('macroPage.factors.note', { year: LAST_MACRO_YEAR, inflation: percent(MODEL.var.last[0]), growth: percent(MODEL.var.last[1]), rate: percent(MODEL.var.last[2]) })"
+        >
+          <template #extra>
             <SegmentedControl v-model="prefs.factor" :options="FACTOR_OPTIONS" :label="t('macroPage.factors.choose')" />
-            <SegmentedControl v-model="factorView" :options="VIEWS" :label="t('chartUi.display')" />
-          </div>
-        </header>
+          </template>
+        </ChartHeader>
         <div class="p-4 sm:p-6">
           <DataTableView v-if="factorView === 'table'" :columns="factorTable.columns" :rows="factorTable.rows" :numeric="factorTable.numeric" :caption="t(`macroPage.factors.${prefs.factor}`)" />
           <BaseChart v-else :option="factorOption" :height="320" :min-width="480" :label="t(`macroPage.factors.${prefs.factor}`)" />
@@ -115,13 +115,12 @@
       <!-- Éventail du patrimoine -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-macro-fan')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
-        <header class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-4 py-4 sm:px-6">
-          <div class="min-w-0 max-w-3xl">
-            <h2 id="titre-eventail" class="text-h3 text-ink">{{ t('macroPage.chart.title') }}</h2>
-            <p class="mt-1 text-ink-2">{{ t('macroPage.chart.note', { runs: formatNumber(RUNS) }) }}</p>
-          </div>
-          <SegmentedControl v-model="view" :options="VIEWS" :label="t('chartUi.display')" />
-        </header>
+        <ChartHeader
+          v-model:view="view"
+          title-id="titre-eventail"
+          :title="t('macroPage.chart.title')"
+          :note="t('macroPage.chart.note', { runs: formatNumber(RUNS) })"
+        />
         <div class="p-4 sm:p-6">
           <DataTableView v-if="view === 'table'" :columns="table.columns" :rows="table.rows" :numeric="table.numeric" :caption="t('macroPage.chart.title')" />
           <BaseChart v-else :option="option" :height="420" :min-width="480" :label="summary" />
@@ -150,6 +149,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
+import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
 import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
@@ -170,10 +170,6 @@ import { isChartVisible } from '../lib/hiddenCharts.js'
 
 const { t } = useI18n()
 
-const VIEWS = [
-  { value: 'chart', label: t('chartUi.chart') },
-  { value: 'table', label: t('chartUi.table') },
-]
 const SHOWN_FACTORS = ['inflation', 'growth', 'rate']
 const LAST_MACRO_YEAR = MACRO_YEARS[MACRO_YEARS.length - 1]
 const FACTOR_OPTIONS = SHOWN_FACTORS.map((key) => ({ value: key, label: t(`macroPage.factors.${key}Short`) }))
