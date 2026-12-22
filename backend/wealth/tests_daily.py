@@ -114,6 +114,17 @@ class PriceDayTests(TestCase):
         self.assertEqual(record.positions_date, NOV_20)
         self.assertEqual(record.prices, {"apple|cto|boursorama": 200, "or||": 150})
 
+    def test_two_securities_with_the_same_name_keep_their_own_price(self):
+        """Deux ETF de même nom dans la même enveloppe : le ticker les sépare, avec ou sans place de cotation."""
+        self.portfolio.columns = [*self.COLUMNS, "Ticker"]
+        self.portfolio.save()
+        self.portfolio.rows.all().delete()
+        for position, (ticker, quantity, amount) in enumerate([("EPA:AAA", 10, 1000), ("BBB", 100, 1000), ("AAA", 5, 510)]):
+            row = ["2026-11-20", "etf", "Monde", "PEA", "", quantity, amount, ticker]
+            self.portfolio.rows.create(position=position, data=dict(zip(self.portfolio.columns, row)))
+        record = record_portfolio_day(self.user, day=NOV_20)
+        self.assertEqual(record.prices, {"monde|pea||aaa": round(1510 / 15, 6), "monde|pea||bbb": 10})
+
     def test_price_days_in_display_currency(self):
         PortfolioDay.objects.create(user=self.user, day=NOV_20, positions_date=NOV_20, prices={"apple|cto|": 200}, source="doc")
         PortfolioDay.objects.create(

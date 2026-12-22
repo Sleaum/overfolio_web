@@ -110,7 +110,7 @@ class DayChangeTests(TestCase):
         table = SheetTable.objects.get(name="portfolio")
         self.assertEqual(
             portfolio_symbols(table),
-            {"msci world|pea|bourso": ("CW8.PA", "EUR"), "or|cto|": ("GC=F", ""), "lvmh|cto|": ("MC", "EUR")},
+            {"msci world|pea|bourso|cw8": ("CW8.PA", "EUR"), "or|cto|": ("GC=F", ""), "lvmh|cto||mc": ("MC", "EUR")},
         )
 
     def test_refresh_then_changes_by_line(self):
@@ -119,9 +119,9 @@ class DayChangeTests(TestCase):
             self.assertEqual(refresh_day_quotes(self.user), 0)  # relus il y a moins d'un quart d'heure : pas d'appel
             self.assertEqual(fetch.call_count, 1)  # les 3 symboles en une seule requête
         changes = day_changes(self.history)
-        self.assertEqual(set(changes), {"msci world|pea|bourso", "or|cto|"})
-        self.assertEqual(changes["msci world|pea|bourso"]["symbol"], "CW8.PA")
-        self.assertAlmostEqual(changes["msci world|pea|bourso"]["pct"], 1.0)
+        self.assertEqual(set(changes), {"msci world|pea|bourso|cw8", "or|cto|"})
+        self.assertEqual(changes["msci world|pea|bourso|cw8"]["symbol"], "CW8.PA")
+        self.assertAlmostEqual(changes["msci world|pea|bourso|cw8"]["pct"], 1.0)
         self.assertEqual(changes["or|cto|"]["currency"], "USD")
 
     def test_errors_keep_the_previous_quote(self):
@@ -129,7 +129,7 @@ class DayChangeTests(TestCase):
                                 market_time=datetime.datetime(2026, 12, 16, tzinfo=UTC))
         with mock.patch("wealth.day_changes.fetch_quotes", side_effect=OSError):
             self.assertEqual(refresh_day_quotes(self.user), 0)
-        self.assertAlmostEqual(day_changes(self.history)["msci world|pea|bourso"]["pct"], 10.0)
+        self.assertAlmostEqual(day_changes(self.history)["msci world|pea|bourso|cw8"]["pct"], 10.0)
 
     @override_settings(BENCHMARKS_FETCH=False)
     def test_switched_off(self):

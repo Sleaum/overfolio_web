@@ -17,7 +17,7 @@ de Snapshot, période « 1 jour »).
   - un 429 ou un 403 met tous les appels à Yahoo en pause une heure (benchmarks/yahoo.py), lots restants compris.
   Ne lève jamais : une erreur laisse le cours précédent.
 - day_changes : pour GET /api/data/history/?projection=1 (champ `day_changes`), {ligne: {symbol, pct, currency, time}},
-  ligne = « instrument|enveloppe|courtier » en minuscules, comme keyOf de lib/charts/volatility.js.
+  ligne = line_key de daily.py, comme lib/lineKeys.js.
 Coupé par le réglage BENCHMARKS_FETCH (False dans les tests), comme les ETF de comparaison.
 """
 import logging
@@ -33,11 +33,12 @@ from benchmarks.yahoo import SPARK_BATCH, fetch_quotes, pause_if_limited, paused
 from googlesheet.models import SheetTable
 from googlesheet.schema import normalize_rows
 
+from .daily import line_key
+
 logger = logging.getLogger(__name__)
 
 PORTFOLIO_TABLE = "portfolio"
 HISTORY_TABLE = "history"
-KEY_COLUMNS = ("Instrument", "Envelope", "Broker")
 REFRESH_EVERY = 900  # secondes : un quart d'heure
 
 # Préfixe de place GOOGLEFINANCE (ou TradingView) -> suffixe Yahoo Finance ; '' : cotation américaine, sans suffixe
@@ -68,10 +69,6 @@ def yahoo_symbol(ticker) -> Optional[str]:
     return None if suffix is None else f"{code.replace('.', '-') if suffix == '' else code}{suffix}"
 
 
-def _line_key(row: dict) -> str:
-    return "|".join(str(row.get(column) if row.get(column) is not None else "").strip().lower() for column in KEY_COLUMNS)
-
-
 def portfolio_symbols(table: SheetTable) -> Dict[str, tuple]:
     """{ligne de portfolio: (symbole Yahoo, devise de cotation de la feuille ou '')} ; colonne Yahoo d'abord, sinon Ticker."""
     rows = normalize_rows(PORTFOLIO_TABLE, table.columns or [], table.rows.values_list("data", flat=True)).rows
@@ -82,7 +79,7 @@ def portfolio_symbols(table: SheetTable) -> Dict[str, tuple]:
         symbol = str(row.get("Yahoo") or "").strip().upper() or yahoo_symbol(row.get("Ticker"))
         if symbol:
             currency = str(row.get("Currency Price") or "").strip().upper()
-            found.setdefault(_line_key(row), (symbol, currency if len(currency) == 3 else ""))
+            found.setdefault(line_key(row), (symbol, currency if len(currency) == 3 else ""))
     return found
 
 

@@ -23,7 +23,7 @@ class PortfolioDay(models.Model):
     source = models.CharField(max_length=200, blank=True, default="")
     # Date des positions de portfolio (colonne Date, la plus récente), sinon vide : le jour des prix
     positions_date = models.DateField(null=True, blank=True)
-    # {ligne: prix unitaire} dans la devise de la feuille ; ligne = « instrument|enveloppe|courtier » en minuscules
+    # {ligne: prix unitaire} dans la devise de la feuille ; ligne = line_key de daily.py
     prices = models.JSONField(default=dict, blank=True)
     recorded_at = models.DateTimeField(auto_now=True)
 
