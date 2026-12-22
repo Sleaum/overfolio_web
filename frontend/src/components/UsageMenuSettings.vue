@@ -1,9 +1,11 @@
 <!--
-  Menu de Charts (sous Snapshot, Flow, Performance…), sur toutes ses pages : « Ce qui compte comme patrimoine d'usage ».
-  Chaque type d'actif, et dessous, en retrait, ses sous-types (lib/usageTable.js), chacun avec une case : cochée, il compte
-  en usage (résidence, voiture…) ; décochée, en financier. La case d'un type d'actif coche ou décoche tous ses
-  sous-types (à moitié cochée quand ils sont partagés). Un sous-type qui suit un bien d'usage (son prêt, rangé dans le même
-  compte) ou qui est d'usage par défaut le dit ; le décocher l'en détache (choosePairs de lib/usageWealth.js).
+  Menu de Charts (sous Snapshot, Flow, Performance…), sur toutes ses pages : « Financier ou usage », ce qui compte comme
+  patrimoine d'usage. En tête, la barre et le montant de chaque côté. Puis chaque type d'actif, et dessous, en retrait,
+  ses sous-types (lib/usageTable.js), chacun avec deux boutons (ui/SideSwitch.vue) : financier (courbe, bleu) ou usage
+  (maison, jaune). Les boutons d'un type d'actif valent pour tous ses sous-types ; aucun n'est allumé quand ils sont
+  partagés. Cliquer sur le nom d'un sous-type déplie ce qu'il contient et, s'il y en a une (petit « i », ou triangle pour
+  un choix inhabituel), sa remarque : il suit un bien d'usage (son prêt, rangé dans le même compte), il est d'usage par
+  défaut… Le mettre en financier l'en détache (choosePairs de lib/usageWealth.js).
   Le choix est gardé sur le profil (usage_subtypes, par paire « type d'actif › sous-type ») et vaut pour Snapshot,
   Performance, Annual review, l'écart à ta cible, les alertes et Models > Target.
   Montants : bruts ou nets selon le bouton Brut / Net du menu ; nets sur les pages qu'il ne change pas (Performance…).
@@ -22,57 +24,86 @@
     <summary class="cursor-pointer select-none text-xs font-semibold uppercase tracking-wide text-ink-3 hover:text-ink">
       {{ t('usageWealth.chooseTitle') }}
     </summary>
-    <p class="mt-2 max-w-xs text-xs text-ink-3">{{ t('usageWealth.menuLead') }}</p>
 
-    <ul class="mt-3 space-y-3">
-      <li v-for="group in table.assets" :key="group.asset" :data-testid="`usage-asset-${group.asset}`">
-        <!-- Type d'actif : sa case vaut pour tous ses sous-types -->
-        <label class="flex cursor-pointer items-start gap-2 text-sm font-semibold text-ink">
-          <input
-            type="checkbox"
-            class="mt-0.5 h-4 w-4 shrink-0 accent-accent"
-            :checked="group.side === 'usage'"
-            :indeterminate="group.side === 'mixed'"
-            @change="choose(group.subs, $event.target.checked)"
-          />
-          <span class="min-w-0 flex-1 break-words">{{ group.asset || t('data.unknown') }}</span>
-          <span class="shrink-0 tabular-nums">{{ formatAmount(group.amount) }}</span>
-        </label>
+    <!-- Les deux côtés : barre (sauf si un montant net est négatif), icône, nom et montant -->
+    <div class="mt-3 max-w-md">
+      <div v-if="shares" class="flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true" data-testid="usage-menu-bar">
+        <div class="h-full bg-accent" :style="{ width: `${(shares.financial * 100).toFixed(2)}%` }"></div>
+        <div class="h-full flex-1 bg-usage"></div>
+      </div>
+      <dl class="mt-2 space-y-1 text-sm">
+        <div v-for="item in sides" :key="item.side" class="flex items-center justify-between gap-2" :data-testid="`usage-menu-${item.side}`">
+          <dt class="flex items-center gap-1.5 font-medium" :class="item.color"><SideIcon :side="item.side" />{{ item.label }}</dt>
+          <dd class="tabular-nums text-ink">{{ formatAmount(item.amount) }}</dd>
+        </div>
+      </dl>
+    </div>
 
-        <!-- Ses sous-types, en retrait -->
-        <ul class="ml-2 mt-1.5 space-y-2 border-l border-line pl-3">
-          <li v-for="item in group.subs" :key="`${group.asset}›${item.sub}`" :data-testid="`usage-sub-${group.asset}-${item.sub}`">
-            <label class="flex cursor-pointer items-start gap-2 text-sm text-ink">
-              <input
-                type="checkbox"
-                class="mt-0.5 h-4 w-4 shrink-0 accent-accent"
-                :checked="item.side === 'usage'"
-                :indeterminate="item.side === 'mixed'"
-                @change="choose([item], $event.target.checked)"
-              />
-              <span class="min-w-0 flex-1">
-                <span class="block truncate" :title="item.sub || t('usageWealth.noSub')">{{ item.sub || t('usageWealth.noSub') }}</span>
-                <span class="block truncate text-xs text-ink-3" :title="contents(item)">{{ contents(item) }}</span>
-              </span>
-              <span class="mt-0.5 shrink-0 text-xs tabular-nums text-ink-2">{{ formatAmount(item.amount) }}</span>
-            </label>
-            <p v-if="item.follows || item.byDefault" class="ml-6 mt-0.5 text-xs text-ink-3">{{ followText(item) }}</p>
-            <p v-if="item.warn" class="ml-6 mt-0.5 text-xs text-warning">
-              {{ t(item.usual === 'financial' ? 'usageWealth.warnFinancial' : 'usageWealth.warnUsage') }}
-            </p>
+    <ul class="mt-3 max-w-md">
+      <li v-for="group in table.assets" :key="group.asset" class="border-t border-line py-2" :data-testid="`usage-asset-${group.asset}`">
+        <!-- Type d'actif : ses boutons valent pour tous ses sous-types -->
+        <div class="flex items-center gap-2 py-1">
+          <span class="min-w-0 flex-1">
+            <span class="block break-words text-sm font-semibold text-ink">{{ group.asset || t('data.unknown') }}</span>
+            <span class="block text-xs tabular-nums text-ink-3">{{ formatAmount(group.amount) }}</span>
+          </span>
+          <SideSwitch :side="group.side" :name="group.asset || t('data.unknown')" @choose="choose(group.subs, $event)" />
+        </div>
+
+        <!-- Ses sous-types, en retrait ; le nom déplie le contenu et la remarque -->
+        <ul class="pl-2">
+          <li v-for="item in group.subs" :key="keyOf(item)" :data-testid="`usage-sub-${group.asset}-${item.sub}`">
+            <div class="flex items-center gap-2 py-1">
+              <button
+                type="button"
+                class="group/name min-w-0 flex-1 rounded text-left"
+                :aria-expanded="opened.has(keyOf(item))"
+                :aria-controls="opened.has(keyOf(item)) ? detailId(item) : undefined"
+                :title="contents(item)"
+                @click="toggleDetail(item)"
+              >
+                <span class="flex items-center gap-1 text-sm text-ink">
+                  <span class="min-w-0 truncate group-hover/name:underline group-hover/name:underline-offset-4">{{ item.sub || t('usageWealth.noSub') }}</span>
+                  <svg
+                    v-if="item.warn || item.follows || item.byDefault"
+                    viewBox="0 0 24 24"
+                    class="h-3.5 w-3.5 shrink-0"
+                    :class="item.warn ? 'text-warning' : 'text-ink-3'"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    :data-testid="item.warn ? 'usage-warn' : 'usage-info'"
+                  >
+                    <path v-if="item.warn" d="M12 4 2.8 20h18.4L12 4ZM12 10v4.5M12 17.3v.1" />
+                    <path v-else d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v5M12 7.7v.1" />
+                  </svg>
+                </span>
+                <span class="block text-xs tabular-nums text-ink-3">{{ formatAmount(item.amount) }}</span>
+              </button>
+              <SideSwitch :side="item.side" :name="`${group.asset} › ${item.sub || t('usageWealth.noSub')}`" @choose="choose([item], $event)" />
+            </div>
+            <div v-if="opened.has(keyOf(item))" :id="detailId(item)" class="space-y-0.5 pb-2 text-xs text-ink-3" data-testid="usage-detail">
+              <p class="break-words">{{ contents(item) }}</p>
+              <p v-if="item.follows || item.byDefault">{{ followText(item) }}</p>
+              <p v-if="item.warn" class="text-warning">
+                {{ t(item.usual === 'financial' ? 'usageWealth.warnFinancial' : 'usageWealth.warnUsage') }}
+              </p>
+            </div>
           </li>
         </ul>
       </li>
     </ul>
 
-    <div class="mt-4 border-t border-line pt-3 text-xs text-ink-3">
+    <div class="max-w-md border-t border-line pt-3 text-xs text-ink-3">
       <p class="flex items-baseline justify-between gap-2 text-sm font-semibold text-ink">
         <span>{{ t(mode === 'net' ? 'usageWealth.tableAmountNet' : 'usageWealth.tableAmountGross') }}</span>
         <span class="tabular-nums">{{ formatAmount(table.total) }}</span>
       </p>
-      <p class="mt-1">{{ t('usageWealth.totalSides', { financial: table.counts.financial, usage: table.counts.usage }) }}</p>
       <p v-if="usageSetting.error.value" role="alert" class="mt-2 text-danger">{{ usageSetting.error.value }}</p>
-      <p class="mt-2 max-w-xs">{{ t('usageWealth.tableNote') }}</p>
+      <p class="mt-2">{{ t('usageWealth.tableNote') }}</p>
     </div>
   </details>
 </template>
@@ -81,6 +112,8 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import SideIcon from './ui/SideIcon.vue'
+import SideSwitch from './ui/SideSwitch.vue'
 import { useTable } from '../composables/useTable.js'
 import { FIXED_AMOUNT_PAGES, amountMode } from '../lib/amounts.js'
 import { formatAmount } from '../lib/format.js'
@@ -101,6 +134,26 @@ const portfolio = useTable('portfolio')
 const mode = computed(() => (FIXED_AMOUNT_PAGES[props.page] ? 'net' : amountMode.value))
 // Sans colonne Sub Asset, rien à choisir : pas de panneau
 const table = computed(() => (portfolio.data.value ? usageTable(portfolio.data.value, usageSubtypes.value, mode.value) : null))
+
+// En tête : le montant de chaque côté et sa part (pas de part quand un montant net est négatif)
+const sides = computed(() => [
+  { side: 'financial', label: t('usageWealth.sideFinancial'), amount: table.value.financial, color: 'text-accent' },
+  { side: 'usage', label: t('usageWealth.sideUsage'), amount: table.value.usage, color: 'text-usage-ink' },
+])
+const shares = computed(() => {
+  const { financial, usage, total } = table.value
+  return financial >= 0 && usage >= 0 && total > 0 ? { financial: financial / total, usage: usage / total } : null
+})
+
+// Sous-types dépliés : leur contenu et leur remarque
+const opened = ref(new Set())
+const keyOf = (item) => `${item.asset}›${item.sub}`
+const detailId = (item) => `usage-detail-${keyOf(item).replace(/[^\p{L}\p{N}]+/gu, '-')}`
+function toggleDetail(item) {
+  const next = new Set(opened.value)
+  if (!next.delete(keyOf(item))) next.add(keyOf(item))
+  opened.value = next
+}
 
 // Ouvert sur grand écran (menu en colonne) sauf s'il a été replié ; replié sur petit écran (menu en onglets)
 const wide = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(min-width: 1024px)').matches)
@@ -130,9 +183,9 @@ const followText = (item) => {
   return part ? t('usageWealth.followsPart', { text }) : text
 }
 
-// Cocher un type d'actif coche tous ses sous-types ; le choix se garde par paire « type d'actif › sous-type ». Un
-// sous-type qui resterait d'usage par une autre règle (même compte qu'un bien, ticker sans cotation), décoché, en est
-// détaché (choosePairs)
+// Un type d'actif choisit pour tous ses sous-types ; le choix se garde par paire « type d'actif › sous-type ». Un
+// sous-type qui resterait d'usage par une autre règle (même compte qu'un bien, ticker sans cotation), mis en financier, en
+// est détaché (choosePairs)
 const choose = (items, usage) =>
   usageSetting.set(
     choosePairs(

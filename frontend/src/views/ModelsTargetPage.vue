@@ -359,7 +359,7 @@
         </button>
       </div>
 
-      <!-- Répartition en deux, d'après « Ce qui compte comme patrimoine d'usage » (Snapshot) : le financier, que la cible
+      <!-- Répartition en deux, d'après « Financier ou usage » (Snapshot) : le financier, que la cible
            répartit (un pourcentage par catégorie), puis l'usage, hors cible (montants, liste plus bas) -->
       <div v-if="usageAssets.length" class="px-4 pt-4 sm:px-6">
         <h4 class="text-sm font-semibold text-ink">{{ t('usageWealth.financial') }}</h4>

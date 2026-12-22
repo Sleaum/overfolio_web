@@ -366,7 +366,7 @@ const wealthRows = computed(() => {
       {
         key: 'usage',
         part: true,
-        swatch: 'bg-ink-3',
+        swatch: 'bg-usage',
         label: t('annualReview.wealth.usage'),
         hint: t('annualReview.wealth.usageHint'),
         start: start.net - start.financial,
@@ -378,7 +378,7 @@ const wealthRows = computed(() => {
   return rows
 })
 const hasUsageRows = computed(() => wealthRows.value.some((row) => row.key === 'usage'))
-// Sous-types cochés présents dans tes positions actuelles, tels qu'écrits dans la feuille (pas toute la liste par défaut)
+// Sous-types d'usage présents dans tes positions actuelles, tels qu'écrits dans la feuille (pas toute la liste par défaut)
 const usageFound = computed(() => splitUsage(portfolio.data.value, usageSubtypes.value, 'net')?.subtypes ?? [])
 
 // 4. Revenus : mois couverts (une année en cours : ceux déjà écoulés) ; rendement sur le patrimoine financier de départ

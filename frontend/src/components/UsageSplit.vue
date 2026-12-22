@@ -59,6 +59,6 @@ const data = computed(() => (table.value?.assets.length ? usageRings(props.portf
 
 const ringList = computed(() => [
   { key: 'financial', title: t('usageWealth.financial'), swatch: 'bg-accent', ring: data.value?.rings.financial, empty: t('usageWealth.financialEmpty') },
-  { key: 'usage', title: t('usageWealth.usage'), swatch: 'bg-ink-3', ring: data.value?.rings.usage, empty: t('usageWealth.noneChosen') },
+  { key: 'usage', title: t('usageWealth.usage'), swatch: 'bg-usage', ring: data.value?.rings.usage, empty: t('usageWealth.noneChosen') },
 ])
 </script>
