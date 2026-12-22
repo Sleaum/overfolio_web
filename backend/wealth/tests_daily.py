@@ -14,7 +14,7 @@ from fx.models import ExchangeRate
 
 from googlesheet.models import SheetTable
 
-from .daily import price_days, record_portfolio_day
+from .daily import portfolio_totals, price_days, record_portfolio_day
 from .models import PortfolioDay
 from .tests_currencies import SHEET_CONFIG, read_tab
 
@@ -54,6 +54,14 @@ class PortfolioDayTests(SignedInTestCase):
         self.assertEqual((record.assets, record.liabilities, record.currency, record.source), (37500, 0, "THB", "id-site"))
         self.sync()  # deuxième synchronisation du jour : le relevé est remplacé, pas doublé
         self.assertEqual(PortfolioDay.objects.filter(user=self.user).count(), 1)
+
+    def test_negative_asset_is_a_debt(self):
+        """Découvert écrit dans la colonne des actifs : compté en dette, comme sur le site (lib/amounts.js)."""
+        columns = ["Asset", "Assets Master Currency", "Liabilities Master Currency"]
+        table = SheetTable.objects.create(user=self.user, name="portfolio", columns=columns)
+        for position, values in enumerate([["stock", 1000, ""], ["fiat", -200, ""], ["real estate", "", -300]]):
+            table.rows.create(position=position, data=dict(zip(columns, values)))
+        self.assertEqual(portfolio_totals(table), (1000, -500))
 
     def test_previous_day_in_display_currency(self):
         self.sync()

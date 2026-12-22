@@ -7,7 +7,8 @@ les lignes sont ajoutées à la volée, après celles de history. Elles remplace
 de portfolio avec une date écrite à la main.
 
 - Montants : dans la devise de history (l'euro) ; un portfolio dans une autre devise (case M1) est converti au taux
-  du jour des positions. Les devises de « Patrimoine par devise » sont calculées comme pour les autres relevés.
+  du jour des positions. Les devises de « Patrimoine par devise » et la devise d'affichage (`rate_day`, merged_rows)
+  prennent le même taux, pas celui du mois prochain : Performance retrouve le patrimoine de Snapshot.
 - Pas de doublon : si history a déjà un relevé ce mois-là (lignes pas encore effacées de la feuille, ou vrai relevé),
   rien n'est ajouté.
 - Une ligne de portfolio sans Asset ni Instrument n'est pas recopiée (dans history, ce serait un objectif).
@@ -99,8 +100,8 @@ def projected_rows(history: SheetTable, today: Optional[datetime.date] = None) -
     for p_data in p_rows:
         data = {column: (p_data.get(mapping[column], "") if mapping[column] else "") for column in columns}
         data[date_col] = target.isoformat()
+        day = (to_date(p_data.get(p_date)) if p_date else None) or positions
         if source != target_currency:
-            day = (to_date(p_data.get(p_date)) if p_date else None) or positions
             source_rate, target_rate = book.rate(source, day), book.rate(target_currency, day)
             missing = False
             for column in amounts:
@@ -113,8 +114,8 @@ def projected_rows(history: SheetTable, today: Optional[datetime.date] = None) -
                     data[column] = ""  # pas de taux : montant écarté plutôt que faux
                     missing = True
             unconverted += missing
-        fx, _ = row_fx(data, cols, book, target_currency)
-        computed = {"fx": fx} if fx is not None else {}
+        fx, _ = row_fx(data, cols, book, target_currency, day)
+        computed = {"rate_day": day.isoformat(), **({"fx": fx} if fx is not None else {})}
         for column, code in sheet_currencies.items():
             if mapping[column] is None:  # portfolio n'a pas cette colonne : valeur calculée
                 data[column] = (fx or {}).get(code, "")

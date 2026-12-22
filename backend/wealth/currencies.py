@@ -61,14 +61,22 @@ def history_columns(columns: List[str]) -> Dict[str, Optional[str]]:
     }
 
 
-def row_fx(data: dict, cols: Dict[str, Optional[str]], book: RateBook, source: str = "EUR"):
+def row_fx(
+    data: dict,
+    cols: Dict[str, Optional[str]],
+    book: RateBook,
+    source: str = "EUR",
+    rate_day: Optional[datetime.date] = None,
+):
     """
     Relevé d'une ligne de history dans chaque devise connue : ({devise: montant}, devises par défaut sans taux),
-    ou (None, 0) si la ligne n'a ni date ni montant, (None, 1) s'il manque le taux de sa devise.
+    ou (None, 0) si la ligne n'a ni date ni montant, (None, 1) s'il manque le taux de sa devise. `rate_day` : jour du
+    taux, quand ce n'est pas la date écrite sur la ligne (mois prochain, projection.py).
     """
     day = to_date(data.get(cols["date"])) if cols["date"] else None
     if day is None:
         return None, 0
+    day = rate_day or day
     assets = to_number(data.get(cols["assets"])) if cols["assets"] else None
     debts = to_number(data.get(cols["liabilities"])) if cols["liabilities"] else None
     if assets is None and debts is None and cols["legacy_eur"]:
@@ -169,7 +177,8 @@ def merged_rows(
       au taux du jour de chaque ligne ; sans date, au dernier taux). Sans taux, le montant est vidé (jamais un
       montant faux) et la ligne est comptée dans `unconverted` ;
     - pour history, les devises choisies (et `display`) qui n'ont pas de colonne dans la feuille ;
-    - `extra` : lignes ajoutées après celles de la base, [(data, computed)] (mois prochain, projection.py).
+    - `extra` : lignes ajoutées après celles de la base, [(data, computed)] (mois prochain, projection.py) ; leur
+      `computed["rate_day"]` est le jour du taux : la date de la position, pas celle écrite sur la ligne.
     Renvoie (colonnes, lignes, devises ajoutées, devises disponibles, lignes non converties).
     """
     today = today or timezone.localdate()
@@ -193,6 +202,7 @@ def merged_rows(
     book = None
     if amounts:
         days = [to_date((data or {}).get(date_col)) for data, _ in pairs] if date_col else []
+        days += [to_date((computed or {}).get("rate_day")) for _, computed in extra or []]
         known = [day for day in days if day]
         book = RateBook(since=min(known) if known else None, codes={source, display})
 
@@ -201,7 +211,7 @@ def merged_rows(
     for data, computed in pairs:
         row = dict(data or {})
         if amounts:
-            day = (to_date(row.get(date_col)) if date_col else None) or today
+            day = to_date((computed or {}).get("rate_day")) or (to_date(row.get(date_col)) if date_col else None) or today
             source_rate, display_rate = book.rate(source, day), book.rate(display, day)
             missing = False
             for column in amounts:

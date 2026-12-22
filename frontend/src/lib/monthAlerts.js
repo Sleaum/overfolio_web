@@ -5,10 +5,11 @@
 // - liquidités sous 3 mois de dépenses (lib/budgetSavings.js, d'après l'onglet budget) ;
 // - portfolio synchronisée il y a plus de 35 jours ;
 // - une ligne de plus de 20 % de ton patrimoine financier (brut), hors liquidités et fonds diversifiés ;
+// - une dette écrite en positif dans portfolio, donc pas comptée (positiveDebts de lib/amounts.js) ;
 // - des cellules illisibles dans une table lue par la page.
 
 import { findColumn, rowsOf, toLabel, toNumber } from './aggregate.js'
-import { amountTable } from './amounts.js'
+import { amountTable, positiveDebts } from './amounts.js'
 import { budgetSavings, liquidAssets, monthsCovered } from './budgetSavings.js'
 import { familyOf } from './charts/triangle.js'
 import { categoryLabel, currentAmounts, formatPoints, gapToday, targetSum } from './target.js'
@@ -97,6 +98,9 @@ export function monthAlerts({ tables = {}, target = null, usage = [], mode = 'ne
     const days = Math.floor((today.getTime() - synced) / DAY)
     if (days > ALERT_LIMITS.syncDays) alerts.push({ key: 'sync', days })
   }
+
+  const debts = portfolio ? positiveDebts(portfolio) : []
+  if (debts.length) alerts.push({ key: 'debt', names: debts })
 
   const invalid = Object.entries(all)
     .filter(([, table]) => (table?.invalid_cells ?? 0) > 0)

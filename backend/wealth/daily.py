@@ -64,10 +64,13 @@ def line_prices(table: SheetTable):
 
 
 def portfolio_totals(table: SheetTable):
-    """(actifs ≥ 0, dettes ≤ 0) de portfolio, dans la devise de la feuille ; comme les repères du site (lib/amounts.js)."""
+    """
+    (actifs ≥ 0, dettes ≤ 0) de portfolio, dans la devise de la feuille ; comme les repères du site (lib/amounts.js) :
+    un montant négatif dans la colonne des actifs (découvert, marge) est une dette.
+    """
     rows = normalize_rows(PORTFOLIO_TABLE, table.columns or [], table.rows.values_list("data", flat=True)).rows
     assets = sum(max(row.get(ASSETS) or 0, 0) for row in rows)
-    debts = sum(min(row.get(LIABILITIES) or 0, 0) for row in rows)
+    debts = sum(min(row.get(LIABILITIES) or 0, 0) + min(row.get(ASSETS) or 0, 0) for row in rows)
     return float(assets), float(debts)
 
 
