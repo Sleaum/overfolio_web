@@ -2417,7 +2417,7 @@
       "age": "You will be {age}.",
       "reached": "You have reached your FIRE number: your investments can pay for your expenses.",
       "never": "At the current pace, you don’t reach your FIRE number within 100 years: save more, or aim for a higher return.",
-      "assumption": "With {monthly} invested each month, {rate}% return and {inflation}% inflation a year, i.e. a {real}% real return. Amounts in today’s value."
+      "assumption": "With {monthly} invested each month, an amount that rises with inflation (otherwise you'll get there later), {rate}% return and {inflation}% inflation a year, i.e. a {real}% real return. Amounts in today’s value."
     },
     "levers": {
       "more": {
@@ -2731,6 +2731,7 @@
       "noParents": "Without children, your parents are assumed to have died: if they are alive, each receives 1/4 and your spouse the rest.",
       "noWill": "Without a will, your PACS partner receives nothing: your children inherit everything.",
       "disabled": "A child with a disability has an extra allowance of {amount}.",
+      "furniture": "Your furniture isn’t counted: without an inventory, the French tax office adds 5% of your estate before debts, excluding life insurance (article 764 of the CGI), and the tax is slightly higher.",
       "declared": "Today's values, before notary fees. Your gifts of less than 15 years using the allowance reduce each child's allowance.",
       "dutreil": "Your shares under a Dutreil pact ({value}) count for {rate} less, that is {cut}.",
       "insurance": "Each heir's tax includes the tax on their life insurance, including {tax} under article 990 I; premiums paid after age 70 are added to their taxed share.",
@@ -4286,6 +4287,7 @@
     "lead": "What each line is worth against what you invested in it (Invested column of portfolio: cost basis, purchase fees included). On your assets, debts excluded; nothing is sold yet.",
     "none": "Add an “Invested” column to your portfolio tab (the amount invested in each line) to see your unrealized gains. How to:",
     "total": "Unrealized gains: {gain} ({pct}) on {invested} invested.",
+    "converted": "Amounts converted from {from} to {to} at the rate on the positions date, including the amount invested: exchange rate changes since you bought aren’t counted.",
     "coverage": "On {share} of your assets: those whose invested amount is in the sheet.",
     "byEnvelope": "By envelope",
     "byLine": "By line",
@@ -4309,6 +4311,8 @@
       "interest": "Interest left"
     },
     "monthsLeft": "{count} month left | {count} months left",
+    "conflict": "{name}: the monthly payment and the end date contradict each other. With {payment} a month at {rate}%, the loan would end in {computed}, not in {end}. Check Payment, Rate and End Date in portfolio.",
+    "conflictNever": "{name}: at {rate}%, {payment} a month never pays back the principal. Check Payment and Rate in portfolio (this is normal for an interest-only loan, paid back in one go at the end).",
     "hint": "≈: calculated by the site for a repayment loan with a fixed monthly payment: the payment from the rate and end date, the end from the rate and payment, the interest left month by month. Insurance and fees are not counted.",
     "none": "Add the Rate, Payment and End Date columns on each loan’s line of your portfolio tab to see how much interest you still have to pay. How to:"
   },
