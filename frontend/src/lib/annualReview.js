@@ -12,6 +12,7 @@
 
 import { findColumn, requireColumns, rowsOf, toNumber } from './aggregate.js'
 import { amountTotals } from './amounts.js'
+import { recordRows } from './charts/flowData.js'
 import { computeReturns, periodPoints, readFlows, readWealth } from './returns.js'
 import { splitUsage } from './usageWealth.js'
 
@@ -32,13 +33,18 @@ export function defaultYear(years, points, todayIso) {
   return years.find((year) => year < thisYear && hasStart(year)) ?? years[0] ?? ''
 }
 
-/** Lignes de positions (objectifs écartés) relevées à la date `iso` ; positions actuelles à leur date de relevé. */
+/**
+ * Lignes de positions (objectifs écartés) du relevé de la date `iso`, même étalé sur plusieurs jours (recordRows, comme
+ * readWealth) ; positions actuelles à leur date de relevé.
+ */
 export function rowsAt(history, iso) {
   const cols = requireColumns(history, { date: ['Date'] })
   const labels = [findColumn(history.columns, ['Asset']), findColumn(history.columns, ['Instrument'])].filter(Boolean)
+  const positions = rowsOf(history).filter((row) => labels.some((column) => text(row[column])))
   const projection = history?.projection?.rows && history.projection.source_date ? history.projection : null
-  const date = projection && iso === projection.source_date && rowsOf(history).some((row) => row[cols.date] === projection.date) ? projection.date : iso
-  return rowsOf(history).filter((row) => row[cols.date] === date && labels.some((column) => text(row[column])))
+  const isCurrent = (row) => Boolean(projection) && row[cols.date] === projection.date
+  if (projection && iso === projection.source_date && positions.some(isCurrent)) return positions.filter(isCurrent)
+  return recordRows(positions.filter((row) => !isCurrent(row)), cols.date).filter((row) => row[cols.date] === iso)
 }
 
 /**

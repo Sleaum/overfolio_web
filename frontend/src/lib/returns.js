@@ -30,6 +30,7 @@
 
 import { findColumn, requireColumns, rowsOf, toNumber } from './aggregate.js'
 import { amountTable } from './amounts.js'
+import { recordRows } from './charts/flowData.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { isoToTimestamp } from './dates.js'
 import { usageTest } from './usageWealth.js'
@@ -48,7 +49,8 @@ const daysBetween = (a, b) => (isoToTimestamp(b) - isoToTimestamp(a)) / DAY
  * lib/usageWealth.js, avec les sous-types d'usage `usageNames` du profil ; les biens se reconnaissent d'après tout
  * history : un ancien relevé sans Sub Asset suit les relevés suivants). Les objectifs restent à part.
  * Les lignes du mois prochain (positions actuelles, `projection` du serveur) comptent à la date des positions ;
- * les relevés datés de ce jour-là ou après sont alors écartés (comme sur Snapshot).
+ * les relevés datés de ce jour-là ou après sont alors écartés (comme sur Snapshot). Un relevé étalé sur plusieurs jours
+ * compte en entier, à sa dernière date (recordRows de charts/flowData.js).
  * `positionFlows` (périmètre autre que 'all', avec une colonne Quantity ; sinon null) : l'argent mis ou retiré entre
  * deux points, lu dans les lignes (voir positionFlows), un versement par point à sa date.
  */
@@ -59,13 +61,16 @@ export function readWealth(history, { scope = 'all', usageNames = [] } = {}) {
   const projection = history?.projection?.rows && history.projection.source_date ? history.projection : null
   const current = Boolean(projection) && rowsOf(net).some((row) => row[cols.date] === projection.date)
 
-  const rows = rowsOf(net).flatMap((row) => {
-    const iso = row[cols.date]
-    if (!iso) return []
-    if (!current) return [row]
-    if (iso === projection.date) return [{ ...row, [cols.date]: projection.source_date }]
-    return iso >= projection.source_date ? [] : [row]
-  })
+  // Relevés de la feuille, chacun entier à sa date (recordRows), puis les positions actuelles à la leur
+  const dated = rowsOf(net).filter((row) => row[cols.date])
+  const isCurrent = (row) => current && row[cols.date] === projection.date
+  const records = recordRows(dated.filter((row) => !isCurrent(row)), cols.date)
+  const rows = !current
+    ? records
+    : [
+        ...records.filter((row) => row[cols.date] < projection.source_date),
+        ...dated.filter(isCurrent).map((row) => ({ ...row, [cols.date]: projection.source_date })),
+      ]
   const isUsage = scope === 'all' ? null : usageTest(net, usageNames, net)
   const kept = isUsage ? rows.filter((row) => !isPosition(row, labels) || isUsage(row) === (scope === 'usage')) : rows
   const { totals } = splitGoals(kept, cols.date, cols.value, labels)

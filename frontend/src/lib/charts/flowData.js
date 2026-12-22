@@ -17,49 +17,64 @@ const LINE_COLUMNS = ['Area', 'Asset', 'Sub Asset', 'Account', 'Broker', 'Envelo
 const LABEL_COLUMNS = ['Asset', 'Instrument']
 const DAY = 24 * 3600 * 1000
 
-/**
- * Un relevé s'étale parfois sur plusieurs jours : selon la place de cotation, des lignes du relevé de décembre sont
- * datées du 4 et d'autres du 5. Chaque ligne d'un mois datée au plus `windowDays` jours avant le dernier relevé du
- * mois en fait partie : elle prend sa date. Si la même ligne (mêmes Asset, Instrument, Account…) apparaît à
- * plusieurs dates de cette fenêtre, seule la plus récente compte. Les lignes plus anciennes du mois sont écartées,
- * comme avant ; les lignes sans Asset ni Instrument (objectifs) sont gardées telles quelles.
- */
-export function monthlyRows(rows, dateColumn, windowDays = 7) {
-  const labelled = (row) => LABEL_COLUMNS.some((column) => toLabel(row[column], ''))
-  const lineKey = (row) => LINE_COLUMNS.map((column) => toLabel(row[column], '').toLowerCase()).join('|')
+const labelled = (row) => LABEL_COLUMNS.some((column) => toLabel(row[column], ''))
+const lineKey = (row) => LINE_COLUMNS.map((column) => toLabel(row[column], '').toLowerCase()).join('|')
 
-  const latest = new Map() // mois -> dernière date d'une ligne de placement
+/**
+ * Lignes de history, chacune à la date de son relevé. Un relevé s'étale parfois sur plusieurs jours : selon la place de
+ * cotation, des lignes du relevé de décembre sont datées du 4 et d'autres du 5. Une date au plus `windowDays` jours
+ * avant la fin d'un relevé en fait partie quand elle le complète : ses lignes prennent la date de fin, et une ligne
+ * (mêmes Asset, Instrument, Envelope…) relevée à plusieurs de ces dates ne compte qu'une fois, la plus récente. Deux
+ * dates qui ont en commun au moins la moitié de leurs lignes sont deux relevés complets : elles restent séparées.
+ * Les lignes sans Asset ni Instrument (objectifs) sont gardées telles quelles.
+ * Lu par Flow, Performance, Snapshot et Annual review : un relevé a la même valeur partout.
+ */
+export function recordRows(rows, dateColumn, windowDays = 7) {
+  const linesOf = new Map() // date -> clés de ses lignes
   for (const row of rows) {
+    const iso = row[dateColumn]
+    if (!iso || !labelled(row)) continue
+    if (!linesOf.has(iso)) linesOf.set(iso, new Set())
+    linesOf.get(iso).add(lineKey(row))
+  }
+
+  const places = new Map() // date -> { end: date de son relevé, lines: ses lignes qui comptent }
+  let record = null // relevé en cours, de la date la plus récente à la plus ancienne
+  for (const iso of [...linesOf.keys()].sort().reverse()) {
+    const lines = linesOf.get(iso)
+    if (record && (isoToTimestamp(record.end) - isoToTimestamp(iso)) / DAY <= windowDays) {
+      const added = new Set([...lines].filter((key) => !record.lines.has(key)))
+      const common = lines.size - added.size
+      if (common * 2 < Math.max(lines.size, record.lines.size)) {
+        places.set(iso, { end: record.end, lines: added })
+        for (const key of added) record.lines.add(key)
+        continue
+      }
+    }
+    record = { end: iso, lines: new Set(lines) }
+    places.set(iso, { end: iso, lines })
+  }
+
+  return rows.flatMap((row) => {
+    const iso = row[dateColumn]
+    if (!iso || !labelled(row)) return [row]
+    const { end, lines } = places.get(iso)
+    if (!lines.has(lineKey(row))) return []
+    return [iso === end ? row : { ...row, [dateColumn]: end }]
+  })
+}
+
+/** Lignes du dernier relevé de chaque mois (recordRows) ; les objectifs sont gardés tels quels. */
+export function monthlyRows(rows, dateColumn, windowDays = 7) {
+  const records = recordRows(rows, dateColumn, windowDays)
+  const latest = new Map() // mois -> date de son dernier relevé
+  for (const row of records) {
     const iso = row[dateColumn]
     if (!iso || !labelled(row)) continue
     const key = monthKey(iso)
     if (!latest.has(key) || iso > latest.get(key)) latest.set(key, iso)
   }
-
-  const inWindow = (iso) => {
-    const end = latest.get(monthKey(iso))
-    return (isoToTimestamp(end) - isoToTimestamp(iso)) / DAY <= windowDays
-  }
-  const newest = new Map() // mois + ligne -> date la plus récente de cette ligne dans la fenêtre
-  for (const row of rows) {
-    const iso = row[dateColumn]
-    if (!iso || !labelled(row) || !inWindow(iso)) continue
-    const key = `${monthKey(iso)}#${lineKey(row)}`
-    if (!newest.has(key) || iso > newest.get(key)) newest.set(key, iso)
-  }
-
-  const result = []
-  for (const row of rows) {
-    const iso = row[dateColumn]
-    if (!iso || !labelled(row)) {
-      result.push(row)
-      continue
-    }
-    if (!inWindow(iso) || newest.get(`${monthKey(iso)}#${lineKey(row)}`) !== iso) continue
-    const end = latest.get(monthKey(iso))
-    result.push(iso === end ? row : { ...row, [dateColumn]: end })
-  }
-  return result
+  return records.filter((row) => !row[dateColumn] || !labelled(row) || row[dateColumn] === latest.get(monthKey(row[dateColumn])))
 }
 
 /**

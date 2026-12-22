@@ -8,6 +8,7 @@
 import { findColumn, latestDate, requireColumns, rowsOf, splitBy, toLabel, toNumber } from './aggregate.js'
 import { amountTable, amountTotals } from './amounts.js'
 import { assetParts, ringLegend } from './charts/assetDonut.js'
+import { recordRows } from './charts/flowData.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { NOT_QUOTED } from './charts/volatility.js'
 import { envelopeLabel } from './charts/envelopes.js'
@@ -75,12 +76,17 @@ function typeDetails(rows, columns, assetColumn, valueColumn, parts) {
 /** Variation signée en % : formatChange de format.js (une décimale, deux sous 1 %, vrai signe moins). */
 export const signedPercent2 = formatChange
 
-/** Totaux de `history` par date de relevé (objectifs écartés), avant la date des positions ; null si inutilisable. */
+/**
+ * Totaux de `history` par relevé (objectifs écartés), avant la date des positions ; null si inutilisable. Un relevé étalé
+ * sur plusieurs jours compte en entier, à sa dernière date (recordRows, comme Performance et Flow).
+ */
 function recordTotals(history, asOfIso) {
   try {
     const cols = requireColumns(history, { date: ['Date'], value: ['Assets Master Currency'] })
     const labels = [findColumn(history.columns, ['Asset']), findColumn(history.columns, ['Instrument'])].filter(Boolean)
-    const { totals } = splitGoals(rowsOf(history), cols.date, cols.value, labels)
+    // Mois prochain ajouté par le serveur (positions actuelles) : ce n'est pas un relevé
+    const rows = rowsOf(history).filter((row) => row[cols.date] !== history.projection?.date)
+    const { totals } = splitGoals(recordRows(rows, cols.date), cols.date, cols.value, labels)
     const dates = [...totals.keys()].filter((iso) => iso < asOfIso).sort()
     return dates.length ? { totals, dates } : null
   } catch {
