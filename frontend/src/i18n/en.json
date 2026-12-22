@@ -2775,6 +2775,8 @@
       "title": "Your life insurance contracts",
       "lead": "Premiums paid before age 70: {allowance} tax-free per beneficiary, across all contracts, then {rate} up to {threshold} taxable and {top} above. Premiums paid after age 70: {after70} tax-free for all beneficiaries together, then they are added to each one's taxed share; their gains stay exempt. Your spouse or PACS partner pays nothing.",
       "after70": "Premiums paid after age 70 (in euros)",
+      "after70Value": "Value of these premiums today, gains included (in euros)",
+      "after70ValueHint": "Their gains are not taxed. Empty: no gains, and the rest of the contract counts as paid before age 70.",
       "beneficiaries": "Beneficiaries",
       "choices": {
         "children": "Your children, in equal shares",

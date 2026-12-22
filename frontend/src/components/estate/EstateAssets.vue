@@ -84,6 +84,20 @@
                 @change="setContract(contract.key, { after70: parseAmount($event.target.value) })"
               />
             </div>
+            <div v-if="settingsOf(contract.key).after70 > 0" class="md:order-last md:col-span-2 md:col-start-2">
+              <label :for="`estate-valeur70-${index}`" class="block text-xs text-ink-2">{{ t('estatePage.insurance.after70Value') }}</label>
+              <input
+                :id="`estate-valeur70-${index}`"
+                type="number"
+                min="0"
+                step="1000"
+                :value="settingsOf(contract.key).after70Value ?? ''"
+                :placeholder="String(settingsOf(contract.key).after70)"
+                :class="[INPUT, 'mt-1 w-full md:max-w-48']"
+                @change="setContract(contract.key, { after70Value: parseAmount($event.target.value) })"
+              />
+              <p class="mt-1 text-xs text-ink-3">{{ t('estatePage.insurance.after70ValueHint') }}</p>
+            </div>
             <div>
               <label :for="`estate-beneficiaires-${index}`" class="block text-xs text-ink-2">{{ t('estatePage.insurance.beneficiaries') }}</label>
               <AppSelect

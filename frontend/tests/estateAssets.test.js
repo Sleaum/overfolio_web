@@ -43,7 +43,7 @@ describe('régime de chaque ligne', () => {
     expect(totals.estate).toBe((300000 - 100000 + 50000) * 0.5)
     expect(totals.residence).toBe(100000)
     expect(totals.residenceGross).toBe(150000) // la maison, avant son prêt
-    expect(totals.insurance).toEqual([{ key: 'Assurance vie Alpha', value: 200000, after70: 10000, beneficiaries: 'half' }])
+    expect(totals.insurance).toEqual([{ key: 'Assurance vie Alpha', value: 200000, after70: 10000, after70Value: null, beneficiaries: 'half' }])
   })
 })
 
@@ -54,6 +54,22 @@ describe('assurance vie', () => {
     expect(beneficiaryShares('half', { hasSpouse: true, count: 1 })).toEqual({ spouse: 0.5, 'child-0': 0.5 })
     expect(beneficiaryShares('spouse', { hasSpouse: false, count: 1 })).toEqual({ 'child-0': 1 })
     expect(beneficiaryShares('children', { hasSpouse: true, count: 0 })).toEqual({ spouse: 1 })
+  })
+
+  it('les gains des primes versées après 70 ans ne paient rien (990 I ni 757 B)', () => {
+    const contract = { key: 'A', value: 600000, after70: 300000, beneficiaries: 'children' }
+    const heir = (insurance) => succession({ estate: 100000, insurance: [insurance], status: 'single', children: kids(1), today: TODAY })
+    // 300 000 € de primes après 70 ans, qui valent 600 000 € : rien au titre de l'article 990 I
+    const all = heir({ ...contract, after70Value: 600000 })
+    expect(all.insuranceTax).toBe(0)
+    expect(all.estateTax).toBe(bracketTax(100000 + 300000 - 30500 - 100000, brackets))
+    expect(all.heirs[0].insurance).toBe(600000)
+    expect(all.net).toBe(700000 - all.tax)
+    // Sans cette valeur, le reste du contrat compte comme versé avant 70 ans ; jamais plus que le contrat
+    expect(heir(contract).insuranceTax).toBe(29500)
+    expect(heir({ ...contract, after70Value: 900000 }).insuranceTax).toBe(0)
+    // Contrat en perte : on ne taxe pas plus que ce qui reste
+    expect(heir({ ...contract, value: 200000 }).contracts[0]).toMatchObject({ after70: 200000, tax990: 0 })
   })
 
   it('avant 70 ans : 152 500 € par bénéficiaire, puis 20 %', () => {

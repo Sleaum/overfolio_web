@@ -2775,6 +2775,8 @@
       "title": "Tes contrats d’assurance vie",
       "lead": "Primes versées avant 70 ans : {allowance} sans droits par bénéficiaire, tous contrats confondus, puis {rate} jusqu’à {threshold} taxables et {top} au-delà. Primes versées après 70 ans : {after70} sans droits pour tous les bénéficiaires ensemble, puis elles entrent dans la part taxée de chacun ; leurs gains restent exonérés. Ton conjoint ou ton partenaire de PACS ne paie rien.",
       "after70": "Primes versées après 70 ans (en euros)",
+      "after70Value": "Valeur de ces primes aujourd’hui, gains compris (en euros)",
+      "after70ValueHint": "Leurs gains ne paient aucun droit. Vide : pas de gains, tout le reste du contrat compte comme versé avant 70 ans.",
       "beneficiaries": "Bénéficiaires",
       "choices": {
         "children": "Tes enfants, à parts égales",
