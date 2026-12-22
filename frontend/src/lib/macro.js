@@ -161,9 +161,9 @@ function normal(random) {
  * - factors : par facteur affiché (inflation, croissance, taux à 10 ans), les centiles [p10..p90] de chaque année ;
  * - situations : { situation: { years (nombre d'années simulées), mean (rendement moyen du portefeuille) } } ;
  * - realFinals : patrimoine final de chaque tirage en monnaie d'aujourd'hui (divisé par la hausse des prix), trié.
- * options : { runs, seed, start, contribution, months, goal }
+ * options : { runs, seed, start, contribution, months, goal, inflation }
  */
-export function runMacro(weights, { runs = RUNS, seed = 1974, start, contribution = 0, months, goal = null }, model = MODEL) {
+export function runMacro(weights, { runs = RUNS, seed = 1974, start, contribution = 0, months, goal = null, inflation = 0 }, model = MODEL) {
   const p = portfolioSensitivity(weights, model)
   const { c, A, L, last } = model.var
   const random = randomGenerator(seed)
@@ -204,7 +204,8 @@ export function runMacro(weights, { runs = RUNS, seed = 1974, start, contributio
       contribution,
       months,
       goal,
-      onRun: (run, path) => (realFinals[run] = path.final / prices),
+      inflation,
+      onRun: (run, path) => (realFinals[run] = (path.final * (1 + inflation) ** (months / 12)) / prices),
     },
   )
   const quantiles = (list) => {

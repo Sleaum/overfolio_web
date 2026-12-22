@@ -1,8 +1,7 @@
 <!--
   Page « Classic » de la rubrique Models (/models/classic, menu à gauche : ModelsLayout.vue) : les grands portefeuilles modèles.
-  1. Ton patrimoine face aux modèles : ta répartition par type d'actif (table portfolio), brute ou nette selon le bouton
-     Brut / Net du menu de gauche (le même que celui de Charts), et les trois modèles les plus proches, comparés par
-     famille (lib/models.js).
+  1. Ton patrimoine face aux modèles : ta répartition par type d'actif (patrimoine financier net) et les trois modèles
+     les plus proches, comparés par famille (lib/models.js).
      Ta répartition est l'anneau de Snapshot (components/AssetRing.vue), la liste des montants dessous.
      Facultatif : sans portfolio, la page s'affiche quand même.
   2. Les portefeuilles : un tableau à partir de 1280 px (contenu à côté du menu), une carte par portefeuille en dessous. Filtre par famille.
@@ -239,9 +238,9 @@ import MiniPie from '../components/models/MiniPie.vue'
 import AssetRing from '../components/AssetRing.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import PortfolioIcon from '../components/models/PortfolioIcon.vue'
-import { useTable } from '../composables/useTable.js'
+import { usePlan } from '../composables/usePlan.js'
 import { collectDropped } from '../lib/aggregate.js'
-import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
+import { amountNote, droppedNote } from '../lib/amounts.js'
 import { tList } from '../i18n/index.js'
 import { formatDecimal, percent } from '../lib/format.js'
 import { BRICKS, GROUPS, LEGEND, MODELS, STYLES, closestModels, modelColors, personUrl, userAllocation } from '../lib/models.js'
@@ -249,6 +248,7 @@ import { modelPieOption } from '../lib/charts/modelPie.js'
 import { assetRing } from '../lib/snapshot.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { seriesColor } from '../lib/palette.js'
+import { usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 
 // Camemberts des portefeuilles : masquables pour tous par le propriétaire (rubrique Visibility)
 const showPies = computed(() => isChartVisible('models-classic-pies'))
@@ -320,13 +320,15 @@ const Creator = defineComponent({
 })
 
 // 1. Ton patrimoine face aux modèles
-const portfolio = useTable('portfolio')
-// Brut ou net (préférence partagée avec Charts) ; en net, un type dont les dettes dépassent les actifs est écarté et signalé
-const userResult = computed(() => collectDropped(() => userAllocation(portfolio.data.value, amountMode.value)))
+const { portfolio } = usePlan()
+// Ton patrimoine financier net, comme ton plan (sans ta résidence ni ta voiture) ; un type dont les dettes dépassent les
+// actifs est écarté et signalé
+const financial = computed(() => withoutUsage(portfolio.data.value, usageSubtypes.value))
+const userResult = computed(() => collectDropped(() => userAllocation(financial.value, 'net')))
 const user = computed(() => userResult.value[0])
-const amountsLine = computed(() => [amountNote(amountMode.value), droppedNote(userResult.value[1])].filter(Boolean).join(' '))
-// L'anneau de Snapshot, sur les mêmes montants (brut ou net) : lib/snapshot.js, components/AssetRing.vue
-const ring = computed(() => (user.value ? assetRing(portfolio.data.value, amountMode.value) : null))
-const ringCaption = computed(() => (amountMode.value === 'net' ? t('chart.netWorth') : t('chart.totalAssets')))
+const amountsLine = computed(() => [amountNote('net'), droppedNote(userResult.value[1])].filter(Boolean).join(' '))
+// L'anneau de Snapshot, sur les mêmes montants : lib/snapshot.js, components/AssetRing.vue
+const ring = computed(() => (user.value ? assetRing(financial.value, 'net') : null))
+const ringCaption = computed(() => t('usageWealth.financial'))
 const closest = computed(() => (user.value ? closestModels(user.value.shares).slice(0, 3) : []))
 </script>

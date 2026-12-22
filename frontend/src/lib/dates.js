@@ -95,3 +95,17 @@ export function monthClosings(isos) {
   }
   return [...closings].map(([key, iso]) => ({ key, iso })).sort((a, b) => (a.key < b.key ? -1 : 1))
 }
+
+/** Nombre de mois entre deux dates « AAAA-MM-JJ » (au mois près : les jours sont ignorés). */
+export function monthsBetween(fromIso, toIso) {
+  const [y1, m1] = fromIso.split('-').map(Number)
+  const [y2, m2] = toIso.split('-').map(Number)
+  return (y2 - y1) * 12 + (m2 - m1)
+}
+
+/** Date « AAAA-MM-01 » située `months` mois après `fromIso`. */
+export function addMonths(fromIso, months) {
+  const [y, m] = fromIso.split('-').map(Number)
+  const total = y * 12 + (m - 1) + months
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}-01`
+}

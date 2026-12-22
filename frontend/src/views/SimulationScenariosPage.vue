@@ -14,14 +14,7 @@
       <p class="mt-3 text-lead text-ink-2">{{ t('scenariosPage.lead') }}</p>
     </header>
 
-    <!-- Portefeuille, départ, versement, objectif -->
-    <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-reglages">
-      <h2 id="titre-reglages" class="sr-only">{{ t('projectionInputs.legend') }}</h2>
-      <PortfolioPicker id="sc-source" v-model="prefs.source" :hint="hint" />
-      <ProjectionSettings v-if="prefs.projection" id="sc" class="mt-6" :settings="prefs.projection" :hints="projection.hints.value" @reset="projection.reset" />
-    </section>
-
-    <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="prefs.source = FALLBACK_SOURCE" />
+    <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
 
     <template v-else>
       <!-- Un repère par scénario -->
@@ -129,10 +122,8 @@ import AppButton from '../components/ui/AppButton.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
-import ProjectionSettings from '../components/simulation/ProjectionSettings.vue'
-import { FALLBACK_SOURCE, PORTFOLIO_SOURCES, useTestedPortfolio } from '../composables/useTestedPortfolio.js'
+import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { useProjection } from '../composables/useProjection.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
@@ -149,12 +140,10 @@ const { t } = useI18n()
 /* ---------- Choix retenus par le navigateur ---------- */
 
 function load() {
-  const prefs = { source: 'today', projection: null, returns: {} }
+  const prefs = { returns: {} }
   try {
     const saved = JSON.parse(readPreference('scenarios') ?? 'null')
     if (saved && typeof saved === 'object') {
-      if (PORTFOLIO_SOURCES.includes(saved.source)) prefs.source = saved.source
-      if (saved.projection && typeof saved.projection === 'object') prefs.projection = saved.projection
       if (saved.returns && typeof saved.returns === 'object') prefs.returns = saved.returns
     }
   } catch {
@@ -169,12 +158,12 @@ watch(prefs, (value) => writePreference('scenarios', JSON.stringify(value)), { d
 
 /* ---------- Portefeuille, départ, objectif ---------- */
 
-const { state, hint, name: sourceName, portfolio } = useTestedPortfolio(() => prefs.source)
-const projection = useProjection(prefs, portfolio)
+const { state, name: sourceName, fallback } = useTestedPortfolio()
+const projection = useProjection()
 
 const pageState = computed(() => {
   if (state.value.status !== 'ready') return state.value
-  if (!projection.ready.value || !prefs.projection) return { status: 'loading' }
+  if (!projection.ready.value) return { status: 'loading' }
   return state.value
 })
 const tested = computed(() => (state.value.status === 'ready' ? state.value.testable : { classes: [], excluded: 0 }))
@@ -197,12 +186,12 @@ function setCell(scenario, cls, raw) {
 
 const runs = computed(() => {
   if (pageState.value.status !== 'ready') return []
-  const goal = projection.goal.value
-  return runScenarios(tested.value, prefs.returns, {
-    ...projection.values.value,
-    months: projection.months.value,
-    goal: goal?.amount ?? null,
-  }).map((run) => ({ ...run, name: t(`scenariosPage.names.${run.key}`) }))
+  return runScenarios(tested.value, prefs.returns, projection.options.value).map((run) => ({
+    ...run,
+    name: t(`scenariosPage.names.${run.key}`),
+    final: projection.show(run.final, projection.months.value),
+    checkpoints: run.checkpoints.map((point) => ({ month: point.month, value: projection.show(point.value, point.month) })),
+  }))
 })
 
 /* ---------- Affichage ---------- */
@@ -221,7 +210,7 @@ const goalPoint = computed(() => {
 })
 
 const series = computed(() =>
-  runs.value.map((run) => ({ key: run.key, name: run.name, values: [projection.values.value.start, ...run.checkpoints.map((point) => point.value)] })),
+  runs.value.map((run) => ({ key: run.key, name: run.name, values: [projection.options.value.start, ...run.checkpoints.map((point) => point.value)] })),
 )
 
 const option = computed(() => scenariosOption(labels.value, titles.value, series.value, goalPoint.value))

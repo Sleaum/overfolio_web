@@ -1,8 +1,8 @@
 <!--
   Snapshot : écart entre ta répartition d'aujourd'hui et ta cible de Models > Target (lib/modelTarget.js, sur le
-  profil), et ce qu'il faudrait déplacer aujourd'hui pour la rejoindre (gapToday de lib/target.js). Brut ou net selon le
-  bouton Brut / Net, comme l'anneau et la page Target ; sans le patrimoine d'usage (résidence, voiture… :
-  lib/usageWealth.js), comme Target. Sans cible complète (100 %), une phrase renvoie vers Target.
+  profil), et ce qu'il faudrait déplacer aujourd'hui pour la rejoindre (gapToday de lib/target.js). Toujours sur le
+  patrimoine financier net (sans la résidence ni la voiture, lib/usageWealth.js), comme Target : le même écart partout,
+  quel que soit le bouton Brut / Net. Sans cible complète (100 %), une phrase renvoie vers Target.
 -->
 <template>
   <section aria-labelledby="titre-cible" class="rounded-xl border border-line bg-paper shadow-soft" data-testid="snapshot-target">
@@ -71,7 +71,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { amountMode } from '../lib/amounts.js'
 import { formatAmount, formatAmountChange, formatDecimal, percent } from '../lib/format.js'
 import { targetView } from '../lib/modelTarget.js'
 import { splitUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
@@ -91,8 +90,8 @@ const shares = computed(() => target.value[basis.value] ?? {})
 const sum = computed(() => Math.round(targetSum(shares.value) * 100) / 100)
 
 // Sans le patrimoine d'usage (résidence, voiture… : lib/usageWealth.js), comme Target
-const current = computed(() => currentAmounts(withoutUsage(props.portfolio, usageSubtypes.value), basis.value, amountMode.value))
-const usageExcluded = computed(() => splitUsage(props.portfolio, usageSubtypes.value, amountMode.value)?.subtypes ?? [])
+const current = computed(() => currentAmounts(withoutUsage(props.portfolio, usageSubtypes.value), basis.value, 'net'))
+const usageExcluded = computed(() => splitUsage(props.portfolio, usageSubtypes.value, 'net')?.subtypes ?? [])
 const gap = computed(() => (current.value && Math.abs(sum.value - 100) < 0.01 ? gapToday(current.value, shares.value) : null))
 
 const rows = computed(() => {
@@ -106,7 +105,6 @@ const round = (value) => Math.round(value * 10) / 10
 const lead = computed(() =>
   t('snapshotPage.target.lead', {
     by: t(`snapshotPage.target.by.${basis.value}`),
-    mode: t(`snapshotPage.target.modes.${amountMode.value === 'net' ? 'net' : 'gross'}`),
   }),
 )
 // Sans cible : rien de réglé, ou une cible qui ne fait pas 100 %

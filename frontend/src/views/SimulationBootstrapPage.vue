@@ -16,19 +16,17 @@
     </header>
 
     <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-reglages">
-      <h2 id="titre-reglages" class="sr-only">{{ t('projectionInputs.legend') }}</h2>
+      <h2 id="titre-reglages" class="sr-only">{{ t('bootstrapPage.block') }}</h2>
       <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <PortfolioPicker id="bs-source" v-model="prefs.source" :hint="hint" class="min-w-0 flex-1" />
         <div>
           <p class="text-sm font-medium text-ink">{{ t('bootstrapPage.block') }}</p>
           <SegmentedControl v-model="blockValue" class="mt-1" :options="BLOCK_OPTIONS" :label="t('bootstrapPage.block')" />
           <p class="mt-1 max-w-xs text-sm text-ink-3">{{ t('bootstrapPage.blockHint') }}</p>
         </div>
       </div>
-      <ProjectionSettings v-if="prefs.projection" id="bs" class="mt-6" :settings="prefs.projection" :hints="projection.hints.value" @reset="projection.reset" />
     </section>
 
-    <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="prefs.source = FALLBACK_SOURCE" />
+    <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
 
     <template v-else>
       <section aria-labelledby="titre-reperes" class="mt-8">
@@ -105,10 +103,8 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
-import ProjectionSettings from '../components/simulation/ProjectionSettings.vue'
-import { FALLBACK_SOURCE, PORTFOLIO_SOURCES, useTestedPortfolio } from '../composables/useTestedPortfolio.js'
+import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { useProjection } from '../composables/useProjection.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
@@ -126,12 +122,10 @@ const blockLabel = (n) => t('bootstrapPage.years', { count: n }, n)
 const BLOCK_OPTIONS = BLOCKS.map((n) => ({ value: String(n), label: blockLabel(n) }))
 
 function load() {
-  const prefs = { source: 'today', projection: null, block: DEFAULT_BLOCK }
+  const prefs = { block: DEFAULT_BLOCK }
   try {
     const saved = JSON.parse(readPreference('bootstrap') ?? 'null')
     if (saved && typeof saved === 'object') {
-      if (PORTFOLIO_SOURCES.includes(saved.source)) prefs.source = saved.source
-      if (saved.projection && typeof saved.projection === 'object') prefs.projection = saved.projection
       if (BLOCKS.includes(saved.block)) prefs.block = saved.block
     }
   } catch {
@@ -145,23 +139,20 @@ const view = ref('chart')
 watch(prefs, (value) => writePreference('bootstrap', JSON.stringify(value)), { deep: true })
 const blockValue = computed({ get: () => String(prefs.block), set: (value) => (prefs.block = Number(value)) })
 
-const { state, hint, name: sourceName, portfolio } = useTestedPortfolio(() => prefs.source)
-const projection = useProjection(prefs, portfolio)
+const { state, name: sourceName, fallback } = useTestedPortfolio()
+const projection = useProjection()
 
 const pageState = computed(() => {
   if (state.value.status !== 'ready') return state.value
-  if (!projection.ready.value || !prefs.projection) return { status: 'loading' }
+  if (!projection.ready.value) return { status: 'loading' }
   return state.value
 })
 const weights = computed(() => (pageState.value.status === 'ready' ? state.value.testable.weights : null))
 
 /* ---------- Calculs ---------- */
 
-const options = computed(() => ({
-  ...projection.values.value,
-  months: projection.months.value,
-  goal: projection.goal.value?.amount ?? null,
-}))
+const { options } = projection
+const atEnd = (value) => projection.show(value, projection.months.value) // montant final, dans l’unité affichée
 const result = computed(() => (weights.value ? runBootstrap(weights.value, { block: prefs.block, ...options.value }) : null))
 const yearByYear = computed(() => (weights.value ? (prefs.block === 1 ? result.value : runBootstrap(weights.value, { block: 1, ...options.value })) : null))
 const normal = computed(() => (weights.value ? runNormal(weights.value, options.value) : null))
@@ -174,10 +165,10 @@ const goalDate = computed(() => formatMonthYear(projection.goal.value?.iso ?? da
 
 const points = computed(() => {
   if (!result.value) return []
-  const start = projection.values.value.start
+  const start = projection.options.value.start
   return [
     { month: 0, label: t('projectionInputs.today'), title: t('projectionInputs.today'), values: [start, start, start, start, start] },
-    ...result.value.checkpoints.map((point) => ({ ...point, label: formatMonthYearTiny(dateAt(point.month)), title: formatMonthYear(dateAt(point.month)) })),
+    ...result.value.checkpoints.map((point) => ({ month: point.month, values: point.values.map((value) => projection.show(value, point.month)), label: formatMonthYearTiny(dateAt(point.month)), title: formatMonthYear(dateAt(point.month)) })),
   ]
 })
 
@@ -189,7 +180,7 @@ const goalPoint = computed(() => {
 
 const option = computed(() => fanOption(points.value, goalPoint.value))
 
-const median = (run) => quantile(run.finals, 0.5)
+const median = (run) => atEnd(quantile(run.finals, 0.5))
 const chance = (run) => (run.goalChance === null ? '–' : percent(run.goalChance))
 
 const kpis = computed(() => {
@@ -205,8 +196,8 @@ const kpis = computed(() => {
     { label: t('bootstrapPage.kpi.median'), value: formatAmount(median(r)), hint: t('bootstrapPage.kpi.medianHint', { date: goalDate.value }) },
     {
       label: t('bootstrapPage.kpi.range'),
-      value: formatAmount(quantile(r.finals, 0.1)),
-      hint: t('bootstrapPage.kpi.rangeHint', { high: formatAmount(quantile(r.finals, 0.9)) }),
+      value: formatAmount(atEnd(quantile(r.finals, 0.1))),
+      hint: t('bootstrapPage.kpi.rangeHint', { high: formatAmount(atEnd(quantile(r.finals, 0.9))) }),
     },
     { label: t('bootstrapPage.kpi.normal'), value: chance(normal.value), hint: t('bootstrapPage.kpi.normalHint') },
   ]
@@ -223,9 +214,9 @@ const compareRows = computed(() => {
   const row = (key, cell) => ({ label: t(`bootstrapPage.compare.rows.${key}`, { date: goalDate.value }), cells: compared.value.map((col) => cell(col.run)) })
   return [
     row('chance', chance),
-    row('p10', (run) => formatAmount(quantile(run.finals, 0.1))),
+    row('p10', (run) => formatAmount(atEnd(quantile(run.finals, 0.1)))),
     row('median', (run) => formatAmount(median(run))),
-    row('p90', (run) => formatAmount(quantile(run.finals, 0.9))),
+    row('p90', (run) => formatAmount(atEnd(quantile(run.finals, 0.9)))),
     row('reach', (run) => (run.medianReachMonth === null ? '–' : formatMonthYear(dateAt(run.medianReachMonth)))),
   ]
 })

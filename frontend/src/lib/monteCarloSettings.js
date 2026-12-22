@@ -1,103 +1,94 @@
-// Réglages de la simulation de Monte-Carlo (Simulation > Monte Carlo), partagés avec Annual review (chance d'atteindre
-// ton objectif) : les mêmes réglages, le même nombre de tirages et la même graine donnent la même chance sur les deux
-// pages. Réglages retenus par le navigateur (préférence `simulation`) ; valeurs proposées : ton objectif (profil, lib/goal.js).
+// Réglages propres à la simulation de Monte-Carlo (page Monte Carlo), partagés avec Annual review (chance d'atteindre ton
+// objectif) : les mêmes réglages, le même nombre de tirages et la même graine donnent la même chance sur les deux pages.
+// Montant visé, date, versement, inflation, départ et portefeuille testé viennent de ton plan (lib/plan.js) ; ici ne
+// restent que les réglages avancés, retenus par le navigateur (préférence `simulation`).
 //
-// - monteCarloDefaults : réglages proposés pour un point de départ (readPortfolio de lib/simulation.js) ;
-// - loadMonteCarloSettings : ces réglages, remplacés par ceux retenus par le navigateur (montants convertis au dernier
-//   taux s'ils étaient dans une autre devise) ;
-// - monteCarloParams : paramètres de simulate() (lib/simulation.js) pour un point de départ et des réglages.
+// - monteCarloStart : point de départ (montants par type d'actif et dettes), au patrimoine de départ du plan ;
+// - monteCarloDefaults : réglages avancés proposés pour ce point de départ ;
+// - loadMonteCarloSettings : ces réglages, remplacés par ceux retenus par le navigateur (montant du prêt converti au
+//   dernier taux s'il était dans une autre devise) ;
+// - monteCarloParams : paramètres de simulate() (lib/simulation.js) pour un point de départ, des réglages et un plan.
 
 import { convertLatest } from './displayCurrency.js'
-import { proposedGoal } from './goal.js'
+import { PARAM_SERIES, seriesStats } from './parametric.js'
+import { PLAN_DEFAULTS, priceLevel } from './plan.js'
 import { readPreference } from './preferences.js'
-import { assumptionFor, averageContribution, monthsBetween, readGoals } from './simulation.js'
+import { assumptionFor } from './simulation.js'
 import { WITHDRAWAL_DEFAULTS } from './withdrawals.js'
 
-/** Nombre de trajectoires tirées (Simulation > Monte Carlo et Annual review). */
+/** Nombre de trajectoires tirées (Monte Carlo et Annual review). */
 export const RUNS = 5000
 /** Graine des tirages : la même simulation donne le même résultat d'une page à l'autre. */
 export const SEED = 20261121
 
 const round = (x) => Math.round(x * 100) / 100
 
-/**
- * Objectif et versement proposés pour un point de départ : ton objectif (profil, `goal`), sinon la ligne d'objectif de
- * history, sinon le double de tes actifs dans 15 ans ; versement : celui de ton objectif, sinon la moyenne de inout
- * (proposedGoal de lib/goal.js). `history` et `inout` facultatives.
- */
-export function monteCarloProposed(start, { history = null, inout = null, goal = {}, currency = 'EUR' } = {}) {
-  if (!start?.date) return null
-  let average = null
-  try {
-    average = averageContribution(inout)
-  } catch {
-    average = null
-  }
-  const [y, m, d] = start.date.split('-').map(Number)
-  return proposedGoal({
-    goal,
-    currency,
-    historyGoal: readGoals(history, start.date)[0] ?? null,
-    average,
-    start: start.assets.reduce((sum, asset) => sum + asset.amount, 0),
-    from: start.date,
-    fallbackDate: `${y + 15}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-  })
+/** Nom d'un actif qui vient d'une classe de modèle (« class:gold ») plutôt que d'un type d'actif de ta feuille. */
+export const CLASS_PREFIX = 'class:'
+
+let history = null
+/** Hypothèses d'une série historique : rendement moyen, volatilité et corrélation aux actions depuis 1928. */
+function historicalAssumption(series) {
+  history ??= seriesStats()
+  const i = PARAM_SERIES.indexOf(series)
+  return { mu: history.mean[i], sigma: history.vol[i], rho: history.corr[i][PARAM_SERIES.indexOf('stocks')], invest: true, fees: true }
 }
 
 /**
- * Réglages proposés. `start` : { assets: [{ name, amount }], debt, date } ; `proposed` : { goalAmount, goalDate,
- * contribution } (proposedGoal de lib/goal.js) ; `currency` : devise des montants.
+ * Point de départ de la simulation : { assets: [{ name, amount, assumption? }], debt, date } ou null.
+ * - ta répartition d'aujourd'hui : tes actifs financiers et tes dettes (`positions` : lib/planSheet.js), à l'échelle du
+ *   départ du plan si tu l'as changé ;
+ * - ta cible ou un modèle (`tested` : testable() de lib/backtest.js) : le départ du plan placé selon ses classes, avec les
+ *   hypothèses tirées de leur histoire.
  */
-export function monteCarloDefaults(start, proposed, currency) {
-  const { goalAmount, goalDate, contribution } = proposed
+export function monteCarloStart({ plan, positions, tested = null, from }) {
+  if (plan.source !== 'today') {
+    if (!tested) return null
+    return {
+      assets: tested.classes.map((row) => ({ name: `${CLASS_PREFIX}${row.cls}`, amount: row.share * plan.start, assumption: historicalAssumption(row.series) })),
+      debt: 0,
+      date: from,
+    }
+  }
+  if (!positions?.assets.length) return null
+  const net = positions.assets.reduce((sum, asset) => sum + asset.amount, 0) - positions.debt
+  const scale = plan.origin.start === 'mine' && net > 0 ? plan.start / net : 1
+  return { assets: positions.assets.map((asset) => ({ ...asset, amount: asset.amount * scale })), debt: positions.debt * scale, date: from }
+}
+
+/** Réglages avancés proposés pour le point de départ `start` ; `currency` : devise du remboursement de prêt. */
+export function monteCarloDefaults(start, currency) {
   return {
-    contribution,
-    contributionGrowth: 0,
+    extraGrowth: 0, // hausse annuelle du versement en plus de l'inflation (%)
     debtPayment: 0,
     fees: 0.3,
-    inflation: 2,
     fatTails: true,
-    real: false, // les objectifs de la feuille sont en monnaie courante
-    currency, // devise des montants ci-dessous
-    goalAmount,
-    goalDate,
-    // Après l'objectif (lib/withdrawals.js) : taux de retrait (%), durée (années), stratégie montrée
-    withdrawalRate: WITHDRAWAL_DEFAULTS.rate,
+    currency, // devise de debtPayment
+    // Après l'objectif (lib/withdrawals.js) : durée (années), stratégie montrée ; le taux de retrait est dans le plan
     withdrawalYears: WITHDRAWAL_DEFAULTS.years,
     withdrawalStrategy: WITHDRAWAL_DEFAULTS.strategy,
     assets: Object.fromEntries(
       start.assets.map((asset) => {
-        const a = assumptionFor(asset.name)
-        return [asset.name, { mu: round(a.mu * 100), sigma: round(a.sigma * 100), rho: a.rho, invest: a.invest, fees: a.fees }]
+        const a = asset.assumption ?? assumptionFor(asset.name)
+        return [asset.name, { mu: round(a.mu * 100), sigma: round(a.sigma * 100), rho: round(a.rho), invest: a.invest, fees: a.fees }]
       }),
     ),
   }
 }
 
-// Montants retenus dans une autre devise (avant un changement dans l'en-tête ; anciens réglages : euros) :
-// convertis au dernier taux ; sans taux, les valeurs proposées les remplacent.
-const MONEY_SETTINGS = ['contribution', 'debtPayment', 'goalAmount']
-function convertSaved(saved, to) {
-  const from = typeof saved.currency === 'string' ? saved.currency : 'EUR'
-  if (from !== to) {
-    for (const key of MONEY_SETTINGS) {
-      const value = saved[key] === undefined ? null : convertLatest(saved[key], from, to)
-      if (value === null) delete saved[key]
-      else saved[key] = Math.round(value)
-    }
-  }
-  saved.currency = to
-}
-
-/** Réglages proposés, remplacés par ceux retenus par le navigateur (préférence `simulation`) quand il y en a. */
-export function loadMonteCarloSettings(start, proposed, currency) {
-  const base = monteCarloDefaults(start, proposed, currency)
+/** Réglages avancés, remplacés par ceux retenus par le navigateur (préférence `simulation`) quand il y en a. */
+export function loadMonteCarloSettings(start, currency) {
+  const base = monteCarloDefaults(start, currency)
   try {
     const saved = JSON.parse(readPreference('simulation') ?? 'null')
     if (saved && typeof saved === 'object') {
-      convertSaved(saved, currency)
-      for (const key of Object.keys(base)) if (key !== 'assets' && saved[key] !== undefined) base[key] = saved[key]
+      const from = typeof saved.currency === 'string' ? saved.currency : 'EUR'
+      if (from !== currency && saved.debtPayment !== undefined) {
+        const value = convertLatest(saved.debtPayment, from, currency)
+        if (value === null) delete saved.debtPayment
+        else saved.debtPayment = Math.round(value)
+      }
+      for (const key of Object.keys(base)) if (!['assets', 'currency'].includes(key) && saved[key] !== undefined) base[key] = saved[key]
       for (const name of Object.keys(base.assets)) if (saved.assets?.[name]) Object.assign(base.assets[name], saved.assets[name])
     }
   } catch {
@@ -106,14 +97,12 @@ export function loadMonteCarloSettings(start, proposed, currency) {
   return base
 }
 
-/** Paramètres de simulate() pour un point de départ et des réglages ; null sans date d'objectif. */
-export function monteCarloParams(start, settings, runs = RUNS) {
-  if (!start?.date || !settings?.goalDate) return null
-  const months = monthsBetween(start.date, settings.goalDate)
-  const horizon = Math.max(12, months)
-  const inflation = (settings.inflation || 0) / 100
-  // L'objectif est exprimé dans l'unité affichée : en euros d'aujourd'hui, il grossit avec l'inflation
-  const goalNominal = settings.real ? settings.goalAmount * (1 + inflation) ** (months / 12) : settings.goalAmount
+/** Paramètres de simulate() pour un point de départ, des réglages avancés et un plan ; null sans point de départ. */
+export function monteCarloParams(start, settings, plan, runs = RUNS) {
+  if (!start?.date || !settings?.assets) return null
+  const months = plan.months
+  const horizon = months > 0 ? Math.max(12, months) : PLAN_DEFAULTS.years * 12
+  const inflation = plan.inflation / 100
   const [y, m] = start.date.split('-').map(Number)
   return {
     assets: start.assets.map((asset) => {
@@ -130,15 +119,17 @@ export function monteCarloParams(start, settings, runs = RUNS) {
     }),
     debt: start.debt,
     debtPayment: Math.max(0, settings.debtPayment || 0),
-    contribution: settings.contribution || 0,
-    contributionGrowth: (settings.contributionGrowth || 0) / 100,
+    contribution: plan.monthly,
+    contributionGrowth: (settings.extraGrowth || 0) / 100,
+    indexation: inflation, // le versement garde son pouvoir d'achat
     fees: Math.max(0, settings.fees || 0) / 100,
     inflation,
     years: horizon / 12,
     runs,
     seed: SEED,
     fatTails: settings.fatTails,
-    goal: months > 0 && settings.goalAmount > 0 ? { months, amount: goalNominal } : null,
+    // Montant visé en monnaie d'aujourd'hui : il grossit avec les prix jusqu'à sa date
+    goal: months > 0 && plan.amount > 0 ? { months, amount: plan.amount * priceLevel(plan.inflation, months) } : null,
     startYear: y + (m - 1) / 12,
   }
 }

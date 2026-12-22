@@ -17,6 +17,8 @@ import { displayCurrency } from './displayCurrency.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { currencyColumn } from './charts/flowData.js'
 
+export { monthsBetween } from './dates.js'
+
 /** Hypothèses par défaut, par type d'actif (rendement et volatilité annuels, corrélation au marché actions). */
 export const DEFAULT_ASSUMPTIONS = {
   'public equity': { mu: 0.07, sigma: 0.16, rho: 0.95, invest: true, fees: true },
@@ -174,6 +176,7 @@ export const PERCENTILES = [0.1, 0.25, 0.5, 0.75, 0.9]
  *   debt, debtPayment,       // dette actuelle et remboursement mensuel de capital
  *   contribution,            // versement net mensuel (peut être négatif : retrait)
  *   contributionGrowth,      // hausse annuelle du versement (0.02 = +2 %/an)
+ *   indexation,              // hausse des prix que suit le versement, mois après mois (0.02 ; 0 par défaut)
  *   fees,                    // frais annuels sur les actifs financiers (0.003 = 0,3 %)
  *   inflation,               // inflation annuelle, pour les montants « en euros d'aujourd'hui »
  *   years, runs, seed,
@@ -183,7 +186,8 @@ export const PERCENTILES = [0.1, 0.25, 0.5, 0.75, 0.9]
  * Retourne { years: [{ year, nominal: [p10..p90], real: [p10..p90] }], finalNet: tableau trié, goalChance, ruin }.
  */
 export function simulate(params) {
-  const { assets, debt = 0, debtPayment = 0, contribution = 0, contributionGrowth = 0, fees = 0, inflation = 0 } = params
+  const { assets, debt = 0, debtPayment = 0, contribution = 0, contributionGrowth = 0, indexation = 0, fees = 0, inflation = 0 } = params
+  const monthlyIndex = (1 + indexation) ** (1 / 12)
   const months = Math.max(1, Math.round(params.years * 12))
   const runs = params.runs ?? 5000
   const random = randomGenerator(params.seed ?? 42)
@@ -224,6 +228,7 @@ export function simulate(params) {
     let c = 0
     for (let m = 1; m <= months; m++) {
       const market = draw()
+      payment *= monthlyIndex
       let total = 0
       let missing = 0
       for (let i = 0; i < n; i++) {
@@ -266,11 +271,4 @@ export function simulate(params) {
     ruin: ruined / runs,
     runs,
   }
-}
-
-/** Nombre de mois entre deux dates "AAAA-MM-JJ" (arrondi). */
-export function monthsBetween(fromIso, toIso) {
-  const [y1, m1] = fromIso.split('-').map(Number)
-  const [y2, m2] = toIso.split('-').map(Number)
-  return (y2 - y1) * 12 + (m2 - m1)
 }

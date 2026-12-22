@@ -23,12 +23,12 @@ const DIVERSIFIED = /\b(etf|tracker|fund|funds|fonds|opcvm|sicav|scpi|index)\b/i
 
 const DAY = 86_400_000
 
-/** Catégories à plus de 5 points de la cible : [{ key, label, gap }] ; [] sans cible complète. */
-export function targetAlerts(portfolio, target, usage, mode) {
+/** Catégories à plus de 5 points de la cible, en patrimoine financier net comme Target : [{ key, label, gap }] ; [] sans cible complète. */
+export function targetAlerts(portfolio, target, usage) {
   const basis = target?.basis
   const shares = target?.[basis] ?? {}
   if (!portfolio || !basis || Math.abs(targetSum(shares) - 100) >= 0.01) return []
-  const current = currentAmounts(withoutUsage(portfolio, usage), basis, mode)
+  const current = currentAmounts(withoutUsage(portfolio, usage), basis, 'net')
   if (!current) return []
   return gapToday(current, shares)
     .rows.filter((row) => Math.abs(row.gap) > ALERT_LIMITS.gapPoints)
@@ -68,15 +68,15 @@ export function concentrationAlerts(portfolio, usage) {
 /**
  * Alertes du mois : [{ key, ... }] dans l'ordre d'importance.
  * `tables` : { portfolio, budget, history, inout } (données de l'API, null si absente) ; `target` : cible de Target ;
- * `usage` : sous-types d'usage ; `mode` : 'gross' ou 'net' (bouton Brut / Net) ; `today` : date (Date) du jour.
+ * `usage` : sous-types d'usage ; `today` : date (Date) du jour.
  */
-export function monthAlerts({ tables = {}, target = null, usage = [], mode = 'net', today = new Date() } = {}) {
+export function monthAlerts({ tables = {}, target = null, usage = [], today = new Date() } = {}) {
   /** @type {Record<string, any>} */
   const all = tables
   const { portfolio, budget } = all
   const alerts = []
 
-  const gaps = targetAlerts(portfolio, target, usage, mode)
+  const gaps = targetAlerts(portfolio, target, usage)
   if (gaps.length) alerts.push({ key: 'gap', items: gaps.map((gap) => `${gap.label} ${formatPoints(gap.gap)}`) })
 
   if (budget && portfolio) {

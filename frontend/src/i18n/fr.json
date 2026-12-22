@@ -347,7 +347,7 @@
         "Les losanges sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
         "Les objectifs étirent l’axe du temps : le curseur du bas permet de zoomer sur les relevés."
       ],
-      "goalProfile": "Objectif : le tien, gardé sur ton compte (Target, Simulation) ; les lignes d’objectif de history ne servent plus qu’en secours."
+      "goalProfile": "Objectif : le montant visé de ton plan (Simulation, Models), ajusté de l’inflation jusqu’à sa date ; les lignes d’objectif de history ne servent plus qu’en secours."
     },
     "envelopes": {
       "none": "Aucune enveloppe de placement dans la table {table} : il faut une colonne Envelope (ou Account) et au moins une ligne d’actions, d’ETF ou de fonds.",
@@ -840,14 +840,10 @@
     },
     "target": {
       "title": "Écart à ta cible",
-      "lead": "Ta répartition d’aujourd’hui {by}, en montants {mode}, comparée à la cible réglée dans Target. Écart : part visée moins part d’aujourd’hui.",
+      "lead": "Ton patrimoine financier net d’aujourd’hui, réparti {by}, comparé à la cible réglée dans Target. Écart : part visée moins part d’aujourd’hui.",
       "by": {
         "types": "par type d’actif",
         "classes": "par classe des modèles"
-      },
-      "modes": {
-        "gross": "bruts",
-        "net": "nets"
       },
       "toMove": "Pour rejoindre ta cible aujourd’hui, il faudrait déplacer {amount} ({share} de ton patrimoine financier).",
       "reached": "Ta répartition est sur ta cible, à {points} point près.",
@@ -1029,31 +1025,22 @@
     "accountCleared": "Paramètres effacés."
   },
   "simulationPage": {
-    "lead": "{runs} avenirs possibles pour ton patrimoine net, tirés au hasard à partir de tes montants actuels et des hypothèses ci-dessous. La fourchette montre ce qui peut raisonnablement arriver, pas une prévision.",
-    "prepareError": "Impossible de préparer la simulation",
+    "lead": "{runs} avenirs possibles pour ton patrimoine financier net, tirés au hasard à partir de ton plan. La fourchette montre ce qui peut raisonnablement arriver, pas une prévision.",
     "results": "Résultats",
-    "fanTitle": "Patrimoine net simulé",
+    "fanTitle": "Patrimoine financier simulé",
     "realNote": "En {currency} d’aujourd’hui (inflation déduite).",
     "nominalNote": "En {currency} courants.",
     "computing": "Calcul en cours…",
-    "unit": "Unité",
     "computingRuns": "Calcul des {runs} trajectoires…",
-    "tableCaption": "Patrimoine net simulé, version tableau",
+    "tableCaption": "Patrimoine financier simulé, version tableau",
     "fanHelp": "La ligne bleue est la médiane : une trajectoire sur deux finit au-dessus. La bande foncée contient la moitié des trajectoires (25 à 75 %), la bande claire 8 sur 10 (10 à 90 %).",
-    "assumptions": "Hypothèses",
     "startPoint": "Point de départ : ton relevé du {date}. Les modifications sont retenues par ce navigateur.",
     "reset": "Revenir aux valeurs par défaut",
-    "contribution": "Versement net mensuel",
-    "contributionGrowth": "Hausse du versement",
-    "contributionGrowthHint": "Suit par exemple ton salaire.",
+    "contributionGrowth": "Hausse du versement en plus de l’inflation",
+    "contributionGrowthHint": "Le versement suit déjà l’inflation. Ajoute par exemple tes augmentations de salaire.",
     "debtPayment": "Capital de prêt remboursé",
-    "goalAmount": "Objectif de patrimoine net",
-    "goalDate": "Date de l’objectif",
-    "goalDateHint": "La simulation va jusqu’à cette date.",
     "fees": "Frais annuels",
     "feesHint": "ETF, courtiers, gestion : sur les actifs financiers.",
-    "inflation": "Inflation",
-    "inflationHint": "Sert aux montants en {currency} d’aujourd’hui.",
     "perYear": "% par an",
     "perMonth": "{currency} / mois",
     "fatTails": "Krachs plus fréquents qu’une loi normale",
@@ -1082,17 +1069,12 @@
       "Le passé récent de ta feuille (environ deux ans) est trop court pour en tirer des rendements : il n’est pas utilisé pour les hypothèses."
     ],
     "notAdvice": "C’est un outil de projection, pas un conseil en investissement.",
-    "units": {
-      "real": "Valeur d’aujourd’hui",
-      "nominal": "Valeur courante"
-    },
     "noPositive": "La table portfolio ne contient aucun montant positif dans Assets Master Currency.",
-    "readFailed": "Lecture impossible ({message}).",
     "realUnitText": "en {currency} d’aujourd’hui",
     "nominalUnitText": "en {currency} courants",
     "kpi": {
       "chance": "Chance d’atteindre l’objectif",
-      "chooseGoal": "Choisis un objectif et une date future.",
+      "chooseGoal": "Règle un montant et une date future dans ton plan.",
       "goalAt": "{amount} au {date}",
       "medianIn": "Médiane en {date}",
       "medianHint": "Une trajectoire sur deux fait mieux, {unit}.",
@@ -1101,7 +1083,7 @@
       "good": "Scénario favorable",
       "goodHint": "1 trajectoire sur 10 fait mieux."
     },
-    "summaryDefault": "Simulation du patrimoine net",
+    "summaryDefault": "Simulation du patrimoine financier",
     "summary": "Éventail de {runs} trajectoires du patrimoine net jusqu’en {date}. Médiane finale {median}, entre {p10} et {p90} dans 8 cas sur 10.",
     "summaryChance": "Chance d’atteindre {amount} : {chance}.",
     "table": {
@@ -1111,21 +1093,12 @@
       "good": "Favorable (90 %)"
     },
     "hint": {
-      "contributionDefault": "Montant versé chaque mois sur tes placements (négatif pour un retrait).",
-      "contributionAverage": "Moyenne des 12 derniers mois de l’onglet inout : {amount}.",
       "debt": "Dette actuelle : {amount}. Indique la part capital de tes mensualités.",
-      "noDebt": "Aucune dette dans la table portfolio.",
-      "goalFromHistory": "Lu dans history (ligne sans type d’actif). {unit}",
-      "real": "Compté en {currency} d’aujourd’hui.",
-      "nominal": "Compté en {currency} courants.",
-      "goalFromProfile": "Ton objectif, gardé sur ton compte. {unit}",
-      "contributionProfile": "Le versement de ton objectif, gardé sur ton compte."
+      "noDebt": "Aucune dette dans la table portfolio."
     },
     "withdrawals": {
       "title": "Après ton objectif : vivre de ton capital",
       "lead": "À la date de ton objectif ({date}), tu arrêtes de verser et tu vis de tes placements (les types d’actifs où vont tes versements, pas ta résidence) pendant {years} ans. Montants en valeur d’aujourd’hui.",
-      "rate": "Taux de retrait la première année",
-      "rateHint": "Part de ton capital placé retirée la première année. 4 % : la règle des 4 %.",
       "years": "Durée",
       "yearsUnit": "ans",
       "yearsHint": "Combien de temps ton capital doit tenir : 30 ans pour une retraite classique, 50 pour un FIRE jeune.",
@@ -1160,7 +1133,11 @@
       "fanTitle": "Ton capital placé pendant la retraite : {strategy}",
       "chartName": "Capital pendant la retraite",
       "summary": "{strategy} : ton capital tient {years} ans dans {success} des cas ; capital final médian {median}, en valeur d’aujourd’hui."
-    }
+    },
+    "advanced": "Réglages avancés",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "byClassHelp": "Hypothèses tirées des rendements de chaque classe depuis 1928 (Damodaran), modifiables. Le départ de ton plan est placé selon la répartition testée."
   },
   "simulationLayout": {
     "soon": "bientôt"
@@ -1200,17 +1177,16 @@
   },
   "testedPortfolio": {
     "source": {
-      "label": "Portefeuille à tester",
+      "label": "Portefeuille testé",
       "mine": "Le tien",
       "today": "Ta répartition d’aujourd’hui",
       "target": "Ta cible (Models > Target)",
       "models": "Portefeuilles modèles (Models > Classic)",
       "todayShort": "Ton portefeuille",
       "targetShort": "Ta cible",
-      "todayHint": "Tes actifs d’aujourd’hui, lus dans ta feuille et regroupés par classe d’actifs, dettes non déduites.",
+      "todayHint": "Ton patrimoine financier net, rangé par classe d’actifs. Une classe plus endettée que possédée compte pour 0.",
       "targetHint": "La répartition cible que tu as enregistrée dans Models > Target.",
-      "modelHint": "Un portefeuille modèle de Models > Classic, avec sa répartition publiée.",
-      "todayHintNet": "Tes actifs d’aujourd’hui moins tes dettes (mode Net du menu), lus dans ta feuille et regroupés par classe d’actifs ; une classe plus endettée que possédée compte pour 0."
+      "modelHint": "Un portefeuille modèle de Models > Classic, avec sa répartition publiée."
     },
     "loading": "Lecture de ta feuille…",
     "unavailable": {
@@ -1234,31 +1210,74 @@
     "proxyHelp": "Approchée : faute de série propre sur toute la période, la série la plus proche la remplace (par exemple, les actions internationales suivent les actions américaines).",
     "excluded": "{share} de la répartition n’a pas de série historique (cryptos, autres placements) : le reste est ramené à 100 %."
   },
-  "goal": {
-    "save": "Garder comme ton objectif",
-    "saved": "Gardé sur ton compte : proposé sur toutes les pages de Simulation.",
-    "saveHint": "Montant, date et versement mensuel, proposés ensuite sur toutes les pages de Simulation et tous tes appareils."
+  "planBar": {
+    "title": "Ton plan",
+    "trialTitle": "Essai sur cette page",
+    "loading": "Lecture de ta feuille…",
+    "edit": "Modifier",
+    "try": "Essayer",
+    "editTrial": "Modifier l’essai",
+    "close": "Fermer",
+    "keep": "Garder dans le plan",
+    "drop": "Revenir au plan",
+    "lead": "Ces valeurs valent pour toutes les pages de Simulation et de Models. Elles sont gardées sur ton compte. Laisse le montant, la date ou le versement vide : le site le calcule.",
+    "trialLead": "Change une valeur pour voir ce que cela donne ici. Ton plan et les autres pages ne bougent pas.",
+    "saveError": "Ton plan n’a pas pu être enregistré : {message}",
+    "solved": "calculé",
+    "instead": "au lieu de {value}",
+    "unreachable": "pas avant 100 ans",
+    "perMonth": "{amount} / mois",
+    "rate": "rendement {rate} %",
+    "inflation": "inflation {rate} %",
+    "withdrawal": "retrait {rate} %",
+    "start": "départ {amount}",
+    "unit": "Unité des montants",
+    "units": {
+      "real": "Valeur d’aujourd’hui",
+      "nominal": "Valeur courante"
+    },
+    "unitHelp": {
+      "real": "Inflation déduite ({inflation} % par an) : ce que ces montants achèteraient aujourd’hui.",
+      "nominal": "Inflation comprise ({inflation} % par an) : les montants que tu lirais à cette date."
+    },
+    "solve": "Calculer",
+    "follow": {
+      "monthly": "Reprendre ta moyenne ({amount})",
+      "start": "Reprendre ta feuille ({amount})"
+    },
+    "fields": {
+      "amount": "Montant visé ({currency} d’aujourd’hui)",
+      "date": "Date",
+      "monthly": "Versement mensuel ({currency})",
+      "rate": "Rendement moyen",
+      "inflation": "Inflation",
+      "withdrawalRate": "Taux de retrait",
+      "start": "Départ ({currency})"
+    },
+    "hints": {
+      "amount": "Ce que ce montant achète aujourd’hui.",
+      "amountSheet": "Ton prochain objectif de l’onglet history, ramené à sa valeur d’aujourd’hui.",
+      "amountSolved": "Calculé : ce que donnent ton départ et tes versements à cette date.",
+      "date": "Dans {years} an. | Dans {years} ans.",
+      "dateSheet": "Celle de ton prochain objectif de l’onglet history.",
+      "dateDefault": "Pas de date réglée : dans {years} ans.",
+      "dateSolved": "Calculé : {date}, au rendement de ton plan.",
+      "dateNever": "Pas avant 100 ans avec ce versement et ce rendement.",
+      "monthly": "Il augmente avec l’inflation. Négatif : un retrait.",
+      "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout). Il augmente avec l’inflation.",
+      "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
+      "monthlySolved": "Calculé : ce qu’il faut verser pour atteindre ce montant à cette date.",
+      "rate": "Vide : {value} %. Pour Target, FIRE et le champ calculé ; les autres méthodes ont leurs propres rendements.",
+      "inflation": "Vide : {value} %, ce que vise la BCE.",
+      "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an, pour FIRE et après ton objectif.",
+      "start": "Réglé à la main, à la place de ta feuille.",
+      "startSheet": "Ton patrimoine financier net, lu dans ta feuille : sans ta résidence ni ta voiture.",
+      "startNone": "Ta feuille n’est pas lisible : règle le montant de départ."
+    }
   },
   "projectionInputs": {
-    "legend": "Départ, versement et objectif",
-    "start": "Départ",
-    "contribution": "Versement mensuel",
-    "goalAmount": "Objectif",
-    "goalDate": "Date de l’objectif",
-    "perMonth": "{currency} / mois",
-    "reset": "Revenir aux valeurs proposées",
     "today": "Aujourd’hui",
-    "goal": "Objectif",
-    "hint": {
-      "start": "Ton patrimoine net d’aujourd’hui (actifs moins dettes), placé selon la répartition choisie.",
-      "startManual": "Ta feuille n’est pas lisible : règle le montant de départ.",
-      "contribution": "Moyenne de tes 12 derniers mois (entrées - sorties - impôts de l’onglet inout).",
-      "contributionManual": "Pas d’onglet inout lisible : règle ton versement.",
-      "goal": "Ton prochain objectif de l’onglet history.",
-      "goalManual": "Pas d’objectif dans l’onglet history : le double du départ dans 15 ans, à régler.",
-      "goalProfile": "Ton objectif, gardé sur ton compte.",
-      "contributionProfile": "Le versement de ton objectif, gardé sur ton compte."
-    }
+    "goal": "Objectif"
   },
   "backtestPage": {
     "lead": "Rejoue une répartition sur les rendements réels du marché américain depuis 1928, avec un rééquilibrage chaque année, et la compare à un portefeuille 100 % actions et à un 60/40.",
@@ -1352,7 +1371,7 @@
   },
   "stressPage": {
     "lead": "Rejoue les grandes crises sur ta répartition : ce que tu aurais perdu, en % et en montant, catégorie par catégorie. Puis règle ton propre choc.",
-    "amount": "Montants calculés sur {amount} : ton patrimoine brut d’aujourd’hui, sans la part sans historique.",
+    "amount": "Montants calculés sur {amount} : le départ de ton plan, sans la part sans historique.",
     "noAmount": "Sans ta feuille, les pertes sont en % seulement.",
     "results": "Résultats",
     "period": "{from} – {to}",
@@ -1437,7 +1456,7 @@
       "Obligations, monétaire, immobilier et or : faute de cours quotidiens, leur rendement annuel est réparti régulièrement sur la période, ce qui lisse leurs mouvements brusques (en mars 2020, par exemple).",
       "Les classes approchées suivent une série voisine : les actions internationales et émergentes, les petites capitalisations et l’immobilier coté ont souvent baissé davantage.",
       "Marché américain, en dollars : sans effet de change.",
-      "Seul ton patrimoine brut est testé : tes dettes ne changent pas.",
+      "Seul ton patrimoine financier net est testé : ni ta résidence, ni ton prêt immobilier.",
       "La part sans historique (cryptos, autres placements) n’est pas testée.",
       "La prochaine crise ne ressemblera à aucune de celles-ci : le choc sur mesure sert à tester d’autres hypothèses."
     ],
@@ -1453,7 +1472,7 @@
     },
     "kpi": {
       "label": "{name} ({rate} par an)",
-      "noGoal": "Valeur dans 15 ans : la date de l’objectif est passée.",
+      "noGoal": "Valeur dans 15 ans : ton plan n’a pas de date à venir.",
       "notReached": "Objectif pas atteint en {date}.",
       "already": "Objectif déjà atteint aujourd’hui.",
       "reached": "Objectif atteint en {date}."
@@ -1480,9 +1499,9 @@
     "sourceLink": "Voir les données",
     "limits": [
       "Un rendement fixe chaque année : les vraies années alternent hausses et baisses, et l’ordre des mauvaises années compte (voir Bootstrap et Monte Carlo).",
-      "Montants courants, sans inflation déduite : l’objectif est comparé en monnaie de l’époque.",
+      "Le versement et l’objectif suivent l’inflation de ton plan ; les rendements viennent du marché américain.",
       "Rééquilibrage chaque 1er janvier, sans frais ni impôts.",
-      "Le départ est ton patrimoine net, placé tout entier selon la répartition choisie ; tes dettes ne changent pas.",
+      "Le départ est ton patrimoine financier net, placé tout entier selon le portefeuille testé.",
       "Rendements proposés en dollars, sur le marché américain ; les classes approchées suivent une série voisine."
     ],
     "notAdvice": "C’est un outil de projection, pas une prévision ni un conseil en investissement."
@@ -1521,7 +1540,7 @@
       "month": "1 mois",
       "year": "1 an",
       "noAmount": "Sans ta feuille, les pertes sont en % seulement.",
-      "amountNote": "Montants calculés sur {amount} : ton patrimoine brut d’aujourd’hui, sans la part sans historique."
+      "amountNote": "Montants calculés sur {amount} : le départ de ton plan, sans la part sans historique."
     },
     "frontier": {
       "title": "Frontière efficiente",
@@ -1574,7 +1593,7 @@
     "kpi": {
       "chance": "Chance d’atteindre l’objectif",
       "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
-      "noGoal": "Pas d’objectif à venir : règle-le plus haut.",
+      "noGoal": "Pas d’objectif à venir : règle-le dans ton plan.",
       "median": "Patrimoine médian",
       "medianHint": "En {date} : la moitié des tirages fait mieux.",
       "range": "Dans les 10 % les moins bons",
@@ -1609,9 +1628,9 @@
     "sourceLink": "Voir les données",
     "limits": [
       "Le futur est fait des années passées, recomposées : rien de pire que la pire année américaine depuis 1928.",
-      "Marché américain, en dollars, avant inflation : l’objectif est comparé en monnaie de l’époque.",
+      "Marché américain, en dollars. Le versement et l’objectif suivent l’inflation de ton plan, pas celle de chaque année tirée.",
       "Rééquilibrage chaque 1er janvier, sans frais ni impôts ; rendement de l’année réparti sur ses douze mois.",
-      "Le départ est ton patrimoine net, placé tout entier selon la répartition choisie ; tes dettes ne changent pas.",
+      "Le départ est ton patrimoine financier net, placé tout entier selon le portefeuille testé.",
       "Les classes approchées suivent une série voisine ; la part sans historique est placée comme le reste."
     ]
   },
@@ -1622,7 +1641,7 @@
     "kpi": {
       "chance": "Chance d’atteindre l’objectif",
       "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
-      "noGoal": "Pas d’objectif à venir : règle-le plus haut.",
+      "noGoal": "Pas d’objectif à venir : règle-le dans ton plan.",
       "median": "Patrimoine médian",
       "medianHint": "En {date} : la moitié des tirages fait mieux.",
       "crisisTime": "Temps passé en crise",
@@ -1670,8 +1689,8 @@
     "limits": [
       "Deux régimes seulement, estimés sur 98 années : d’autres découpages sont possibles (années fastes contre années ordinaires, par exemple).",
       "Le régime est estimé sur les actions américaines ; dans chaque régime, le rendement de ta répartition suit une loi normale de sa moyenne et de sa volatilité.",
-      "Marché américain, en dollars, avant inflation : l’objectif est comparé en monnaie de l’époque.",
-      "Rééquilibrage chaque 1er janvier, sans frais ni impôts ; le départ est ton patrimoine net, placé selon la répartition choisie.",
+      "Marché américain, en dollars. Le versement et l’objectif suivent l’inflation de ton plan.",
+      "Rééquilibrage chaque 1er janvier, sans frais ni impôts ; le départ est ton patrimoine financier net, placé selon le portefeuille testé.",
       "Les classes approchées suivent une série voisine ; la part sans historique est placée comme le reste."
     ]
   },
@@ -1681,11 +1700,11 @@
     "kpi": {
       "chance": "Chance d’atteindre l’objectif",
       "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
-      "noGoal": "Pas d’objectif à venir : règle-le plus haut.",
+      "noGoal": "Pas d’objectif à venir : règle-le dans ton plan.",
       "median": "Patrimoine médian",
       "medianHint": "En {date}, en monnaie de l’époque.",
       "real": "En monnaie d’aujourd’hui",
-      "realHint": "Le même patrimoine médian, une fois retirée l’inflation simulée.",
+      "realHint": "En valeur d’aujourd’hui, une fois retirée l’inflation simulée plutôt que celle de ton plan.",
       "worst": "Pire situation",
       "worstHint": "Rendement moyen d’une année simulée : {situation}."
     },
@@ -1730,7 +1749,7 @@
     },
     "chart": {
       "title": "Éventail de ton patrimoine",
-      "note": "{runs} trajectoires : médiane, la moitié des tirages (25-75 %) et huit sur dix (10-90 %), versements compris, en monnaie de l’époque.",
+      "note": "{runs} trajectoires : médiane, la moitié des tirages (25-75 %) et huit sur dix (10-90 %), versements compris.",
       "date": "Date",
       "summary": "{name} : patrimoine médian {median} en {date}, soit {real} en monnaie d’aujourd’hui."
     },
@@ -1741,7 +1760,7 @@
       "Les actions dépendent peu de ces variables d’une année sur l’autre : leur hasard domine.",
       "Les écarts de crédit ne sont pas simulés : pas de série assez longue ici.",
       "Marché et économie américains, en dollars ; inflation américaine pour la monnaie d’aujourd’hui.",
-      "Rééquilibrage chaque 1er janvier, sans frais ni impôts ; le départ est ton patrimoine net, placé selon la répartition choisie."
+      "Rééquilibrage chaque 1er janvier, sans frais ni impôts ; le départ est ton patrimoine financier net, placé selon le portefeuille testé."
     ]
   },
   "login": {
@@ -1786,8 +1805,8 @@
       "net": "Net"
     },
     "help": {
-      "gross": "Brut : tes actifs, sans les dettes. S’applique à Flow, Snapshot, Envelopes et Models.",
-      "net": "Net : tes actifs moins tes dettes. S’applique à Flow, Snapshot, Envelopes et Models."
+      "gross": "Brut : tes actifs, sans les dettes. S’applique à Flow, Snapshot et Envelopes.",
+      "net": "Net : tes actifs moins tes dettes. S’applique à Flow, Snapshot et Envelopes."
     },
     "fixed": {
       "net": "Toujours en net sur cette page : tes actifs moins tes dettes. Le bouton Brut / Net ne la change pas.",
@@ -2192,7 +2211,7 @@
     }
   },
   "targetPage": {
-    "lead": "Choisis la répartition que tu vises pour une année donnée, compare-la à ton patrimoine d'aujourd'hui, et vois année par année où placer tes versements pour l'atteindre.",
+    "lead": "Choisis la répartition que tu vises pour l’année de ton plan, compare-la à ton patrimoine d’aujourd’hui, et vois année par année où placer tes versements pour l’atteindre.",
     "today": "Aujourd'hui",
     "other": "Autres (crypto, objets…)",
     "points": "{points} pts",
@@ -2204,63 +2223,49 @@
     "settings": {
       "title": "Ta cible",
       "lead": "Gardée sur ton profil : tu la retrouves sur tous tes appareils.",
-      "year": "Année visée",
       "basis": "Régler par",
       "bases": {
         "types": "Types d'actifs",
         "classes": "Classes des modèles"
       },
-      "monthly": "Versement mensuel ({currency})",
-      "monthlyHint": "Vide : la moyenne des 12 derniers mois entiers de la table inout, {amount} (un mois sans ligne compte pour zéro).",
-      "monthlyNone": "Vide : 0 (pas de table inout pour proposer une moyenne).",
       "fromCurrent": "Partir de ma répartition actuelle",
       "fromModel": "Partir d'un portefeuille modèle…",
       "clear": "Tout effacer",
       "sliderA11y": "Part visée pour {name}",
       "inputA11y": "Part visée pour {name}, en pourcentage",
-      "finalAmount": "Montant visé en {year}",
-      "rate": "Intérêt composé moyen",
+      "finalAmount": "Montant projeté en {year}",
       "ratePerYear": "% par an",
-      "rateHint": "Rendement annuel moyen supposé, réparti sur les douze mois et appliqué à tout le patrimoine. Vide : sans rendement.",
       "projection": "Projection",
       "allocation": "Répartition visée",
-      "yearHint": "Dans {years} an. | Dans {years} ans.",
       "breakdown": {
         "today": "Patrimoine d'aujourd'hui",
         "contributions": "Versements",
         "interest": "Intérêts composés",
         "withdrawals": "Retraits"
       },
-      "groups": {
-        "horizon": "Horizon",
-        "return": "Rendement",
-        "contributions": "Versements",
-        "withdrawals": "Retraits"
-      },
-      "monthlyEnd": "Jusqu'en",
+      "monthlyEnd": "Dernière année de versement",
       "monthlyEndHint": "Versements jusqu'en {year} inclus.",
-      "monthlyEndEmpty": "Fin vide : jusqu'à l'année visée.",
-      "withdrawal": "Par an ({currency})",
-      "withdrawalStart": "Dès",
-      "withdrawalGrowth": "Hausse %",
-      "withdrawalEmpty": "Un montant retiré chaque année, qui augmente de {growth} % par an (par exemple pour suivre l'inflation). Vide : aucun retrait.",
+      "monthlyEndEmpty": "Sans dernière année, tu verses jusqu’à la date de ton plan.",
+      "withdrawal": "Retrait par an ({currency})",
+      "withdrawalStart": "Première année de retrait",
+      "withdrawalGrowth": "Hausse du retrait par an (%)",
+      "withdrawalEmpty": "Aucun retrait avant la date de ton plan.",
       "withdrawalAfter": "Les retraits commencent en {start}, après {year} : ils ne changent pas le montant visé.",
-      "withdrawalHint": "{first} retirés en {start}, puis +{growth} % chaque année : {last} en {year}.",
-      "goalShared": "Année, versement mensuel et rendement : ceux de ton objectif, gardé sur ton compte et partagé avec Simulation (Monte Carlo, Scenarios…). Les changer ici change ton objectif.",
-      "goalNew": "Année, versement mensuel et rendement sont gardés dans ton objectif, sur ton compte : Simulation (Monte Carlo, Scenarios…) les reprendra.",
+      "withdrawalHint": "{amount} d’aujourd’hui retirés chaque année dès {start}, puis +{growth} % par an.",
       "financialPart": "{name} · financier",
       "usagePart": "{name} · usage",
       "financialLead": "Ce que ta cible répartit, à 100 % : tes placements et tes liquidités.",
-      "usageLead": "Pour chaque type d’actif d’usage, le montant que tu vises, en {currency} d’aujourd’hui (vide : celui d’aujourd’hui). Le site l’ajuste de l’inflation jusqu’à l’année cible. Hors plan d’actions : tes versements ne vont qu’au financier. La liste suit ton choix de ce qui compte comme usage.",
+      "usageLead": "Pour chaque type d’actif d’usage, le montant que tu vises, en {currency} d’aujourd’hui (vide : celui d’aujourd’hui). Le site l’ajuste de l’inflation jusqu’à l’année de ton plan. Hors plan d’actions : tes versements ne vont qu’au financier. La liste suit ton choix de ce qui compte comme usage.",
       "usageTitle": "Patrimoine d’usage visé, par type d’actif",
-      "usageInflation": "Inflation",
-      "usageInflationHint": "Vide : aucune. La BCE vise 2 % par an.",
-      "usageYear": "Année cible",
-      "usageYearHint": "Vide : {year}, celle de ta cible.",
       "usageReset": "Revenir aux montants d’aujourd’hui",
       "usageInputA11y": "{name} : montant visé en {currency} d’aujourd’hui",
       "usageInflatedRow": "{amount} en {year}",
-      "usageTotal": "Total : {today} aujourd’hui · {wanted} visés en valeur d’aujourd’hui · {inflated} en {year}"
+      "usageTotal": "Total : {today} aujourd’hui · {wanted} visés en valeur d’aujourd’hui · {inflated} en {year}",
+      "unit": {
+        "real": "Rendement {rate} % et inflation {inflation} % par an, versement chaque mois. En valeur d’aujourd’hui.",
+        "nominal": "Rendement {rate} % par an, versement chaque mois, qui suit l’inflation ({inflation} %). En valeur courante."
+      },
+      "advanced": "Réglages avancés : fin des versements, retraits"
     },
     "compare": {
       "title": "Aujourd'hui et ta cible",
@@ -2307,12 +2312,15 @@
       "buyBack": "Achète {amount} de {name}",
       "sell": "Vends {amount} de {name}",
       "nothing": "Aucune action à prévoir.",
-      "assumption": "Hypothèses simples : un intérêt composé moyen ({rate} % par an), pas d'inflation, montants dans la devise d'affichage, un versement chaque mois, retraits répartis sur l'année et pris dans chaque catégorie selon son poids. La première ligne compte aussi les mois qui restent cette année ; la dernière s'arrête à la date de ton objectif. Recalcule le plan après chaque synchronisation.",
       "tableCaption": "Plan d'actions année par année : montant à verser ou acheter (+) et à vendre (−) par catégorie",
       "year": "Année",
       "legend": "+ : à verser (ou à racheter la dernière année) · − : à vendre. Survole une case pour la phrase complète.",
       "withdrawal": "Retrait",
-      "withdrawalText": "Retrait de {amount}, pris dans chaque catégorie selon son poids"
+      "withdrawalText": "Retrait de {amount}, pris dans chaque catégorie selon son poids",
+      "assumption": {
+        "real": "Hypothèses simples : {rate} % de rendement et {inflation} % d’inflation par an, montants en valeur d’aujourd’hui, un versement chaque mois, retraits répartis sur l’année et pris dans chaque catégorie selon son poids. La première ligne compte aussi les mois qui restent cette année ; la dernière s’arrête à la date de ton plan.",
+        "nominal": "Hypothèses simples : {rate} % de rendement par an, montants en valeur courante, un versement chaque mois qui suit l’inflation ({inflation} %), retraits répartis sur l’année et pris dans chaque catégorie selon son poids. La première ligne compte aussi les mois qui restent cette année ; la dernière s’arrête à la date de ton plan."
+      }
     },
     "growth": {
       "title": "Ton patrimoine année par année jusqu'en {year}",
@@ -2345,30 +2353,11 @@
     "noExpenses": "Indique tes dépenses annuelles dans Tes hypothèses : l’onglet budget n’en donne pas.",
     "settings": {
       "title": "Tes hypothèses",
-      "lead": "Gardées sur ton compte. L’épargne mensuelle et le rendement sont ceux de ton objectif, partagés avec Target et Simulation. Montants en valeur d’aujourd’hui.",
+      "lead": "Gardées sur ton compte. Versement, rendement, inflation et taux de retrait sont dans ton plan, en haut de la page. Montants en valeur d’aujourd’hui.",
       "expenses": {
         "label": "Dépenses par an ({currency})",
         "budget": "Vide : celles de l’onglet budget, {amount} par an.",
         "none": "Ce que tu dépenses en un an, hors épargne."
-      },
-      "withdrawalRate": {
-        "label": "Taux de retrait",
-        "hint": "Part de ton capital retirée chaque année. À 4 %, ton nombre FIRE vaut {multiple} fois tes dépenses."
-      },
-      "monthly": {
-        "label": "Épargne mensuelle ({currency})",
-        "goal": "Celle de ton objectif, {amount} par mois.",
-        "inout": "Vide : la moyenne de tes 12 derniers mois (onglet inout), {amount}.",
-        "budget": "Vide : l’épargne de l’onglet budget, {amount}.",
-        "none": "Vide : aucune épargne."
-      },
-      "rate": {
-        "label": "Rendement moyen",
-        "hint": "Vide : 5 % par an. Celui de ton objectif."
-      },
-      "inflation": {
-        "label": "Inflation",
-        "hint": "Vide : 2 % par an. Le rendement réel est ton rendement moins l’inflation."
       },
       "birthYear": {
         "label": "Année de naissance",
@@ -3473,16 +3462,16 @@
     },
     "goal": {
       "title": "Ton objectif",
-      "lead": "La simulation de Monte Carlo ({runs} trajectoires) avec les réglages de sa page : la même chance que là-bas.",
+      "lead": "La simulation de Monte Carlo de ton plan ({runs} trajectoires), sur ton patrimoine financier net : la même chance que sur sa page.",
       "chance": "Chance d’atteindre ton objectif",
       "chanceHint": "{amount} au {date}",
       "goal": "Objectif",
       "median": "Patrimoine médian au {date}",
       "medianHint": "Une trajectoire sur deux fait mieux",
       "monthly": "Versement mensuel supposé",
-      "monthlyHint": "Celui des réglages de Monte Carlo",
-      "fromProfile": "Ton objectif est gardé sur ton profil ; les hypothèses se règlent dans",
-      "proposed": "Pas encore d’objectif à toi : un objectif est proposé. Règle le tien dans"
+      "monthlyHint": "Celui de ton plan",
+      "fromProfile": "Montant en valeur d’aujourd’hui. Ton plan se règle dans",
+      "proposed": "Ton plan n’a pas encore de montant et de date à toi : des valeurs sont proposées. Règle-les dans"
     },
     "notes": {
       "title": "Tes décisions pour {year}",
@@ -4226,9 +4215,9 @@
     "safety": "Sécurité",
     "liquidity": "Liquidité",
     "barycenter": "Ton barycentre",
-    "barycenterLine": "Ton patrimoine penche vers : {parts}.",
+    "barycenterLine": "Ton patrimoine financier penche vers : {parts}.",
     "barycenterParts": "rendement {r}, sécurité {s}, liquidité {l}",
-    "share": "{share} de ton patrimoine",
+    "share": "{share} de ton patrimoine financier",
     "notHeld": "Tu n’en détiens pas",
     "excluded": "Hors du triangle, parce qu’ils perdent de la valeur : {types}.",
     "unknown": "Types d’actifs non placés (famille inconnue) : {types}.",
@@ -4248,8 +4237,7 @@
       "privateEquity": "Private equity",
       "crypto": "Cryptomonnaies"
     },
-    "noteGross": "Places indicatives, pas un conseil en investissement. Montants bruts : les actifs de l’onglet portfolio, sans les dettes.",
-    "noteNet": "Places indicatives, pas un conseil en investissement. Montants nets : les actifs de l’onglet portfolio moins leurs dettes (un prêt immobilier réduit le poids de l’immobilier).",
+    "noteNet": "Places indicatives, pas un conseil en investissement. Ton patrimoine financier net : les actifs de l’onglet portfolio moins leurs dettes, sans ce que tu utilises (résidence, voiture…).",
     "dropped": "Écartées en net, parce que leurs dettes dépassent leurs actifs : {families}."
   },
   "usageWealth": {

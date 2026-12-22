@@ -15,13 +15,7 @@
       <p class="mt-3 text-lead text-ink-2">{{ t('macroPage.lead') }}</p>
     </header>
 
-    <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-reglages">
-      <h2 id="titre-reglages" class="sr-only">{{ t('projectionInputs.legend') }}</h2>
-      <PortfolioPicker id="mf-source" v-model="prefs.source" :hint="hint" />
-      <ProjectionSettings v-if="prefs.projection" id="mf" class="mt-6" :settings="prefs.projection" :hints="projection.hints.value" @reset="projection.reset" />
-    </section>
-
-    <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="prefs.source = FALLBACK_SOURCE" />
+    <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
 
     <template v-else>
       <section aria-labelledby="titre-reperes" class="mt-8">
@@ -151,10 +145,8 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
-import ProjectionSettings from '../components/simulation/ProjectionSettings.vue'
-import { FALLBACK_SOURCE, PORTFOLIO_SOURCES, useTestedPortfolio } from '../composables/useTestedPortfolio.js'
+import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { useProjection } from '../composables/useProjection.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
@@ -178,12 +170,10 @@ const signedPercent = formatChange
 const signedDecimal = (x) => (x > 0 ? `+${formatDecimal2(x)}` : formatDecimal2(x))
 
 function load() {
-  const prefs = { source: 'today', projection: null, factor: 'inflation' }
+  const prefs = { factor: 'inflation' }
   try {
     const saved = JSON.parse(readPreference('macro') ?? 'null')
     if (saved && typeof saved === 'object') {
-      if (PORTFOLIO_SOURCES.includes(saved.source)) prefs.source = saved.source
-      if (saved.projection && typeof saved.projection === 'object') prefs.projection = saved.projection
       if (SHOWN_FACTORS.includes(saved.factor)) prefs.factor = saved.factor
     }
   } catch {
@@ -197,12 +187,12 @@ const view = ref('chart')
 const factorView = ref('chart')
 watch(prefs, (value) => writePreference('macro', JSON.stringify(value)), { deep: true })
 
-const { state, hint, name: sourceName, portfolio } = useTestedPortfolio(() => prefs.source)
-const projection = useProjection(prefs, portfolio)
+const { state, name: sourceName, fallback } = useTestedPortfolio()
+const projection = useProjection()
 
 const pageState = computed(() => {
   if (state.value.status !== 'ready') return state.value
-  if (!projection.ready.value || !prefs.projection) return { status: 'loading' }
+  if (!projection.ready.value) return { status: 'loading' }
   return state.value
 })
 const weights = computed(() => (pageState.value.status === 'ready' ? state.value.testable.weights : null))
@@ -210,8 +200,9 @@ const weights = computed(() => (pageState.value.status === 'ready' ? state.value
 /* ---------- Calculs ---------- */
 
 const result = computed(() =>
-  weights.value ? runMacro(weights.value, { ...projection.values.value, months: projection.months.value, goal: projection.goal.value?.amount ?? null }) : null,
+  weights.value ? runMacro(weights.value, projection.options.value) : null,
 )
+const atEnd = (value) => projection.show(value, projection.months.value) // montant final, dans l’unité affichée
 const past = computed(() => (weights.value ? historicalPortfolio(weights.value) : null))
 
 const dateAt = (month) => addMonths(projection.startDate.value, month)
@@ -258,10 +249,10 @@ const factorTable = computed(() => ({
 
 const points = computed(() => {
   if (!result.value) return []
-  const start = projection.values.value.start
+  const start = projection.options.value.start
   return [
     { month: 0, label: t('projectionInputs.today'), title: t('projectionInputs.today'), values: [start, start, start, start, start] },
-    ...result.value.checkpoints.map((point) => ({ ...point, label: formatMonthYearTiny(dateAt(point.month)), title: formatMonthYear(dateAt(point.month)) })),
+    ...result.value.checkpoints.map((point) => ({ month: point.month, values: point.values.map((value) => projection.show(value, point.month)), label: formatMonthYearTiny(dateAt(point.month)), title: formatMonthYear(dateAt(point.month)) })),
   ]
 })
 const goalPoint = computed(() => {
@@ -288,7 +279,7 @@ const kpis = computed(() => {
       value: r.goalChance === null ? '–' : percent(r.goalChance),
       hint: goal ? t('macroPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value, ever: percent(r.everChance) }) : t('macroPage.kpi.noGoal'),
     },
-    { label: t('macroPage.kpi.median'), value: formatAmount(quantile(r.finals, 0.5)), hint: t('macroPage.kpi.medianHint', { date: goalDate.value }) },
+    { label: t('macroPage.kpi.median'), value: formatAmount(atEnd(quantile(r.finals, 0.5))), hint: t('macroPage.kpi.medianHint', { date: goalDate.value }) },
     { label: t('macroPage.kpi.real'), value: formatAmount(quantile(r.realFinals, 0.5)), hint: t('macroPage.kpi.realHint') },
     {
       label: t('macroPage.kpi.worst'),
@@ -303,7 +294,7 @@ const summary = computed(() => {
   if (!r) return ''
   return t('macroPage.chart.summary', {
     name: sourceName.value,
-    median: formatAmount(quantile(r.finals, 0.5)),
+    median: formatAmount(atEnd(quantile(r.finals, 0.5))),
     real: formatAmount(quantile(r.realFinals, 0.5)),
     date: goalDate.value,
   })

@@ -34,7 +34,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { amountMode } from '../lib/amounts.js'
 import { formatDecimal, percent } from '../lib/format.js'
 import { modelTarget } from '../lib/modelTarget.js'
 import { ALERT_LIMITS, monthAlerts } from '../lib/monthAlerts.js'
@@ -54,7 +53,7 @@ const LIMITS = {
 }
 
 const alerts = computed(() =>
-  monthAlerts({ tables: props.tables, target: modelTarget.value, usage: usageSubtypes.value, mode: amountMode.value }).map((alert) => {
+  monthAlerts({ tables: props.tables, target: modelTarget.value, usage: usageSubtypes.value }).map((alert) => {
     switch (alert.key) {
       case 'gap':
         return { ...alert, text: t('monthAlerts.gap', { points: LIMITS.points, items: alert.items.join(', ') }), hash: '#titre-cible', link: t('monthAlerts.seeGap') }

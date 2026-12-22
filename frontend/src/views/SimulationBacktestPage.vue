@@ -15,12 +15,10 @@
       <p class="mt-3 text-lead text-ink-2">{{ t('backtestPage.lead') }}</p>
     </header>
 
-    <!-- Choix : portefeuille et période -->
+    <!-- Période rejouée ; le portefeuille est celui de ton plan -->
     <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-reglages">
       <h2 id="titre-reglages" class="sr-only">{{ t('backtestPage.settings') }}</h2>
-      <div class="grid gap-x-6 gap-y-5 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <PortfolioPicker id="bt-source" v-model="prefs.source" :hint="sourceHint" />
-
+      <div>
         <fieldset>
           <legend class="block text-sm font-medium text-ink">{{ t('backtestPage.period.label') }}</legend>
           <div class="mt-1 flex flex-wrap items-center gap-2">
@@ -52,7 +50,7 @@
     </section>
 
     <!-- Portefeuille indisponible : feuille illisible, pas de cible, rien de testable -->
-    <PortfolioUnavailable v-if="state.status !== 'ready'" class="mt-8" :state="state" @fallback="prefs.source = FALLBACK_SOURCE" />
+    <PortfolioUnavailable v-if="state.status !== 'ready'" class="mt-8" :state="state" @fallback="fallback" />
 
     <template v-else-if="result">
       <!-- Repères du portefeuille testé -->
@@ -178,9 +176,8 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
-import { FALLBACK_SOURCE, PORTFOLIO_SOURCES, useTestedPortfolio } from '../composables/useTestedPortfolio.js'
+import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
 import { LAST_YEAR, SOURCE, YEARS } from '../lib/backtestData.js'
@@ -200,16 +197,15 @@ const sourceDate = formatMonthYear(Date.parse(`${SOURCE.updated}-01T00:00:00Z`))
 
 /* ---------- Choix retenus par le navigateur ---------- */
 
-const DEFAULTS = { source: 'today', from: 1970, to: LAST_YEAR, metric: 'value', log: true }
+const DEFAULTS = { from: 1970, to: LAST_YEAR, metric: 'value', log: true }
 
 function load() {
   try {
     const saved = JSON.parse(readPreference('backtest') ?? 'null')
     if (saved && typeof saved === 'object') {
       const merged = { ...DEFAULTS, ...saved }
-      if (!PORTFOLIO_SOURCES.includes(merged.source)) merged.source = DEFAULTS.source
       if (!['value', 'drawdown'].includes(merged.metric)) merged.metric = DEFAULTS.metric
-      return { ...merged, ...clampPeriod(merged.from, merged.to), log: Boolean(merged.log) }
+      return { metric: merged.metric, ...clampPeriod(merged.from, merged.to), log: Boolean(merged.log) }
     }
   } catch {
     // stockage indisponible ou illisible : valeurs par défaut
@@ -237,7 +233,7 @@ function setPeriod([from, to]) {
 
 /* ---------- Portefeuille testé ---------- */
 
-const { state, name: sourceName, hint: sourceHint } = useTestedPortfolio(() => prefs.source)
+const { state, name: sourceName, fallback } = useTestedPortfolio()
 
 /* ---------- Calcul et affichage ---------- */
 

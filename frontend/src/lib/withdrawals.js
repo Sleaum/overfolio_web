@@ -34,7 +34,8 @@ const sortedOf = (list) => Float64Array.from(list).sort()
  *   maigre, dans les 10 % de cas les moins bons.
  */
 export function simulateWithdrawals(params, retirement) {
-  const { assets, debt = 0, debtPayment = 0, contribution = 0, contributionGrowth = 0, fees = 0, inflation = 0 } = params
+  const { assets, debt = 0, debtPayment = 0, contribution = 0, contributionGrowth = 0, indexation = 0, fees = 0, inflation = 0 } = params
+  const monthlyIndex = (1 + indexation) ** (1 / 12)
   const strategies = retirement.strategies ?? STRATEGIES
   const rate = Math.max(0, retirement.rate)
   const accumulation = Math.max(0, Math.round(params.years * 12))
@@ -84,6 +85,7 @@ export function simulateWithdrawals(params, retirement) {
     let payment = contribution
     for (let m = 1; m <= accumulation; m++) {
       const market = draw()
+      payment *= monthlyIndex
       let missing = 0
       for (let i = 0; i < n; i++) {
         let v = values[i] * Math.exp(drift[i] + vol[i] * (rho[i] * market + idio[i] * draw()))

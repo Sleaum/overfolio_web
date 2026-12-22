@@ -46,9 +46,9 @@ export function meanVol(list) {
 
 /**
  * Bootstrap par blocs : { checkpoints, goalChance, finals, medianReachMonth } (projectRuns de lib/projection.js).
- * options : { block, runs, seed, start, contribution, months, goal }
+ * options : { block, runs, seed, start, contribution, months, goal, inflation }
  */
-export function runBootstrap(weights, { block = DEFAULT_BLOCK, runs = RUNS, seed = 1928, start, contribution = 0, months, goal = null }) {
+export function runBootstrap(weights, { block = DEFAULT_BLOCK, runs = RUNS, seed = 1928, start, contribution = 0, months, goal = null, inflation = 0 }) {
   const history = historicalReturns(weights)
   const random = randomGenerator(seed)
   const years = Math.ceil(months / 12)
@@ -62,13 +62,13 @@ export function runBootstrap(weights, { block = DEFAULT_BLOCK, runs = RUNS, seed
       }
       return history[sequence[k]]
     },
-    { runs, start, contribution, months, goal },
+    { runs, start, contribution, months, goal, inflation },
   )
 }
 
 /** Même projection, rendements tirés d'une loi normale de même moyenne et volatilité (jamais sous -100 %). */
-export function runNormal(weights, { runs = RUNS, seed = 1929, start, contribution = 0, months, goal = null }) {
+export function runNormal(weights, { runs = RUNS, seed = 1929, start, contribution = 0, months, goal = null, inflation = 0 }) {
   const { mean, vol } = meanVol(historicalReturns(weights))
   const random = randomGenerator(seed)
-  return projectRuns(() => Math.max(-0.99, mean + vol * normal(random)), { runs, start, contribution, months, goal })
+  return projectRuns(() => Math.max(-0.99, mean + vol * normal(random)), { runs, start, contribution, months, goal, inflation })
 }

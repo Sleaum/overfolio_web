@@ -117,13 +117,27 @@ GOAL_MONTHLY = 1e9
 GOAL_RATE = (-20, 50)
 
 
+# Portefeuille testé du plan : « today », « target » ou « model:<clé> » (frontend/src/lib/goal.js)
+PLAN_SOURCE = re.compile(r"today|target|model:[A-Za-z0-9_-]{1,40}")
+# Ce que le site calcule à partir du reste (champ laissé vide dans le panneau « Ton plan »)
+PLAN_SOLVE = ("amount", "date", "monthly")
+GOAL_NUMBERS = {
+    "amount": (0, GOAL_AMOUNT),
+    "monthly": (-GOAL_MONTHLY, GOAL_MONTHLY),
+    "rate": GOAL_RATE,
+    "inflation": (-5, 20),
+    "withdrawalRate": (1, 10),
+    "start": (0, GOAL_AMOUNT),
+}
+
+
 def _clean_goal(value):
-    """Objectif reçu -> {amount, date, monthly, rate, currency} (clés présentes seulement) ; {} l'efface ; None si non
-    valable."""
-    if not isinstance(value, dict) or not value.keys() <= {"amount", "date", "monthly", "rate", "currency"}:
+    """Plan reçu -> {amount, date, monthly, rate, inflation, withdrawalRate, start, source, solve, currency} (clés
+    présentes seulement) ; {} l'efface ; None si non valable."""
+    if not isinstance(value, dict) or not value.keys() <= {*GOAL_NUMBERS, "date", "source", "solve", "currency"}:
         return None
     goal = {}
-    for key, low, high in (("amount", 0, GOAL_AMOUNT), ("monthly", -GOAL_MONTHLY, GOAL_MONTHLY), ("rate", *GOAL_RATE)):
+    for key, (low, high) in GOAL_NUMBERS.items():
         if key in value:
             if value[key] is not None and not _number(value[key], low, high):
                 return None
@@ -132,6 +146,14 @@ def _clean_goal(value):
         if value["date"] is not None and not _clean_since(value["date"]):
             return None
         goal["date"] = value["date"]
+    if "source" in value:
+        if value["source"] is not None and not (isinstance(value["source"], str) and PLAN_SOURCE.fullmatch(value["source"])):
+            return None
+        goal["source"] = value["source"]
+    if "solve" in value:
+        if value["solve"] is not None and value["solve"] not in PLAN_SOLVE:
+            return None
+        goal["solve"] = value["solve"]
     if "currency" in value:
         code = value["currency"]
         if not isinstance(code, str) or (code and code.strip().upper() not in ISO_CODES):

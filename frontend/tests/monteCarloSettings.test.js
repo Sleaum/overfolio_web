@@ -1,38 +1,61 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest'
-import { RUNS, SEED, loadMonteCarloSettings, monteCarloDefaults, monteCarloParams, monteCarloProposed } from '../src/lib/monteCarloSettings.js'
+import { testable } from '../src/lib/backtest.js'
+import { RUNS, SEED, loadMonteCarloSettings, monteCarloDefaults, monteCarloParams, monteCarloStart } from '../src/lib/monteCarloSettings.js'
+import { resolvePlan } from '../src/lib/plan.js'
 import { writePreference } from '../src/lib/preferences.js'
 import { simulate } from '../src/lib/simulation.js'
 
-const start = { date: '2026-01-15', debt: 10000, assets: [{ name: 'public equity', amount: 80000 }, { name: 'fiat', amount: 20000 }] }
-const proposed = { goalAmount: 300000, goalDate: '2036-01-15', contribution: 1000 }
+const from = '2026-01-15'
+const positions = { date: from, debt: 10000, assets: [{ name: 'public equity', amount: 80000 }, { name: 'fiat', amount: 20000 }] }
+const planOf = (goal) =>
+  resolvePlan({ goal: { amount: 300000, date: '2036-01-15', monthly: 1000, ...goal }, currency: 'EUR', sheet: { start: 90000, average: null, goal: null }, from })
 
 afterEach(() => writePreference('simulation', null))
 
 describe('réglages de Monte Carlo partagés avec Annual review', () => {
-  it('proposent des hypothèses par type d’actif et l’objectif donné', () => {
-    const settings = monteCarloDefaults(start, proposed, 'EUR')
-    expect(settings).toMatchObject({ goalAmount: 300000, goalDate: '2036-01-15', contribution: 1000, fees: 0.3, inflation: 2 })
-    expect(Object.keys(settings.assets)).toEqual(['public equity', 'fiat'])
+  const plan = planOf({})
+  const start = monteCarloStart({ plan, positions, from })
+
+  it('partent de ton patrimoine financier net, à l’échelle du départ du plan si tu l’as changé', () => {
+    expect(start).toEqual({ assets: positions.assets, debt: 10000, date: from })
+    const doubled = monteCarloStart({ plan: planOf({ start: 180000 }), positions, from })
+    expect(doubled.assets.map((asset) => asset.amount)).toEqual([160000, 40000])
+    expect(doubled.debt).toBe(20000)
   })
 
-  it('reprennent les réglages retenus par le navigateur (Monte Carlo)', () => {
-    writePreference('simulation', JSON.stringify({ currency: 'EUR', contribution: 1500, assets: { fiat: { mu: 1 } } }))
-    const settings = loadMonteCarloSettings(start, proposed, 'EUR')
-    expect(settings.contribution).toBe(1500)
+  it('un portefeuille modèle : le départ du plan par classe, aux hypothèses de leur histoire', () => {
+    const tested = testable({ equity: 60, bondsMid: 40 })
+    const model = monteCarloStart({ plan: planOf({ source: 'model:sixtyForty' }), positions, tested, from })
+    expect(model.assets.map((asset) => [asset.name, Math.round(asset.amount)])).toEqual([['class:equity', 54000], ['class:bondsMid', 36000]])
+    const settings = monteCarloDefaults(model, 'EUR')
+    expect(settings.assets['class:equity'].rho).toBe(1)
+    expect(settings.assets['class:equity'].mu).toBeGreaterThan(settings.assets['class:bondsMid'].mu)
+    expect(monteCarloStart({ plan: planOf({ source: 'target' }), positions, tested: null, from })).toBeNull()
+  })
+
+  it('ne gardent que les réglages avancés : le plan ne se copie plus dans le navigateur', () => {
+    writePreference('simulation', JSON.stringify({ currency: 'EUR', contribution: 500, goalAmount: 1, inflation: 9, fees: 0.5, assets: { fiat: { mu: 1 } } }))
+    const settings = loadMonteCarloSettings(start, 'EUR')
+    expect(settings).toMatchObject({ fees: 0.5 })
     expect(settings.assets.fiat.mu).toBe(1)
+    for (const key of ['contribution', 'goalAmount', 'inflation', 'withdrawalRate']) expect(settings).not.toHaveProperty(key)
+    expect(monteCarloParams(start, settings, plan)).toMatchObject({ contribution: 1000, inflation: 0.02 })
+  })
+
+  it('un versement changé dans le plan arrive tout de suite', () => {
+    const settings = loadMonteCarloSettings(start, 'EUR')
+    expect(monteCarloParams(start, settings, planOf({ monthly: 1500 })).contribution).toBe(1500)
   })
 
   it('donnent les mêmes paramètres, donc la même chance, d’une page à l’autre', () => {
-    const params = monteCarloParams(start, monteCarloDefaults(start, proposed, 'EUR'), 400)
-    expect(params).toMatchObject({ runs: 400, seed: SEED, debt: 10000, contribution: 1000, goal: { months: 120, amount: 300000 } })
+    const params = monteCarloParams(start, monteCarloDefaults(start, 'EUR'), plan, 400)
+    expect(params).toMatchObject({ runs: 400, seed: SEED, debt: 10000, contribution: 1000, indexation: 0.02 })
+    // Montant visé en monnaie d'aujourd'hui : il suit les prix jusqu'à sa date
+    expect(params.goal.months).toBe(120)
+    expect(params.goal.amount).toBeCloseTo(300000 * 1.02 ** 10)
     expect(simulate(params).goalChance).toBe(simulate({ ...params }).goalChance)
     expect(RUNS).toBe(5000)
-    expect(monteCarloParams(start, { goalDate: '' })).toBeNull()
-  })
-
-  it('proposent l’objectif du profil avant tout', () => {
-    const p = monteCarloProposed(start, { goal: { amount: 500000, date: '2040-06-30', monthly: 800, currency: 'EUR' }, currency: 'EUR' })
-    expect(p).toMatchObject({ goalAmount: 500000, goalDate: '2040-06-30', contribution: 800 })
+    expect(monteCarloParams(null, monteCarloDefaults(start, 'EUR'), plan)).toBeNull()
   })
 })

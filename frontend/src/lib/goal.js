@@ -1,31 +1,55 @@
-// Ton objectif, un seul pour tout le site : montant visé, date, versement mensuel, rendement moyen (en % par an), et la
-// devise de ses montants. Gardé sur le profil (goal, PUT /api/profile/) : retrouvé sur tous tes appareils.
-// Proposé par Monte Carlo, Scenarios, Bootstrap, Regimes et Macro factors (composables/useProjection.js), avant les
-// lignes d'objectif de l'onglet history. On le garde avec « Garder comme ton objectif » sur ces pages.
-// Fonctions pures testées dans tests/goal.test.js.
+// Ton plan tel qu'il est gardé sur ton compte (profil `goal`, PUT /api/profile/) : montant visé (en monnaie
+// d'aujourd'hui), date, versement mensuel, rendement moyen, inflation, taux de retrait, patrimoine de départ, portefeuille
+// testé, et la devise de ses montants. Un seul pour tout le site, retrouvé sur tous tes appareils.
+// Ce module lit et enregistre ; lib/plan.js y ajoute ta feuille et les valeurs par défaut, et calcule le champ laissé vide ;
+// composables/usePlan.js le donne aux pages. Fonctions pures testées dans tests/goal.test.js.
 
 import { createProfileSetting } from './profileSetting.js'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const number = (value, low, high) => typeof value === 'number' && Number.isFinite(value) && value >= low && value <= high
 
-/** Objectif reçu (profil ou choix) -> objectif propre ({} = aucun), ou null s'il n'est pas valable. */
+/** Bornes de chaque nombre du plan (les mêmes que GOAL_NUMBERS côté serveur). */
+export const GOAL_LIMITS = {
+  amount: { min: 0, max: 1e11 },
+  monthly: { min: -1e9, max: 1e9 },
+  rate: { min: -20, max: 50 },
+  inflation: { min: -5, max: 20 },
+  withdrawalRate: { min: 1, max: 10 },
+  start: { min: 0, max: 1e11 },
+}
+
+/** Montants du plan : dans la devise où ils ont été gardés (`currency`). */
+const MONEY = ['amount', 'monthly', 'start']
+
+/** Ce que le site sait calculer à partir du reste, quand tu le laisses vide. */
+export const SOLVABLE = ['amount', 'date', 'monthly']
+
+/** Portefeuille testé : ta répartition d'aujourd'hui, ta cible, ou un portefeuille modèle. */
+const SOURCE = /^(today|target|model:[A-Za-z0-9_-]{1,40})$/
+
+/** Plan reçu (profil ou choix) -> plan propre ({} = rien de réglé), ou null s'il n'est pas valable. */
 export function cleanGoal(raw) {
   if (raw === null || raw === undefined) return {}
   if (typeof raw !== 'object' || Array.isArray(raw)) return null
   const goal = {}
-  for (const [key, low, high] of [
-    ['amount', 0, 1e11],
-    ['monthly', -1e9, 1e9],
-    ['rate', -20, 50],
-  ]) {
-    if (raw[key] === null || raw[key] === undefined) continue
-    if (!number(raw[key], low, high)) return null
+  const has = (key) => raw[key] !== null && raw[key] !== undefined
+  for (const [key, { min, max }] of Object.entries(GOAL_LIMITS)) {
+    if (!has(key)) continue
+    if (!number(raw[key], min, max)) return null
     goal[key] = raw[key]
   }
-  if (raw.date !== null && raw.date !== undefined) {
+  if (has('date')) {
     if (typeof raw.date !== 'string' || !ISO_DATE.test(raw.date)) return null
     goal.date = raw.date
+  }
+  if (has('source')) {
+    if (typeof raw.source !== 'string' || !SOURCE.test(raw.source)) return null
+    goal.source = raw.source
+  }
+  if (has('solve')) {
+    if (!SOLVABLE.includes(raw.solve)) return null
+    goal.solve = raw.solve
   }
   if (raw.currency) {
     if (typeof raw.currency !== 'string') return null
@@ -36,12 +60,12 @@ export function cleanGoal(raw) {
 
 export const goalSetting = createProfileSetting({ field: 'goal', default: () => ({}), validate: cleanGoal })
 
-/** Ton objectif (réactif) : {} sans objectif. */
+/** Ton plan, tel que gardé (réactif) : {} si rien n'est réglé. */
 export const profileGoal = goalSetting.value
 
 /**
- * Ce qui est utilisable de l'objectif `goal` dans la devise d'affichage `currency` : { amount, iso, monthly, rate },
- * null pour ce qui manque. Montant et versement seulement dans la devise où ils ont été gardés.
+ * Ce qui est utilisable du plan gardé `goal` dans la devise d'affichage `currency` : { amount, iso, monthly, rate, start },
+ * null pour ce qui manque. Montants seulement dans la devise où ils ont été gardés.
  */
 export function goalFor(goal, currency) {
   const sameCurrency = !goal?.currency || goal.currency === currency
@@ -50,50 +74,24 @@ export function goalFor(goal, currency) {
     iso: goal?.date ?? null,
     monthly: sameCurrency && Number.isFinite(goal?.monthly) ? goal.monthly : null,
     rate: Number.isFinite(goal?.rate) ? goal.rate : null,
+    start: sameCurrency && Number.isFinite(goal?.start) ? goal.start : null,
   }
 }
 
 /**
- * Valeurs proposées par les pages de Simulation : d'abord ton objectif, puis la prochaine ligne d'objectif de history,
- * sinon le double du départ dans 15 ans ; versement : celui de ton objectif, puis la moyenne de inout.
- * `from` : date de départ (AAAA-MM-JJ) ; une date d'objectif passée n'est pas reprise.
- * Renvoie { goalAmount, goalDate, contribution, source: { goal: 'profile'|'history'|'default', contribution:
- * 'profile'|'inout'|'manual' } }.
+ * Plan `goal` après avoir changé une partie de ses valeurs (`patch` ; null : retirer). Un montant donné dans une autre
+ * devise que celle du plan remplace la devise, et les autres montants, gardés dans l'ancienne, sont retirés (pas de
+ * mélange de devises).
  */
-export function proposedGoal({ goal = {}, currency = 'EUR', historyGoal = null, average = null, start = 0, from, fallbackDate }) {
-  const mine = goalFor(goal, currency)
-  const futureDate = mine.iso && mine.iso > from ? mine.iso : null
-  const fromProfile = mine.amount !== null || futureDate !== null
-  const source = {
-    goal: fromProfile ? 'profile' : historyGoal ? 'history' : 'default',
-    contribution: mine.monthly !== null ? 'profile' : average !== null ? 'inout' : 'manual',
-  }
-  return {
-    goalAmount: Math.round(mine.amount ?? historyGoal?.amount ?? Math.max(start * 2, 100_000)),
-    goalDate: futureDate ?? historyGoal?.iso ?? fallbackDate,
-    contribution: Math.round(mine.monthly ?? average ?? 0),
-    source,
-  }
-}
-
-/**
- * Change une partie de ton objectif (`patch` : amount, date, monthly, rate), par exemple depuis Models > Target.
- * Un montant ou un versement donné dans une autre devise que celle de l'objectif remplace la devise, et l'autre
- * montant, gardé dans l'ancienne devise, est retiré (pas de mélange de devises).
- */
-export function updateGoal(patch, currency) {
-  const current = { ...profileGoal.value }
-  const money = 'amount' in patch || 'monthly' in patch
-  if (money && current.currency && current.currency !== currency) {
-    if (!('amount' in patch)) delete current.amount
-    if (!('monthly' in patch)) delete current.monthly
-  }
+export function mergeGoal(goal, patch, currency) {
+  const current = { ...goal }
+  const money = MONEY.some((key) => key in patch)
+  if (money && current.currency && current.currency !== currency) for (const key of MONEY) if (!(key in patch)) delete current[key]
   const next = { ...current, ...patch }
   if (money) next.currency = currency
-  for (const key of Object.keys(next)) if (next[key] === null) delete next[key]
-  return goalSetting.set(next)
+  for (const key of Object.keys(next)) if (next[key] === null || next[key] === undefined) delete next[key]
+  return next
 }
 
-/** Garde `values` ({ amount, date, monthly } dans la devise `currency`) comme ton objectif ; le rendement reste. */
-export const saveGoal = ({ amount, date, monthly }, currency) =>
-  goalSetting.set({ ...profileGoal.value, amount: Number(amount) || 0, date, monthly: Number(monthly) || 0, currency })
+/** Change une partie de ton plan (mergeGoal) et l'enregistre sur ton compte. */
+export const updateGoal = (patch, currency) => goalSetting.set(mergeGoal(profileGoal.value, patch, currency))

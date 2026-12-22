@@ -63,8 +63,7 @@ import { tList } from '../i18n/index.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { liquidAssets } from '../lib/budgetSavings.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
-import { FIRE_DEFAULTS } from '../lib/fire.js'
-import { fireSettings } from '../lib/fireSettings.js'
+import { planInflation } from '../lib/planLegacy.js'
 import { formatAmount, formatNumber } from '../lib/format.js'
 import {
   averageOfLast,
@@ -161,7 +160,7 @@ const forYou = computed(() => {
     out.push(t('macroBoard.inflation.forYou.cash', { cash: formatAmount(cash), loss: formatAmount((cash * rate) / 100), rate: formatRate(rate), zone: zoneName(zone) }))
   }
   const average = averageOfLast(points, monthly ? 120 : 10)
-  const mine = fireSettings.value?.inflation ?? FIRE_DEFAULTS.inflation
+  const mine = planInflation()
   if (average !== null) {
     const key = mine < average - 0.5 ? 'fireLow' : mine > average + 0.5 ? 'fireHigh' : 'fireClose'
     out.push(t(`macroBoard.inflation.forYou.${key}`, { mine: formatRate(mine), average: formatRate(average), zone: zoneName(zone), fire: MENU_NAMES.fire }))

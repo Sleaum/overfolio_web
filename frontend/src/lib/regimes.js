@@ -146,9 +146,9 @@ function normal(random) {
 /**
  * Trajectoires à régimes : projectRuns de lib/projection.js, plus `crisisShare` (part des années passées en crise,
  * par tirage, dans l'ordre des tirages) et `outcomes` ([{ share, final, reached }] par tirage).
- * options : { runs, seed, start, contribution, months, goal }
+ * options : { runs, seed, start, contribution, months, goal, inflation }
  */
-export function runRegimes(weights, { runs = RUNS, seed = 1973, start, contribution = 0, months, goal = null }, model = MODEL) {
+export function runRegimes(weights, { runs = RUNS, seed = 1973, start, contribution = 0, months, goal = null, inflation = 0 }, model = MODEL) {
   const params = model.series.map((regime) => regimePortfolio(weights, regime))
   const random = randomGenerator(seed)
   const last = model.gamma[model.gamma.length - 1]
@@ -175,6 +175,7 @@ export function runRegimes(weights, { runs = RUNS, seed = 1973, start, contribut
       contribution,
       months,
       goal,
+      inflation,
       onRun: (run, path) => outcomes.push({ share: crisisYears / years, final: path.final, reached: goal !== null && path.final >= goal }),
     },
   )

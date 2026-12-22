@@ -45,16 +45,19 @@ class Profile(models.Model):
     # et de Models > Target. null = pas encore choisis : le site prend sa liste par défaut (lib/usageWealth.js) ;
     # [] = aucun. Validés par _clean_usage (views.py).
     usage_subtypes = models.JSONField(null=True, blank=True, default=None)
-    # Ton objectif, un seul pour tout le site : {"amount": montant visé, "date": "AAAA-MM-JJ", "monthly": versement
-    # mensuel, "rate": rendement moyen en % par an, "currency": devise des montants} (chaque valeur peut manquer ou être
-    # null) ; vide = pas d'objectif. Proposé par Monte Carlo, Scenarios, Bootstrap, Regimes et Macro factors
-    # (lib/goal.js). Validé par _clean_goal (views.py).
+    # Ton plan, un seul pour tout le site (bandeau « Ton plan » de Simulation et de Models) : {"amount": montant visé en
+    # monnaie d'aujourd'hui, "date": "AAAA-MM-JJ", "monthly": versement mensuel, "rate": rendement moyen en % par an,
+    # "inflation": % par an (null = 2), "withdrawalRate": taux de retrait en % (null = 4), "start": patrimoine de départ
+    # (null = ton patrimoine financier net, lu dans la feuille), "source": portefeuille testé ("today", "target" ou
+    # "model:<clé>"), "solve": "amount", "date" ou "monthly" (laissé vide : calculé à partir des autres), "currency":
+    # devise des montants} (chaque valeur peut manquer ou être null) ; vide = rien de réglé (frontend/src/lib/plan.js).
+    # Validé par _clean_goal (views.py).
     goal = models.JSONField(default=dict, blank=True)
     # Tes décisions pour l'année suivante, notées sur la page Annual review : {"2025": "texte"} (une note par année du
     # bilan) ; vide = aucune. Validées par _clean_annual_notes (views.py).
     annual_notes = models.JSONField(default=dict, blank=True)
-    # Réglages de Models > FIRE : {"expenses": dépenses annuelles (null = celles de l'onglet budget), "withdrawalRate":
-    # taux de retrait en % (null = 4), "inflation": % par an (null = 2), "birthYear": année de naissance, "pensionAge":
+    # Réglages de Models > FIRE : {"expenses": dépenses annuelles (null = celles de l'onglet budget), "withdrawalRate" et
+    # "inflation" (anciens : désormais dans `goal`, lus en secours), "birthYear": année de naissance, "pensionAge":
     # âge de la retraite (null = 64), "partTime": revenu mensuel d'un temps partiel (Barista FIRE), "pension": pension
     # mensuelle estimée (pont jusqu'à la retraite), "pensions": {"64": montant mensuel} (retraite selon l'âge de
     # départ), "pensionStart": "AAAA-MM", "pensionYield": % par an, "pensionHorizon": âge de fin, "pensionHidden": âges

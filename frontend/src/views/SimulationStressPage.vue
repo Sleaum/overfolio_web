@@ -15,19 +15,12 @@
       <p class="mt-3 text-lead text-ink-2">{{ t('stressPage.lead') }}</p>
     </header>
 
-    <!-- Choix du portefeuille -->
-    <section class="mt-8 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-portefeuille">
-      <h2 id="titre-portefeuille" class="sr-only">{{ t('testedPortfolio.source.label') }}</h2>
-      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <PortfolioPicker id="st-source" v-model="prefs.source" :hint="hint" class="min-w-0 flex-1" />
-        <p v-if="state.status === 'ready'" class="max-w-xs text-sm text-ink-2">
-          <template v-if="amount !== null">{{ t('stressPage.amount', { amount: formatAmount(amount) }) }}</template>
-          <template v-else>{{ t('stressPage.noAmount') }}</template>
-        </p>
-      </div>
-    </section>
+    <!-- Montant testé : le départ de ton plan -->
+    <p v-if="state.status === 'ready'" class="mt-4 text-sm text-ink-2">
+      {{ amount !== null ? t('stressPage.amount', { amount: formatAmount(amount) }) : t('stressPage.noAmount') }}
+    </p>
 
-    <PortfolioUnavailable v-if="state.status !== 'ready'" class="mt-8" :state="state" @fallback="prefs.source = FALLBACK_SOURCE" />
+    <PortfolioUnavailable v-if="state.status !== 'ready'" class="mt-8" :state="state" @fallback="fallback" />
 
     <template v-else>
       <!-- Repères -->
@@ -203,9 +196,8 @@ import AppButton from '../components/ui/AppButton.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
-import PortfolioPicker from '../components/simulation/PortfolioPicker.vue'
 import PortfolioUnavailable from '../components/simulation/PortfolioUnavailable.vue'
-import { FALLBACK_SOURCE, PORTFOLIO_SOURCES, useTestedPortfolio } from '../composables/useTestedPortfolio.js'
+import { useTestedPortfolio } from '../composables/useTestedPortfolio.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { tList } from '../i18n/index.js'
 import { SOURCE } from '../lib/backtestData.js'
@@ -240,11 +232,10 @@ const START = customFrom(START_EPISODE)
 const DETAILS = [...EPISODES.map((episode) => episode.key), 'custom']
 
 function load() {
-  const prefs = { source: 'today', detail: START_EPISODE, custom: { ...START } }
+  const prefs = { detail: START_EPISODE, custom: { ...START } }
   try {
     const saved = JSON.parse(readPreference('stress') ?? 'null')
     if (saved && typeof saved === 'object') {
-      if (PORTFOLIO_SOURCES.includes(saved.source)) prefs.source = saved.source
       if (DETAILS.includes(saved.detail)) prefs.detail = saved.detail
       if (saved.custom && typeof saved.custom === 'object') {
         // Classe jamais réglée : valeur de départ ; case vidée : 0
@@ -268,7 +259,7 @@ function applyStart() {
 
 /* ---------- Portefeuille testé et chocs ---------- */
 
-const { state, hint, name: sourceName, amount } = useTestedPortfolio(() => prefs.source)
+const { state, name: sourceName, amount, fallback } = useTestedPortfolio()
 const tested = computed(() => (state.value.status === 'ready' ? state.value.testable : null))
 
 /** Choc sur mesure d'une classe (fraction) ; une case vide compte pour 0. */
