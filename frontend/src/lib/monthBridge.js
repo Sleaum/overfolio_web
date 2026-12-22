@@ -4,8 +4,8 @@
 //
 //   patrimoine au départ + versements − retraits et impôts + gain de tes placements = patrimoine d'aujourd'hui
 //
-// - départ : le même relevé que « Ce mois-ci » de Snapshot (periodChanges de lib/snapshot.js) : le dernier relevé de
-//   history avant le 1er du mois de la date des positions ;
+// - départ : le même relevé que « Ce mois-ci » de Snapshot (periodChanges de lib/snapshot.js) : le relevé de history
+//   qui clôt le mois d'avant la date des positions ;
 // - arrivée : ton patrimoine net d'aujourd'hui (table portfolio), à la date des positions ;
 // - versements, retraits et impôts : les lignes de inout datées après le départ, jusqu'à la date des positions, lues et
 //   réparties comme sur Performance (readFlows et computeReturns de lib/returns.js) ;

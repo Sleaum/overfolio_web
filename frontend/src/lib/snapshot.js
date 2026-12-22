@@ -12,6 +12,7 @@ import { recordRows } from './charts/flowData.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { NOT_QUOTED } from './charts/volatility.js'
 import { envelopeLabel } from './charts/envelopes.js'
+import { monthClosings } from './dates.js'
 import { capitalize, formatAmount, formatAmountChange, formatChange, percent } from './format.js'
 import { familyShade } from './palette.js'
 import { t } from '../i18n/index.js'
@@ -106,9 +107,10 @@ export const signedAmount = formatAmountChange
 /**
  * Variation du patrimoine depuis le début de l'année et du mois.
  * Point d'arrivée : le patrimoine d'aujourd'hui (`currentTotal`, table `portfolio`) à la date des positions `asOfIso`.
- * Point de départ, d'après `history` (total des actifs par date) : le dernier relevé avant le 1er du mois / de l'année
- * de la date des positions, sinon le premier relevé de la période (avant la date des positions). Les objectifs (lignes
- * sans Asset ni Instrument) ne sont pas des relevés : ils sont écartés, comme sur le graphique de tendance de Flow.
+ * Point de départ, d'après `history` (total des actifs par date) : le relevé qui clôt le mois ou l'année d'avant
+ * (monthClosings : celui du 5 janvier ferme décembre, comme sur Performance), à défaut le dernier d'avant, sinon le
+ * premier relevé (avant la date des positions). Les objectifs (lignes sans Asset ni Instrument) ne sont pas des
+ * relevés : ils sont écartés, comme sur le graphique de tendance de Flow.
  * La variation inclut les versements et retraits : ce n'est pas un rendement de placement.
  * Renvoie { year, month } ; chaque valeur est { fraction, amount, since } ou null si on ne peut pas la calculer.
  */
@@ -118,12 +120,13 @@ export function periodChanges(history, asOfIso, currentTotal) {
   const records = recordTotals(history, asOfIso)
   if (!records) return none
   const { totals, dates } = records
-  const change = (periodStart) => {
-    const before = dates.filter((iso) => iso < periodStart)
-    const reference = before.length ? before[before.length - 1] : dates.find((iso) => iso >= periodStart)
-    return reference ? changeSince(totals.get(reference), reference, currentTotal) : null
+  // Avec la date des positions, qui occupe son mois : les mêmes clôtures que Performance
+  const closings = monthClosings([...dates, asOfIso]).filter(({ iso }) => iso !== asOfIso)
+  const change = (firstMonth) => {
+    const reference = closings.filter(({ key }) => key < firstMonth).pop()?.iso ?? dates[0]
+    return changeSince(totals.get(reference), reference, currentTotal)
   }
-  return { year: change(`${asOfIso.slice(0, 4)}-01-01`), month: change(`${asOfIso.slice(0, 7)}-01`) }
+  return { year: change(`${asOfIso.slice(0, 4)}-01`), month: change(asOfIso.slice(0, 7)) }
 }
 
 /**

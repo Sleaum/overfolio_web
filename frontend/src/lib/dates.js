@@ -45,3 +45,53 @@ export function isoToTimestamp(iso) {
 export function monthKey(iso) {
   return iso.slice(0, 7)
 }
+
+/**
+ * Mois que clôt un relevé : un relevé daté du 1er au 15 clôt le mois d'avant (celui du 5 janvier ferme décembre), les
+ * autres leur propre mois. "2026-01-05" -> "2025-12" ; "2026-01-31" -> "2026-01".
+ */
+export function closingMonth(iso) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return d > 15 ? monthKey(iso) : new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7)
+}
+
+/**
+ * Relevé qui clôt chaque mois, d'après leurs dates : [{ key: '2025-12', iso: '2026-01-05' }], du plus ancien au plus
+ * récent. À plusieurs pour un mois, le plus proche du changement de mois ; un relevé de début de mois compte alors pour
+ * son propre mois si aucun autre ne le clôt (positions du 12 décembre après un relevé du 5 ; relevé du 14 décembre après
+ * celui du 16 novembre) : un relevé n'est laissé de côté que s'il n'y a pas de mois libre. La même règle pour
+ * Performance, Annual review, Flow et Snapshot (« Cette année », « Ce mois-ci »).
+ */
+export function monthClosings(isos) {
+  const distance = (iso, key) => {
+    const [y, m] = key.split('-').map(Number)
+    return Math.abs(isoToTimestamp(iso) - Date.UTC(y, m, 1)) // au 1er du mois suivant
+  }
+  const closings = new Map()
+  const rest = []
+  for (const iso of [...new Set(isos)].sort()) {
+    const key = closingMonth(iso)
+    const held = closings.get(key)
+    if (held && distance(held, key) <= distance(iso, key)) rest.push(iso)
+    else {
+      if (held) rest.push(held)
+      closings.set(key, iso)
+    }
+  }
+  rest.sort()
+  // Début de mois laissé de côté : le dernier compte pour son mois, s'il est libre
+  const own = new Map()
+  for (const iso of rest) if (closingMonth(iso) !== monthKey(iso) && !closings.has(monthKey(iso))) own.set(monthKey(iso), iso)
+  for (const [key, iso] of own) closings.set(key, iso)
+  // Fin de mois laissée de côté pour un relevé du début du suivant : celui-ci compte pour son mois, s'il est libre
+  for (const iso of rest) {
+    const key = monthKey(iso)
+    const held = closings.get(key)
+    if (closingMonth(iso) !== key) continue
+    if (monthKey(held) === key ? iso > held : !closings.has(monthKey(held))) {
+      if (monthKey(held) !== key) closings.set(monthKey(held), held)
+      closings.set(key, iso)
+    }
+  }
+  return [...closings].map(([key, iso]) => ({ key, iso })).sort((a, b) => (a.key < b.key ? -1 : 1))
+}

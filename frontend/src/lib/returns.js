@@ -3,8 +3,8 @@
 //
 // Données :
 // - patrimoine : table `history`, toujours en **net** (actifs moins dettes) quel que soit le bouton Brut / Net : un
-//   remboursement de prêt fait baisser la dette autant que le compte, ce n'est ni un gain ni une perte. Le dernier
-//   relevé de chaque mois ; les objectifs (lignes sans Asset ni Instrument) ne sont pas des relevés. Avec le mois
+//   remboursement de prêt fait baisser la dette autant que le compte, ce n'est ni un gain ni une perte. Le relevé
+//   qui clôt chaque mois (daté du 1er au 15 : le mois d'avant) ; les objectifs (lignes sans Asset ni Instrument) ne sont pas des relevés. Avec le mois
 //   prochain du serveur (positions actuelles de portfolio), le dernier point est le patrimoine d'aujourd'hui, à la date
 //   des positions ;
 // - versements : table `inout`, une ligne = in - out - tax (sorties et impôts saisis en négatif comptés en valeur
@@ -32,7 +32,7 @@ import { findColumn, requireColumns, rowsOf, toNumber } from './aggregate.js'
 import { amountTable } from './amounts.js'
 import { recordRows } from './charts/flowData.js'
 import { splitGoals } from './charts/flowTrend.js'
-import { isoToTimestamp } from './dates.js'
+import { isoToTimestamp, monthClosings } from './dates.js'
 import { usageTest } from './usageWealth.js'
 
 const DAY = 86_400_000
@@ -43,7 +43,7 @@ export const MIN_RETURNS = 6
 const daysBetween = (a, b) => (isoToTimestamp(b) - isoToTimestamp(a)) / DAY
 
 /**
- * Patrimoine net de `history` au dernier relevé de chaque mois : { points: [{ iso, key, value }], current, positionsDate,
+ * Patrimoine net de `history` au relevé qui clôt chaque mois (monthClosings de dates.js ; `key` : ce mois) : { points: [{ iso, key, value }], current, positionsDate,
  * positionFlows }.
  * `scope` : 'all' (tout le patrimoine), 'financial' ou 'usage' : seulement les lignes de ce patrimoine (usageTest de
  * lib/usageWealth.js, avec les sous-types d'usage `usageNames` du profil ; les biens se reconnaissent d'après tout
@@ -75,10 +75,8 @@ export function readWealth(history, { scope = 'all', usageNames = [] } = {}) {
   const kept = isUsage ? rows.filter((row) => !isPosition(row, labels) || isUsage(row) === (scope === 'usage')) : rows
   const { totals } = splitGoals(kept, cols.date, cols.value, labels)
 
-  // Dernier relevé de chaque mois
-  const byMonth = new Map()
-  for (const iso of [...totals.keys()].sort()) byMonth.set(iso.slice(0, 7), iso)
-  const points = [...byMonth.entries()].map(([key, iso]) => ({ iso, key, value: totals.get(iso) }))
+  // Relevé qui clôt chaque mois : celui du 5 janvier ferme décembre (monthClosings)
+  const points = monthClosings([...totals.keys()]).map(({ key, iso }) => ({ iso, key, value: totals.get(iso) }))
   const quantity = findColumn(net.columns, ['Quantity'])
   const flows = scope !== 'all' && quantity ? positionFlows(kept, points, { ...cols, quantity, labels, columns: net.columns }) : null
   return { points, current, positionsDate: current ? projection.source_date : '', positionFlows: flows }
@@ -172,8 +170,8 @@ export function readFlows(inout) {
 }
 
 /**
- * Points de la période des mois `from` à `to` ("2026-03", vides : sans limite) : le point de départ est le dernier relevé
- * **avant** le mois `from` (la période commence là où le mois précédent s'arrête), sinon le premier relevé de la période.
+ * Points de la période des mois `from` à `to` ("2026-03", vides : sans limite) : le point de départ est le relevé qui clôt
+ * le mois d'avant `from` (la période commence là où il s'arrête), sinon le premier relevé de la période.
  */
 export function periodPoints(points, from = '', to = '') {
   const inside = points.filter((point) => (!from || point.key >= from) && (!to || point.key <= to))
@@ -269,7 +267,7 @@ export function computeReturns(points, flows, { riskFree = 0 } = {}) {
     if (rate === null) skipped += 1
     else growth *= 1 + rate
     invested += net
-    steps.push({ from: a.iso, to: b.iso, key: b.key, flows: net, gain, rate })
+    steps.push({ from: a.iso, to: b.iso, fromKey: a.key, key: b.key, flows: net, gain, rate })
 
     if (growth > peak.growth) peak = { growth, iso: b.iso }
     const drawdown = growth / peak.growth - 1
@@ -335,14 +333,14 @@ export function computeReturns(points, flows, { riskFree = 0 } = {}) {
 }
 
 /**
- * Performance de chaque année civile : produit des rendements des sous-périodes qui finissent dans l'année, gain et
+ * Performance de chaque année civile : produit des rendements des sous-périodes qui closent un mois de l'année, gain et
  * versements de l'année. `partial` : l'année n'est pas couverte en entier (première ou dernière année de la période).
  */
 export function yearlyReturns(steps) {
   const years = new Map()
   for (const step of steps) {
-    const year = step.to.slice(0, 4)
-    const entry = years.get(year) ?? { year, growth: 1, gain: 0, flows: 0, measured: 0, from: step.from, to: step.to }
+    const year = step.key.slice(0, 4)
+    const entry = years.get(year) ?? { year, growth: 1, gain: 0, flows: 0, measured: 0, from: step.from, to: step.to, fromKey: step.fromKey, key: step.key }
     if (step.rate !== null) {
       entry.growth *= 1 + step.rate
       entry.measured += 1
@@ -350,12 +348,13 @@ export function yearlyReturns(steps) {
     entry.gain += step.gain
     entry.flows += step.flows
     entry.to = step.to
+    entry.key = step.key
     years.set(year, entry)
   }
-  return [...years.values()].map(({ growth, measured, ...entry }) => ({
+  return [...years.values()].map(({ growth, measured, fromKey, key, ...entry }) => ({
     ...entry,
     rate: measured ? growth - 1 : null,
-    partial: entry.from.slice(0, 4) === entry.year || entry.to.slice(5, 7) !== '12',
+    partial: fromKey.slice(0, 4) === entry.year || key.slice(5, 7) !== '12',
   }))
 }
 

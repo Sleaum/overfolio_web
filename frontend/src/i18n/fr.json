@@ -808,7 +808,7 @@
       "gross": "Tes actifs d’aujourd’hui (brut) comparés à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent.",
       "net": "Ton patrimoine net d’aujourd’hui comparé à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent."
     },
-    "footer": "Les variations comparent ton patrimoine d’aujourd’hui (positions de la table portfolio, brut ou net selon le bouton du menu de Charts) à un point de départ, en pourcentage et en montant. Pour l’année et le mois : le dernier relevé de la table history d’avant le 1er janvier ou le 1er du mois. Pour la date que tu choisis : le dernier relevé de history de ce jour-là ou d’avant (la case dit lequel). Ces variations incluent tes versements et retraits. La variation sur 24 h compare au total de portfolio que le site enregistre à chaque synchronisation, celui du jour précédent. Sous elle, la part due aux prix des placements cotés (tes quantités d’aujourd’hui, au prix d’aujourd’hui et à celui gardé la veille, change compris : la même mesure que Variation par sous-type) et le reste : liquidités, immobilier, biens qui se déprécient, dettes, achats, ventes, versements et retraits. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
+    "footer": "Les variations comparent ton patrimoine d’aujourd’hui (positions de la table portfolio, brut ou net selon le bouton du menu de Charts) à un point de départ, en pourcentage et en montant. Pour l’année et le mois : le relevé de la table history qui clôt l’année ou le mois d’avant (daté du 1er au 15, il clôt le mois précédent : celui du 5 janvier ferme décembre). Pour la date que tu choisis : le dernier relevé de history de ce jour-là ou d’avant (la case dit lequel). Ces variations incluent tes versements et retraits. La variation sur 24 h compare au total de portfolio que le site enregistre à chaque synchronisation, celui du jour précédent. Sous elle, la part due aux prix des placements cotés (tes quantités d’aujourd’hui, au prix d’aujourd’hui et à celui gardé la veille, change compris : la même mesure que Variation par sous-type) et le reste : liquidités, immobilier, biens qui se déprécient, dettes, achats, ventes, versements et retraits. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
     "defaultSubtitle": "Ton patrimoine aujourd’hui, type d’actif par type d’actif.",
     "since": "Depuis le {date}",
     "notEnough": "Pas assez de relevés dans history",
@@ -2617,7 +2617,7 @@
       "Rendement annuel (IRR, rendement pondéré par les montants) : le taux annuel qui fait de ton patrimoine de départ et de chacun de tes versements ton patrimoine d’arrivée. Il dit ce qu’a rapporté ton argent, selon le moment où tu l’as placé.",
       "Entre deux relevés, un versement compte au prorata du temps passé placé (méthode de Dietz modifiée). Plus tes relevés sont fréquents, plus les chiffres sont précis.",
       "Perte maximale : la plus forte baisse de la performance cumulée depuis un sommet. Volatilité : écart-type des performances entre deux relevés, ramené à un an. Ratio de Sharpe : (performance annuelle − taux sans risque) ÷ volatilité ; au-dessus de 1, le risque pris a été bien payé.",
-      "La période commence au dernier relevé avant le premier mois choisi : 2026 part du relevé de fin décembre 2025. Sur moins d’un an, la performance n’est pas ramenée à un an."
+      "La période commence au relevé qui clôt le mois d’avant. Un relevé daté du 1er au 15 clôt le mois précédent : 2026 part de celui du 31 décembre 2025 ou du 5 janvier 2026. Sur moins d’un an, la performance n’est pas ramenée à un an."
     ],
     "footer": "Les chiffres viennent des onglets history et inout de ta feuille. Pour les mettre à jour, utilise le bouton Tout actualiser de la page {sheet}."
   },
@@ -3400,7 +3400,7 @@
     "year": "Année",
     "range": "Du {from} au {to}.",
     "inProgress": "Année en cours : l’arrivée est ta dernière position connue.",
-    "noStart": "Pas de relevé avant le 1er janvier {year} : le bilan de cette année n’a pas de point de départ. Choisis une autre année.",
+    "noStart": "Aucun relevé ne clôt l’année d’avant {year} (au plus tard le 15 janvier {year}) : le bilan de cette année n’a pas de point de départ. Choisis une autre année.",
     "noInout": "Sans l’onglet inout, versements, retraits et impôts ne sont pas séparés du gain de tes placements.",
     "figures": {
       "title": "L’année {year} en chiffres",

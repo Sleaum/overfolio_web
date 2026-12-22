@@ -1,8 +1,9 @@
 // Page « Annual review » (/charts/annual-review) : le bilan chiffré d'une année civile. Fonctions pures, testables sans
 // navigateur (tests/annualReview.test.js). Les mêmes calculs que Performance (lib/returns.js), sur l'année choisie :
 //
-// - départ : le dernier relevé de history avant le 1er janvier (le 31 décembre de l'année d'avant, en pratique) ;
-// - arrivée : le dernier relevé de l'année ; pour l'année en cours, tes positions actuelles (mois prochain du serveur),
+// - départ : le relevé qui clôt l'année d'avant (daté du 16 décembre au 15 janvier : monthClosings de lib/dates.js), à
+//   défaut le dernier d'avant ;
+// - arrivée : le relevé qui clôt l'année ; pour l'année en cours, tes positions actuelles (mois prochain du serveur),
 //   à la date des positions ;
 // - patrimoine au départ et à l'arrivée : net (comme Performance), brut (tes actifs) et financier (net, sans le
 //   patrimoine d'usage : résidence, voiture… ; lib/usageWealth.js) ;
@@ -91,7 +92,7 @@ export function annualReview(history, inout, year, usageNames = []) {
   if (!history || !year) return null
   const { points } = readWealth(history)
   const inYear = periodPoints(points, `${year}-01`, `${year}-12`)
-  if (inYear.length < 2 || inYear[0].key >= `${year}-01`) return null // pas de relevé avant le 1er janvier
+  if (inYear.length < 2 || inYear[0].key >= `${year}-01`) return null // aucun relevé ne clôt l'année d'avant
   const start = inYear[0]
   const end = inYear[inYear.length - 1]
   const change = end.value - start.value
