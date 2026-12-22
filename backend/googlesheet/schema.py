@@ -58,13 +58,13 @@ POSITIONS = (
     # Montant investi dans la ligne (prix de revient, frais d'achat compris) : plus-values latentes de Snapshot et
     # Envelopes ; facultative
     Column(INVESTED, AMOUNT, ("Investi", "Montant investi", "Invested Master Currency", "Cost", "Cost basis", "Coût", "Prix de revient", "PRU total", "Book value")),
-    # Prêt (sur la ligne de la dette) : taux annuel en % (1,5 pour 1,5 % ; une cellule au format pourcentage, 0,015,
-    # est aussi comprise), mensualité, date de fin. Facultatives : détail de « Tes crédits » (Flow)
+    # Prêt (sur la ligne de la dette) : taux annuel en % (1,5 pour 1,5 % ; une cellule au format pourcentage est
+    # aussi comprise : PERCENT_COLUMNS), mensualité, date de fin. Facultatives : détail de « Tes crédits » (Flow)
     Column("Rate", NUMBER, ("Taux", "Taux d'intérêt", "Taux interet", "Interest rate", "Loan rate")),
     Column("Payment", AMOUNT, ("Mensualité", "Mensualite", "Monthly payment", "Échéance mensuelle")),
     Column("End Date", DATE, ("Date de fin", "Fin du prêt", "Fin du pret", "Maturity", "Loan end")),
-    # Frais annuels de la ligne, en % par an (0,2 pour 0,2 % ; une cellule au format pourcentage arrive en fraction, que
-    # le site reconnaît). Facultative, dans portfolio ou stock : frais de l'année d'Annual review
+    # Frais annuels de la ligne, en % par an (0,2 pour 0,2 % ; une cellule au format pourcentage est aussi
+    # comprise : PERCENT_COLUMNS). Facultative, dans portfolio ou stock : frais de l'année d'Annual review
     Column("Fees", NUMBER, ("Frais", "Frais %", "Frais annuels", "Frais de gestion", "TER", "Expense ratio", "OCF", "Ongoing charges")),
     # Devise de cotation : un code, jamais un montant.
     Column("Currency Price", TEXT),
@@ -110,6 +110,9 @@ SCHEMAS: Dict[str, Tuple[Column, ...]] = {
         Column("Value", AMOUNT, ("Valeur", "Montant")),
     ),
 }
+
+# Colonnes en % : une cellule au format pourcentage y est lue avec son signe (services._with_percents)
+PERCENT_COLUMNS = tuple(column for column in POSITIONS if column.name in ("Rate", "Fees"))
 
 # Onglet ajouté à la liste de synchronisation : seuls ses montants sont reconnus, pour rester convertis dans la
 # devise d'affichage comme ceux des autres onglets.

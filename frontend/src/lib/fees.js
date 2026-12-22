@@ -6,7 +6,8 @@
 // celui de portfolio pour le même instrument dans la même enveloppe, puis pour le même instrument, puis celui de stock
 // (par instrument ou par ticker). Une ligne sans taux est laissée de côté (livret, immobilier, action en direct…).
 //
-// Une cellule au format pourcentage de Google Sheets arrive en fraction (0,002 pour 0,2 %) : une colonne dont toutes les
+// Le serveur lit une cellule au format pourcentage dans la bonne unité (backend/googlesheet/services.py). Une feuille
+// synchronisée avant garde ses fractions (0,002 pour 0,2 %) jusqu'à la prochaine synchronisation : une colonne dont toutes les
 // valeurs sont sous 0,05 et l'une sous 0,01 est lue en fractions (feeScale). Un taux de plus de 10 % est écarté.
 
 import { findColumn, rowsOf } from './aggregate.js'
