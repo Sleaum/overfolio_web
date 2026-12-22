@@ -12,7 +12,8 @@
 //   de ce jour-là s'il est connu, sinon il est estimé entre les deux prix connus qui l'encadrent, au prorata des jours.
 //   Chaque ligne a ses propres dates : une ligne datée du 3 septembre dans un relevé du 6 septembre n'empêche pas les
 //   autres d'être estimées. Encadrement de plus de EXACT_GAP_DAYS jours : le départ est dit « estimé » (`estimated`) ;
-// - une ligne = même Instrument, même enveloppe et même courtier aux deux dates ;
+// - une ligne = même Instrument, même enveloppe, même courtier et même Ticker aux deux dates (lib/lineKeys.js) : deux ETF
+//   de même nom dans la même enveloppe restent deux lignes, et leur nom porte alors leur ticker ;
 // - les liquidités, l'immobilier, les biens qui se déprécient et les objets (fiat, real estate, depreciating, exotic)
 //   n'ont pas de cours : ils sont écartés ;
 // - une ligne actuelle sans prix au point de départ (placement plus récent) n'a pas de variation : elle est nommée dans
@@ -28,6 +29,7 @@ import { envelopeLabel } from './envelopes.js'
 import { assignAssetColors, chartInk } from '../palette.js'
 import { compactNumber, signedPercent } from './flowData.js'
 import { t } from '../../i18n/index.js'
+import { lineKeyReader, matchLines, shortTicker } from '../lineKeys.js'
 import { MAX_MONTHS } from '../volatilityWindows.js'
 
 export const NOT_QUOTED = new Set(['fiat', 'real estate', 'depreciating', 'exotic', 'cash', 'liquidités'])
@@ -56,7 +58,7 @@ export function monthsBefore(iso, months) {
  */
 /**
  * Prix gardés chaque jour par le serveur (`price_days` de la réponse : { keys, days: [{ date, prices }] }), avant
- * `latest` : Map ligne -> [[date, prix]]. Vide sans eux (feuilles de démo, premier jour).
+ * `latest` : Map date -> Map(ligne -> prix). Vide sans eux (feuilles de démo, premier jour).
  */
 function dailyPrices(table, latest) {
   const found = new Map()
@@ -64,11 +66,7 @@ function dailyPrices(table, latest) {
   if (!data?.keys || !Array.isArray(data.days)) return found
   for (const day of data.days) {
     if (!(day?.date < latest)) continue
-    day.prices.forEach((value, i) => {
-      if (!(value > 0)) return
-      const key = data.keys[i]
-      found.set(key, [...(found.get(key) ?? []), [day.date, value]])
-    })
+    found.set(day.date, new Map(day.prices.map((value, i) => [data.keys[i], value]).filter(([, value]) => value > 0)))
   }
   return found
 }
@@ -91,13 +89,12 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   })
   const asset = findColumn(table.columns, ['Asset'])
   const envelope = findColumn(table.columns, ['Envelope'])
-  const broker = findColumn(table.columns, ['Broker'])
+  const ticker = findColumn(table.columns, ['Ticker'])
   const subAsset = findColumn(table.columns, ['Sub Asset'])
   const projection = table?.projection?.rows ? table.projection : null
   const empty = { latest: '', reference: '', lines: [], missing: [], unpriced: [], current: false, estimated: null }
 
-  const keyOf = (row) =>
-    [row[cols.instrument], envelope ? row[envelope] : '', broker ? row[broker] : ''].map(lower).join('|')
+  const keyOf = lineKeyReader(table.columns)
 
   // Montants et quantités par date et par ligne ; les lignes du mois prochain (positions actuelles) à part
   const records = new Map()
@@ -128,15 +125,19 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   if (!dates.some((iso) => iso <= reference)) return { ...empty, latest, current: useCurrent }
   const price = (entry) => entry.amount / entry.quantity
   const before = dates.filter((iso) => iso < latest)
-  const daily = dailyPrices(table, latest)
+  // Prix connus de chaque ligne actuelle avant l'arrivée : prix gardés chaque jour, puis relevés de history (un relevé
+  // l'emporte le même jour)
+  const known = new Map([...end.keys()].map((key) => [key, new Map()]))
+  const learn = (iso, prices) => {
+    for (const [key, other] of matchLines([...end.keys()], [...prices.keys()])) known.get(key).set(iso, prices.get(other))
+  }
+  for (const [iso, prices] of dailyPrices(table, latest)) learn(iso, prices)
+  for (const iso of before) learn(iso, new Map([...records.get(iso)].map(([key, entry]) => [key, price(entry)])))
   const pairs = new Map() // relevés utilisés pour l'estimation -> nombre de lignes (pour la phrase sous le graphique)
   let linePair = null // relevés qui encadrent le départ de la ligne en cours, s'il est dit « estimé »
   const priceAtReference = (key, now) => {
     linePair = null
-    // Relevés de history de la ligne, puis prix gardés chaque jour (un relevé de history l'emporte le même jour)
-    const known = new Map(daily.get(key) ?? [])
-    for (const iso of before) if (records.get(iso).has(key)) known.set(iso, price(records.get(iso).get(key)))
-    const series = [...[...known].sort(([a], [b]) => (a < b ? -1 : 1)), [latest, price(now)]]
+    const series = [...[...known.get(key)].sort(([a], [b]) => (a < b ? -1 : 1)), [latest, price(now)]]
     const exact = series.find(([iso]) => iso === reference)
     if (exact) return exact[1]
     const previous = series.filter(([iso]) => iso < reference).pop()
@@ -152,14 +153,27 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
     return previous[1] + (next[1] - previous[1]) * weight
   }
 
+  // Titres de même nom dans la même enveloppe : leur ticker les distingue
+  const nameOf = (row) => envelopeLabel(toLabel(row[cols.instrument]))
+  const codeOf = (row) => (ticker ? shortTicker(row[ticker]) : '')
+  const codes = new Map()
+  for (const { row } of end.values()) {
+    const place = `${lower(nameOf(row))}|${envelope ? lower(row[envelope]) : ''}`
+    codes.set(place, (codes.get(place) ?? new Set()).add(lower(codeOf(row))))
+  }
+  const labelOf = (row) => {
+    const twins = codes.get(`${lower(nameOf(row))}|${envelope ? lower(row[envelope]) : ''}`).size > 1
+    return twins && codeOf(row) ? `${nameOf(row)} · ${codeOf(row)}` : nameOf(row)
+  }
+
   const lines = []
   const missing = []
   const unpriced = [] // lignes sans prix de départ, pour qui sait le trouver ailleurs (Snapshot : variation Yahoo du jour)
   for (const [key, now] of end) {
     const priceBefore = priceAtReference(key, now)
     const line = {
-      key, // « instrument|enveloppe|courtier » : la ligne pour le serveur (day_changes, Yahoo Finance)
-      name: envelopeLabel(toLabel(now.row[cols.instrument])),
+      key, // la ligne pour le serveur (day_changes, Yahoo Finance)
+      name: labelOf(now.row),
       envelope: envelope ? toLabel(now.row[envelope], '') : '',
       asset: asset ? toLabel(now.row[asset]) : t('data.unknown'),
       subAsset: subAsset ? toLabel(now.row[subAsset], '') : '',

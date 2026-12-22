@@ -14,6 +14,7 @@ import { NOT_QUOTED } from './charts/volatility.js'
 import { envelopeLabel } from './charts/envelopes.js'
 import { monthClosings } from './dates.js'
 import { capitalize, formatAmount, formatAmountChange, formatChange, percent } from './format.js'
+import { lineKeyReader, matchLines } from './lineKeys.js'
 import { familyShade } from './palette.js'
 import { t } from '../i18n/index.js'
 
@@ -158,7 +159,7 @@ export function dayChange(previous, mode, currentTotal) {
 /**
  * Détail de la variation sur 24 h (`day` : { amount }) : part due aux prix des placements cotés, et le reste.
  * Prix d'une ligne la veille : `previous.prices` (prix gardés par le serveur à la synchronisation, déjà dans la devise
- * d'affichage, change compris) ; ligne = « instrument|enveloppe|courtier » en minuscules, comme côté serveur. Part des
+ * d'affichage, change compris) ; ligne : lineKeyReader de lib/lineKeys.js, la même clé que côté serveur. Part des
  * prix = somme, sur les lignes cotées (hors liquidités, immobilier, biens qui se déprécient, objets : NOT_QUOTED) qui
  * avaient un prix la veille, de quantité d'aujourd'hui × (prix d'aujourd'hui − prix de la veille) : la même mesure que
  * « Variation par sous-type », à quantités constantes. Le reste : liquidités, immobilier, dettes, achats et ventes,
@@ -172,8 +173,7 @@ export function dayBreakdown(portfolio, previous, day) {
   const value = findColumn(portfolio.columns, ['Assets Master Currency'])
   if (!instrument || !quantity || !value) return null
   const asset = findColumn(portfolio.columns, ['Asset'])
-  const envelope = findColumn(portfolio.columns, ['Envelope'])
-  const broker = findColumn(portfolio.columns, ['Broker'])
+  const keyOf = lineKeyReader(portfolio.columns)
   const lower = (text) => String(text ?? '').trim().toLowerCase()
   // Lignes identiques (achats successifs) additionnées, comme line_prices côté serveur
   const lines = new Map()
@@ -182,7 +182,7 @@ export function dayBreakdown(portfolio, previous, day) {
     const units = Number(row[quantity])
     if (!lower(row[instrument]) || !(amount > 0) || !(units > 0)) continue
     if (asset && NOT_QUOTED.has(lower(row[asset]))) continue
-    const key = [row[instrument], envelope ? row[envelope] : '', broker ? row[broker] : ''].map(lower).join('|')
+    const key = keyOf(row)
     const line = lines.get(key) ?? { amount: 0, units: 0 }
     line.amount += amount
     line.units += units
@@ -190,9 +190,11 @@ export function dayBreakdown(portfolio, previous, day) {
   }
   let effect = 0
   let count = 0
+  const before = matchLines([...lines.keys()], Object.keys(prices))
   for (const [key, line] of lines) {
-    if (!(prices[key] > 0)) continue // placement nouveau : dans le reste
-    effect += line.amount - line.units * prices[key]
+    const price = prices[before.get(key)]
+    if (!(price > 0)) continue // placement nouveau : dans le reste
+    effect += line.amount - line.units * price
     count += 1
   }
   if (!count) return null

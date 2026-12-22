@@ -29,8 +29,14 @@ KEY_COLUMNS = ("Instrument", "Envelope", "Broker")
 
 
 def line_key(row: dict) -> str:
-    """Ligne d'un placement : « instrument|enveloppe|courtier » en minuscules, comme keyOf de lib/charts/volatility.js."""
-    return "|".join(str(row.get(column) if row.get(column) is not None else "").strip().lower() for column in KEY_COLUMNS)
+    """
+    Ligne d'un placement : « instrument|enveloppe|courtier », puis « |ticker » s'il y en a un (sans sa place de cotation :
+    EPA:CW8 -> cw8), en minuscules ; comme lineKeyReader de frontend/src/lib/lineKeys.js. Le ticker sépare deux titres de
+    même nom dans la même enveloppe. Les prix gardés avant qu'il ne compte ont la clé sans ticker : le site les relie.
+    """
+    parts = [str(row.get(column) if row.get(column) is not None else "").strip().lower() for column in KEY_COLUMNS]
+    ticker = str(row.get("Ticker") or "").split(":")[-1].strip().lower()
+    return "|".join([*parts, ticker] if ticker else parts)
 
 
 def line_prices(table: SheetTable):
