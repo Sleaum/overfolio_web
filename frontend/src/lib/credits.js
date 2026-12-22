@@ -9,13 +9,14 @@ import { findColumn, rowsOf, toLabel, toNumber } from './aggregate.js'
 const MAX_MONTHS = 720
 
 /**
- * Taux annuel en % : 1,5 pour 1,5 %. Une cellule au format pourcentage de Google Sheets arrive en fraction (0,015) :
- * sous 0,25, la valeur est lue comme une fraction. null pour une cellule vide ou un taux impossible.
+ * Taux annuel en % : 1,5 pour 1,5 %, 0,2 pour 0,2 %. Le serveur lit déjà une cellule au format pourcentage dans cette
+ * unité (backend/googlesheet/services.py) ; une feuille synchronisée avant garde sa fraction (0,015), reconnue sous 0,1
+ * en attendant la prochaine synchronisation. null pour une cellule vide ou un taux impossible.
  */
 export function readRate(value) {
   const n = toNumber(value)
   if (value === null || value === undefined || value === '' || !Number.isFinite(n) || n < 0) return null
-  const pct = n > 0 && n < 0.25 ? n * 100 : n
+  const pct = n > 0 && n < 0.1 ? n * 100 : n
   return pct <= 30 ? pct : null
 }
 

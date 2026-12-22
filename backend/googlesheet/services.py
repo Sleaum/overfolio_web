@@ -14,7 +14,7 @@ from requests.exceptions import RequestException
 
 from fx.rates import ISO_CODES
 
-from .schema import ASSETS, normalize_name, to_date
+from .schema import ASSETS, PERCENT_COLUMNS, normalize_name, to_date
 
 logger = logging.getLogger(__name__)
 
@@ -172,7 +172,8 @@ def _read_values(worksheet) -> List[List[Any]]:
 
     Une date affichée « 7/1/2026 » ne dit pas si le mois ou le jour vient en premier : l'onglet est donc lu deux fois,
     avec les dates telles qu'affichées puis en numéros de série. Une cellule en texte d'un côté et en numéro de l'autre
-    est une date, écrite d'après son numéro.
+    est une date, écrite d'après son numéro. Avec une colonne de taux ou de frais, une troisième lecture dit quelles
+    cellules sont au format pourcentage (_with_percents).
     """
     try:
         values = worksheet.get_all_values(
@@ -183,10 +184,40 @@ def _read_values(worksheet) -> List[List[Any]]:
         )
     except TypeError:  # très ancienne version de gspread
         return worksheet.get_all_values()
-    return [
+    values = [
         [_dated_cell(cell, other[index] if index < len(other) else None) for index, cell in enumerate(row)]
         for row, other in zip_longest(values, serials[: len(values)], fillvalue=[])
     ]
+    columns = _percent_columns(values)
+    if not columns:
+        return values
+    shown = worksheet.get_all_values(value_render_option="FORMATTED_VALUE")
+    return _with_percents(
+        values,
+        columns,
+        lambda row, column: row < len(shown) and column < len(shown[row]) and "%" in str(shown[row][column]),
+    )
+
+
+def _percent_columns(values: List[List[Any]], max_scan: int = 10) -> List[int]:
+    """Colonnes de taux et de frais (schema.PERCENT_COLUMNS), d'après leur en-tête dans les premières lignes."""
+    names = {normalize_name(name) for column in PERCENT_COLUMNS for name in column.names}
+    return sorted(
+        {index for row in values[:max_scan] for index, cell in enumerate(row) if isinstance(cell, str) and normalize_name(cell) in names}
+    )
+
+
+def _with_percents(values: List[List[Any]], columns: List[int], is_percent) -> List[List[Any]]:
+    """
+    Taux et frais dans leur unité : une cellule au format pourcentage arrive en fraction (0,012 pour 1,2 %), un nombre
+    simple est déjà en %. La première est écrite « 1.2% », que schema.to_number lit 1,2 : plus rien à deviner.
+    """
+    for row, cells in enumerate(values):
+        for column in columns:
+            value = cells[column] if column < len(cells) else None
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and is_percent(row, column):
+                cells[column] = f"{value * 100:.10g}%"
+    return values
 
 
 def _dated_cell(shown: Any, serial: Any) -> Any:
@@ -247,7 +278,17 @@ class WorkbookSpreadsheet:
         if sheet_name and sheet_name not in names:
             raise SheetNotFound(f"Onglet '{sheet_name}' introuvable.", "tab_not_found", tab=sheet_name)
         sheet = self._book[sheet_name or names[0]]
-        return [[_public_cell(cell) for cell in row] for row in sheet.iter_rows(values_only=True)]
+        values = [[_public_cell(cell) for cell in row] for row in sheet.iter_rows(values_only=True)]
+        columns = _percent_columns(values)
+        if not columns:
+            return values
+        percents = {
+            (row, column)
+            for row, cells in enumerate(sheet.iter_rows())
+            for column in columns
+            if column < len(cells) and "%" in str(getattr(cells[column], "number_format", None) or "")
+        }
+        return _with_percents(values, columns, lambda row, column: (row, column) in percents)
 
 
 class PublicSpreadsheet(WorkbookSpreadsheet):

@@ -8,6 +8,7 @@ describe('calculs d’un prêt', () => {
   it('lit le taux en %, ou en fraction (cellule au format pourcentage)', () => {
     expect(readRate(1.6)).toBe(1.6)
     expect(readRate(0.016)).toBeCloseTo(1.6)
+    expect(readRate(0.2)).toBe(0.2) // prêt aidé à 0,2 %, pas 20 %
     expect(readRate(0)).toBe(0)
     expect(readRate('')).toBeNull()
     expect(readRate(80)).toBeNull()

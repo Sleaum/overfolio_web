@@ -1,13 +1,16 @@
 """Erreurs de gspread et de requests traduites en SheetAPIError : mêmes codes, messages et paramètres partout."""
 import datetime
+import io
 from types import MappingProxyType
 from unittest import mock
 
 import gspread
+import openpyxl
 from django.test import TestCase
 from requests.exceptions import ConnectionError as RequestsConnectionError
 
 from . import config, services
+from .schema import to_number
 from .services import SheetAPIError, SheetNotFound, detect_currency
 
 
@@ -149,3 +152,39 @@ class DatedValuesTests(TestCase):
         shown = [["1:30:00", "#N/A", services.LOADING, "", "note", True], ["seule"]]
         serials = [[0.0625, 46204, 46204, 46204, "note", True]]
         self.assertEqual(self.read(shown, serials), shown)
+
+
+class PercentCellTests(TestCase):
+    """Taux et frais : même valeur en %, que la cellule soit au format pourcentage ou un simple nombre."""
+
+    HEADER = ["Instrument", "Fees", "Taux", "Quantity"]
+
+    def test_google_account(self):
+        raw = [["", "", "", 0.5], self.HEADER, ["Fonds", 0.012, "", 0.5], ["ETF", 0.2, "", 3], ["Prêt", "", 0.002, 1]]
+        shown = [["", "", "", "50%"], self.HEADER, ["Fonds", "1.20%", "", "50%"], ["ETF", "0.2", "", "3"], ["Prêt", "", "0,2 %", "1"]]
+        worksheet = mock.Mock()
+        worksheet.get_all_values.side_effect = lambda value_render_option, date_time_render_option=None: [
+            list(row) for row in (shown if value_render_option == "FORMATTED_VALUE" else raw)
+        ]
+        values = services._read_values(worksheet)
+        self.assertEqual(values[2:], [["Fonds", "1.2%", "", 0.5], ["ETF", 0.2, "", 3], ["Prêt", "", "0.2%", 1]])
+        self.assertEqual([to_number(cell) for cell in (values[2][1], values[3][1], values[4][2])], [1.2, 0.2, 0.2])
+
+    def test_no_third_read_without_such_a_column(self):
+        worksheet = mock.Mock()
+        worksheet.get_all_values.return_value = [["Date", "Quantity"], ["2026-12-05", 0.5]]
+        services._read_values(worksheet)
+        self.assertEqual(worksheet.get_all_values.call_count, 2)
+
+    def test_excel_file(self):
+        book = openpyxl.Workbook()
+        sheet = book.active
+        for row in (self.HEADER, ["Fonds", 0.012, None, 0.5], ["ETF", 0.2, None, 3], ["Prêt", None, 0.002, 1]):
+            sheet.append(row)
+        sheet["B2"].number_format = "0.00%"
+        sheet["C4"].number_format = "0.0%"
+        sheet["D2"].number_format = "0%"
+        content = io.BytesIO()
+        book.save(content)
+        values = services.WorkbookSpreadsheet(content.getvalue()).values()
+        self.assertEqual(values[1:], [["Fonds", "1.2%", "", 0.5], ["ETF", 0.2, "", 3], ["Prêt", "", "0.2%", 1]])
