@@ -1571,7 +1571,7 @@
     "results": "Résultats",
     "kpi": {
       "chance": "Chance d’atteindre l’objectif",
-      "chanceHint": "{amount} en {date}.",
+      "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
       "noGoal": "Pas d’objectif à venir : règle-le plus haut.",
       "median": "Patrimoine médian",
       "medianHint": "En {date} : la moitié des tirages fait mieux.",
@@ -1598,7 +1598,7 @@
         "p10": "10 % les moins bons, en {date}",
         "median": "Médiane, en {date}",
         "p90": "10 % les meilleurs, en {date}",
-        "reach": "La moitié des tirages atteint l’objectif"
+        "reach": "La moitié des tirages l’a atteint au moins une fois"
       },
       "monteCarlo": "Monte Carlo suit chaque type d’actif avec ses propres hypothèses, mois par mois :"
     },
@@ -1619,7 +1619,7 @@
     "years": "{count} an | {count} ans",
     "kpi": {
       "chance": "Chance d’atteindre l’objectif",
-      "chanceHint": "{amount} en {date}.",
+      "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
       "noGoal": "Pas d’objectif à venir : règle-le plus haut.",
       "median": "Patrimoine médian",
       "medianHint": "En {date} : la moitié des tirages fait mieux.",
@@ -1678,7 +1678,7 @@
     "results": "Résultats",
     "kpi": {
       "chance": "Chance d’atteindre l’objectif",
-      "chanceHint": "{amount} en {date}.",
+      "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
       "noGoal": "Pas d’objectif à venir : règle-le plus haut.",
       "median": "Patrimoine médian",
       "medianHint": "En {date}, en monnaie de l’époque.",

@@ -204,7 +204,7 @@ const kpis = computed(() => {
     {
       label: t('bootstrapPage.kpi.chance'),
       value: chance(r),
-      hint: goal ? t('bootstrapPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value }) : t('bootstrapPage.kpi.noGoal'),
+      hint: goal ? t('bootstrapPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value, ever: percent(r.everChance) }) : t('bootstrapPage.kpi.noGoal'),
     },
     { label: t('bootstrapPage.kpi.median'), value: formatAmount(median(r)), hint: t('bootstrapPage.kpi.medianHint', { date: goalDate.value }) },
     {

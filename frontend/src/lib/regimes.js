@@ -175,7 +175,7 @@ export function runRegimes(weights, { runs = RUNS, seed = 1973, start, contribut
       contribution,
       months,
       goal,
-      onRun: (run, path) => outcomes.push({ share: crisisYears / years, final: path.final, reached: path.reached !== null }),
+      onRun: (run, path) => outcomes.push({ share: crisisYears / years, final: path.final, reached: goal !== null && path.final >= goal }),
     },
   )
   return { ...result, params, outcomes }

@@ -31,6 +31,14 @@ describe('projection mois par mois', () => {
     expect(result.checkpoints[0].values[4]).toBeCloseTo(1100, 8)
   })
 
+  it('chance d’atteindre l’objectif : à sa date, comme Monte Carlo ; l’avoir atteint avant est un autre chiffre', () => {
+    // La moitié des tirages dépasse l'objectif la première année, puis repasse dessous
+    const result = projectRuns((run, k) => (run < 50 ? [0.2, -0.3][k] : [0, 0.1][k]), { runs: 100, start: 1000, months: 24, goal: 1090 })
+    expect(result.goalChance).toBe(0.5)
+    expect(result.goalChance).toBe(result.finals.filter((value) => value >= 1090).length / 100)
+    expect(result.everChance).toBe(1)
+  })
+
   it('dates : mois entre deux dates, et date n mois plus tard', () => {
     expect(monthsBetween('2026-11-14', '2041-11-01')).toBe(180)
     expect(addMonths('2026-11-14', 2)).toBe('2027-01-01')
