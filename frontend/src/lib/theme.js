@@ -32,6 +32,11 @@ export const COLORS = {
   'accent-ring': { light: '#2a78d6', dark: '#6aa6ee' }, // anneau de focus
   // Texte posé sur un fond d'accent (bouton principal) : 6,6:1 / 7,5:1
   'on-accent': { light: '#ffffff', dark: '#0d1117' },
+  // Patrimoine d'usage (résidence, voiture…), en jaune à côté du financier en bleu d'accent : forme pleine (barre,
+  // pastille : 3:1), texte et icône, fond du bouton choisi
+  usage: { light: '#c28a00', dark: '#f2c14e' }, // 3,0:1 / 10,5:1
+  'usage-ink': { light: '#855d00', dark: '#f2c14e' }, // sur usage-wash : 5,3:1 / 8,5:1
+  'usage-wash': { light: '#fdf3d0', dark: '#33290f' },
   // États (toujours accompagnés d'un texte)
   danger: { light: '#b42318', dark: '#f97066' },
   'danger-wash': { light: '#fef3f2', dark: '#2b1614' },

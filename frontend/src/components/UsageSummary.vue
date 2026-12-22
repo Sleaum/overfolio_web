@@ -24,7 +24,7 @@
       :aria-label="t('usageWealth.barLabel', { financial: percent(data.shares.financial), usage: percent(data.shares.usage) })"
     >
       <div class="h-full bg-accent" :style="{ width: `${(data.shares.financial * 100).toFixed(2)}%` }"></div>
-      <div class="h-full bg-ink-3" :style="{ width: `${(data.shares.usage * 100).toFixed(2)}%` }"></div>
+      <div class="h-full bg-usage" :style="{ width: `${(data.shares.usage * 100).toFixed(2)}%` }"></div>
     </div>
     <p class="mt-2 text-sm text-ink-2">
       {{ t('usageWealth.summaryLead') }}
@@ -61,7 +61,7 @@ const parts = computed(() => {
       key: 'usage',
       label: t('usageWealth.usage'),
       amount: d.usage,
-      swatch: 'bg-ink-3',
+      swatch: 'bg-usage',
       hint: d.subtypes.length ? [share(d.shares?.usage), d.subtypes.join(', ')].filter(Boolean).join(' · ') : t('usageWealth.noneChosen'),
     },
   ]
