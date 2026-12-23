@@ -83,7 +83,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     // Rubrique Charts : menu à gauche, page choisie à droite (GraphiquesLayout.vue) ; /charts ouvre Snapshot, le bilan
-    // du jour (ton patrimoine, sa variation, d'où elle vient, l'écart à ta cible).
+    // du jour (ton patrimoine, sa variation et d'où elle vient).
     // Pages qui réunissent plusieurs graphiques, puis la page d'un graphique seul (/charts/<slug>).
     path: '/charts',
     component: () => import('../views/GraphiquesLayout.vue'),

@@ -878,21 +878,6 @@
       "noInout": "Sans l’onglet inout, tes versements ne peuvent pas être séparés du gain de tes placements.",
       "a11y": "Variation du mois, étape par étape"
     },
-    "target": {
-      "title": "Écart à ta cible",
-      "lead": "Ton patrimoine financier net d’aujourd’hui, réparti {by}, comparé à la cible réglée dans Allocation. Écart : part visée moins part d’aujourd’hui.",
-      "by": {
-        "types": "par type d’actif",
-        "classes": "par classe des modèles"
-      },
-      "toMove": "Pour rejoindre ta cible aujourd’hui, il faudrait déplacer {amount} ({share} de ton patrimoine financier).",
-      "reached": "Ta répartition est sur ta cible, à {points} point près.",
-      "shares": "{today} % aujourd’hui · {target} % visé",
-      "a11y": "Écart à ta cible, par catégorie",
-      "hint": "Montant : ce qu’il faudrait renforcer (+) ou alléger (−) aujourd’hui pour avoir pile ta cible. Pour y arriver d’ici {year} avec tes versements, sans rien vendre si possible, ouvre",
-      "none": "Tu n’as pas encore de cible. Règle ta répartition visée pour voir ici l’écart avec ta répartition d’aujourd’hui :",
-      "incomplete": "Ta cible fait {sum} % au lieu de 100 %. Termine-la pour voir ici l’écart :"
-    },
     "table": {
       "type": "Type d’actif",
       "sub": "Sous-type",
@@ -4298,7 +4283,7 @@
     "usage": "Patrimoine d’usage",
     "excluded": "Hors patrimoine d’usage ({subtypes}) : on ne rééquilibre pas sa résidence. Réglable sous le menu de Charts.",
     "title": "Patrimoine financier et patrimoine d’usage",
-    "lead": "Ton patrimoine financier, ce sont tes placements et tes liquidités : ce qui travaille pour toi. Ton patrimoine d’usage, ce sont les biens que tu utilises (résidence, voiture…), avec leurs prêts. Les deux font ton patrimoine, mais seul le financier compte pour l’écart à ta cible, les alertes et Allocation : on ne rééquilibre pas sa résidence. Annual review suit les deux d’une année à l’autre.",
+    "lead": "Ton patrimoine financier, ce sont tes placements et tes liquidités : ce qui travaille pour toi. Ton patrimoine d’usage, ce sont les biens que tu utilises (résidence, voiture…), avec leurs prêts. Les deux font ton patrimoine, mais seul le financier compte pour les alertes et Allocation : on ne rééquilibre pas sa résidence. Annual review suit les deux d’une année à l’autre.",
     "share": "{pct} du total",
     "barLabel": "Patrimoine financier {financial}, patrimoine d’usage {usage}",
     "summaryLead": "Ta résidence, ta voiture… comptent dans ton patrimoine, mais à part de tes placements.",
@@ -4320,7 +4305,7 @@
     "warnUsage": "D’habitude usage : un bien que tu utilises",
     "noSub": "Sans sous-type",
     "total": "Total",
-    "tableNote": "Les types d’actifs et les sous-types viennent des colonnes Asset et Sub Asset de portfolio. Ton choix est gardé sur ton compte et vaut pour Snapshot, Performance, Annual review, l’écart à ta cible, les alertes et Allocation."
+    "tableNote": "Les types d’actifs et les sous-types viennent des colonnes Asset et Sub Asset de portfolio. Ton choix est gardé sur ton compte et vaut pour Snapshot, Performance, Annual review, les alertes et Allocation."
   },
   "unrealized": {
     "title": "Plus-values latentes",

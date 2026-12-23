@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSES } from '../src/lib/models.js'
 import { monthsBetween, projectPath } from '../src/lib/projection.js'
-import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, gapToday, maxGap, projectTotals, targetAmounts, targetSum, usageGoal, wealthSides, yearFlows } from '../src/lib/target.js'
+import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, maxGap, projectTotals, targetAmounts, targetSum, usageGoal, wealthSides, yearFlows } from '../src/lib/target.js'
 import { portfolioCleanTable } from './fixtures/index.js'
 
 describe('buildPlan : versements puis ventes', () => {
@@ -309,28 +309,6 @@ describe('fin des versements et retraits', () => {
     expect(plan.steps.find((step) => step.year === 2029).withdrawn).toBeCloseTo(3000)
     expect(plan.steps.find((step) => step.year === 2028).withdrawn).toBe(0)
     expect(Object.values(result.rows).reduce((s, row) => s + row.diff, 0)).toBeCloseTo(result.added - result.withdrawn + result.interest)
-  })
-})
-
-describe('gapToday (écart à ta cible sur Snapshot)', () => {
-  const current = { amounts: { 'public equity': 60000, fiat: 30000, crypto: 10000 }, total: 100000, names: {} }
-
-  it('écart = cible − aujourd’hui, montant à déplacer aujourd’hui, du plus grand écart au plus petit', () => {
-    const gap = gapToday(current, { 'public equity': 70, fiat: 20, 'real estate': 10 })
-    expect(gap.rows.map((row) => row.key)).toEqual(['public equity', 'fiat', 'crypto', 'real estate'])
-    expect(gap.rows[0]).toMatchObject({ today: 60, target: 70, gap: 10, move: 10000 })
-    expect(gap.rows[1]).toMatchObject({ today: 30, target: 20, gap: -10, move: -10000 })
-    expect(gap.rows[2]).toMatchObject({ today: 10, target: 0, gap: -10, move: -10000 })
-    expect(gap.rows[3]).toMatchObject({ today: 0, target: 10, gap: 10, move: 10000 })
-    // Autant à renforcer qu'à alléger
-    expect(gap.toMove).toBe(20000)
-    expect(gap.reached).toBe(false)
-  })
-
-  it('cible atteinte à TOLERANCE près ; catégorie absente et sans cible écartée', () => {
-    const gap = gapToday({ amounts: { fiat: 50000, crypto: 50000, exotic: 0 }, total: 100000 }, { fiat: 50.3, crypto: 49.7 })
-    expect(gap.rows.map((row) => row.key)).toEqual(['fiat', 'crypto'])
-    expect(gap.reached).toBe(true)
   })
 })
 

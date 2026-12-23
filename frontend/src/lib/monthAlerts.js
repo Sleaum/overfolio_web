@@ -19,7 +19,7 @@
 // info: bon à savoir
 // - month     le sous-type qui explique la moitié au moins de ce que tes placements ont gagné ou perdu ce mois-ci.
 //
-// Pas d'alerte sur ta cible : l'écart se répète de mois en mois, et le cadre « Écart à ta cible » le montre déjà.
+// Pas d'alerte sur ta cible : l'écart se répète de mois en mois, et Plan > Allocation le montre déjà.
 //
 // Les mouvements de moins de 0,5 % de ton patrimoine financier brut ne donnent pas d'alerte.
 

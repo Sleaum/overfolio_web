@@ -10,10 +10,9 @@
   5. Les frais de tes placements (components/AnnualFees.vue, colonne facultative Fees) : estimés relevé par relevé.
   6. Ta performance de l'année : TWR, IRR, perte maximale, et l'ETF de comparaison choisi sur Performance
      (lib/benchmarks.js, GET /api/benchmarks/).
-  7. Ta répartition face à ta cible (components/TargetGap.vue, comme Snapshot) : aujourd'hui, ce qu'il faudrait déplacer.
-  8. Ton objectif (lib/goal.js) et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
+  7. Ton objectif (lib/goal.js) et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
      (lib/monteCarloSettings.js : mêmes tirages, même graine, donc la même chance), calculée dans un Web Worker.
-  9. Tes décisions pour l'année suivante : une note par année, gardée sur ton profil (lib/annualNotes.js), enregistrée
+  8. Tes décisions pour l'année suivante : une note par année, gardée sur ton profil (lib/annualNotes.js), enregistrée
      peu après la frappe et en quittant le champ.
   En haut, « Télécharger le bilan en PDF » : cette page seule, telle qu'elle s'affiche (exportPage de lib/pdfExport.js).
   Toujours en net, comme Performance (le bouton Brut / Net ne la change pas) ; la ligne « brut » donne tes actifs.
@@ -169,10 +168,7 @@
           <router-link to="/charts/performance" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.performance }}</router-link>
         </p>
 
-        <!-- 7. Ta répartition d'aujourd'hui face à ta cible (le même bloc que Snapshot) -->
-        <TargetGap v-if="portfolio.data.value" class="mt-10" :portfolio="portfolio.data.value" />
-
-        <!-- 8. Ton objectif et la chance de l'atteindre (Monte Carlo, réglages de sa page) -->
+        <!-- 7. Ton objectif et la chance de l'atteindre (Monte Carlo, réglages de sa page) -->
         <KeyFigures
           v-if="goalFigures.length"
           class="mt-10"
@@ -188,7 +184,7 @@
           </p>
         </KeyFigures>
 
-        <!-- 9. Tes décisions pour l'année suivante (profil) -->
+        <!-- 8. Tes décisions pour l'année suivante (profil) -->
         <section aria-labelledby="titre-annee-decisions" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="annual-notes">
           <div class="border-b border-line px-4 py-4 sm:px-6">
             <h2 id="titre-annee-decisions" class="text-h3 text-ink">{{ t('annualReview.notes.title', { year: Number(review.year) + 1 }) }}</h2>
@@ -226,7 +222,6 @@ import AnnualIncome from '../components/AnnualIncome.vue'
 import AnnualFees from '../components/AnnualFees.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import PageState from '../components/PageState.vue'
-import TargetGap from '../components/TargetGap.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { annualReview, defaultYear, reviewYears } from '../lib/annualReview.js'
