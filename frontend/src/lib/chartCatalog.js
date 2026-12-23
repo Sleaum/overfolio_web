@@ -43,7 +43,6 @@ export const CHART_CATALOG = [
     charts: [
       own('performance-wealth', 'performancePage.wealthTitle'),
       own('performance-compare', 'performancePage.compareTitle'),
-      own('performance-growth', 'performancePage.growthTitle'),
       own('performance-drawdown', 'performancePage.drawdownTitle'),
       own('performance-years', 'performancePage.yearsTitle'),
       own('performance-months', 'performancePage.monthsTitle'),

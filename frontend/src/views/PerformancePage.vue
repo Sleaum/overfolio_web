@@ -172,7 +172,6 @@
               :chart="compare.chart"
               :empty="compare.empty"
               :height="340"
-              :min-width="560"
               testid="performance-compare"
             >
               <BenchmarkPicker :loading="benchLoading" />
@@ -218,7 +217,7 @@ import { currencyLabel, formatAmount, formatAmountChange, formatDateLong, format
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { MIN_RETURNS, SCOPES, computeReturns, hasUsageSplit, monthKeys, periodPoints, readFlows, readWealth } from '../lib/returns.js'
 import { usageSubtypes } from '../lib/usageWealth.js'
-import { comparisonChart, drawdownChart, growthChart, monthsChart, wealthChart, yearsChart } from '../lib/charts/returns.js'
+import { comparisonChart, drawdownChart, monthsChart, wealthChart, yearsChart } from '../lib/charts/returns.js'
 import { signedPercent2 } from '../lib/snapshot.js'
 import { tList } from '../i18n/index.js'
 
@@ -459,15 +458,6 @@ const panels = computed(() => {
       minWidth: 0,
     },
     {
-      id: 'growth',
-      title: t('performancePage.growthTitle'),
-      subtitle: t('performancePage.growthSub'),
-      summary: t('performancePage.growthA11y', { twr: pct(r.twr) }),
-      chart: growthChart(r),
-      height: 300,
-      minWidth: 0,
-    },
-    {
       id: 'drawdown',
       title: t('performancePage.drawdownTitle'),
       subtitle: t('performancePage.drawdownSub'),
@@ -542,8 +532,12 @@ const compare = computed(() => {
   const lines = bench.value.series
     .map((item) => ({ id: item.id, name: BENCHMARK_NAMES[item.id], color: BENCHMARK_COLOR, dash: BENCHMARK_DASHES[item.id] ?? 'dashed', ...alignBenchmark(r.series, item.points) }))
     .filter((line) => line.startIso)
-  if (!lines.length) return { chart: null, empty: bench.value.error || t('performancePage.compareEmpty'), summary: '' }
+  // Sans aucun cours : ta courbe seule, avec la raison en note (c'est la seule courbe de ta performance de la page)
   const chart = comparisonChart(r, lines)
+  if (!lines.length) {
+    chart.note = t('performancePage.compareEmpty')
+    return { chart, empty: '', summary: t('performancePage.compareAloneA11y', { twr: pct(r.twr) }) }
+  }
   const last = (line) => line.values[line.values.length - 1]
   chart.note = [
     ...lines

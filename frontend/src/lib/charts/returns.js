@@ -2,11 +2,11 @@
 // lib/returns.js (computeReturns). Couleurs : le bleu du site pour les hausses, le rouge des baisses (lib/palette.js).
 //
 // - wealthChart : patrimoine net et « investi » (patrimoine de départ + versements nets) ; l'écart est le gain ;
-// - growthChart : performance cumulée (TWR) depuis le début de la période ;
 // - drawdownChart : baisse depuis le dernier sommet de la performance cumulée ;
 // - yearsChart : performance de chaque année civile (barres pâles : année incomplète) ;
 // - monthsChart : performance de chaque mois, une case par mois et par année ;
-// - comparisonChart : ta performance cumulée (TWR) face aux ETF de comparaison choisis (lib/benchmarks.js).
+// - comparisonChart : ta performance cumulée (TWR) depuis le début de la période, face aux ETF de comparaison choisis
+//   (lib/benchmarks.js).
 
 import { axisLabelStyle, baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis, zoomSlider } from '../chartTheme.js'
 import { axisAmountFormatter, axisPercent, formatAmount, formatDateLong, formatMonthKey, formatMonthShort, formatMonthYear } from '../format.js'
@@ -90,10 +90,11 @@ export function wealthChart(result) {
   }
 }
 
-/* ---------- Performance cumulée et perte depuis le sommet ---------- */
+/* ---------- Perte depuis le sommet ---------- */
 
-function percentLine(series, key, color, name, { area = false } = {}) {
-  const values = series.map((p) => p[key] * 100)
+export function drawdownChart({ series }) {
+  const name = t('charts.returns.drawdown')
+  const color = NEGATIVE
   return {
     option: {
       ...baseOption(),
@@ -102,7 +103,7 @@ function percentLine(series, key, color, name, { area = false } = {}) {
         trigger: 'axis',
         formatter: (params) => {
           const point = series[[].concat(params)[0]?.dataIndex]
-          return point ? tooltipHtml(formatDateLong(point.iso), [{ color, label: name, value: pct(point[key]), strong: true }]) : ''
+          return point ? tooltipHtml(formatDateLong(point.iso), [{ color, label: name, value: pct(point.drawdown), strong: true }]) : ''
         },
       }),
       xAxis: timeAxis(),
@@ -112,12 +113,12 @@ function percentLine(series, key, color, name, { area = false } = {}) {
         {
           name,
           type: 'line',
-          data: series.map((p, i) => [isoToTimestamp(p.iso), Number(values[i].toFixed(2))]),
+          data: series.map((p) => [isoToTimestamp(p.iso), Number((p.drawdown * 100).toFixed(2))]),
           showSymbol: series.length <= 24,
           symbolSize: 5,
           lineStyle: { width: 2, color },
           itemStyle: { color },
-          areaStyle: area ? { color, opacity: 0.15 } : undefined,
+          areaStyle: { color, opacity: 0.15 },
           markLine: {
             silent: true,
             symbol: 'none',
@@ -131,13 +132,10 @@ function percentLine(series, key, color, name, { area = false } = {}) {
     table: {
       columns: [t('chart.date'), name],
       numeric: [false, true],
-      rows: [...series].reverse().map((p) => [formatDateLong(p.iso), pct(p[key])]),
+      rows: [...series].reverse().map((p) => [formatDateLong(p.iso), pct(p.drawdown)]),
     },
   }
 }
-
-export const growthChart = (result) => percentLine(result.series, 'growth', BLUE, t('charts.returns.growth'))
-export const drawdownChart = (result) => percentLine(result.series, 'drawdown', NEGATIVE, t('charts.returns.drawdown'), { area: true })
 
 /* ---------- Années ---------- */
 
@@ -270,8 +268,8 @@ export function monthsChart(result) {
 
 /**
  * `lines` : [{ id, name, color, dash, values: [fraction | null] }] (lib/benchmarks.js alignBenchmark), une valeur par
- * relevé de result.series. Ta performance cumulée (TWR) en bleu plein ; les ETF en gris, chacun avec son tracé
- * (BENCHMARK_COLOR, BENCHMARK_DASHES de lib/palette.js). La légende dessine le trait de chaque courbe (pointillés compris).
+ * relevé de result.series ; [] sans cours : ta courbe seule. Ta performance cumulée (TWR) en bleu plein ; les ETF en
+ * gris, chacun avec son tracé (BENCHMARK_COLOR, BENCHMARK_DASHES de lib/palette.js). La légende dessine le trait de chaque courbe (pointillés compris).
  */
 export function comparisonChart(result, lines) {
   const { series } = result
