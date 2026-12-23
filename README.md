@@ -1890,11 +1890,11 @@ Chaque alerte commence par un en-tête **comme ceux des commits git** (`ALERT_TA
 | `warn:` à décider | Liquidités | Sous 3 mois de dépenses (`lib/budgetSavings.js`, onglet `budget`) |
 | | Mouvement inhabituel | `unusualMoves` de `lib/priceMoves.js` : un sous-type (un ETF : à part, comme « Variation par sous-type ») a bougé au moins **2 fois plus que d'habitude** sur 30 jours. Habitude : moyenne quadratique de ses variations mensuelles d'avant, sur 6 mois au moins, ramenée à la durée. Départ : le jour connu le plus proche de 30 jours (relevé ou prix gardé, entre 15 et 45 jours, pour qu’un relevé par mois suffise toujours), jamais une estimation |
 | | Forte baisse | `bigDrops` : un sous-type à 20 % ou plus sous son plus haut des 12 derniers mois, sinon la ligne dans ce cas |
-| | Écart à ta cible | `widerGaps` : plus de 5 points d'écart **et** creusé d'au moins 1 point depuis le relevé (patrimoine financier net, comme « Écart à ta cible »). L'alerte dit la cause : les prix, s'ils expliquent la moitié du chemin au moins, sinon tes achats, ventes ou versements. Un écart stable n'est plus signalé : le cadre « Écart à ta cible » le montre |
 | `info:` bon à savoir | Ce qui a fait le mois | `monthDriver` : le sous-type qui explique au moins la moitié du gain ou de la perte du mois de tes placements |
 
 - **Sur les prix** : les mouvements sont mesurés à quantités égales (`priceHistory` de `lib/charts/volatility.js`, `priceIndex`), sans tes achats ni tes ventes.
 - **Contre le bruit** : rien en dessous de 0,5 % de ton patrimoine financier brut, trois alertes au plus par type, cinq affichées (les autres se déplient). Un relevé de plus de deux mois n'est pas comparé.
+- **Rien sur ta cible** : l'écart se répète de mois en mois sans être un événement, et le cadre « Écart à ta cible », plus bas sur la page, le montre déjà.
 - **« Vu »** masque une alerte jusqu'au mois suivant, sauf si elle s'aggrave d'un quart (`lib/alertsSeen.js`, préférence `alertsSeen` du navigateur) ; un lien les réaffiche.
 - **« Ce qui est vérifié »** déplie la liste des contrôles.
 
@@ -2573,7 +2573,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `planBar.test.js` | `components/plan/PlanBar.vue`, `composables/usePlan.js` | Bandeau « Ton plan » : résumé, modification valable sur toutes les pages, essai limité à une page, gardé dans le plan ou oublié, champ calculé |
 | `goal.test.js` | `lib/goal.js` | Ce que tu as réglé dans ton plan : valeurs valables et bornes, devise des montants, date passée écartée, champ à calculer |
 | `goalTargetFlow.test.js` | `lib/modelTarget.js`, `lib/charts/flowTrend.js` | Target lit l'année de ton plan (la cible en secours) ; « Patrimoine et tendance » trace ton objectif, sinon les lignes de `history` |
-| `monthAlerts.test.js` | `lib/monthAlerts.js`, `lib/alertsSeen.js`, `components/MonthAlerts.vue` | Alertes du mois : rien à signaler, ordre fix, warn, info, ligne oubliée, dette en positif, positions anciennes, onglet en retard, écart à la cible qui se creuse et sa cause, sous-type qui fait le mois ; « Vu » masque, revient si l'alerte s'aggrave ou le mois suivant |
+| `monthAlerts.test.js` | `lib/monthAlerts.js`, `lib/alertsSeen.js`, `components/MonthAlerts.vue` | Alertes du mois : rien à signaler, ordre fix, warn, info, ligne oubliée, dette en positif, positions anciennes, onglet en retard, sous-type qui fait le mois ; « Vu » masque, revient si l'alerte s'aggrave ou le mois suivant |
 | `priceMoves.test.js` | `lib/priceMoves.js` | Mouvement inhabituel par rapport aux mois d'avant (achat, division de titres, effet trop petit, moins de 6 mois, départ jamais estimé), baisse depuis le plus haut de 12 mois, indice de prix d'un groupe |
 | `recordCompare.test.js` | `lib/recordCompare.js` | Argent mis et gain de chaque ligne depuis le relevé, lignes suspectes : disparue, apparue, qui saute, prix aberrant ; vente, virement et versement noté ne le sont pas |
 | `notesPage.test.js` | `lib/amounts.js` | Notes d'une page de plusieurs graphiques : écrites une fois par la page, la carte garde les siennes (dettes) |

@@ -818,14 +818,6 @@
     "cash": "Your cash covers {months} months of spending, under {limit}: your emergency fund is short.",
     "move": "{name}: {change} in {days} days, {ratio} times its usual move (about {usual} a month).",
     "drop": "{name} is {change} below its high of {date} ({amount}).",
-    "gap": "{name}: {now} your target, against {before} on {since}.",
-    "above": "{points} points above | {points} points above",
-    "below": "{points} points below | {points} points below",
-    "gapCause": {
-      "price": "Cause: prices.",
-      "flow": "Cause: your purchases, sales or deposits."
-    },
-    "seeGap": "See the gap",
     "monthUp": "{name} weighed the most in your gain since {since}: {gain}, for a total of {total}.",
     "monthDown": "{name} weighed the most in your loss since {since}: {gain}, for a total of {total}.",
     "seeMonth": "See the month",
@@ -841,8 +833,7 @@
       "warn": [
         "Cash below {months} months of expenses",
         "A sub-type that moves at least {ratio} times more than usual over 30 days",
-        "A sub-type or a line {drop} or more below its 12-month high",
-        "A gap to your target of more than {points} points that has widened"
+        "A sub-type or a line {drop} or more below its 12-month high"
       ],
       "info": [
         "The sub-type that explains at least half of your gain or loss of the month"

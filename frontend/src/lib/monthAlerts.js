@@ -14,11 +14,12 @@
 // warn: une décision à prendre, ou pas
 // - cash      liquidités sous 3 mois de dépenses (lib/budgetSavings.js, d'après l'onglet budget) ;
 // - move      un sous-type qui a bougé deux fois plus que d'habitude sur 30 jours (lib/priceMoves.js) ;
-// - drop      un sous-type ou une ligne à 20 % ou plus sous son plus haut de 12 mois (lib/priceMoves.js) ;
-// - gap       un écart à ta cible de plus de 5 points qui s'est creusé depuis le relevé, et pourquoi.
+// - drop      un sous-type ou une ligne à 20 % ou plus sous son plus haut de 12 mois (lib/priceMoves.js).
 //
 // info: bon à savoir
 // - month     le sous-type qui explique la moitié au moins de ce que tes placements ont gagné ou perdu ce mois-ci.
+//
+// Pas d'alerte sur ta cible : l'écart se répète de mois en mois, et le cadre « Écart à ta cible » le montre déjà.
 //
 // Les mouvements de moins de 0,5 % de ton patrimoine financier brut ne donnent pas d'alerte.
 
@@ -30,7 +31,6 @@ import { bigDrops, priceGroups, unusualMoves } from './priceMoves.js'
 import { compareWithRecord, suspectLines } from './recordCompare.js'
 import { readFlows } from './returns.js'
 import { periodChanges } from './snapshot.js'
-import { categoryLabel, currentAmounts, gapToday, targetSum } from './target.js'
 import { withoutUsage } from './usageWealth.js'
 
 /** Seuils des alertes. */
@@ -38,8 +38,6 @@ export const ALERT_LIMITS = {
   months: 3, // mois de dépenses en liquidités
   syncDays: 35, // synchronisation et positions
   lagDays: 7, // retard d'un onglet sur le plus récent
-  gapPoints: 5, // écart à la cible
-  gapWider: 1, // et ce dont il s'est creusé, en points
   share: 0.5, // part du mois expliquée par un seul sous-type
   recordDays: 62, // relevé d'ouverture du mois : au-delà, history n'est pas à jour, pas de comparaison
   minimum: 0.005, // mouvement au moins, en part du patrimoine financier brut
@@ -58,7 +56,6 @@ export const ALERT_TAGS = {
   cash: 'warn',
   move: 'warn',
   drop: 'warn',
-  gap: 'warn',
   month: 'info',
 }
 const TAG_ORDER = ['fix', 'warn', 'info']
@@ -75,38 +72,6 @@ export function staleTables(tables, today) {
   return ages
     .filter((item) => item.days > ALERT_LIMITS.syncDays || item.days - newest > ALERT_LIMITS.lagDays)
     .sort((a, b) => b.days - a.days)
-}
-
-/**
- * Catégories à plus de 5 points de ta cible dont l'écart s'est creusé depuis le relevé : [{ key, label, now, before,
- * cause }]. `now` et `before` : points au-dessus (+) ou au-dessous (−) de la cible ; `cause` : 'price' si les prix seuls
- * expliquent au moins la moitié du chemin, sinon 'flow' (tes achats, ventes et versements). `lines` : compareWithRecord,
- * patrimoine financier net. [] sans cible complète.
- */
-export function widerGaps(lines, target) {
-  const basis = target?.basis
-  const shares = target?.[basis] ?? {}
-  if (!lines.length || !basis || Math.abs(targetSum(shares) - 100) >= 0.01) return []
-  // La même répartition que « Écart à ta cible », avec les montants d'aujourd'hui, du relevé, ou du relevé aux prix d'aujourd'hui
-  const sharesWith = (amountOf) => {
-    const rows = lines.map((line) => ({ Asset: line.asset, 'Sub Asset': line.subAsset, 'Assets Master Currency': amountOf(line) }))
-    const current = currentAmounts({ columns: ['Asset', 'Sub Asset', 'Assets Master Currency'], rows }, basis, 'net')
-    return current && { names: current.names, points: Object.fromEntries(gapToday(current, shares).rows.map((row) => [row.key, -row.gap])) }
-  }
-  const now = sharesWith((line) => line.after ?? 0)
-  const before = sharesWith((line) => line.before ?? 0)
-  const priced = sharesWith((line) => (line.before ?? 0) + line.gain)
-  if (!now || !before || !priced) return []
-  const found = []
-  for (const [key, over] of Object.entries(now.points)) {
-    const was = before.points[key] ?? -(Number(shares[key]) || 0)
-    if (Math.abs(over) <= ALERT_LIMITS.gapPoints || Math.abs(over) - Math.abs(was) < ALERT_LIMITS.gapWider) continue
-    const byPrices = (priced.points[key] ?? was) - was
-    found.push({ key, label: categoryLabel(key, basis, now.names), now: over, before: was, cause: byPrices / (over - was) >= 0.5 ? 'price' : 'flow' })
-  }
-  // Deux écarts égaux (deux catégories seulement) : celle qui dépasse d'abord
-  const size = (gap) => Math.round(Math.abs(gap.now) * 10)
-  return found.sort((a, b) => size(b) - size(a) || b.now - a.now)
 }
 
 /** Le sous-type qui explique au moins la moitié du gain ou de la perte du mois : { key, label, gain, total }, ou null. */
@@ -138,9 +103,9 @@ function attempt(compute, fallback) {
  * de history auquel elles sont comparées ('' sans relevé). Rangées par en-tête (fix, warn, info) puis par importance.
  * `id` et `size` : pour le bouton Vu (lib/alertsSeen.js), une alerte vue revient si elle s'aggrave.
  * `tables` : { portfolio, history (avec les positions et les prix gardés : projection), inout, budget }, null si absente ;
- * `target` : ta cible (Plan > Allocation) ; `usage` : sous-types d'usage ; `today` : date (Date) du jour.
+ * `usage` : sous-types d'usage ; `today` : date (Date) du jour.
  */
-export function monthAlerts({ tables = {}, target = null, usage = [], today = new Date() } = {}) {
+export function monthAlerts({ tables = {}, usage = [], today = new Date() } = {}) {
   /** @type {Record<string, any>} */
   const all = tables
   const { portfolio, history, inout, budget } = all
@@ -192,7 +157,6 @@ export function monthAlerts({ tables = {}, target = null, usage = [], today = ne
 
   if (since && financial) {
     const own = attempt(() => compareWithRecord(financial, withoutUsage(history, usage, history), since, dated), [])
-    for (const gap of attempt(() => widerGaps(own, target), []).slice(0, PER_KIND)) add('gap', gap.key, gap.now, { gap, since })
     // info: un prix suspect fausserait cette phrase, l'alerte fix: passe d'abord
     const driver = suspects.some((line) => line.kind === 'price') ? null : monthDriver(own, minimum)
     if (driver) add('month', driver.key, driver.gain, { driver, since })

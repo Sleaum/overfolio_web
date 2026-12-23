@@ -818,14 +818,6 @@
     "cash": "Tes liquidités couvrent {months} mois de dépenses, moins de {limit} : ton épargne de précaution est courte.",
     "move": "{name} : {change} en {days} jours, {ratio} fois son mouvement habituel (environ {usual} par mois).",
     "drop": "{name} est {change} sous son plus haut de {date} ({amount}).",
-    "gap": "{name} : {now} de ta cible, contre {before} le {since}.",
-    "above": "{points} point au-dessus | {points} points au-dessus",
-    "below": "{points} point en dessous | {points} points en dessous",
-    "gapCause": {
-      "price": "Cause : les prix.",
-      "flow": "Cause : tes achats, ventes ou versements."
-    },
-    "seeGap": "Voir l’écart",
     "monthUp": "{name} est ce qui a le plus pesé dans ton gain depuis le {since} : {gain}, pour un total de {total}.",
     "monthDown": "{name} est ce qui a le plus pesé dans ta perte depuis le {since} : {gain}, pour un total de {total}.",
     "seeMonth": "Voir le mois",
@@ -841,8 +833,7 @@
       "warn": [
         "Des liquidités sous {months} mois de dépenses",
         "Un sous-type qui bouge au moins {ratio} fois plus que d’habitude sur 30 jours",
-        "Un sous-type ou une ligne à {drop} ou plus sous son plus haut de 12 mois",
-        "Un écart à ta cible de plus de {points} points qui s’est creusé"
+        "Un sous-type ou une ligne à {drop} ou plus sous son plus haut de 12 mois"
       ],
       "info": [
         "Le sous-type qui explique au moins la moitié de ton gain ou de ta perte du mois"

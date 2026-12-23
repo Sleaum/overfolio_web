@@ -72,7 +72,6 @@ import { tList } from '../i18n/index.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { forgetSeenAlerts, isAlertSeen, markAlertSeen } from '../lib/alertsSeen.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatMonthYear, percent, percentPrecise } from '../lib/format.js'
-import { modelTarget } from '../lib/modelTarget.js'
 import { ALERTS_SHOWN, ALERT_LIMITS, monthAlerts } from '../lib/monthAlerts.js'
 import { MOVE_LIMITS } from '../lib/priceMoves.js'
 import { usageSubtypes } from '../lib/usageWealth.js'
@@ -86,7 +85,6 @@ const props = defineProps({
 const TAG_COLORS = { fix: 'text-danger', warn: 'text-warning', info: 'text-accent' }
 const FOOT_BUTTON = 'font-semibold text-accent underline underline-offset-4 hover:text-accent-hover'
 const LIMITS = {
-  points: ALERT_LIMITS.gapPoints,
   months: ALERT_LIMITS.months,
   days: ALERT_LIMITS.syncDays,
   lag: ALERT_LIMITS.lagDays,
@@ -98,7 +96,7 @@ const LIMITS = {
 const today = new Date()
 const month = today.toISOString().slice(0, 7)
 
-const result = computed(() => monthAlerts({ tables: props.tables, target: modelTarget.value, usage: usageSubtypes.value, today }))
+const result = computed(() => monthAlerts({ tables: props.tables, usage: usageSubtypes.value, today }))
 const when = computed(() => {
   const { asOf, since } = result.value
   if (!asOf) return ''
@@ -106,11 +104,6 @@ const when = computed(() => {
 })
 
 const SHEET = { to: '/googlesheet', link: MENU_NAMES.sheet }
-// « 1,7 point », « 2 points » : le français compte au pluriel à partir de 2
-const side = (points) => {
-  const size = Math.round(Math.abs(points) * 10) / 10
-  return t(points > 0 ? 'monthAlerts.above' : 'monthAlerts.below', { points: formatDecimal(size) }, size < 2 ? 1 : 2)
-}
 
 /** Texte et lien de chaque alerte. */
 const TEXTS = {
@@ -137,11 +130,6 @@ const TEXTS = {
     text: t('monthAlerts.drop', { name: drop.label, change: percent(Math.abs(drop.change)), date: formatMonthYear(drop.high), amount: formatAmountChange(drop.gain) }),
     to: '/charts/volatility',
     link: MENU_NAMES.volatility,
-  }),
-  gap: ({ gap, since }) => ({
-    text: `${t('monthAlerts.gap', { name: gap.label, now: side(gap.now), before: side(gap.before), since: formatDateLong(since) })} ${t(`monthAlerts.gapCause.${gap.cause}`)}`,
-    hash: '#titre-cible',
-    link: t('monthAlerts.seeGap'),
   }),
   month: ({ driver, since }) => ({
     text: t(driver.total > 0 ? 'monthAlerts.monthUp' : 'monthAlerts.monthDown', {
