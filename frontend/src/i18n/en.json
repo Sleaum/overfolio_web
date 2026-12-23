@@ -169,6 +169,7 @@
     "google_drive_not_configured": "Google account mode is not set up on this server.",
     "google_requires_account": "Google account mode requires signing in with Google.",
     "invalid_currencies": "Invalid currencies.",
+    "invalid_chart_assets": "Invalid assets.",
     "fx_unreachable": "ECB exchange rates could not be read again: currencies use the latest known rates.",
     "fx_invalid": "The ECB rates file is unreadable: currencies use the latest known rates.",
     "invalid_currency": "Invalid currency.",
@@ -193,6 +194,11 @@
     "invalid_benchmark_date": "Unreadable start date for the comparison ETFs.",
     "benchmarks_unreachable": "Comparison ETF prices could not be read again: the latest known prices are used.",
     "benchmarks_invalid": "The prices received for the comparison ETFs are unreadable: the latest known prices are used.",
+    "invalid_asset": "Unknown asset.",
+    "invalid_asset_currency": "Unknown currency for the asset prices.",
+    "invalid_asset_date": "Unreadable start date for the asset prices.",
+    "assets_unreachable": "Asset prices could not be read again: the latest known prices are used.",
+    "assets_invalid": "The prices received for the assets are unreadable: the latest known prices are used.",
     "history_copy_google_only": "The copy writes to your sheet: it only works with a sheet read with your Google account (Connection page). With a public link or an Excel file, copy the rows by hand.",
     "history_copy_no_columns": "The portfolio tab has no column after column A.",
     "history_copy_no_rows": "The portfolio tab has no row to copy.",
@@ -274,19 +280,32 @@
         "zero": "From 0",
         "min": "From the minimum"
       },
-      "summary": "The value of your wealth in the currencies of your choice (euro, dollar, Swiss franc, baht…), month by month.",
-      "source": "history table: Date and the amounts in euros (Assets Master Currency, Liabilities Master Currency), converted by the site into each currency at the ECB rate of the record’s date, or a currency column of the sheet (EUR, USD…). Added up by date.",
+      "summary": "The value of your wealth in the currencies of your choice (euro, dollar, Swiss franc, baht…), and what it can buy in bitcoin, gold, corn, Big Macs or Brent, month by month.",
+      "source": "history table: Date and the amounts in euros (Assets Master Currency, Liabilities Master Currency), converted by the site into each currency at the ECB rate of the record’s date, or a currency column of the sheet (EUR, USD…). Added up by date. Asset prices: Yahoo Finance for bitcoin, gold, corn and Brent (futures for the last three), and The Economist’s Big Mac index (CC BY 4.0 licence), converted at the ECB rate.",
       "explain": [
         "For each month, one bar per selected currency gives the total value of your wealth expressed in that currency. It is not a breakdown: it is the same wealth, converted into each currency.",
         "Each currency has its own scale: the scales are set so that, in the first month of the chosen period, all bars have the same height. Only the main currency's scale is shown on the left; the amounts in the other currencies are in the tooltip and the table.",
         "Above the chart, “From 0” starts each scale at 0; “From the minimum” starts it just below the smallest amount of the period (the lowest currency and month): the gaps between currencies look bigger, but a bar’s height no longer reads as an amount from 0. Your choice is kept by this browser.",
         "After that, a bar taller than the others means your wealth grew more in that currency: the gap comes from exchange rates. The tooltip gives the change since the first month. A month's amount is that of its last record.",
+        "The lines answer another question: if you swapped all your wealth for a single asset that month, how much of it would you have? Bitcoins, ounces of gold, tonnes of corn, Big Macs or barrels of Brent. A line that rises more slowly than the bars means the asset has gained value: your wealth buys less of it than the euros suggest.",
+        "Each line starts at the same height as the main currency’s bar, in the first month, and has its own scale: the quantities are in the tooltip, in the table and below the chart. It is not a performance: your deposits and withdrawals are included. Pick the assets above the chart: your choice is saved along with the currencies.",
+        "The Big Mac price is that of the main currency’s country (the euro area average for the euro). The Economist only publishes it twice a year: between two editions, the latest known price is used.",
         "Tick the currencies to show above the chart, or add one with “Add a currency”: your choice is saved (to your account if you are signed in). The display currency, chosen in the account menu at the top right, is always ticked.",
         "Amounts in other currencies are calculated by the site with the European Central Bank (ECB) reference rates, on the date of each record. Your sheet only needs the amounts in euros."
       ],
       "noColumn": "No amount per currency in the “{table}” table: it needs the Assets Master Currency column (or an EUR, USD… column) and ECB rates in the database. Available columns: {available}.",
       "a11y": "Wealth in {codes} from {from} to {to}: {amounts} in the last month.",
-      "columnsFound": "Columns found: {columns}."
+      "columnsFound": "Columns found: {columns}.",
+      "a11yAssets": "In the last month, it can buy {quantities}.",
+      "assetsNote": "Asset prices: Yahoo Finance.",
+      "bigMacNote": "Big Mac price: The Economist (CC BY 4.0).",
+      "assetsMissing": "No price yet for: {names}.",
+      "recap": {
+        "caption": "From the first to the last month, deposits included",
+        "name": "Currency or asset",
+        "range": "From the first to the last month",
+        "change": "Change"
+      }
     },
     "allocation": {
       "a11y": "Breakdown by asset type from {from} to {to}. In the last month, {asset} makes up {share}.",
@@ -659,6 +678,26 @@
     "main": "main",
     "mainHint": "Display currency, the one used by the other charts: always ticked. You change it in the account menu, at the top right."
   },
+  "assetPicker": {
+    "label": "Assets",
+    "loading": "Reading prices…"
+  },
+  "chartAssets": {
+    "names": {
+      "bitcoin": "Bitcoin",
+      "gold": "Gold",
+      "corn": "Corn",
+      "bigmac": "Big Mac",
+      "brent": "Brent"
+    },
+    "quantity": {
+      "bitcoin": "{n} BTC",
+      "gold": "{n} oz | {n} oz",
+      "corn": "{n} t | {n} t",
+      "bigmac": "{n} Big Macs",
+      "brent": "{n} barrels | {n} barrels"
+    }
+  },
   "benchmarkPicker": {
     "label": "Compare with",
     "add": "Add an ETF",
@@ -736,7 +775,7 @@
     "wholePeriod": "Whole period",
     "monthsNote": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole period.",
     "monthsNoteYear": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole of {year}.",
-    "singleCurrency": "With a single currency, this chart would repeat “Wealth and trend”. Tick or add a second currency to show it."
+    "singleCurrency": "With a single currency, this chart would repeat “Wealth and trend”. Tick or add a second currency, or pick an asset, to show it."
   },
   "flowSummary": {
     "title": "Key figures for the period",

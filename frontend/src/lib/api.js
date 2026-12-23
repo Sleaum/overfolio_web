@@ -12,7 +12,7 @@
 //   GET    /api/sheet-config/tabs/  -> onglets du document : { mode, tabs[], selected[] }
 //   POST   /api/sheet-config/excel/ (multipart, champ file) -> mode 3, fichier Excel importé depuis l'ordinateur :
 //                                    { config: comme GET /api/sheet-config/, sync: comme POST /api/data/sync/ }
-//   GET    /api/profile/            -> réglages gardés en base : { asset_colors, theme, chart_currencies, display_currency,
+//   GET    /api/profile/            -> réglages gardés en base : { asset_colors, theme, chart_currencies, chart_assets, display_currency,
 //                                    volatility_months, performance_days, snapshot_since, model_target, updated_at }
 //   PUT    /api/profile/            { un ou plusieurs de ces champs } -> enregistre ceux-là, les autres ne changent pas
 //   (mode : 'public_link' = lien public, 'google' = compte Google, 'excel' = fichier Excel importé, 'none' = rien de configuré)
@@ -165,6 +165,10 @@ export const getCurrencies = () => request('/api/fx/currencies/')
 /** Cours des ETF de comparaison de la page Performance, dans `currency`, depuis `from` (lib/benchmarks.js). */
 export const getBenchmarks = ({ ids, currency, from }) =>
   request(`/api/benchmarks/?${new URLSearchParams({ ids: ids.join(','), currency, from })}`)
+
+/** Prix d'une unité de chaque actif de « Patrimoine par devise », dans `currency`, depuis `from` (lib/assetPrices.js). */
+export const getAssetPrices = ({ ids, currency, from }) =>
+  request(`/api/benchmarks/assets/?${new URLSearchParams({ ids: ids.join(','), currency, from })}`)
 
 /** Indices connus (MSCI World, S&P 500…) et leur composition par pays et par secteur (page Strategy, lib/funds.js). */
 export const getFunds = () => request('/api/funds/')

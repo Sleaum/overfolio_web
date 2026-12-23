@@ -65,6 +65,11 @@ export const SERIES_COLORS = {
   },
   // Second montant négatif (impôts) : 3,1:1 / 8,0:1
   orange: { light: ['#e8710a'], dark: ['#f29a4c'] },
+  // Actifs de « Patrimoine par devise », en courbes : bitcoin, or, maïs, Big Mac, Brent (3,8 à 5,4:1 / 6,5 à 9,1:1)
+  assetLines: {
+    light: ['#d95f0e', '#a87800', '#00857a', '#d0418a', '#7451d6'],
+    dark: ['#f0803c', '#e3b341', '#2dbfa6', '#ee74aa', '#a896f7'],
+  },
 }
 
 /** Couleurs propres aux graphiques (pas de classe Tailwind) : ombres, en rgba. */

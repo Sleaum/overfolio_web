@@ -36,6 +36,23 @@ export function setBenchmarks(ids) {
   writePreference('benchmarks', next.join(','))
 }
 
+/** Cours `points` ([[iso, cours]], triés) -> (date) => dernier [iso, cours] connu ce jour-là ou avant, sinon null. */
+export function lastPointReader(points) {
+  return (iso) => {
+    let low = 0
+    let high = points.length - 1
+    let found = null
+    while (low <= high) {
+      const mid = (low + high) >> 1
+      if (points[mid][0] <= iso) {
+        found = points[mid]
+        low = mid + 1
+      } else high = mid - 1
+    }
+    return found
+  }
+}
+
 /**
  * Performance cumulée d'un ETF aux dates de `series` (relevés de computeReturns : [{ iso }]), à partir des cours
  * `points` ([[iso, cours]], triés). Cours d'une date : le dernier connu ce jour-là ou avant (week-end, jour férié).
@@ -43,21 +60,8 @@ export function setBenchmarks(ids) {
  * Renvoie { values: [fraction | null] (une par relevé), startIso } ; startIso vide si aucun cours.
  */
 export function alignBenchmark(series, points) {
-  const dates = points.map((point) => point[0])
-  const priceAt = (iso) => {
-    let low = 0
-    let high = dates.length - 1
-    let found = -1
-    while (low <= high) {
-      const mid = (low + high) >> 1
-      if (dates[mid] <= iso) {
-        found = mid
-        low = mid + 1
-      } else high = mid - 1
-    }
-    return found < 0 ? null : points[found][1]
-  }
-  const prices = series.map((point) => priceAt(point.iso))
+  const lastPoint = lastPointReader(points)
+  const prices = series.map((point) => lastPoint(point.iso)?.[1] ?? null)
   const first = prices.findIndex((price) => price !== null && price > 0)
   if (first < 0) return { values: series.map(() => null), startIso: '' }
   const base = prices[first]

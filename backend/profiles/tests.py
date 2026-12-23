@@ -91,6 +91,28 @@ class ChartCurrenciesTests(SignedInTestCase):
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_currencies"), value)
 
 
+class ChartAssetsTests(SignedInTestCase):
+    """Actifs de « Patrimoine par devise » : PUT /api/profile/ {"chart_assets": ["gold"]}."""
+
+    url = "/api/profile/"
+
+    def put(self, data):
+        return self.client.put(self.url, json.dumps(data), content_type="application/json")
+
+    def test_choice_none_and_default(self):
+        self.put({"theme": "dark"})
+        self.assertIsNone(self.client.get(self.url).json()["chart_assets"])  # ceux du site par défaut
+        body = self.put({"chart_assets": ["gold", "corn", "gold"]}).json()
+        self.assertEqual((body["chart_assets"], body["theme"]), (["gold", "corn"], "dark"))
+        self.assertEqual(self.put({"chart_assets": []}).json()["chart_assets"], [])  # aucun
+        self.assertIsNone(self.put({"chart_assets": None}).json()["chart_assets"])
+
+    def test_invalid_assets(self):
+        for value in ("gold", [1], ["Or fin"], [f"a{i}" for i in range(21)]):
+            response = self.put({"chart_assets": value})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_chart_assets"), value)
+
+
 class DisplayCurrencyTests(SignedInTestCase):
     def put(self, body):
         return self.client.put("/api/profile/", json.dumps(body), content_type="application/json")

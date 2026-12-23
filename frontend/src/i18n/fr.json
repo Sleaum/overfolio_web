@@ -169,6 +169,7 @@
     "google_drive_not_configured": "Le mode compte Google n’est pas configuré sur ce serveur.",
     "google_requires_account": "Le mode compte Google demande d’être connecté avec Google.",
     "invalid_currencies": "Devises non valables.",
+    "invalid_chart_assets": "Actifs non valables.",
     "fx_unreachable": "Les taux de change de la BCE n’ont pas pu être relus : les devises sont calculées avec les derniers taux connus.",
     "fx_invalid": "Le fichier de taux de la BCE est illisible : les devises sont calculées avec les derniers taux connus.",
     "invalid_currency": "Devise non valable.",
@@ -193,6 +194,11 @@
     "invalid_benchmark_date": "Date de début illisible pour les ETF de comparaison.",
     "benchmarks_unreachable": "Les cours des ETF de comparaison n’ont pas pu être relus : les derniers cours connus sont utilisés.",
     "benchmarks_invalid": "Les cours reçus pour les ETF de comparaison sont illisibles : les derniers cours connus sont utilisés.",
+    "invalid_asset": "Actif inconnu.",
+    "invalid_asset_currency": "Devise inconnue pour les cours des actifs.",
+    "invalid_asset_date": "Date de début illisible pour les cours des actifs.",
+    "assets_unreachable": "Les cours des actifs n’ont pas pu être relus : les derniers cours connus sont utilisés.",
+    "assets_invalid": "Les cours reçus pour les actifs sont illisibles : les derniers cours connus sont utilisés.",
     "history_copy_google_only": "La copie écrit dans ta feuille : elle n’est possible qu’avec une feuille lue avec ton compte Google (page Connection). Avec un lien public ou un fichier Excel, recopie les lignes à la main.",
     "history_copy_no_columns": "L’onglet portfolio n’a pas de colonne après la colonne A.",
     "history_copy_no_rows": "L’onglet portfolio n’a aucune ligne à recopier.",
@@ -274,19 +280,32 @@
         "zero": "Depuis 0",
         "min": "Depuis le minimum"
       },
-      "summary": "La valeur de ton patrimoine exprimée dans les devises de ton choix (euro, dollar, franc suisse, baht…), mois par mois.",
-      "source": "Table history : Date et les montants en euros (Assets Master Currency, Liabilities Master Currency), convertis par le site dans chaque devise au taux de la BCE du jour du relevé, ou une colonne de devise de la feuille (EUR, USD…). Additionnés par date.",
+      "summary": "La valeur de ton patrimoine exprimée dans les devises de ton choix (euro, dollar, franc suisse, baht…), et ce qu’il permet d’acheter en bitcoin, en or, en maïs, en Big Mac ou en Brent, mois par mois.",
+      "source": "Table history : Date et les montants en euros (Assets Master Currency, Liabilities Master Currency), convertis par le site dans chaque devise au taux de la BCE du jour du relevé, ou une colonne de devise de la feuille (EUR, USD…). Additionnés par date. Cours des actifs : Yahoo Finance pour le bitcoin, l’or, le maïs et le Brent (contrats à terme pour les trois derniers), et l’indice Big Mac de The Economist (licence CC BY 4.0), convertis au taux de la BCE.",
       "explain": [
         "Pour chaque mois, une barre par devise cochée donne la valeur totale de ton patrimoine exprimée dans cette devise. Ce n’est pas une répartition : c’est le même patrimoine, converti dans chaque devise.",
         "Chaque devise a sa propre échelle : elles sont réglées pour que, le premier mois de la période choisie, toutes les barres aient la même hauteur. Seule l’échelle de la devise principale est affichée à gauche ; les montants des autres devises sont dans l’infobulle et dans le tableau.",
         "Au-dessus du graphique, « Depuis 0 » fait partir chaque échelle de 0 ; « Depuis le minimum » la fait partir juste sous le plus petit montant de la période (la devise et le mois les plus bas) : les écarts entre devises paraissent plus grands, mais la hauteur d’une barre ne se lit plus comme un montant depuis 0. Ton choix est gardé par ce navigateur.",
         "Ensuite, une barre plus haute que les autres veut dire que ton patrimoine a plus progressé dans cette devise : l’écart vient des taux de change. L’infobulle donne la variation depuis le premier mois. Le montant d’un mois est celui du dernier relevé de ce mois.",
+        "Les courbes répondent à une autre question : si tu échangeais ce mois-là tout ton patrimoine contre un seul actif, combien en aurais-tu ? Des bitcoins, des onces d’or, des tonnes de maïs, des Big Mac ou des barils de Brent. Une courbe qui monte moins vite que les barres veut dire que cet actif a pris de la valeur : ton patrimoine en achète moins que ne le disent les euros.",
+        "Chaque courbe part de la même hauteur que la barre de la devise principale, le premier mois, et a sa propre échelle : les quantités sont dans l’infobulle, dans le tableau et sous le graphique. Ce n’est pas une performance : tes versements et tes retraits y sont compris. Choisis les actifs au-dessus du graphique : ton choix est enregistré avec celui des devises.",
+        "Le prix du Big Mac est celui du pays de la devise principale (la moyenne de la zone euro pour l’euro). The Economist ne le publie que deux fois par an : entre deux éditions, le dernier prix connu sert.",
         "Coche les devises à afficher au-dessus du graphique, ou ajoutes-en une avec « Ajouter une devise » : ton choix est enregistré (sur ton compte si tu es connecté). La devise d’affichage, choisie dans le menu du compte en haut à droite, est toujours cochée.",
         "Les montants en devises sont calculés par le site avec les taux de référence de la Banque centrale européenne (BCE), au jour de chaque relevé. Ta feuille n’a besoin que des montants en euros."
       ],
       "noColumn": "Aucun montant par devise dans la table « {table} » : il faut la colonne Assets Master Currency (ou une colonne EUR, USD…) et des taux de la BCE en base. Colonnes disponibles : {available}.",
       "a11y": "Patrimoine en {codes} entre {from} et {to} : {amounts} au dernier mois.",
-      "columnsFound": "Colonnes trouvées : {columns}."
+      "columnsFound": "Colonnes trouvées : {columns}.",
+      "a11yAssets": "Au dernier mois, il permet d’acheter {quantities}.",
+      "assetsNote": "Cours des actifs : Yahoo Finance.",
+      "bigMacNote": "Prix du Big Mac : The Economist (CC BY 4.0).",
+      "assetsMissing": "Pas encore de cours pour : {names}.",
+      "recap": {
+        "caption": "Du premier au dernier mois, versements compris",
+        "name": "Devise ou actif",
+        "range": "Du premier au dernier mois",
+        "change": "Variation"
+      }
     },
     "allocation": {
       "a11y": "Répartition par type d’actif entre {from} et {to}. Au dernier mois, {asset} pèse {share}.",
@@ -659,6 +678,26 @@
     "main": "principale",
     "mainHint": "Devise d’affichage, celle des autres graphiques : toujours cochée. Tu la changes dans le menu du compte, en haut à droite."
   },
+  "assetPicker": {
+    "label": "Actifs",
+    "loading": "Lecture des cours…"
+  },
+  "chartAssets": {
+    "names": {
+      "bitcoin": "Bitcoin",
+      "gold": "Or",
+      "corn": "Maïs",
+      "bigmac": "Big Mac",
+      "brent": "Brent"
+    },
+    "quantity": {
+      "bitcoin": "{n} BTC",
+      "gold": "{n} once | {n} onces",
+      "corn": "{n} tonne | {n} tonnes",
+      "bigmac": "{n} Big Mac",
+      "brent": "{n} baril | {n} barils"
+    }
+  },
   "benchmarkPicker": {
     "label": "Comparer avec",
     "add": "Ajouter un ETF",
@@ -736,7 +775,7 @@
     "wholePeriod": "Toute la période",
     "monthsNote": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute la période.",
     "monthsNoteYear": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute l’année {year}.",
-    "singleCurrency": "Avec une seule devise, ce graphique répéterait « Patrimoine et tendance ». Coche ou ajoute une deuxième devise pour l’afficher."
+    "singleCurrency": "Avec une seule devise, ce graphique répéterait « Patrimoine et tendance ». Coche ou ajoute une deuxième devise, ou choisis un actif, pour l’afficher."
   },
   "flowSummary": {
     "title": "Chiffres clés de la période",

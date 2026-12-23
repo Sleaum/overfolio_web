@@ -29,6 +29,7 @@
                 :more="model.currencies.more"
                 @changed="reload"
               />
+              <AssetPicker v-if="model?.assets" :currency="model.assets.currency" :from="model.assets.from" />
               <WindowsPicker
                 v-if="spec.windows"
                 :store="spec.windows.store"
@@ -111,6 +112,8 @@
                 <h3 class="text-sm font-semibold text-ink">{{ model.bars.title }}</h3>
                 <ShareBars class="mt-2.5 max-w-2xl" :items="model.bars.items" :color="model.bars.color" :label="model.bars.title" />
               </div>
+              <!-- Du premier au dernier mois, une ligne par série (spec.build → recap) -->
+              <ChartRecap v-if="model.recap && view !== 'table'" class="mt-4" :recap="model.recap" />
               <p v-if="model.note" class="mt-4 text-sm text-ink-2">{{ model.note }}</p>
             </PageState>
           </div>
@@ -141,6 +144,8 @@
 </template>
 
 <script setup>
+import AssetPicker from './AssetPicker.vue'
+import ChartRecap from './ChartRecap.vue'
 import CurrencyPicker from './CurrencyPicker.vue'
 import WindowsPicker from './WindowsPicker.vue'
 import { useI18n } from 'vue-i18n'

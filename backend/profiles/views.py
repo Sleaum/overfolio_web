@@ -22,6 +22,7 @@ def _serialize(profile):
         "asset_colors": profile.asset_colors or {},
         "theme": profile.theme,
         "chart_currencies": profile.chart_currencies or [],
+        "chart_assets": profile.chart_assets,
         "display_currency": profile.display_currency or "",
         "volatility_months": profile.volatility_months or [],
         "performance_days": profile.performance_days or [],
@@ -346,6 +347,19 @@ def _clean_currencies(value):
     return codes
 
 
+ASSET_ID = re.compile(r"^[a-z0-9_-]{1,30}$")
+MAX_CHART_ASSETS = 20
+
+
+def _clean_assets(value):
+    """Actifs de « Patrimoine par devise » reçus -> identifiants (« gold »…) sans doublon ; None si non valable."""
+    if not isinstance(value, list) or len(value) > MAX_CHART_ASSETS:
+        return None
+    if not all(isinstance(item, str) and ASSET_ID.match(item) for item in value):
+        return None
+    return list(dict.fromkeys(value))
+
+
 @api_view(["GET", "PUT"])
 @permission_classes([SignedIn])  # ouvert aux membres (réglages, menu du compte) : core/access.py
 def profile_detail(request):
@@ -355,6 +369,8 @@ def profile_detail(request):
       {"asset_colors": {"crypto": "#f9ab00"}} couleurs des types d'actifs (remplacées en entier ; {} = par défaut) ;
       {"theme": "dark"}                   mode ("light", "dark", ou "" pour suivre le système) ;
       {"chart_currencies": ["EUR", "THB"]} devises de « Patrimoine par devise » ([] = toutes) ;
+      {"chart_assets": ["gold"]}          actifs en courbes de « Patrimoine par devise » ([] = aucun ; null = ceux
+                                          du site par défaut) ;
       {"display_currency": "THB"}         devise des pages Charts et Plan ("" = euro) ;
       {"volatility_months": [1, 3, 6]}    périodes de Volatility, en mois ([] = 1, 3 et 12) ;
       {"performance_days": [30, 90]}      périodes de « Variation par sous-type » (Snapshot), en jours ;
@@ -375,7 +391,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "estate", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "chart_assets", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "estate", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -393,6 +409,14 @@ def profile_detail(request):
                 return error_response("Devises non valables", "invalid_currencies", 400)
             profile.chart_currencies = currencies
             fields.append("chart_currencies")
+        if "chart_assets" in body:
+            chosen = body.get("chart_assets")
+            if chosen is not None:
+                chosen = _clean_assets(chosen)
+                if chosen is None:
+                    return error_response("Actifs non valables", "invalid_chart_assets", 400)
+            profile.chart_assets = chosen
+            fields.append("chart_assets")
         if "display_currency" in body:
             code = body.get("display_currency")
             code = code.strip().upper() if isinstance(code, str) else None
