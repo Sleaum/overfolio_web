@@ -18,7 +18,7 @@
           @update:model-value="spec.toggle.set"
         />
       </template>
-      <!-- Périodes au choix (graphique de Snapshot, en jours) ou devises (« Patrimoine par devise ») : pastilles -->
+      <!-- Périodes au choix (graphique de Snapshot, en jours), ou devises et actifs (« Patrimoine par devise ») : pastilles -->
       <template v-if="spec.windows || model?.currencies" #below>
         <CurrencyPicker
           v-if="model?.currencies"
@@ -27,6 +27,7 @@
           :more="model.currencies.more"
           @changed="reload"
         />
+        <AssetPicker v-if="model?.assets" class="mt-2" :currency="model.assets.currency" :from="model.assets.from" />
         <WindowsPicker v-if="spec.windows" :store="spec.windows.store" :format="spec.windows.format" :unit="spec.windows.unit" :testid="spec.windows.testid" />
       </template>
     </ChartHeader>
@@ -64,6 +65,8 @@
           <h3 class="text-sm font-semibold text-ink">{{ model.bars.title }}</h3>
           <ShareBars class="mt-2.5 max-w-2xl" :items="model.bars.items" :color="model.bars.color" :label="model.bars.title" />
         </div>
+        <!-- Du premier au dernier mois, une ligne par série (spec.build → recap : « Patrimoine par devise ») -->
+        <ChartRecap v-if="model.recap && view !== 'table'" class="mt-4" :recap="model.recap" />
         <p v-if="model.note" class="mt-4 text-sm text-ink-2">{{ model.note }}</p>
       </PageState>
     </div>
@@ -87,7 +90,9 @@ import { computed, ref, toRef } from 'vue'
 import { usePageModel } from '../../composables/usePageModel.js'
 import { buildChart } from '../../lib/amounts.js'
 import PageState from '../PageState.vue'
+import AssetPicker from './AssetPicker.vue'
 import CurrencyPicker from './CurrencyPicker.vue'
+import ChartRecap from './ChartRecap.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
 import BaseChart from './BaseChart.vue'
 import ShareBars from './ShareBars.vue'

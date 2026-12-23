@@ -174,6 +174,18 @@ export function formatNumber(value) {
 }
 
 /**
+ * Quantité d'un actif qui vaut tout ton patrimoine (« 78 » onces d'or) : elle dirait ce que tu possèdes, donc masquée
+ * par le bouton Privacy, comme un montant. D'autant plus de décimales que la quantité est petite.
+ */
+export function formatWealthQuantity(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return '–'
+  if (privacyMode.value) return MASK
+  const digits = Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 10 ? 1 : Math.abs(n) >= 0.1 ? 2 : 4
+  return number(`quantity${digits}`, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n)
+}
+
+/**
  * Étiquettes d'un axe de montants : en entier sous 10 000 (0 / 2 000 / 4 000 €),
  * en compact au-delà (0 / 10 k€ / 20 k€ ; €10K en anglais), un seul style par axe.
  * `code` : devise de l'axe ; par défaut celle d'affichage (la page de présentation passe 'EUR').

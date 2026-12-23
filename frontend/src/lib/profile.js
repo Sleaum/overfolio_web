@@ -4,6 +4,7 @@
 
 import { getProfile } from './api.js'
 import { session, sessionReady, takeFirstLogin } from './auth.js'
+import { chartAssetsSetting } from './chartAssets.js'
 import { chartCurrenciesSetting } from './currencies.js'
 import { displayCurrencySetting, loadCurrencies } from './displayCurrency.js'
 import { languageSetting } from './language.js'
@@ -24,6 +25,7 @@ import { themeSetting } from '../composables/useTheme.js'
 export const SETTINGS = [
   assetColorsSetting, // couleurs des types d'actifs (sous le menu de GoogleSheet)
   chartCurrenciesSetting, // devises de « Patrimoine par devise »
+  chartAssetsSetting, // actifs de « Patrimoine par devise »
   themeSetting, // mode clair / sombre (compte connecté)
   privacySetting, // bouton Privacy : montants masqués (compte connecté)
   displayCurrencySetting, // devise d'affichage du menu du compte (compte connecté)

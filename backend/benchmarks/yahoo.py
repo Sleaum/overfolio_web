@@ -82,18 +82,24 @@ class Update:
         return "benchmarks_unreachable" if "benchmarks_unreachable" in codes else next(iter(codes), "")
 
 
+# Cours donnés en centièmes : devise de Yahoo -> devise (pence de Londres, cents des céréales à Chicago)
+HUNDREDTHS = {"GBp": "GBP", "USX": "USD", "USx": "USD"}
+
+
+def _whole_unit(currency: str):
+    """Devise de Yahoo -> (devise, facteur) : « USX » (cents) -> ("USD", 0.01) ; les autres telles quelles."""
+    return (HUNDREDTHS[currency], 0.01) if currency in HUNDREDTHS else (currency, 1.0)
+
+
 def parse_chart(payload: dict):
     """Réponse « chart » de Yahoo -> (devise, [(date, cours ajusté)]). Jours sans cours ignorés. Lève si inattendue."""
     result = payload["chart"]["result"][0]
     meta = result["meta"]
-    currency = str(meta["currency"])
+    currency, scale = _whole_unit(str(meta["currency"]))
     offset = int(meta.get("gmtoffset") or 0)  # date du jour de bourse sur place, pas à Greenwich
     stamps = result.get("timestamp") or []
     indicators = result["indicators"]
     adjusted = (indicators.get("adjclose") or [{}])[0].get("adjclose") or indicators["quote"][0]["close"]
-    scale = 1.0
-    if currency == "GBp":  # pence : en livres
-        currency, scale = "GBP", 0.01
     rows = {}
     for stamp, close in zip(stamps, adjusted):
         if close is None or close <= 0:
@@ -155,10 +161,15 @@ def update_symbol(symbol: str, update: Update, force: bool = False, today: datet
     update.added[symbol] = BenchmarkPrice.objects.filter(symbol=symbol).count() - before
 
 
+def enabled() -> bool:
+    """Faux si le réglage BENCHMARKS_FETCH coupe tout téléchargement."""
+    return getattr(settings, "BENCHMARKS_FETCH", True)
+
+
 def update_benchmarks(ids=None, force: bool = False, today: datetime.date | None = None) -> Update:
     """Ajoute les cours manquants des ETF `ids` (tous par défaut). Ne lève jamais : voir Update.error."""
     update = Update()
-    if not getattr(settings, "BENCHMARKS_FETCH", True):
+    if not enabled():
         return update
     for key in ids or BENCHMARKS:
         update_symbol(BENCHMARKS[key]["symbol"], update, force=force, today=today)
@@ -172,11 +183,8 @@ def parse_quote(payload: dict):
     """
     result = payload["chart"]["result"][0]
     meta = result["meta"]
-    currency = str(meta["currency"])
+    currency, scale = _whole_unit(str(meta["currency"]))
     offset = int(meta.get("gmtoffset") or 0)
-    scale = 1.0
-    if currency == "GBp":  # pence : en livres
-        currency, scale = "GBP", 0.01
     if len(currency) != 3:
         raise ValueError("devise inattendue")
     closes = {}

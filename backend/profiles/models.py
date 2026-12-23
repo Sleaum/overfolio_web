@@ -23,6 +23,9 @@ class Profile(models.Model):
     theme = models.CharField(max_length=10, blank=True, default="", choices=[("light", "clair"), ("dark", "sombre")])
     # Devises affichées dans « Patrimoine par devise » : ["EUR", "USD"…] ; vide = toutes celles disponibles
     chart_currencies = models.JSONField(default=list, blank=True)
+    # Actifs montrés en courbes dans « Patrimoine par devise » : ["bitcoin", "gold"…] (frontend/src/lib/chartAssets.js).
+    # null = pas encore choisis : bitcoin et or ; [] = aucun
+    chart_assets = models.JSONField(null=True, blank=True, default=None)
     # Devise d'affichage des pages Charts et Plan (menu de l'en-tête) : code ISO ; vide = euro.
     # Gardée ici pour un compte connecté ; un visiteur la garde dans son navigateur (lib/preferences.js).
     display_currency = models.CharField(max_length=3, blank=True, default="")

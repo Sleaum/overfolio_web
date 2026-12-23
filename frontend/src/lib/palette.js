@@ -48,6 +48,20 @@ export const BENCHMARK_DASHES = {
   cac40: [3, 7],
 }
 
+const [BITCOIN, GOLD, CORN, BIG_MAC, BRENT] = SERIES_COLORS.assetLines.light
+
+/**
+ * Actifs de « Patrimoine par devise » (lib/chartAssets.js) : une couleur et un tracé (lineStyle.type d'ECharts) par
+ * courbe, toujours les mêmes. Ce graphique n'a ni montant négatif ni type d'actif : l'orange y est celui du bitcoin.
+ */
+export const ASSET_LINES = {
+  bitcoin: { color: BITCOIN, dash: 'solid' },
+  gold: { color: GOLD, dash: [12, 4] },
+  corn: { color: CORN, dash: [2, 3] },
+  bigmac: { color: BIG_MAC, dash: [10, 3, 2, 3] },
+  brent: { color: BRENT, dash: [5, 3] },
+}
+
 /** Nuances de rouge, de la plus marquée à la plus discrète : montants négatifs de plusieurs séries (une par série). */
 export const REDS = SERIES_COLORS.reds.light
 

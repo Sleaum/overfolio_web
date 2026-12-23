@@ -1,6 +1,6 @@
 // Bouton Privacy (menu du compte, en haut à droite) : masque tous les montants du site (patrimoine, gains, prix, axes
 // des graphiques), pour montrer l'écran ou le PDF sans dévoiler ce que tu possèdes. Pourcentages, dates et quantités
-// restent visibles.
+// restent visibles, sauf les quantités qui valent tout ton patrimoine (formatWealthQuantity : « Patrimoine par devise »).
 //
 // Le masquage se fait à l'écriture des montants, dans lib/format.js (formatAmount, money, axes de montants) : chaque
 // graphique, tableau et texte qui passe par ces fonctions est refait quand on bascule, sans rien à changer ailleurs.
