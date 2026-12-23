@@ -7,14 +7,15 @@
   Ouvert sur grand écran, sauf si tu l'as replié (préférence sheetSteps) ; replié sur petit écran (menu en onglets).
 -->
 <template>
-  <nav :aria-label="t('connectionSteps.label')" class="rounded-xl border border-line bg-paper p-4 shadow-soft">
-    <!-- Se replie en cliquant sur son titre, comme les couleurs des actifs dessous ; replié, il dit encore où tu en es -->
+  <nav :aria-label="t('connectionSteps.label')" class="lg:px-3">
+    <!-- Même allure que les autres blocs sous un menu (couleurs des actifs, « Financier ou usage ») : sans cadre, se replie
+         en cliquant sur son titre ; replié, il dit encore où tu en es -->
     <details :open="open" data-testid="connection-steps" @toggle="onToggle">
       <summary class="cursor-pointer select-none text-xs font-semibold uppercase tracking-wide text-ink-3 hover:text-ink">
         {{ t('connectionSteps.kicker') }}
         <span v-if="!open" class="mt-1 block text-sm normal-case tracking-normal" :class="allDone ? 'text-success' : 'text-accent'" data-testid="connection-steps-state">{{ state }}</span>
       </summary>
-      <p class="mt-1 text-xl font-bold text-ink" aria-live="polite">
+      <p class="mt-3 text-xl font-bold text-ink" aria-live="polite">
         {{ state }}
       </p>
       <div

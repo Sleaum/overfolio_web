@@ -10,7 +10,7 @@
   <SectionLayout :title="MENU_NAMES.sheet" :items="MENU" :width="WIDTH">
     <template #below-menu>
       <!-- Suivi des étapes de la page Connection (SourcePage.vue l'y envoie par Teleport) ; vide sur les autres pages -->
-      <div :id="STEPS_SLOT" class="mt-6 empty:hidden lg:mt-8"></div>
+      <div :id="STEPS_SLOT" class="mt-6 empty:hidden"></div>
       <AssetColorSettings />
     </template>
   </SectionLayout>
