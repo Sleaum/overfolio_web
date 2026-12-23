@@ -78,4 +78,11 @@ describe('ETF de comparaison en gris, en pointillés', () => {
     // La légende dessine le trait de chaque courbe (pas un carré de couleur : les ETF sont tous gris)
     expect(option.legend.icon).toBeUndefined()
   })
+
+  it('sans aucun cours : ta courbe seule, le graphique reste', () => {
+    const { option, table } = comparisonChart({ series: [{ iso: '2026-01-31', growth: 0 }, { iso: '2026-02-28', growth: 0.02 }] }, [])
+    expect(option.series).toHaveLength(1)
+    expect(option.series[0].data[1][1]).toBe(2)
+    expect(table.columns).toHaveLength(2)
+  })
 })
