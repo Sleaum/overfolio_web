@@ -789,15 +789,66 @@
   },
   "monthAlerts": {
     "title": "This month’s alerts",
-    "checks": "Checked: target within {points} points, cash for {months} months, lines over {line}, synced within {days} days, debts written as negative numbers, unreadable cells.",
-    "none": "Nothing to report this month.",
-    "gap": "More than {points} points from your target: {items}.",
-    "seeGap": "See the gap",
-    "cash": "Your cash covers {months} months of spending, under {limit}: your emergency fund is short.",
-    "line": "Line over {limit} of your financial wealth: {lines}. A single line weighs heavily if it falls.",
-    "sync": "Your portfolio tab hasn’t been synced for {days} days: the figures on this page are dated.",
+    "when": "Positions of {date}, compared with the record of {since}. Checked every time the page opens.",
+    "whenAlone": "Positions of {date}, with no recent record in history to compare with. Checked every time the page opens.",
+    "none": "Nothing to report.",
+    "noneNew": "Nothing new to report.",
+    "tags": {
+      "fix": "To correct in your sheet",
+      "warn": "To decide",
+      "info": "Good to know"
+    },
+    "seen": "Seen",
+    "seenLabel": "Mark as seen: {alert}",
+    "seenHint": "Hidden until next month, unless it gets worse",
+    "showSeen": "{count} alert seen: show it again | {count} alerts seen: show them again",
+    "more": "Show {count} more alert | Show {count} more alerts",
+    "less": "Show less",
+    "sync": "Tabs that no longer follow your sheet: {tables}. Their last sync may have failed.",
+    "syncTable": "{table} (not read for {days} days)",
+    "positions": "Your positions are dated {date}, {days} days ago: update the Date column and the prices in portfolio.",
+    "suspect": {
+      "gone": "{name} has disappeared since {since}: {amount} with no trace on another line or in inout. A sale, or a forgotten line?",
+      "new": "{name} has appeared since {since}: {amount} with no trace on another line or in inout. A deposit may be missing in inout.",
+      "jump": "{name} has changed by {amount} since {since}, with no trace on another line or in inout. A deposit or withdrawal may be missing in inout.",
+      "price": "{name}: its unit price has changed by {change} since {since}. Check its quantity and amount in portfolio."
+    },
     "debt": "Debts written as positive numbers, so not counted: {names}. In portfolio, a debt is written as a negative number in “Liabilities Master Currency”.",
-    "invalid": "Unreadable cells, counted as empty: {tables}."
+    "invalid": "Unreadable cells, counted as empty: {tables}.",
+    "cash": "Your cash covers {months} months of spending, under {limit}: your emergency fund is short.",
+    "move": "{name}: {change} in {days} days, {ratio} times its usual move (about {usual} a month).",
+    "drop": "{name} is {change} below its high of {date} ({amount}).",
+    "gap": "{name}: {now} your target, against {before} on {since}.",
+    "above": "{points} points above | {points} points above",
+    "below": "{points} points below | {points} points below",
+    "gapCause": {
+      "price": "Cause: prices.",
+      "flow": "Cause: your purchases, sales or deposits."
+    },
+    "seeGap": "See the gap",
+    "monthUp": "{name} weighed the most in your gain since {since}: {gain}, for a total of {total}.",
+    "monthDown": "{name} weighed the most in your loss since {since}: {gain}, for a total of {total}.",
+    "seeMonth": "See the month",
+    "checksTitle": "What is checked",
+    "checks": {
+      "fix": [
+        "A tab not read for more than {days} days, or {lag} days behind the others",
+        "Positions dated more than {days} days ago",
+        "A line that disappeared, appeared or jumped since the last record, not explained by prices, other lines or inout",
+        "A debt written as a positive number",
+        "Unreadable cells"
+      ],
+      "warn": [
+        "Cash below {months} months of expenses",
+        "A sub-type that moves at least {ratio} times more than usual over 30 days",
+        "A sub-type or a line {drop} or more below its 12-month high",
+        "A gap to your target of more than {points} points that has widened"
+      ],
+      "info": [
+        "The sub-type that explains at least half of your gain or loss of the month"
+      ]
+    },
+    "checksNote": "Moves are measured on prices, without your purchases or sales. Below {minimum} of your financial wealth, no alert."
   },
   "snapshotPage": {
     "loading": "Loading your wealth…",

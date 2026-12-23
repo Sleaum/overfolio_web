@@ -38,8 +38,8 @@ export const daysLabel = (days) => t('subAssetPerformance.days', { count: days }
 /** Variation du jour Yahoo Finance utilisable : un nombre, au-dessus de −100 %. */
 const usable = (quote) => Boolean(quote) && Number.isFinite(quote.pct) && quote.pct > -100
 
-/** Groupe d'un placement : son sous-type, et pour un ETF son instrument. */
-function groupOf(line) {
+/** Groupe d'un placement ({ asset, subAsset, instrument }) : son sous-type, et pour un ETF son instrument. */
+export function groupOf(line) {
   const sub = line.subAsset || line.asset
   // « ETF MSCI World » et non « ETF ETF MSCI World » quand le nom de l'instrument commence déjà par ETF
   const named = /^etf\b/i.test(String(line.instrument).trim())

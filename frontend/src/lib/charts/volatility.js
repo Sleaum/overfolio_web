@@ -37,7 +37,7 @@ export const NOT_QUOTED = new Set(['fiat', 'real estate', 'depreciating', 'exoti
 
 const lower = (text) => String(text ?? '').trim().toLowerCase()
 const DAY = 86_400_000
-const MAX_GAP_DAYS = 45 // relevés mensuels : au-delà, la ligne n'était pas détenue au point de départ
+export const MAX_GAP_DAYS = 45 // relevés mensuels : au-delà, la ligne n'était pas détenue au point de départ
 // Prix encadrant le départ à 3 jours au plus (un week-end) : le départ compte comme connu, pas comme estimé
 export const EXACT_GAP_DAYS = 3
 
@@ -50,8 +50,8 @@ export function monthsBefore(iso, months) {
   return first.toISOString().slice(0, 10)
 }
 
-/**
- * Variation du prix unitaire de chaque ligne entre le point de départ (même jour, `months` mois plus tôt) et le point
+/*
+ * priceChanges : variation du prix unitaire de chaque ligne entre le point de départ (même jour, `months` mois plus tôt) et le point
  * d'arrivée (positions actuelles, sinon dernier relevé).
  * Retourne { latest, reference, lines: [{ name, envelope, asset, amount, before, after, pct }], missing: [noms],
  * current (prix d'arrivée = positions actuelles), estimated: { before, after } | null (relevés qui encadrent le départ) } ;
@@ -78,10 +78,12 @@ export function daysBefore(iso, days) {
 }
 
 /**
- * `referenceOf` (facultatif) : point de départ à partir du point d'arrivée, par défaut le même jour `months` mois plus
- * tôt ; Snapshot passe un nombre de jours (daysBefore).
+ * Prix connus de chaque ligne détenue aujourd'hui (Volatility, « Variation par sous-type » et alertes de Snapshot,
+ * lib/priceMoves.js) : { cols, latest (jour d'arrivée, '' sans relevé), dates (relevés de history), current (arrivée =
+ * positions actuelles), end : Map(ligne -> { row, amount, quantity }), seriesOf(ligne) : [[iso, prix]] jusqu'à l'arrivée,
+ * ramenés aux parts d'aujourd'hui }.
  */
-export function priceChanges(table, months, referenceOf = (latest) => monthsBefore(latest, months)) {
+export function priceHistory(table) {
   const cols = requireColumns(table, {
     date: ['Date'],
     instrument: ['Instrument'],
@@ -89,11 +91,7 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
     value: ['Assets Master Currency'],
   })
   const asset = findColumn(table.columns, ['Asset'])
-  const envelope = findColumn(table.columns, ['Envelope'])
-  const ticker = findColumn(table.columns, ['Ticker'])
-  const subAsset = findColumn(table.columns, ['Sub Asset'])
   const projection = table?.projection?.rows ? table.projection : null
-  const empty = { latest: '', reference: '', lines: [], missing: [], unpriced: [], current: false, estimated: null }
 
   const keyOf = lineKeyReader(table.columns)
 
@@ -118,12 +116,8 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   const dates = [...records.keys()].sort()
   const useCurrent = current.size > 0
   const latest = useCurrent ? projection.source_date : dates[dates.length - 1]
-  if (!latest) return empty
+  if (!latest) return { cols, latest: '', dates, current: false, end: new Map(), seriesOf: () => [] }
   const end = useCurrent ? current : records.get(latest)
-  // Point de départ : le même jour, `months` mois plus tôt. Chaque ligne est estimée entre ses deux relevés à elle qui
-  // encadrent ce jour : une ligne peut être datée autrement que les autres (cours du 3 septembre dans un relevé du 6).
-  const reference = referenceOf(latest)
-  if (!dates.some((iso) => iso <= reference)) return { ...empty, latest, current: useCurrent }
   const price = (entry) => entry.amount / entry.quantity
   const before = dates.filter((iso) => iso < latest)
   // Prix connus de chaque ligne actuelle avant l'arrivée : prix gardés chaque jour, puis relevés de history (un relevé
@@ -134,15 +128,37 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   }
   for (const [iso, prices] of dailyPrices(table, latest)) learn(iso, new Map([...prices].map(([key, value]) => [key, { price: value, quantity: null }])))
   for (const iso of before) learn(iso, new Map([...records.get(iso)].map(([key, entry]) => [key, { price: price(entry), quantity: entry.quantity }])))
+  // Prix ramenés aux parts d'aujourd'hui : une division de titres n'est pas une chute (lib/splits.js)
+  const seriesOf = (key) =>
+    adjustForSplits([
+      ...[...known.get(key).values()].sort((a, b) => (a.iso < b.iso ? -1 : 1)),
+      { iso: latest, price: price(end.get(key)), quantity: end.get(key).quantity },
+    ])
+  return { cols, latest, dates, current: useCurrent, end, seriesOf }
+}
+
+/**
+ * `referenceOf` (facultatif) : point de départ à partir du point d'arrivée, par défaut le même jour `months` mois plus
+ * tôt ; Snapshot passe un nombre de jours (daysBefore).
+ */
+export function priceChanges(table, months, referenceOf = (latest) => monthsBefore(latest, months)) {
+  const { cols, latest, dates, current: useCurrent, end, seriesOf } = priceHistory(table)
+  const asset = findColumn(table.columns, ['Asset'])
+  const envelope = findColumn(table.columns, ['Envelope'])
+  const ticker = findColumn(table.columns, ['Ticker'])
+  const subAsset = findColumn(table.columns, ['Sub Asset'])
+  const empty = { latest: '', reference: '', lines: [], missing: [], unpriced: [], current: false, estimated: null }
+  if (!latest) return empty
+  // Point de départ : le même jour, `months` mois plus tôt. Chaque ligne est estimée entre ses deux relevés à elle qui
+  // encadrent ce jour : une ligne peut être datée autrement que les autres (cours du 3 septembre dans un relevé du 6).
+  const reference = referenceOf(latest)
+  if (!dates.some((iso) => iso <= reference)) return { ...empty, latest, current: useCurrent }
+  const price = (entry) => entry.amount / entry.quantity
   const pairs = new Map() // relevés utilisés pour l'estimation -> nombre de lignes (pour la phrase sous le graphique)
   let linePair = null // relevés qui encadrent le départ de la ligne en cours, s'il est dit « estimé »
-  const priceAtReference = (key, now) => {
+  const priceAtReference = (key) => {
     linePair = null
-    // Prix ramenés aux parts d'aujourd'hui : une division de titres n'est pas une chute (lib/splits.js)
-    const series = adjustForSplits([
-      ...[...known.get(key).values()].sort((a, b) => (a.iso < b.iso ? -1 : 1)),
-      { iso: latest, price: price(now), quantity: now.quantity },
-    ])
+    const series = seriesOf(key)
     const exact = series.find(([iso]) => iso === reference)
     if (exact) return exact[1]
     const previous = series.filter(([iso]) => iso < reference).pop()
@@ -175,7 +191,7 @@ export function priceChanges(table, months, referenceOf = (latest) => monthsBefo
   const missing = []
   const unpriced = [] // lignes sans prix de départ, pour qui sait le trouver ailleurs (Snapshot : variation Yahoo du jour)
   for (const [key, now] of end) {
-    const priceBefore = priceAtReference(key, now)
+    const priceBefore = priceAtReference(key)
     const line = {
       key, // la ligne pour le serveur (day_changes, Yahoo Finance)
       name: labelOf(now.row),
