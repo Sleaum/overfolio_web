@@ -27,6 +27,7 @@ export const PREFERENCES = {
   benchmarks: 'overfolio-benchmarks', // ETF de comparaison de la page Performance, « msciWorld,sp500 » (lib/benchmarks.js) ; absente = MSCI World
   alertsSeen: 'overfolio-alerts-seen', // alertes de Snapshot marquées « Vu » : { id: { month, size } } (JSON, lib/alertsSeen.js) ; absente = aucune
   usageMenu: 'overfolio-usage-menu', // 'closed' : « Financier ou usage » replié sous le menu de Charts (components/UsageMenuSettings.vue) ; absente = ouvert sur grand écran
+  sheetSteps: 'overfolio-sheet-steps', // 'closed' : « Ta feuille vers Overfolio » replié sous le menu de GoogleSheet (components/ConnectionSteps.vue) ; absente = ouvert sur grand écran
   performanceScope: 'overfolio-performance-scope', // patrimoine suivi par la page Performance : 'financial' | 'usage' (lib/returns.js SCOPES) ; absente = tout
   riskFree: 'overfolio-risk-free', // taux sans risque de la page Performance, en % par an (« 2.5 ») ; absente = 0
   currencyAxis: 'overfolio-currency-axis', // 'min' : axe de Patrimoine par devise depuis le minimum (lib/currencyAxis.js) ; absente = depuis 0
