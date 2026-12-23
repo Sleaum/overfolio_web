@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import MonthAlerts from '../src/components/MonthAlerts.vue'
 import { i18n } from '../src/i18n/index.js'
 import { alertsSeen, forgetSeenAlerts, isAlertSeen, markAlertSeen } from '../src/lib/alertsSeen.js'
-import { ALERT_LIMITS, monthAlerts, monthDriver, staleTables, widerGaps } from '../src/lib/monthAlerts.js'
+import { ALERT_LIMITS, monthAlerts, monthDriver, staleTables } from '../src/lib/monthAlerts.js'
 import { readPreference } from '../src/lib/preferences.js'
 
 const COLUMNS = ['Date', 'Asset', 'Sub Asset', 'Instrument', 'Envelope', 'Quantity', 'Assets Master Currency', 'Liabilities Master Currency']
@@ -28,15 +28,14 @@ const budget = (expenses) => ({
 })
 const usage = ['Residence']
 const today = new Date('2026-12-18T12:00:00Z')
-const run = (tables, options = {}) => monthAlerts({ tables, usage, today, ...options })
-const keys = (tables, options) => run(tables, options).alerts.map((alert) => alert.key)
+const run = (tables) => monthAlerts({ tables, usage, today })
+const keys = (tables) => run(tables).alerts.map((alert) => alert.key)
 
 afterEach(forgetSeenAlerts)
 
 describe('monthAlerts', () => {
-  it('rien à signaler : ni concentration ni écart à la cible stable, plus vérifiés', () => {
-    const target = { basis: 'types', types: { 'public equity': 40, fiat: 60 } }
-    const result = run({ portfolio: portfolio(), history: history(), inout: inout(), budget: budget(2000) }, { target })
+  it('rien à signaler', () => {
+    const result = run({ portfolio: portfolio(), history: history(), inout: inout(), budget: budget(2000) })
     expect(result).toEqual({ alerts: [], asOf: '2026-12-18', since: '2026-11-30' })
   })
 
@@ -71,7 +70,7 @@ describe('monthAlerts', () => {
   })
 
   it('seuils', () => {
-    expect(ALERT_LIMITS).toMatchObject({ months: 3, syncDays: 35, lagDays: 7, gapPoints: 5, gapWider: 1, share: 0.5, minimum: 0.005 })
+    expect(ALERT_LIMITS).toMatchObject({ months: 3, syncDays: 35, lagDays: 7, share: 0.5, minimum: 0.005 })
   })
 })
 
@@ -82,25 +81,6 @@ describe('staleTables', () => {
     expect(staleTables({ portfolio: at(12), history: at(18) }, today)).toEqual([])
     expect(staleTables({ portfolio: { synced_at: '2026-10-01T10:00:00Z' } }, today)).toEqual([{ name: 'portfolio', days: 78 }])
     expect(staleTables({ portfolio: { synced_at: null } }, today)).toEqual([])
-  })
-})
-
-describe('widerGaps', () => {
-  const target = { basis: 'types', types: { crypto: 10, fiat: 90 } }
-  const pair = (asset, before, after, flow) => ({ asset, subAsset: '', before, after, flow, gain: after - before - flow })
-  it('un écart qui se creuse, à cause des prix ou des achats', () => {
-    const byPrices = widerGaps([pair('crypto', 12000, 24000, 0), pair('fiat', 88000, 88000, 0)], target)
-    expect(byPrices).toHaveLength(2)
-    expect(byPrices[0]).toMatchObject({ key: 'crypto', cause: 'price' })
-    expect(byPrices[0].before).toBeCloseTo(2)
-    expect(byPrices[0].now).toBeCloseTo((24 / 112) * 100 - 10)
-    expect(widerGaps([pair('crypto', 12000, 24000, 12000), pair('fiat', 88000, 76000, -12000)], target)[0].cause).toBe('flow')
-  })
-
-  it('écart grand mais stable, ou cible incomplète : rien', () => {
-    expect(widerGaps([pair('crypto', 30000, 30200, 0), pair('fiat', 70000, 70000, 0)], target)).toEqual([])
-    expect(widerGaps([pair('crypto', 12000, 24000, 0)], { basis: 'types', types: { crypto: 10 } })).toEqual([])
-    expect(widerGaps([pair('crypto', 12000, 24000, 0)], null)).toEqual([])
   })
 })
 
