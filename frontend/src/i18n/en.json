@@ -878,21 +878,6 @@
       "noInout": "Without the inout tab, your contributions can’t be separated from the gain on your investments.",
       "a11y": "Change this month, step by step"
     },
-    "target": {
-      "title": "Gap to your target",
-      "lead": "Your net financial wealth today, split {by}, compared with the target set in Allocation. Gap: target share minus today’s share.",
-      "by": {
-        "types": "by asset type",
-        "classes": "by model class"
-      },
-      "toMove": "To reach your target today, you would need to move {amount} ({share} of your financial wealth).",
-      "reached": "Your allocation is on target, within {points} point.",
-      "shares": "{today}% today · {target}% targeted",
-      "a11y": "Gap to your target, by category",
-      "hint": "Amount: what you would need to add (+) or reduce (−) today to match your target exactly. To get there by {year} with your contributions, selling nothing if possible, open",
-      "none": "You don’t have a target yet. Set your target allocation to see here how far today’s allocation is from it:",
-      "incomplete": "Your target adds up to {sum}% instead of 100%. Finish it to see the gap here:"
-    },
     "table": {
       "type": "Asset type",
       "sub": "Sub-type",
@@ -4298,7 +4283,7 @@
     "usage": "Personal-use assets",
     "excluded": "Personal-use assets left out ({subtypes}): you don’t rebalance your home. Can be changed below the Charts menu.",
     "title": "Financial wealth and personal-use assets",
-    "lead": "Your financial wealth is your investments and cash: what works for you. Your personal-use assets are the things you use (home, car…), with their loans. Both make up your wealth, but only the financial part counts for the gap to your target, the alerts and Allocation: you don’t rebalance your home. Annual review follows both from one year to the next.",
+    "lead": "Your financial wealth is your investments and cash: what works for you. Your personal-use assets are the things you use (home, car…), with their loans. Both make up your wealth, but only the financial part counts for the alerts and Allocation: you don’t rebalance your home. Annual review follows both from one year to the next.",
     "share": "{pct} of the total",
     "barLabel": "Financial wealth {financial}, personal-use assets {usage}",
     "summaryLead": "Your home, your car… count in your wealth, but apart from your investments.",
@@ -4320,7 +4305,7 @@
     "warnUsage": "Usually personal use: something you use",
     "noSub": "No sub-type",
     "total": "Total",
-    "tableNote": "Asset types and sub-types come from the Asset and Sub Asset columns of portfolio. Your choice is kept on your account and applies to Snapshot, Performance, Annual review, the gap to your target, the alerts and Allocation."
+    "tableNote": "Asset types and sub-types come from the Asset and Sub Asset columns of portfolio. Your choice is kept on your account and applies to Snapshot, Performance, Annual review, the alerts and Allocation."
   },
   "unrealized": {
     "title": "Unrealized gains",

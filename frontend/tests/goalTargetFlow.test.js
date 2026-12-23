@@ -3,22 +3,11 @@ import { buildChart } from '../src/lib/amounts.js'
 import { FLOW_CHARTS } from '../src/lib/charts/index.js'
 import { monthsBetween } from '../src/lib/dates.js'
 import { profileGoal } from '../src/lib/goal.js'
-import { modelTarget, targetView } from '../src/lib/modelTarget.js'
 import { priceLevel } from '../src/lib/plan.js'
 import { historyCleanTable } from './fixtures/index.js'
 
 afterEach(() => {
   profileGoal.value = {}
-  modelTarget.value = { ...modelTarget.value, year: 2040, monthly: null, rate: null }
-})
-
-describe('Target lit ton objectif', () => {
-  it('l’année de ton plan, sinon celle gardée autrefois dans la cible', () => {
-    modelTarget.value = { ...modelTarget.value, year: 2041 }
-    expect(targetView.value.year).toBe(2041)
-    profileGoal.value = { date: '2042-06-30' }
-    expect(targetView.value.year).toBe(2042)
-  })
 })
 
 describe('« Patrimoine et tendance » lit ton objectif', () => {

@@ -10,8 +10,6 @@
 //          d'usage visé, en monnaie d'aujourd'hui ; absent : celui d'aujourd'hui), usageInflation: % par an | null
 //          (aucune), usageYear: année cible de l'usage | null (celle de la cible) }.
 
-import { computed } from 'vue'
-import { profileGoal } from './goal.js'
 import { createProfileSetting } from './profileSetting.js'
 import { BASES, DEFAULT_YEAR } from './target.js'
 
@@ -62,15 +60,6 @@ export const modelTargetSetting = createProfileSetting({
 export const modelTarget = modelTargetSetting.value
 /** Dernière erreur d'enregistrement (message déjà traduit), sinon ''. */
 export const targetError = modelTargetSetting.error
-
-/**
- * Cible affichée (réactive) : la cible du profil, avec l'année de ton plan (lib/goal.js) quand il a une date ; sinon
- * l'ancienne année gardée dans la cible.
- */
-export const targetView = computed(() => {
-  const date = profileGoal.value?.date ?? null
-  return { ...modelTarget.value, year: date ? Number(date.slice(0, 4)) : modelTarget.value.year }
-})
 
 /** Change la cible (affichée tout de suite) et l'enregistre sur le profil. */
 export const updateTarget = (patch) => modelTargetSetting.set({ ...modelTarget.value, ...patch })

@@ -5,8 +5,7 @@
   puis « Variation du patrimoine » : l'année, le mois, 24 h et
   depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
   la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
-  gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis l'écart à ta cible de Plan > Allocation
-  (components/TargetGap.vue) ; puis la variation par sous-type sur les périodes choisies
+  gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis la variation par sous-type sur les périodes choisies
   (lib/charts/subAssetPerformance.js). Le triangle rendement, sécurité, liquidité est dans Plan > Allocation (TriangleCard.vue).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
   Calculs dans lib/snapshot.js. Les deux variations vont du dernier relevé de history avant le 1er janvier / le 1er du mois
@@ -32,7 +31,7 @@
       kind="page"
       :loading-text="t('snapshotPage.loading')"
     >
-      <!-- Alertes du mois : écart à la cible, liquidités, concentration, synchronisation, cellules illisibles -->
+      <!-- Alertes du mois : données à corriger, décisions à prendre, bon à savoir (lib/monthAlerts.js) -->
       <MonthAlerts v-if="isChartVisible('snapshot-alerts')" class="mt-10" :tables="alertTables" />
 
       <!-- Vue d'ensemble -->
@@ -157,9 +156,6 @@
         </div>
       </section>
 
-      <!-- Écart à ta cible (Plan > Allocation) et montant à déplacer pour la rejoindre aujourd'hui -->
-      <TargetGap v-if="isChartVisible('snapshot-target')" class="mt-10" :portfolio="portfolio.data.value" />
-
       <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
       <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
@@ -188,7 +184,6 @@ import ConversionNote from '../components/ConversionNote.vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import MonthAlerts from '../components/MonthAlerts.vue'
-import TargetGap from '../components/TargetGap.vue'
 import UsageSplit from '../components/UsageSplit.vue'
 import UsageSummary from '../components/UsageSummary.vue'
 import AssetRing from '../components/AssetRing.vue'

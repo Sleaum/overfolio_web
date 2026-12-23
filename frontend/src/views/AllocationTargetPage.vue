@@ -385,7 +385,7 @@ const balanced = computed(() => Math.abs(sum.value - 100) < 0.01)
 const basisOptions = computed(() => BASES.map((value) => ({ value, label: t(`targetPage.settings.bases.${value}`) })))
 
 // Aujourd'hui : montants nets par catégorie, sans le patrimoine d'usage (résidence,
-// voiture… : on ne les rééquilibre pas ; lib/usageWealth.js), comme l'écart à ta cible de Snapshot
+// voiture… : on ne les rééquilibre pas ; lib/usageWealth.js)
 const invested = computed(() => withoutUsage(portfolio.data.value, usageSubtypes.value))
 const current = computed(() => currentAmounts(invested.value, basis.value, 'net'))
 // Départ du plan, par catégorie : les montants de la feuille, ou à l'échelle du départ que tu as choisi
@@ -466,7 +466,7 @@ const keys = computed(() => {
   return [...list, ...Object.keys(shares.value).filter((key) => !list.includes(key))]
 })
 
-// Couleurs et libellés des catégories : les mêmes que l'écart à ta cible de Snapshot (lib/target.js)
+// Couleurs et libellés des catégories : lib/target.js
 const colors = computed(() => categoryColors(keys.value, basis.value))
 
 // Un type d'actif qui a aussi du patrimoine d'usage (real estate : ta résidence) : « Real estate · financier » dans la

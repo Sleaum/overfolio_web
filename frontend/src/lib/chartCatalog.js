@@ -33,7 +33,6 @@ export const CHART_CATALOG = [
       own('snapshot-alerts', 'monthAlerts.title'),
       own('snapshot-donut', 'chartVisibility.snapshotDonut'),
       own('snapshot-bridge', 'snapshotPage.bridge.title'),
-      own('snapshot-target', 'snapshotPage.target.title'),
       ...SNAPSHOT_CHARTS.map(fromSpec),
     ],
   },
