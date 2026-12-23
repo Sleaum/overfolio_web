@@ -230,7 +230,8 @@ const wealthTable = computed(() => (status.value === 'ready' ? detailTable(model
 // inout aussi (versements et retraits du pont du mois), et budget (liquidités des alertes du mois).
 const { status, model, error, missingTable, tables, reload } = usePageModel({
   required: ['portfolio'],
-  optional: ['history', 'inout', 'budget'],
+  // history avec tes positions actuelles et les prix gardés chaque jour (projection) : les mouvements des alertes
+  optional: [{ name: 'history', projection: true }, 'inout', 'budget'],
   build: ({ portfolio, history }) => {
     const [result, dropped] = collectDropped(() =>
       buildSnapshot(portfolio, history, undefined, amountMode.value, snapshotSince.value),
@@ -243,7 +244,7 @@ const { portfolio, history, inout, budget } = tables
 // Plus-values latentes : sur les montants de portfolio tels quels (actifs, sans les dettes)
 const unrealized = computed(() => (status.value === 'ready' ? unrealizedGains(portfolio.data.value) : null))
 
-// Tables lues par la page, pour les alertes du mois (cellules illisibles, liquidités, synchronisation)
+// Tables lues par la page, pour les alertes du mois
 const alertTables = computed(() => ({
   portfolio: portfolio.data.value,
   history: history.data.value,

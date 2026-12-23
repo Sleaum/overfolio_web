@@ -789,15 +789,66 @@
   },
   "monthAlerts": {
     "title": "Alertes du mois",
-    "checks": "Vérifié : cible à {points} points, liquidités sur {months} mois, lignes de plus de {line}, synchronisation de moins de {days} jours, dettes écrites en négatif, cellules illisibles.",
-    "none": "Rien à signaler ce mois-ci.",
-    "gap": "Écart à ta cible de plus de {points} points : {items}.",
-    "seeGap": "Voir l’écart",
-    "cash": "Tes liquidités couvrent {months} mois de dépenses, moins de {limit} : ton épargne de précaution est courte.",
-    "line": "Ligne de plus de {limit} de ton patrimoine financier : {lines}. Une seule ligne pèse lourd si elle chute.",
-    "sync": "Ton onglet portfolio n’a pas été synchronisé depuis {days} jours : les chiffres de la page datent.",
+    "when": "Positions du {date}, comparées au relevé du {since}. Vérifié à chaque ouverture de la page.",
+    "whenAlone": "Positions du {date}, sans relevé récent dans history pour comparer. Vérifié à chaque ouverture de la page.",
+    "none": "Rien à signaler.",
+    "noneNew": "Rien de nouveau à signaler.",
+    "tags": {
+      "fix": "À corriger dans ta feuille",
+      "warn": "À décider",
+      "info": "Bon à savoir"
+    },
+    "seen": "Vu",
+    "seenLabel": "Marquer comme vu : {alert}",
+    "seenHint": "Masquée jusqu’au mois prochain, sauf si elle s’aggrave",
+    "showSeen": "{count} alerte vue : la réafficher | {count} alertes vues : les réafficher",
+    "more": "Voir {count} autre alerte | Voir {count} autres alertes",
+    "less": "Voir moins",
+    "sync": "Onglets qui ne suivent plus ta feuille : {tables}. Leur dernière synchronisation a peut-être échoué.",
+    "syncTable": "{table} (pas relu depuis {days} jours)",
+    "positions": "Tes positions datent du {date}, il y a {days} jours : mets à jour la colonne Date et les prix de portfolio.",
+    "suspect": {
+      "gone": "{name} a disparu depuis le {since} : {amount} sans trace sur une autre ligne ni dans inout. Une vente, ou une ligne oubliée ?",
+      "new": "{name} est apparu depuis le {since} : {amount} sans trace sur une autre ligne ni dans inout. Il manque peut-être un versement dans inout.",
+      "jump": "{name} a changé de {amount} depuis le {since}, sans trace sur une autre ligne ni dans inout. Il manque peut-être un versement ou un retrait dans inout.",
+      "price": "{name} : son prix unitaire a changé de {change} depuis le {since}. Vérifie sa quantité et son montant dans portfolio."
+    },
     "debt": "Dettes écrites en positif, donc pas comptées : {names}. Dans portfolio, une dette s’écrit en négatif dans « Liabilities Master Currency ».",
-    "invalid": "Cellules illisibles, comptées comme vides : {tables}."
+    "invalid": "Cellules illisibles, comptées comme vides : {tables}.",
+    "cash": "Tes liquidités couvrent {months} mois de dépenses, moins de {limit} : ton épargne de précaution est courte.",
+    "move": "{name} : {change} en {days} jours, {ratio} fois son mouvement habituel (environ {usual} par mois).",
+    "drop": "{name} est {change} sous son plus haut de {date} ({amount}).",
+    "gap": "{name} : {now} de ta cible, contre {before} le {since}.",
+    "above": "{points} point au-dessus | {points} points au-dessus",
+    "below": "{points} point en dessous | {points} points en dessous",
+    "gapCause": {
+      "price": "Cause : les prix.",
+      "flow": "Cause : tes achats, ventes ou versements."
+    },
+    "seeGap": "Voir l’écart",
+    "monthUp": "{name} est ce qui a le plus pesé dans ton gain depuis le {since} : {gain}, pour un total de {total}.",
+    "monthDown": "{name} est ce qui a le plus pesé dans ta perte depuis le {since} : {gain}, pour un total de {total}.",
+    "seeMonth": "Voir le mois",
+    "checksTitle": "Ce qui est vérifié",
+    "checks": {
+      "fix": [
+        "Un onglet pas relu depuis plus de {days} jours, ou {lag} jours après les autres",
+        "Des positions datées de plus de {days} jours",
+        "Une ligne disparue, apparue ou qui saute depuis le dernier relevé, sans explication dans les prix, les autres lignes ou inout",
+        "Une dette écrite en positif",
+        "Des cellules illisibles"
+      ],
+      "warn": [
+        "Des liquidités sous {months} mois de dépenses",
+        "Un sous-type qui bouge au moins {ratio} fois plus que d’habitude sur 30 jours",
+        "Un sous-type ou une ligne à {drop} ou plus sous son plus haut de 12 mois",
+        "Un écart à ta cible de plus de {points} points qui s’est creusé"
+      ],
+      "info": [
+        "Le sous-type qui explique au moins la moitié de ton gain ou de ta perte du mois"
+      ]
+    },
+    "checksNote": "Les mouvements sont mesurés sur les prix, sans tes achats ni tes ventes. En dessous de {minimum} de ton patrimoine financier, pas d’alerte."
   },
   "snapshotPage": {
     "loading": "Chargement de ton patrimoine…",

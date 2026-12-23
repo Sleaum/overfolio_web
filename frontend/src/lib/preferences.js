@@ -25,6 +25,7 @@ export const PREFERENCES = {
   snapshotSince: 'overfolio-snapshot-since', // date de départ de « Depuis une date » de Snapshot, AAAA-MM-JJ (lib/snapshotSince.js) ; absente = aucune
   privacy: 'overfolio-privacy', // 'on' : montants masqués (bouton Privacy de l'en-tête, lib/privacy.js) ; absente = visibles
   benchmarks: 'overfolio-benchmarks', // ETF de comparaison de la page Performance, « msciWorld,sp500 » (lib/benchmarks.js) ; absente = MSCI World
+  alertsSeen: 'overfolio-alerts-seen', // alertes de Snapshot marquées « Vu » : { id: { month, size } } (JSON, lib/alertsSeen.js) ; absente = aucune
   usageMenu: 'overfolio-usage-menu', // 'closed' : « Financier ou usage » replié sous le menu de Charts (components/UsageMenuSettings.vue) ; absente = ouvert sur grand écran
   performanceScope: 'overfolio-performance-scope', // patrimoine suivi par la page Performance : 'financial' | 'usage' (lib/returns.js SCOPES) ; absente = tout
   riskFree: 'overfolio-risk-free', // taux sans risque de la page Performance, en % par an (« 2.5 ») ; absente = 0
