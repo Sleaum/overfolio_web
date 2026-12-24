@@ -366,6 +366,7 @@ overfolio/
 ├── docker-compose.monitoring.yml   # surveillance : Prometheus, Grafana, Alertmanager et collecteurs (voir « Surveillance »)
 ├── docker-compose.monitoring-https.yml  # surveillance en ligne : Grafana derrière Caddy, métriques de Caddy, certificats
 ├── init.sh
+├── version.sh                      # numéro de la dernière PR mergée, affiché dans l'en-tête (voir « Numéro de version »)
 ├── CLAUDE.md                       # consignes pour Claude : façon de travailler, couleurs, langues, droits d'accès, sécurité
 └── README.md
 ```
@@ -974,7 +975,7 @@ Rappels à vérifier avec un professionnel (comptable, juriste) avant le premier
 
 ### 11. Ensuite
 
-- **Mise à jour du code** : automatique à chaque merge sur `main` (voir « Déploiement automatique ») ; à la main, `git pull`, puis `docker compose up -d --build` (le backend tourne sur le code de son image).
+- **Mise à jour du code** : automatique à chaque merge sur `main` (voir « Déploiement automatique ») ; à la main, `git pull`, puis `. ./version.sh && docker compose up -d --build` (le backend tourne sur le code de son image).
 - **Synchronisation automatique** : cron avec `sync_sheets --all` (voir « Synchronisation automatique »).
 - **Sauvegardes** : copie régulière de `backups/` hors de la machine (voir « Sauvegardes »).
 - **Surveillance** (facultatif) : Prometheus, Grafana et alertes par mail ou Telegram (voir « Surveillance »).
@@ -982,9 +983,13 @@ Rappels à vérifier avec un professionnel (comptable, juriste) avant le premier
 - **Ajouter ou retirer quelqu'un** : `docker compose exec backend python manage.py access grant | revoke | block <adresse>` (voir « Comptes et droits »). Sans redémarrer ; un accès retiré ou un blocage prend effet à la requête suivante, même avec une session ouverte.
 - **Abonnements** : `access list` montre qui est abonné et jusqu'à quand. Un webhook en échec (Workbench → Webhooks → livraisons) est renvoyé par Stripe pendant 3 jours ; après un changement de clés ou de domaine, relancer `billing_check`.
 
+### Numéro de version
+
+L'en-tête affiche sous « overfolio » le numéro de la dernière PR mergée (`PR #123`). `version.sh` le lit dans l'historique git et le donne au build du frontend (`VITE_APP_PR`). `./init.sh` et le déploiement automatique le font seuls ; à la main : `. ./version.sh && docker compose up -d --build`. Sans lui (développement, `docker compose up` seul), rien n'est affiché.
+
 ### Déploiement automatique
 
-À chaque merge sur `main`, GitHub Actions (`.github/workflows/deploy.yml`) se connecte au serveur en SSH et lance, dans `~/vibe_overfolio` : `git pull --ff-only`, `docker compose up -d --build`, puis `docker compose ps`. Le résultat se lit dans l'onglet **Actions** du dépôt, où **Run workflow** relance aussi un déploiement à la main.
+À chaque merge sur `main`, GitHub Actions (`.github/workflows/deploy.yml`) se connecte au serveur en SSH et lance, dans `~/vibe_overfolio` : `git pull --ff-only`, `. ./version.sh`, `docker compose up -d --build`, puis `docker compose ps`. Le résultat se lit dans l'onglet **Actions** du dépôt, où **Run workflow** relance aussi un déploiement à la main.
 
 À faire une fois, dans GitHub → Settings → Secrets and variables → Actions → **New repository secret** :
 
