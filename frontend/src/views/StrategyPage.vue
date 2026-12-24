@@ -11,6 +11,7 @@
 -->
 <template>
   <div>
+    <PageTabs page="strategy" />
     <header class="max-w-3xl">
       <h1 class="text-h2 text-ink">{{ t('pages.strategy') }}</h1>
       <p class="mt-3 text-lead text-ink-2" aria-live="polite">{{ subtitle }}</p>
@@ -102,6 +103,7 @@
 </template>
 
 <script setup>
+import PageTabs from '../components/PageTabs.vue'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
 import AppSelect from '../components/ui/AppSelect.vue'

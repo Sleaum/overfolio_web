@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { annualReview, defaultYear, reviewYears, wealthAt, yearFlows } from '../src/lib/annualReview.js'
-import { MENU } from '../src/lib/charts/index.js'
+import { MENU, PAGE_TABS, menuEntryFor, menuKeyFor } from '../src/lib/charts/index.js'
 import { sitePages } from '../src/lib/pdfExport.js'
 import { MENU_NAMES } from '../src/i18n/menu.js'
 import { readWealth } from '../src/lib/returns.js'
@@ -111,10 +111,12 @@ describe('cas limites', () => {
 
 describe('Annual review dans Charts', () => {
   it('a son entrée de menu (nom anglais) après Performance, et sa page dans le PDF', () => {
-    const keys = MENU.map((item) => item.key)
-    expect(keys.indexOf('annual-review')).toBe(keys.indexOf('performance') + 1)
-    expect(MENU.find((item) => item.key === 'annual-review').title).toBe(MENU_NAMES.annualReview)
-    expect(MENU_NAMES.annualReview).toBe('Annual review')
+    expect(MENU.map((item) => item.key)).not.toContain('annual-review')
+    expect(PAGE_TABS[0].map((tab) => tab.key)).toEqual(['performance', 'annual-review'])
+    expect(PAGE_TABS[0][1].title).toBe(MENU_NAMES.annualReview)
+    expect(menuKeyFor({ path: '/charts/annual-review' })).toBe('annual-review')
+    expect(menuEntryFor('annual-review')).toBe('performance')
+    expect(menuEntryFor('envelopes')).toBe('strategy')
     expect(sitePages()).toContain('/charts/annual-review')
   })
 })

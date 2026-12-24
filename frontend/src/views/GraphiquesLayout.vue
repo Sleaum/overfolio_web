@@ -15,7 +15,7 @@
   <div v-if="demoProfile" class="page-container pt-6 lg:pt-8">
     <DemoBanner :profile="demoProfile" />
   </div>
-  <SectionLayout :title="MENU_NAMES.charts" :items="menu" :active-key="activeKey" :width="WIDTH">
+  <SectionLayout :title="MENU_NAMES.charts" :items="menu" :active-key="entryKey" :width="WIDTH">
     <template #above-menu><AmountModeToggle :page="activeKey ?? ''" /></template>
     <template #below-menu><UsageMenuSettings :page="activeKey ?? ''" /></template>
   </SectionLayout>
@@ -29,13 +29,14 @@ import DemoBanner from '../components/DemoBanner.vue'
 import SectionLayout from '../components/SectionLayout.vue'
 import UsageMenuSettings from '../components/UsageMenuSettings.vue'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { menuKeyFor, visibleMenu } from '../lib/charts/index.js'
+import { menuEntryFor, menuKeyFor, visibleMenu } from '../lib/charts/index.js'
 import { DEMO_KEY, demoProfile } from '../lib/demo.js'
 
 const WIDTH = { column: 'lg:w-56', content: 'page-container' }
 
 const route = useRoute()
-const activeKey = computed(() => menuKeyFor(route))
+const activeKey = computed(() => menuKeyFor(route)) // la page ouverte
+const entryKey = computed(() => menuEntryFor(activeKey.value)) // son entrée du menu (pages en onglets)
 const menu = computed(() => visibleMenu()) // sans Budget s'il est masqué pour tous (rubrique Visibility)
 
 provide(DEMO_KEY, demoProfile)

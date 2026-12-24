@@ -1,0 +1,29 @@
+<!--
+  Onglets des pages réunies sous une même entrée du menu de Charts (PAGE_TABS de lib/charts/index.js) : Performance et
+  Annual review, Strategy et Envelopes. Chaque onglet est un lien vers l'adresse de sa page. Absents du PDF.
+-->
+<template>
+  <nav :aria-label="tabs[0].title" class="mb-6 flex gap-6 overflow-x-auto border-b border-line" data-pdf-ignore data-testid="page-tabs">
+    <router-link
+      v-for="tab in tabs"
+      :key="tab.key"
+      :to="tab.to"
+      :aria-current="tab.key === page ? 'page' : undefined"
+      class="-mb-px whitespace-nowrap border-b-2 pb-2 text-sm font-semibold"
+      :class="tab.key === page ? 'border-accent text-ink' : 'border-transparent text-ink-3 hover:text-ink'"
+    >
+      {{ tab.title }}
+    </router-link>
+  </nav>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { PAGE_TABS } from '../lib/charts/index.js'
+
+const props = defineProps({
+  page: { type: String, required: true }, // clé de la page affichée
+})
+
+const tabs = computed(() => PAGE_TABS.find((group) => group.some((tab) => tab.key === props.page)))
+</script>
