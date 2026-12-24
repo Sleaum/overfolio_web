@@ -37,4 +37,4 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > known_hosts
           ssh -i cle -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts \
             -o ConnectTimeout=20 -o ServerAliveInterval=30 "$DEPLOY_USER@$DEPLOY_HOST" \
-            'cd ~/vibe_overfolio && git pull --ff-only && docker compose up -d --build && docker compose ps'
+            'cd ~/vibe_overfolio && git pull --ff-only && . ./version.sh && docker compose up -d --build && docker compose ps'

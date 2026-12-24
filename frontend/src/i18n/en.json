@@ -8,6 +8,7 @@
     "home": "Overfolio, back to the home page"
   },
   "nav": {
+    "version": "PR #{number}",
     "main": "Main navigation",
     "mainMobile": "Main navigation (mobile)",
     "openMenu": "Open menu",

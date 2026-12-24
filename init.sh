@@ -26,6 +26,8 @@ if grep -q $'\r' .env; then
   exit 1
 fi
 
+. ./version.sh
+
 docker compose config -q
 echo "✅ Configuration valide"
 
