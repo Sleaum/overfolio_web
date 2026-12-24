@@ -314,5 +314,5 @@ export function filterByYear(table, year) {
   if (!table || !year) return table
   const dateColumn = findColumn(table.columns, ['Date'])
   if (!dateColumn) return table
-  return { ...table, rows: rowsOf(table).filter((row) => (row[dateColumn] ?? '').startsWith(`${year}-`)) }
+  return { ...table, year, rows: rowsOf(table).filter((row) => (row[dateColumn] ?? '').startsWith(`${year}-`)) }
 }
