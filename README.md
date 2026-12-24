@@ -223,6 +223,7 @@ overfolio/
 │       │   ├── WealthSides.vue     # Plan > Allocation, sous chaque anneau : patrimoine financier, d'usage (hors cible) et total
 │       │   ├── fire/FireOrder.vue  # Plan > FIRE : dans quel ordre retirer, enveloppe par enveloppe
 │       │   ├── MonthBridge.vue     # Snapshot : d'où vient la variation du mois, en cascade (versements, retraits et impôts, gain de tes placements)
+│       │   ├── YearAlerts.vue      # Annual review : alertes de l'année choisie
 │       │   ├── MonthAlerts.vue     # Snapshot : alertes du mois, avec un en-tête comme un commit git (fix:, warn:, info:), bouton « Vu », liste de ce qui est vérifié
 │       │   ├── PeriodPicker.vue    # choix de la période (année, mois de début et de fin) de Flow et Performance
 │       │   ├── ConnectionSteps.vue # suivi des étapes sous le menu de gauche de /googlesheet : mode, feuille ou fichier, onglets, actualisation
@@ -318,7 +319,8 @@ overfolio/
 │           ├── usageRings.js       # Snapshot : financier et usage côte à côte, montants, parts et un anneau par type d'actif ou par sous-type pour chacun
 │           ├── usageTable.js       # choix du patrimoine d'usage (menu de Charts) : types d'actifs puis sous-types (chacun sa ligne), montants, bien suivi, remarque sur un choix inhabituel
 │           ├── monthAlerts.js      # Snapshot : alertes du mois, leurs seuils (ALERT_LIMITS) et leurs en-têtes (ALERT_TAGS)
-│           ├── priceMoves.js       # alertes : mouvements inhabituels d'un sous-type, baisses depuis le plus haut de 12 mois
+│           ├── yearAlerts.js       # Annual review : alertes de l'année (relevés manquants, baisses, retraits, impôts)
+│           ├── priceMoves.js       # alertes : mouvements inhabituels d'un sous-type, baisses depuis le plus haut de l'année
 │           ├── recordCompare.js    # alertes : positions d'aujourd'hui face au relevé, ligne par ligne (argent mis, gain), lignes suspectes
 │           ├── alertsSeen.js       # alertes marquées « Vu », gardées par le navigateur
 │           ├── benchmarks.js       # ETF de comparaison de Performance : liste, choix gardé par le navigateur, performance aux dates des relevés
@@ -1874,7 +1876,7 @@ Si une colonne manque, la page du graphique le dit en clair et renvoie vers la p
 
 ### Snapshot
 
-La page `/charts/snapshot` lit la table `portfolio` (et `history`, avec les positions actuelles et les prix gardés chaque jour, pour le point de départ de trois chiffres et les alertes du mois, `inout` pour les versements du pont du mois, `budget` pour les liquidités des alertes du mois). Tous les calculs sont dans `frontend/src/lib/snapshot.js`. Les montants sont toujours en euros : si `portfolio` est dans une autre devise (case M1), le serveur les a convertis et la page l'indique sous le titre (voir « Devises et taux de change »).
+La page `/charts/snapshot` lit la table `portfolio` (et `history`, avec les positions actuelles et les prix gardés chaque jour, pour le point de départ de trois chiffres et les alertes du mois, `inout` pour les versements du pont du mois, pour les alertes du mois). Tous les calculs sont dans `frontend/src/lib/snapshot.js`. Les montants sont toujours en euros : si `portfolio` est dans une autre devise (case M1), le serveur les a convertis et la page l'indique sous le titre (voir « Devises et taux de change »).
 
 | Élément | Calcul |
 |---|---|
@@ -1912,18 +1914,12 @@ Les règles 2 à 5 ne s'appliquent pas à un sous-type décoché (choisi en fina
 
 #### Snapshot : les alertes du mois
 
-Chaque alerte commence par un en-tête **comme ceux des commits git** (`ALERT_TAGS`, le même mot dans toutes les langues), et finit par un lien vers l'endroit où agir. Elles sont rangées dans cet ordre :
+Snapshot ne signale que ce qui date du **mois en cours** ; les alertes d'une année sont sur Annual review. Chaque alerte commence par un en-tête **comme ceux des commits git** (`ALERT_TAGS`, le même mot dans toutes les langues), et finit par un lien vers l'endroit où agir. Elles sont rangées dans cet ordre :
 
 | En-tête | Alerte | Règle |
 |---|---|---|
-| `fix:` à corriger dans ta feuille | Synchronisation | Un onglet lu par la page (`portfolio`, `history`, `inout`, `budget`) pas relu depuis plus de 35 jours, ou plus de 7 jours après le plus récent (`staleTables`) : un onglet en échec garde ses anciennes données pendant que les autres avancent |
-| | Positions anciennes | La date des positions (colonne `Date` de `portfolio`) a plus de 35 jours, même si la feuille vient d'être synchronisée |
-| | Ligne suspecte | `lib/recordCompare.js` : chaque ligne face au relevé qui ouvre le mois (le même que « Ce mois-ci »). **Prix unitaire** multiplié ou divisé par 1,5 (division de titres neutralisée) ; ou ligne **disparue**, **apparue** ou qui **saute** d'au moins 30 % par de l'argent mis ou retiré, dont la moitié au moins n'a de contrepartie ni sur une autre ligne, ni dans `inout`. Une vente dont l'argent est sur un livret, un virement ou un versement noté ne donnent rien. Sans `inout`, seules les lignes disparues comptent |
-| | Dette en positif | Pas comptée, avec son nom (`positiveDebts` de `lib/amounts.js`) |
-| | Cellules illisibles | Dans une table lue par la page |
-| `warn:` à décider | Liquidités | Sous 3 mois de dépenses (`lib/budgetSavings.js`, onglet `budget`) |
-| | Mouvement inhabituel | `unusualMoves` de `lib/priceMoves.js` : un sous-type (un ETF : à part, comme « Variation par sous-type ») a bougé au moins **2 fois plus que d'habitude** sur 30 jours. Habitude : moyenne quadratique de ses variations mensuelles d'avant, sur 6 mois au moins, ramenée à la durée. Départ : le jour connu le plus proche de 30 jours (relevé ou prix gardé, entre 15 et 45 jours, pour qu’un relevé par mois suffise toujours), jamais une estimation |
-| | Forte baisse | `bigDrops` : un sous-type à 20 % ou plus sous son plus haut des 12 derniers mois, sinon la ligne dans ce cas |
+| `fix:` à corriger dans ta feuille | Ligne suspecte | `lib/recordCompare.js` : chaque ligne face au relevé qui ouvre le mois (le même que « Ce mois-ci »). **Prix unitaire** multiplié ou divisé par 1,5 (division de titres neutralisée) ; ou ligne **disparue**, **apparue** ou qui **saute** d'au moins 30 % par de l'argent mis ou retiré, dont la moitié au moins n'a de contrepartie ni sur une autre ligne, ni dans `inout`. Une vente dont l'argent est sur un livret, un virement ou un versement noté ne donnent rien. Sans `inout`, seules les lignes disparues comptent |
+| `warn:` à décider | Mouvement inhabituel | `unusualMoves` de `lib/priceMoves.js` : un sous-type (un ETF : à part, comme « Variation par sous-type ») a bougé au moins **2 fois plus que d'habitude** sur 30 jours. Habitude : moyenne quadratique de ses variations mensuelles d'avant, sur 6 mois au moins, ramenée à la durée. Départ : le jour connu le plus proche de 30 jours (relevé ou prix gardé, entre 15 et 45 jours, pour qu’un relevé par mois suffise toujours), jamais une estimation |
 | `info:` bon à savoir | Ce qui a fait le mois | `monthDriver` : le sous-type qui explique au moins la moitié du gain ou de la perte du mois de tes placements |
 
 - **Sur les prix** : les mouvements sont mesurés à quantités égales (`priceHistory` de `lib/charts/volatility.js`, `priceIndex`), sans tes achats ni tes ventes.
@@ -1931,6 +1927,8 @@ Chaque alerte commence par un en-tête **comme ceux des commits git** (`ALERT_TA
 - **Rien sur ta cible** : l'écart se répète de mois en mois sans être un événement, et Plan > Allocation le montre déjà.
 - **« Vu »** masque une alerte jusqu'au mois suivant, sauf si elle s'aggrave d'un quart (`lib/alertsSeen.js`, préférence `alertsSeen` du navigateur) ; un lien les réaffiche.
 - **« Ce qui est vérifié »** déplie la liste des contrôles.
+
+**Annual review : les alertes de l'année** (`components/YearAlerts.vue`, `lib/yearAlerts.js`), pour l'année choisie : `fix:` mois sans relevé ; `warn:` patrimoine net en baisse, performance négative, perte maximale de 10 % ou plus, plus de retraits que de versements, sous-type ou ligne détenu aujourd'hui qui finit l'année 20 % ou plus sous son plus haut de l'année (`bigDrops`) ; `info:` impôts payés.
 
 #### Snapshot : variation par sous-type
 
@@ -2609,7 +2607,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `planBar.test.js` | `components/plan/PlanBar.vue`, `composables/usePlan.js` | Bandeau « Ton plan » : résumé, modification valable sur toutes les pages, essai limité à une page, gardé dans le plan ou oublié, champ calculé |
 | `goal.test.js` | `lib/goal.js` | Ce que tu as réglé dans ton plan : valeurs valables et bornes, devise des montants, date passée écartée, champ à calculer |
 | `goalTargetFlow.test.js` | `lib/charts/flowTrend.js` | « Patrimoine et tendance » trace ton objectif, sinon les lignes de `history` |
-| `monthAlerts.test.js` | `lib/monthAlerts.js`, `lib/alertsSeen.js`, `components/MonthAlerts.vue` | Alertes du mois : rien à signaler, ordre fix, warn, info, ligne oubliée, dette en positif, positions anciennes, onglet en retard, sous-type qui fait le mois ; « Vu » masque, revient si l'alerte s'aggrave ou le mois suivant |
+| `monthAlerts.test.js` | `lib/monthAlerts.js`, `lib/alertsSeen.js`, `components/MonthAlerts.vue` | Alertes du mois : rien à signaler, rien d'antérieur au mois, ligne oubliée, sous-type qui fait le mois ; « Vu » masque, revient si l'alerte s'aggrave ou le mois suivant |
 | `priceMoves.test.js` | `lib/priceMoves.js` | Mouvement inhabituel par rapport aux mois d'avant (achat, division de titres, effet trop petit, moins de 6 mois, départ jamais estimé), baisse depuis le plus haut de 12 mois, indice de prix d'un groupe |
 | `recordCompare.test.js` | `lib/recordCompare.js` | Argent mis et gain de chaque ligne depuis le relevé, lignes suspectes : disparue, apparue, qui saute, prix aberrant ; vente, virement et versement noté ne le sont pas |
 | `notesPage.test.js` | `lib/amounts.js` | Notes d'une page de plusieurs graphiques : écrites une fois par la page, la carte garde les siennes (dettes) |

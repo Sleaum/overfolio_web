@@ -71,7 +71,7 @@ import { useI18n } from 'vue-i18n'
 import { tList } from '../i18n/index.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { forgetSeenAlerts, isAlertSeen, markAlertSeen } from '../lib/alertsSeen.js'
-import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatMonthYear, percent, percentPrecise } from '../lib/format.js'
+import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, percentPrecise } from '../lib/format.js'
 import { ALERTS_SHOWN, ALERT_LIMITS, monthAlerts } from '../lib/monthAlerts.js'
 import { MOVE_LIMITS } from '../lib/priceMoves.js'
 import { usageSubtypes } from '../lib/usageWealth.js'
@@ -79,24 +79,19 @@ import { usageSubtypes } from '../lib/usageWealth.js'
 const { t } = useI18n()
 
 const props = defineProps({
-  tables: { type: Object, required: true }, // { portfolio, history, inout, budget } : données de l'API (null si absente)
+  tables: { type: Object, required: true }, // { portfolio, history, inout } : données de l'API (null si absente)
 })
 
 const TAG_COLORS = { fix: 'text-danger', warn: 'text-warning', info: 'text-accent' }
 const FOOT_BUTTON = 'font-semibold text-accent underline underline-offset-4 hover:text-accent-hover'
 const LIMITS = {
-  months: ALERT_LIMITS.months,
-  days: ALERT_LIMITS.syncDays,
-  lag: ALERT_LIMITS.lagDays,
   ratio: MOVE_LIMITS.ratio,
-  drop: percent(MOVE_LIMITS.drop),
   minimum: percentPrecise(ALERT_LIMITS.minimum),
 }
-
 const today = new Date()
 const month = today.toISOString().slice(0, 7)
 
-const result = computed(() => monthAlerts({ tables: props.tables, usage: usageSubtypes.value, today }))
+const result = computed(() => monthAlerts({ tables: props.tables, usage: usageSubtypes.value }))
 const when = computed(() => {
   const { asOf, since } = result.value
   if (!asOf) return ''
@@ -107,8 +102,6 @@ const SHEET = { to: '/googlesheet', link: MENU_NAMES.sheet }
 
 /** Texte et lien de chaque alerte. */
 const TEXTS = {
-  sync: ({ tables }) => ({ text: t('monthAlerts.sync', { tables: tables.map((item) => t('monthAlerts.syncTable', { table: item.name, days: item.days })).join(', ') }), ...SHEET }),
-  positions: ({ days, date }) => ({ text: t('monthAlerts.positions', { days, date: formatDateLong(date) }), ...SHEET }),
   suspect: ({ line, since }) => ({
     text: t(`monthAlerts.suspect.${line.kind}`, {
       name: line.name,
@@ -118,16 +111,8 @@ const TEXTS = {
     }),
     ...SHEET,
   }),
-  debt: ({ names }) => ({ text: t('monthAlerts.debt', { names: names.join(', ') }), ...SHEET }),
-  invalid: ({ tables }) => ({ text: t('monthAlerts.invalid', { tables: tables.map((item) => `${item.table} (${item.count})`).join(', ') }), ...SHEET }),
-  cash: ({ months }) => ({ text: t('monthAlerts.cash', { months: formatDecimal(months), limit: LIMITS.months }), to: '/charts/budget', link: MENU_NAMES.budget }),
   move: ({ move }) => ({
     text: t('monthAlerts.move', { name: move.label, change: formatChange(move.change), days: move.days, ratio: formatDecimal(move.ratio), usual: percentPrecise(move.usual) }),
-    to: '/charts/volatility',
-    link: MENU_NAMES.volatility,
-  }),
-  drop: ({ drop }) => ({
-    text: t('monthAlerts.drop', { name: drop.label, change: percent(Math.abs(drop.change)), date: formatMonthYear(drop.high), amount: formatAmountChange(drop.gain) }),
     to: '/charts/volatility',
     link: MENU_NAMES.volatility,
   }),

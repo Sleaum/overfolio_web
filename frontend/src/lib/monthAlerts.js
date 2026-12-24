@@ -1,20 +1,15 @@
-// Snapshot : les alertes du mois, en tête de page. Ce qui mérite ton attention, chacune avec un lien vers l'endroit où
-// agir. Fonction pure, testée dans tests/monthAlerts.test.js ; recalculée à chaque ouverture de la page, sur les données
-// de la dernière synchronisation.
+// Snapshot : les alertes du mois en cours, en tête de page. Seulement ce qui s'est passé depuis le relevé qui ouvre le
+// mois (ou sur les 30 derniers jours), chacune avec un lien vers l'endroit où agir. Les alertes sur une année sont sur
+// Annual review (lib/yearAlerts.js). Fonction pure, testée dans tests/monthAlerts.test.js ; recalculée à chaque
+// ouverture de la page, sur les données de la dernière synchronisation.
 //
 // Trois en-têtes, comme ceux des commits git (ALERT_TAGS) :
 //
-// fix: une donnée à corriger, qui fausse les autres chiffres
-// - sync      un onglet lu par la page pas relu depuis plus de 35 jours, ou 7 jours après les autres (en échec) ;
-// - positions des positions datées de plus de 35 jours, même synchronisées ce matin ;
-// - suspect   une ligne disparue, apparue ou qui saute sans explication depuis le relevé (lib/recordCompare.js) ;
-// - debt      une dette écrite en positif dans portfolio, donc pas comptée (positiveDebts de lib/amounts.js) ;
-// - invalid   des cellules illisibles dans une table lue par la page.
+// fix: une donnée à corriger
+// - suspect   une ligne disparue, apparue ou qui saute sans explication depuis le relevé (lib/recordCompare.js).
 //
 // warn: une décision à prendre, ou pas
-// - cash      liquidités sous 3 mois de dépenses (lib/budgetSavings.js, d'après l'onglet budget) ;
-// - move      un sous-type qui a bougé deux fois plus que d'habitude sur 30 jours (lib/priceMoves.js) ;
-// - drop      un sous-type ou une ligne à 20 % ou plus sous son plus haut de 12 mois (lib/priceMoves.js).
+// - move      un sous-type qui a bougé deux fois plus que d'habitude sur 30 jours (lib/priceMoves.js).
 //
 // info: bon à savoir
 // - month     le sous-type qui explique la moitié au moins de ce que tes placements ont gagné ou perdu ce mois-ci.
@@ -24,10 +19,9 @@
 // Les mouvements de moins de 0,5 % de ton patrimoine financier brut ne donnent pas d'alerte.
 
 import { findColumn, latestDate, rowsOf } from './aggregate.js'
-import { amountTable, amountTotals, positiveDebts } from './amounts.js'
-import { budgetSavings, liquidAssets, monthsCovered } from './budgetSavings.js'
+import { amountTable, amountTotals } from './amounts.js'
 import { groupOf } from './charts/subAssetPerformance.js'
-import { bigDrops, priceGroups, unusualMoves } from './priceMoves.js'
+import { priceGroups, unusualMoves } from './priceMoves.js'
 import { compareWithRecord, suspectLines } from './recordCompare.js'
 import { readFlows } from './returns.js'
 import { periodChanges } from './snapshot.js'
@@ -35,9 +29,6 @@ import { withoutUsage } from './usageWealth.js'
 
 /** Seuils des alertes. */
 export const ALERT_LIMITS = {
-  months: 3, // mois de dépenses en liquidités
-  syncDays: 35, // synchronisation et positions
-  lagDays: 7, // retard d'un onglet sur le plus récent
   share: 0.5, // part du mois expliquée par un seul sous-type
   recordDays: 62, // relevé d'ouverture du mois : au-delà, history n'est pas à jour, pas de comparaison
   minimum: 0.005, // mouvement au moins, en part du patrimoine financier brut
@@ -48,32 +39,13 @@ const PER_KIND = 3
 
 /** En-tête de chaque alerte, comme dans un commit git : le même mot dans toutes les langues. */
 export const ALERT_TAGS = {
-  sync: 'fix',
-  positions: 'fix',
   suspect: 'fix',
-  debt: 'fix',
-  invalid: 'fix',
-  cash: 'warn',
   move: 'warn',
-  drop: 'warn',
   month: 'info',
 }
 const TAG_ORDER = ['fix', 'warn', 'info']
 
 const DAY = 86_400_000
-const daysSince = (iso, today) => Math.floor((today.getTime() - Date.parse(iso ?? '')) / DAY)
-
-/** Onglets à relire : [{ name, days }], plus de 35 jours sans synchronisation, ou 7 jours de retard sur le plus récent. */
-export function staleTables(tables, today) {
-  const ages = Object.entries(tables)
-    .map(([name, table]) => ({ name, days: daysSince(table?.synced_at, today) }))
-    .filter((item) => Number.isFinite(item.days))
-  const newest = Math.min(...ages.map((item) => item.days))
-  return ages
-    .filter((item) => item.days > ALERT_LIMITS.syncDays || item.days - newest > ALERT_LIMITS.lagDays)
-    .sort((a, b) => b.days - a.days)
-}
-
 /** Le sous-type qui explique au moins la moitié du gain ou de la perte du mois : { key, label, gain, total }, ou null. */
 export function monthDriver(lines, minimum = 0) {
   const groups = new Map()
@@ -102,24 +74,18 @@ function attempt(compute, fallback) {
  * Alertes du mois : { alerts: [{ key, id, tag, size, ... }], asOf, since } ; `asOf` : date des positions, `since` : relevé
  * de history auquel elles sont comparées ('' sans relevé). Rangées par en-tête (fix, warn, info) puis par importance.
  * `id` et `size` : pour le bouton Vu (lib/alertsSeen.js), une alerte vue revient si elle s'aggrave.
- * `tables` : { portfolio, history (avec les positions et les prix gardés : projection), inout, budget }, null si absente ;
- * `usage` : sous-types d'usage ; `today` : date (Date) du jour.
+ * `tables` : { portfolio, history (avec les positions et les prix gardés : projection), inout }, null si absente ;
+ * `usage` : sous-types d'usage.
  */
-export function monthAlerts({ tables = {}, usage = [], today = new Date() } = {}) {
+export function monthAlerts({ tables = {}, usage = [] } = {}) {
   /** @type {Record<string, any>} */
   const all = tables
-  const { portfolio, history, inout, budget } = all
+  const { portfolio, history, inout } = all
   const alerts = []
   const add = (key, id, size, data) => alerts.push({ key, id: id ? `${key}:${id}` : key, tag: ALERT_TAGS[key], size: Math.abs(size), ...data })
 
-  // fix: données à corriger
-  const stale = staleTables(all, today)
-  if (stale.length) add('sync', '', stale[0].days, { tables: stale })
-
   const date = findColumn(portfolio?.columns ?? [], ['Date'])
   const dated = (date && latestDate(rowsOf(portfolio), date)) || ''
-  const age = dated ? daysSince(dated, today) : 0
-  if (age > ALERT_LIMITS.syncDays) add('positions', '', age, { days: age, date: dated })
 
   // Tes positions face au relevé qui ouvre le mois, le même que « Ce mois-ci »
   const financial = portfolio ? withoutUsage(portfolio, usage) : null
@@ -134,25 +100,9 @@ export function monthAlerts({ tables = {}, usage = [], today = new Date() } = {}
     for (const line of suspects.slice(0, PER_KIND)) add('suspect', line.key, line.amount, { line, since })
   }
 
-  const debts = portfolio ? positiveDebts(portfolio) : []
-  if (debts.length) add('debt', '', debts.length, { names: debts })
-
-  const invalid = Object.entries(all)
-    .filter(([, table]) => (table?.invalid_cells ?? 0) > 0)
-    .map(([name, table]) => ({ table: name, count: table.invalid_cells }))
-  if (invalid.length) add('invalid', '', invalid.reduce((sum, item) => sum + item.count, 0), { tables: invalid })
-
-  // warn: décisions
-  if (budget && portfolio) {
-    const summary = attempt(() => budgetSavings(budget), null)
-    const months = summary ? monthsCovered(liquidAssets(portfolio), summary.expenses) : null
-    if (months !== null && months < ALERT_LIMITS.months) add('cash', '', ALERT_LIMITS.months - months, { months })
-  }
-
   const prices = history ? attempt(() => priceGroups(history), null) : null
   if (prices?.latest) {
     for (const move of unusualMoves(prices, minimum).slice(0, PER_KIND)) add('move', move.key, move.change, { move })
-    for (const drop of bigDrops(prices, minimum).slice(0, PER_KIND)) add('drop', drop.key, drop.change, { drop })
   }
 
   if (since && financial) {

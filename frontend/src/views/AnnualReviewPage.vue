@@ -2,6 +2,7 @@
   Page « Annual review » (/charts/annual-review) : le bilan chiffré d'une année civile, sur une page (lib/annualReview.js).
   1. L'année en chiffres (components/KeyFigures.vue) : patrimoine net à l'arrivée, variation de l'année, versements
      nets, gain de tes placements.
+  Puis les alertes de l'année (components/YearAlerts.vue).
   2. Ton patrimoine d'une fin d'année à l'autre : net, dont financier et dont d'usage (résidence, voiture… : sous-types
      choisis sous le menu de Charts, lien vers #patrimoine-usage), brut, avec l'écart.
   3. D'où vient la variation de l'année : départ, versements, retraits, impôts, gain, arrivée (components/MonthBridge.vue).
@@ -85,6 +86,8 @@
             <router-link to="/plan/fire" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ t('annualReview.freedom.link', { menu: MENU_NAMES.fire }) }}</router-link>
           </p>
         </KeyFigures>
+
+        <YearAlerts class="mt-10" :review="review" :history="history.data.value" />
 
         <!-- 2. Patrimoine d'une fin d'année à l'autre : net, dont financier et dont d'usage, brut -->
         <section aria-labelledby="titre-annee-patrimoine" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
@@ -220,6 +223,7 @@ import AppButton from '../components/ui/AppButton.vue'
 import KeyFigures from '../components/KeyFigures.vue'
 import AnnualIncome from '../components/AnnualIncome.vue'
 import AnnualFees from '../components/AnnualFees.vue'
+import YearAlerts from '../components/YearAlerts.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import PageState from '../components/PageState.vue'
 import { usePageModel } from '../composables/usePageModel.js'

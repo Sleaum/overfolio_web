@@ -843,36 +843,23 @@
     "showSeen": "{count} alert seen: show it again | {count} alerts seen: show them again",
     "more": "Show {count} more alert | Show {count} more alerts",
     "less": "Show less",
-    "sync": "Tabs that no longer follow your sheet: {tables}. Their last sync may have failed.",
-    "syncTable": "{table} (not read for {days} days)",
-    "positions": "Your positions are dated {date}, {days} days ago: update the Date column and the prices in portfolio.",
     "suspect": {
       "gone": "{name} has disappeared since {since}: {amount} with no trace on another line or in inout. A sale, or a forgotten line?",
       "new": "{name} has appeared since {since}: {amount} with no trace on another line or in inout. A deposit may be missing in inout.",
       "jump": "{name} has changed by {amount} since {since}, with no trace on another line or in inout. A deposit or withdrawal may be missing in inout.",
       "price": "{name}: its unit price has changed by {change} since {since}. Check its quantity and amount in portfolio."
     },
-    "debt": "Debts written as positive numbers, so not counted: {names}. In portfolio, a debt is written as a negative number in “Liabilities Master Currency”.",
-    "invalid": "Unreadable cells, counted as empty: {tables}.",
-    "cash": "Your cash covers {months} months of spending, under {limit}: your emergency fund is short.",
     "move": "{name}: {change} in {days} days, {ratio} times its usual move (about {usual} a month).",
-    "drop": "{name} is {change} below its high of {date} ({amount}).",
     "monthUp": "{name} weighed the most in your gain since {since}: {gain}, for a total of {total}.",
     "monthDown": "{name} weighed the most in your loss since {since}: {gain}, for a total of {total}.",
     "seeMonth": "See the month",
     "checksTitle": "What is checked",
     "checks": {
       "fix": [
-        "A tab not read for more than {days} days, or {lag} days behind the others",
-        "Positions dated more than {days} days ago",
-        "A line that disappeared, appeared or jumped since the last record, not explained by prices, other lines or inout",
-        "A debt written as a positive number",
-        "Unreadable cells"
+        "A line that disappeared, appeared or jumped since the last record, not explained by prices, other lines or inout"
       ],
       "warn": [
-        "Cash below {months} months of expenses",
-        "A sub-type that moves at least {ratio} times more than usual over 30 days",
-        "A sub-type or a line {drop} or more below its 12-month high"
+        "A sub-type that moves at least {ratio} times more than usual over 30 days"
       ],
       "info": [
         "The sub-type that explains at least half of your gain or loss of the month"
@@ -4398,5 +4385,17 @@
       "lifeInsurance": "Annual allowance on gains withdrawn"
     },
     "hint": "French rules known to the site (2026): PEA €150,000 of contributions, PEA-PME €225,000 with the PEA, Livret A €22,950, LDDS €12,000, LEP €10,000 (interest excluded); PEA at 5 years, life insurance at 8 years. A Ceiling column in the tab takes precedence. Information, not advice: check with your provider."
+  },
+  "yearAlerts": {
+    "title": "Alerts for {year}",
+    "lead": "What deserves your attention over the year. Falls are flagged from {drawdown} for your wealth and from {drop} for an investment you hold today.",
+    "none": "Nothing to report for this year.",
+    "gaps": "{count} month without a record in history: the year’s figures are less precise. | {count} months without a record in history: the year’s figures are less precise.",
+    "decline": "Your net worth fell over the year: {amount}.",
+    "loss": "Your investments lost over the year: {twr}, deposits set aside.",
+    "drawdown": "Largest fall of the year: {depth}, from {from} to {to}.",
+    "withdrawals": "You withdrew {amount} more than you paid in.",
+    "drop": "{name} ends the year {change} below its high of {date}.",
+    "taxes": "Taxes paid during the year: {amount}."
   }
 }

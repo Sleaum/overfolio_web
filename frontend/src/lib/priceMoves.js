@@ -1,4 +1,4 @@
-// Mouvements de prix qui sortent de l'ordinaire, pour les alertes de Snapshot (lib/monthAlerts.js). Fonctions pures,
+// Mouvements de prix qui sortent de l'ordinaire, pour les alertes de Snapshot (lib/monthAlerts.js) et d'Annual review (lib/yearAlerts.js). Fonctions pures,
 // testées dans tests/priceMoves.test.js.
 //
 // - Sur les prix, à quantités égales (celles d'aujourd'hui) : tes achats et tes ventes ne comptent pas, une division de
@@ -20,7 +20,7 @@ export const MOVE_LIMITS = {
   ratio: 2, // fois le mouvement habituel d'un mois
   months: 6, // mois connus au moins, pour savoir ce qui est habituel
   window: { min: 15, target: 30, max: 45 }, // départ : le jour connu le plus proche de 30 jours, jamais une estimation ; 15 à 45, pour qu’un relevé mensuel suffise toujours
-  drop: 0.2, // sous le plus haut des 12 derniers mois
+  drop: 0.2, // sous le plus haut de l'année
 }
 
 /** Indice de prix de plusieurs lignes ([{ quantity, series: [[iso, prix]] }]) : [{ iso, level }], du plus ancien au plus récent. */
@@ -120,14 +120,15 @@ export function unusualMoves({ latest, groups }, minimum = 0) {
 }
 
 /**
- * Sous-types à 20 % ou plus sous leur plus haut des 12 derniers mois, puis les lignes dans ce cas quand leur sous-type
- * n'y est pas : [{ key, label, change, high (date), gain }], de la plus grosse perte à la plus petite.
+ * Sous-types à 20 % ou plus, à la fin de la période `from` – `to` (dates ISO), sous leur plus haut de la période, puis
+ * les lignes dans ce cas quand leur sous-type n'y est pas : [{ key, label, change, high (date), gain }], de la plus
+ * grosse perte à la plus petite. Alertes de l'année (lib/yearAlerts.js).
  */
-export function bigDrops({ latest, groups }, minimum = 0) {
+export function bigDrops({ groups }, minimum, { from, to }) {
   const dropOf = (lines) => {
-    const points = priceIndex(lines).filter((point) => daysBetween(point.iso, latest) <= 365)
+    const points = priceIndex(lines).filter((point) => point.iso >= from && point.iso <= to)
     const end = points[points.length - 1]
-    if (end?.iso !== latest) return null
+    if (!end || daysBetween(end.iso, to) > MAX_GAP_DAYS) return null
     const high = points.reduce((best, point) => (point.level > best.level ? point : best), points[0])
     const change = end.level / high.level - 1
     const gain = gainOf(lines.reduce((sum, line) => sum + line.amount, 0), change)
