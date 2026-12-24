@@ -4,7 +4,9 @@
 
 export const MENU_NAMES = {
   // En-tête et pied de page
-  sheet: 'GoogleSheet',
+  sheet: 'Sheet',
+  // Entrée de l'en-tête qui réunit Macro et Resources (lib/explore.js)
+  explore: 'Explore',
   charts: 'Charts',
   plan: 'Plan',
   // Menu de la rubrique GoogleSheet (SheetLayout.vue), dans l'ordre du menu

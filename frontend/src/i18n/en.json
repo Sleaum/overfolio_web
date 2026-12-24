@@ -39,7 +39,7 @@
     "title": "Currency of the Charts and Plan pages",
     "euros": "euros",
     "convertedNote": "Amounts converted from {from} to {to} at the ECB rate of each row’s date.",
-    "unconvertedNote": "{count} row without an ECB rate for its date is not counted in {to}; run “Refresh all” on the GoogleSheet page again later. | {count} rows without an ECB rate for their date are not counted in {to}; run “Refresh all” on the GoogleSheet page again later."
+    "unconvertedNote": "{count} row without an ECB rate for its date is not counted in {to}; run “Refresh all” on the Sheet page again later. | {count} rows without an ECB rate for their date are not counted in {to}; run “Refresh all” on the Sheet page again later."
   },
   "projection": {
     "note": "Last point: your current positions (portfolio tab, as of {positions})."
@@ -73,7 +73,7 @@
   "pages": {
     "home": "Your wealth in charts",
     "login": "Sign in",
-    "sheet": "GoogleSheet",
+    "sheet": "Sheet",
     "flow": "Wealth history",
     "snapshot": "Wealth today",
     "strategy": "Stock strategy",
@@ -111,7 +111,7 @@
     "unreachable": "Can’t reach the server. Check that the application is running.",
     "http": "HTTP error {status}",
     "notJson": "Unexpected server response (not JSON).",
-    "table_not_found": "Table “{name}” not found in the database. Run a sync (Refresh all button on the GoogleSheet page).",
+    "table_not_found": "Table “{name}” not found in the database. Run a sync (Refresh all button on the Sheet page).",
     "tab_not_syncable": "Tab “{name}” can’t be synced.",
     "sync_too_soon": "A sync just ran. Try again in {seconds} seconds.",
     "throttled": "Too many requests in a short time: wait a moment, then try again.",
@@ -600,11 +600,11 @@
       },
       "access": {
         "q": "Can Overfolio change my sheet or see my bank accounts?",
-        "a": "No. Overfolio connects to no bank: it only reads the sheet you point it to (through its public link, picked from your Google Drive, or imported from an Excel file), without writing to it unless you ask: with a sheet picked from your Google Drive, the Monthly copy button (GoogleSheet) copies portfolio to the end of history. The rows it reads are copied to its database so that pages load quickly. If you remove the sharing or the access, Overfolio can no longer read it."
+        "a": "No. Overfolio connects to no bank: it only reads the sheet you point it to (through its public link, picked from your Google Drive, or imported from an Excel file), without writing to it unless you ask: with a sheet picked from your Google Drive, the Monthly copy button (Sheet) copies portfolio to the end of history. The rows it reads are copied to its database so that pages load quickly. If you remove the sharing or the access, Overfolio can no longer read it."
       },
       "update": {
         "q": "How are the numbers updated?",
-        "a": "On demand. On the GoogleSheet page, the Refresh all button rereads all your tabs. The date and time of the last sync stay visible, and every chart shows the date of its data."
+        "a": "On demand. On the Sheet page, the Refresh all button rereads all your tabs. The date and time of the last sync stay visible, and every chart shows the date of its data."
       },
       "advice": {
         "q": "Does Overfolio tell me what to buy or sell?",
@@ -624,7 +624,7 @@
       },
       "connect": {
         "title": "Connect your sheet",
-        "text": "On the GoogleSheet page: the link to a shared sheet, or your private sheet picked from your Google Drive. Overfolio can only access that sheet."
+        "text": "On the Sheet page: the link to a shared sheet, or your private sheet picked from your Google Drive. Overfolio can only access that sheet."
       },
       "sync": {
         "title": "Refresh all",
@@ -650,10 +650,10 @@
     "missingTableTitle": "This table isn’t in the database yet",
     "loadErrorTitle": "Couldn’t load the data",
     "missingTableText": "The “{table}” table hasn’t been synced from Google Sheets yet.",
-    "openSheet": "Open the GoogleSheet page",
+    "openSheet": "Open the Sheet page",
     "retry": "Try again",
     "problemTitle": "The data doesn’t match this chart",
-    "problemHint": "Compare with the column names on the GoogleSheet page.",
+    "problemHint": "Compare with the column names on the Sheet page.",
     "emptyTitle": "No data to show",
     "tableVersion": "{title}, table view",
     "amountsByPart": "Amounts by slice",
@@ -2617,7 +2617,7 @@
     "loading": "Calculating your performance…",
     "notEnough": "At least two records in the history tab are needed to measure performance.",
     "periodTooShort": "Not enough records in this period: at least two are needed. Choose a longer period.",
-    "noInout": "No inout tab: your contributions can’t be set aside, so they count as gains. Add the inout tab (date, in, out, tax) on the GoogleSheet page.",
+    "noInout": "No inout tab: your contributions can’t be set aside, so they count as gains. Add the inout tab (date, in, out, tax) on the Sheet page.",
     "inoutProblem": "The inout tab couldn’t be read ({message}): your contributions count as gains.",
     "yourPerformance": "Your performance",
     "range": "From {from} to {to}",
@@ -2704,7 +2704,7 @@
   "estatePage": {
     "disclaimer": "Figures based on French rules checked on {date}, not advice: a notary is the one to confirm your situation.",
     "saveError": "Saving failed: {message}",
-    "noData": "The portfolio table isn't in the database yet: the page will appear after a sync (GoogleSheet page).",
+    "noData": "The portfolio table isn't in the database yet: the page will appear after a sync (Sheet page).",
     "noRate": "No exchange rate for {currency}: the rules are in euros, so the page can't calculate. Choose the euro in the account menu, or try again later.",
     "status": {
       "single": "Single",
@@ -3625,14 +3625,14 @@
   },
   "subscription": {
     "reserved": "The Charts, Plan, Macro and Resources pages are for subscribers only.",
-    "sheet": "Your account already has access to the GoogleSheet page: connect your sheet, click Refresh all and check that Overfolio reads your tabs correctly.",
+    "sheet": "Your account already has access to the Sheet page: connect your sheet, click Refresh all and check that Overfolio reads your tabs correctly.",
     "soon": "Online subscription is coming soon to this page.",
-    "openSheet": "Open GoogleSheet",
+    "openSheet": "Open Sheet",
     "full": "Your account has access to the whole site.",
     "continue": "Continue",
     "ended": "Your subscription has ended. The Charts, Plan, Macro and Resources pages are for subscribers only.",
     "plan": "Annual subscription",
-    "benefitAll": "The whole site: Charts, Plan, Macro and Resources, on top of GoogleSheet.",
+    "benefitAll": "The whole site: Charts, Plan, Macro and Resources, on top of Sheet.",
     "benefitTrial": "{days}-day free trial: nothing is charged before the trial ends.",
     "benefitCancel": "Cancel anytime from “Manage my subscription”.",
     "benefitStripe": "Secure payment with Stripe: Overfolio never sees your card.",
@@ -3895,7 +3895,7 @@
     },
     "locked": {
       "short": "Unavailable during the demo",
-      "title": "Unavailable during the demo: leave the demo (GoogleSheet > Demo) to come back.",
+      "title": "Unavailable during the demo: leave the demo (Sheet > Demo) to come back.",
       "page": "{menu} isn’t available during the demo. Leave the demo to come back to it.",
       "note": "During the demo, Plan, Macro and Resources are closed."
     }
