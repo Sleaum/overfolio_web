@@ -29,11 +29,14 @@ describe('« Patrimoine et tendance » lit ton objectif', () => {
       profileGoal.value = kept
       return result
     })()
-    const history = (option) => option.series.find((serie) => serie.name === 'Objectifs')?.data
+    // Les objectifs eux-mêmes, sans les points intermédiaires de la droite
+    const history = (option) => option.series.find((serie) => serie.name === 'Objectifs')?.data.filter((item) => item.symbol !== 'none')
     // Une seule ligne : les objectifs de history, puis celui du plan
     expect(history(without.option)).toEqual([[Date.parse('2035-12-31'), 500000]])
     expect(history(model.option)).toEqual([...history(without.option), { value: [Date.parse('2042-06-30'), wanted], symbol: 'triangle', symbolSize: 13 }])
-    expect(model.option.dataZoom[0].filterMode).toBe('none') // les droites restent visibles au zoom
+    // Un point par mois sur les droites : le zoom les garde visibles et cale l'axe des montants sur la période
+    const goals = model.option.series.find((serie) => serie.name === 'Objectifs').data
+    expect(goals.length).toBeGreaterThan(70)
     expect(model.option.xAxis.max).toBe(Date.parse('2042-06-30'))
     expect(model.option.xAxis.min).toBe(without.option.xAxis.min)
   })

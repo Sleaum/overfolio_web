@@ -66,6 +66,27 @@ function goalAt(goals, ts) {
   return goals.length === 1 && goals[0][0] === ts ? goals[0][1] : null
 }
 
+/**
+ * Droite brisée `points` ([[timestamp, montant]] triés) avec un point intermédiaire au début de chaque mois. Le zoom ne
+ * garde que les points de la période affichée : les droites y restent tracées, et l'axe des montants s'arrête au plus
+ * haut montant visible. Les points ajoutés sont sans symbole.
+ */
+export function monthlyLine(points) {
+  return points.flatMap(([t1, v1], i) => {
+    if (!i) return [[t1, v1]]
+    const [t0, v0] = points[i - 1]
+    const between = []
+    const month = new Date(t0)
+    let ts = Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1)
+    while (ts < t1) {
+      between.push({ value: [ts, Math.round(v0 + ((v1 - v0) * (ts - t0)) / (t1 - t0))], symbol: 'none' })
+      month.setTime(ts)
+      ts = Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1)
+    }
+    return [...between, [t1, v1]]
+  })
+}
+
 export function trendOption(points, trend, goals = [], { plan = null, from = points[0][0], to = points[points.length - 1][0] } = {}) {
   const first = points[0][0]
   // Une seule ligne d'objectifs : ceux de history et celui du plan, qui remplace un objectif de history à la même date
@@ -106,8 +127,7 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
       axisLabel: { ...axisLabelStyle, hideOverlap: true, formatter: (value) => formatMonthYear(value) },
     },
     yAxis: valueAxis(axisAmountFormatter(max)),
-    // filterMode none : une droite garde son tracé quand le zoom laisse ses extrémités hors de la période
-    dataZoom: zoom ? [{ ...zoomSlider(), filterMode: 'none' }] : undefined,
+    dataZoom: zoom ? [zoomSlider()] : undefined,
     series: [
       {
         name: BARS(),
@@ -120,10 +140,10 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
       {
         name: TREND(),
         type: 'line',
-        data: [
+        data: monthlyLine([
           [first, Math.round(trend.at(first))],
           [lastPoint, Math.round(trend.at(lastPoint))],
-        ],
+        ]),
         showSymbol: false,
         silent: true,
         lineStyle: { width: 2, color: NAVY },
@@ -136,10 +156,10 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
               // Prolongement de la tendance jusqu'au dernier objectif : en pointillés, ce n'est pas une donnée
               name: TREND(),
               type: 'line',
-              data: [
+              data: monthlyLine([
                 [lastPoint, Math.round(trend.at(lastPoint))],
                 [last, Math.round(trend.at(last))],
-              ],
+              ]),
               showSymbol: false,
               silent: true,
               lineStyle: { width: 2, color: NAVY, type: 'dashed' },
@@ -153,7 +173,7 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
             {
               name: GOALS(),
               type: 'line',
-              data: line.map((point) => (point === plan ? { value: point, symbol: 'triangle', symbolSize: 13 } : point)),
+              data: monthlyLine(line).map((item) => (item[0] === plan?.[0] ? { value: item, symbol: 'triangle', symbolSize: 13 } : item)),
               symbol: 'diamond',
               symbolSize: 11,
               lineStyle: { width: 2, color: BLUE, type: 'dotted' },
