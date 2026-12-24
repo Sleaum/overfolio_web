@@ -1,7 +1,7 @@
 <!--
   Page « Portfolio Flow » (/charts/flow) : l'historique du patrimoine mois par mois. En tête, les chiffres clés de la
   période (components/FlowSummary.vue), puis les graphiques de lib/charts (FLOW_CHARTS), « Patrimoine et tendance »
-  d'abord et « Patrimoine par devise », avec le choix de ses devises, en dernier. Réglages de toute la page, sous le titre :
+  d'abord, puis « Patrimoine par devise », avec le choix de ses devises. Réglages de toute la page, sous le titre :
   - année (?annee=2026) : ne garde que les relevés et les mouvements de cette année-là, comme les pages 2024, 2025 et
     2026 de l'ancien rapport Data Studio ;
   - mois de début et de fin (?de=2026-03&a=2026-09), dans l'année choisie ou sur toute la période, sauf pour

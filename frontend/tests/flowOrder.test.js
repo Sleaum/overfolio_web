@@ -22,10 +22,10 @@ afterEach(() => {
 })
 
 describe('ordre de Flow', () => {
-  it('« Patrimoine et tendance » d’abord, « Patrimoine par devise » en bas', () => {
+  it('« Patrimoine et tendance » d’abord, « Patrimoine par devise » juste après', () => {
     const slugs = FLOW_CHARTS.map((spec) => spec.slug)
     expect(slugs[0]).toBe('wealth-trend')
-    expect(slugs.at(-1)).toBe('wealth-by-currency')
+    expect(slugs[1]).toBe('wealth-by-currency')
   })
 })
 
