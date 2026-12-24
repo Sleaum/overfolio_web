@@ -95,11 +95,12 @@
             <p class="mt-1 text-sm text-ink-2" aria-live="polite">{{ periodLine }}</p>
           </div>
           <div class="space-y-6 p-4 sm:p-6">
-            <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2" data-testid="performance-kpis">
-              <div v-for="kpi in mainKpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4">
+            <!-- Même disposition que les chiffres clés de Flow (components/KeyFigures.vue) -->
+            <dl class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-testid="performance-kpis">
+              <div v-for="kpi in mainKpis" :key="kpi.key" class="min-w-0 rounded-lg border border-line bg-wash p-3 sm:p-4">
                 <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
-                <dd class="mt-1 text-2xl font-bold tabular-nums" :class="kpi.tone">{{ kpi.value }}</dd>
-                <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
+                <dd class="mt-1 break-words text-xl font-bold tabular-nums sm:text-2xl" :class="kpi.tone">{{ kpi.value }}</dd>
+                <dd class="mt-1 text-xs text-ink-3 sm:text-sm">{{ kpi.hint }}</dd>
               </div>
             </dl>
             <div>
