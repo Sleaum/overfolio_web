@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import MonthAlerts from '../src/components/MonthAlerts.vue'
 import { i18n } from '../src/i18n/index.js'
 import { alertsSeen, forgetSeenAlerts, isAlertSeen, markAlertSeen } from '../src/lib/alertsSeen.js'
-import { ALERT_LIMITS, monthAlerts, monthDriver, staleTables } from '../src/lib/monthAlerts.js'
+import { ALERT_LIMITS, monthAlerts, monthDriver } from '../src/lib/monthAlerts.js'
 import { readPreference } from '../src/lib/preferences.js'
 
 const COLUMNS = ['Date', 'Asset', 'Sub Asset', 'Instrument', 'Envelope', 'Quantity', 'Assets Master Currency', 'Liabilities Master Currency']
@@ -19,32 +19,22 @@ const on = (Date, rows) => rows.map((row) => ({ ...row, Date }))
 const portfolio = (extra = {}) => ({ columns: COLUMNS, rows: on('2026-12-18', HOLDINGS), synced_at: '2026-12-18T10:00:00Z', invalid_cells: 0, ...extra })
 const history = (rows = HOLDINGS, extra = {}) => ({ columns: COLUMNS, rows: on('2026-11-30', rows), synced_at: '2026-12-18T10:00:00Z', invalid_cells: 0, ...extra })
 const inout = (rows = []) => ({ columns: ['Date', 'In', 'Out'], rows, synced_at: '2026-12-18T10:00:00Z' })
-const budget = (expenses) => ({
-  columns: ['Source', 'Destination', 'Value'],
-  rows: [
-    { Source: 'Salary', Destination: 'Rent', Value: expenses },
-    { Source: 'Salary', Destination: 'Savings', Value: 500 },
-  ],
-})
 const usage = ['Residence']
-const today = new Date('2026-12-18T12:00:00Z')
-const run = (tables) => monthAlerts({ tables, usage, today })
-const keys = (tables) => run(tables).alerts.map((alert) => alert.key)
+const run = (tables) => monthAlerts({ tables, usage })
 
 afterEach(forgetSeenAlerts)
 
 describe('monthAlerts', () => {
   it('rien à signaler', () => {
-    const result = run({ portfolio: portfolio(), history: history(), inout: inout(), budget: budget(2000) })
+    const result = run({ portfolio: portfolio(), history: history(), inout: inout() })
     expect(result).toEqual({ alerts: [], asOf: '2026-12-18', since: '2026-11-30' })
   })
 
-  it('range les alertes par en-tête : fix, warn, info', () => {
+  it('range les alertes par en-tête, sans ce qui ne date pas du mois', () => {
     const now = [HOLDINGS[0], line('public equity', 'Stock', 'Alpha', 100, 26000), HOLDINGS[2], HOLDINGS[3]]
-    const { alerts } = run({ portfolio: portfolio({ rows: on('2026-12-18', now), invalid_cells: 2 }), history: history(), inout: inout(), budget: budget(9500) })
-    expect(alerts.map((alert) => `${alert.tag}:${alert.key}`)).toEqual(['fix:invalid', 'warn:cash', 'info:month'])
-    expect(alerts[1].months).toBeCloseTo(20000 / 9500)
-    expect(alerts[2].driver).toMatchObject({ label: 'Stock', gain: -4000, total: -4000 })
+    const { alerts } = run({ portfolio: portfolio({ rows: on('2026-12-18', now), invalid_cells: 2 }), history: history(), inout: inout() })
+    expect(alerts.map((alert) => `${alert.tag}:${alert.key}`)).toEqual(['info:month'])
+    expect(alerts[0].driver).toMatchObject({ label: 'Stock', gain: -4000, total: -4000 })
   })
 
   it('ligne oubliée dans portfolio', () => {
@@ -53,34 +43,13 @@ describe('monthAlerts', () => {
     expect(alert).toMatchObject({ key: 'suspect', tag: 'fix', line: { name: 'Alpha', kind: 'gone', amount: -30000 } })
   })
 
-  it('dette écrite en positif : signalée avec son nom', () => {
-    const rows = on('2026-12-18', [...HOLDINGS, { Asset: 'real estate', Instrument: 'Loan', 'Liabilities Master Currency': 90000 }])
-    expect(run({ portfolio: portfolio({ rows }) }).alerts.find((alert) => alert.key === 'debt').names).toEqual(['Loan'])
-  })
-
-  it('positions anciennes, même synchronisées aujourd’hui', () => {
-    const [alert] = run({ portfolio: portfolio({ rows: on('2026-10-20', HOLDINGS) }) }).alerts
-    expect(alert).toMatchObject({ key: 'positions', days: 59, date: '2026-10-20' })
-    expect(keys({ portfolio: portfolio({ rows: on('2026-11-20', HOLDINGS) }) })).toEqual([])
-  })
-
   it('history en retard de plus de deux mois : pas de comparaison', () => {
     const old = { ...history(), rows: on('2026-08-31', HOLDINGS.slice(0, 1)) }
     expect(run({ portfolio: portfolio(), history: old, inout: inout() })).toMatchObject({ alerts: [], since: '' })
   })
 
   it('seuils', () => {
-    expect(ALERT_LIMITS).toMatchObject({ months: 3, syncDays: 35, lagDays: 7, share: 0.5, minimum: 0.005 })
-  })
-})
-
-describe('staleTables', () => {
-  const at = (day) => ({ synced_at: `2026-12-${day}T10:00:00Z` })
-  it('tous les onglets, pas seulement portfolio : trop vieux, ou en retard sur les autres', () => {
-    expect(staleTables({ portfolio: at(18), history: at(18), inout: at('05'), budget: null }, today)).toEqual([{ name: 'inout', days: 13 }])
-    expect(staleTables({ portfolio: at(12), history: at(18) }, today)).toEqual([])
-    expect(staleTables({ portfolio: { synced_at: '2026-10-01T10:00:00Z' } }, today)).toEqual([{ name: 'portfolio', days: 78 }])
-    expect(staleTables({ portfolio: { synced_at: null } }, today)).toEqual([])
+    expect(ALERT_LIMITS).toMatchObject({ share: 0.5, recordDays: 62, minimum: 0.005 })
   })
 })
 
@@ -108,14 +77,14 @@ describe('alertsSeen', () => {
 describe('MonthAlerts.vue', () => {
   const render = (tables) => mount(MonthAlerts, { props: { tables }, global: { plugins: [i18n], stubs: { RouterLink: { template: '<a><slot /></a>' } } } })
   it('en-tête comme dans un commit git, puis « Vu » la masque', async () => {
-    const wrapper = render({ portfolio: portfolio({ rows: on('2026-12-18', []), invalid_cells: 3 }) })
-    const item = wrapper.get('[data-testid="alert-invalid"]')
+    const rows = on('2026-12-18', HOLDINGS.filter((row) => row.Instrument !== 'Alpha'))
+    const wrapper = render({ portfolio: portfolio({ rows }), history: history(), inout: inout() })
+    const item = wrapper.get('[data-testid="alert-suspect"]')
     expect(item.get('code').text()).toBe('fix:')
-    expect(item.text()).toContain('portfolio (3)')
+    expect(item.text()).toContain('Alpha')
     await item.get('button').trigger('click')
-    expect(wrapper.find('[data-testid="alert-invalid"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="month-alerts-none"]').text()).toBe('Rien de nouveau à signaler.')
+    expect(wrapper.find('[data-testid="alert-suspect"]').exists()).toBe(false)
     await wrapper.get('[data-testid="month-alerts-forget"]').trigger('click')
-    expect(wrapper.find('[data-testid="alert-invalid"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="alert-suspect"]').exists()).toBe(true)
   })
 })

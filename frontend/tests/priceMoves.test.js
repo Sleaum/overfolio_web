@@ -54,18 +54,20 @@ describe('unusualMoves', () => {
   })
 })
 
+const PERIOD = { from: '2026-01-01', to: '2026-12-31' }
+
 describe('bigDrops', () => {
-  it('20 % sous le plus haut de 12 mois, sous-type d’abord', () => {
-    const [drop, ...others] = bigDrops(priceGroups(history([stock([100, 110, 125, 120, 110, 105, 104, 102, 100])], [{ price: 96 }])))
+  it('20 % sous le plus haut de la période, sous-type d’abord', () => {
+    const [drop, ...others] = bigDrops(priceGroups(history([stock([100, 110, 125, 120, 110, 105, 104, 102, 100])], [{ price: 96 }])), 0, PERIOD)
     expect(drop).toMatchObject({ label: 'Stock', high: '2026-05-20' })
     expect(drop.change).toBeCloseTo(96 / 125 - 1)
     expect(others).toEqual([])
-    expect(bigDrops(priceGroups(history([stock([100, 110, 125, 120, 110, 105, 104, 102, 100])], [{ price: 101 }])))).toEqual([])
+    expect(bigDrops(priceGroups(history([stock([100, 110, 125, 120, 110, 105, 104, 102, 100])], [{ price: 101 }])), 0, PERIOD)).toEqual([])
   })
 
   it('une ligne en baisse dans un sous-type qui tient : la ligne est nommée', () => {
     const down = { asset: 'public equity', sub: 'Stock', name: 'Bravo', quantity: 10, prices: [100, 100, 100, 100, 100, 100, 90, 80, 75] }
-    const drops = bigDrops(priceGroups(history([stock(), down], [{ price: 103 }, { price: 70 }])))
+    const drops = bigDrops(priceGroups(history([stock(), down], [{ price: 103 }, { price: 70 }])), 0, PERIOD)
     expect(drops.map((drop) => drop.label)).toEqual(['Bravo'])
   })
 })

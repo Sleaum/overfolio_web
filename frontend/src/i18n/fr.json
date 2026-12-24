@@ -843,36 +843,23 @@
     "showSeen": "{count} alerte vue : la réafficher | {count} alertes vues : les réafficher",
     "more": "Voir {count} autre alerte | Voir {count} autres alertes",
     "less": "Voir moins",
-    "sync": "Onglets qui ne suivent plus ta feuille : {tables}. Leur dernière synchronisation a peut-être échoué.",
-    "syncTable": "{table} (pas relu depuis {days} jours)",
-    "positions": "Tes positions datent du {date}, il y a {days} jours : mets à jour la colonne Date et les prix de portfolio.",
     "suspect": {
       "gone": "{name} a disparu depuis le {since} : {amount} sans trace sur une autre ligne ni dans inout. Une vente, ou une ligne oubliée ?",
       "new": "{name} est apparu depuis le {since} : {amount} sans trace sur une autre ligne ni dans inout. Il manque peut-être un versement dans inout.",
       "jump": "{name} a changé de {amount} depuis le {since}, sans trace sur une autre ligne ni dans inout. Il manque peut-être un versement ou un retrait dans inout.",
       "price": "{name} : son prix unitaire a changé de {change} depuis le {since}. Vérifie sa quantité et son montant dans portfolio."
     },
-    "debt": "Dettes écrites en positif, donc pas comptées : {names}. Dans portfolio, une dette s’écrit en négatif dans « Liabilities Master Currency ».",
-    "invalid": "Cellules illisibles, comptées comme vides : {tables}.",
-    "cash": "Tes liquidités couvrent {months} mois de dépenses, moins de {limit} : ton épargne de précaution est courte.",
     "move": "{name} : {change} en {days} jours, {ratio} fois son mouvement habituel (environ {usual} par mois).",
-    "drop": "{name} est {change} sous son plus haut de {date} ({amount}).",
     "monthUp": "{name} est ce qui a le plus pesé dans ton gain depuis le {since} : {gain}, pour un total de {total}.",
     "monthDown": "{name} est ce qui a le plus pesé dans ta perte depuis le {since} : {gain}, pour un total de {total}.",
     "seeMonth": "Voir le mois",
     "checksTitle": "Ce qui est vérifié",
     "checks": {
       "fix": [
-        "Un onglet pas relu depuis plus de {days} jours, ou {lag} jours après les autres",
-        "Des positions datées de plus de {days} jours",
-        "Une ligne disparue, apparue ou qui saute depuis le dernier relevé, sans explication dans les prix, les autres lignes ou inout",
-        "Une dette écrite en positif",
-        "Des cellules illisibles"
+        "Une ligne disparue, apparue ou qui saute depuis le dernier relevé, sans explication dans les prix, les autres lignes ou inout"
       ],
       "warn": [
-        "Des liquidités sous {months} mois de dépenses",
-        "Un sous-type qui bouge au moins {ratio} fois plus que d’habitude sur 30 jours",
-        "Un sous-type ou une ligne à {drop} ou plus sous son plus haut de 12 mois"
+        "Un sous-type qui bouge au moins {ratio} fois plus que d’habitude sur 30 jours"
       ],
       "info": [
         "Le sous-type qui explique au moins la moitié de ton gain ou de ta perte du mois"
@@ -4398,5 +4385,17 @@
       "lifeInsurance": "Abattement annuel sur les gains retirés"
     },
     "hint": "Règles françaises connues du site (2026) : PEA 150 000 € de versements, PEA-PME 225 000 € avec le PEA, Livret A 22 950 €, LDDS 12 000 €, LEP 10 000 € (hors intérêts) ; PEA à 5 ans, assurance vie à 8 ans. Une colonne Ceiling (plafond) de l’onglet passe avant. Des informations, pas un conseil : vérifie auprès de ton établissement."
+  },
+  "yearAlerts": {
+    "title": "Alertes de l’année {year}",
+    "lead": "Ce qui mérite ton attention sur l’année. Baisses signalées à partir de {drawdown} pour ton patrimoine et de {drop} pour un placement détenu aujourd’hui.",
+    "none": "Rien à signaler sur cette année.",
+    "gaps": "{count} mois sans relevé dans history : les chiffres de l’année sont moins précis. | {count} mois sans relevé dans history : les chiffres de l’année sont moins précis.",
+    "decline": "Ton patrimoine net a baissé sur l’année : {amount}.",
+    "loss": "Tes placements ont perdu sur l’année : {twr}, versements mis à part.",
+    "drawdown": "Perte maximale de l’année : {depth}, du {from} au {to}.",
+    "withdrawals": "Tu as retiré {amount} de plus que tu n’as versé.",
+    "drop": "{name} finit l’année {change} sous son plus haut du {date}.",
+    "taxes": "Impôts payés dans l’année : {amount}."
   }
 }
