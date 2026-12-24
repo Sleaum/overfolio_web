@@ -106,7 +106,8 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
       axisLabel: { ...axisLabelStyle, hideOverlap: true, formatter: (value) => formatMonthYear(value) },
     },
     yAxis: valueAxis(axisAmountFormatter(max)),
-    dataZoom: zoom ? [zoomSlider()] : undefined,
+    // filterMode none : une droite garde son tracé quand le zoom laisse ses extrémités hors de la période
+    dataZoom: zoom ? [{ ...zoomSlider(), filterMode: 'none' }] : undefined,
     series: [
       {
         name: BARS(),
