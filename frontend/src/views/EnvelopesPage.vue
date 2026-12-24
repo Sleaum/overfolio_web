@@ -7,6 +7,7 @@
 -->
 <template>
   <div>
+    <PageTabs page="envelopes" />
     <header class="max-w-3xl">
       <h1 class="text-h2 text-ink">{{ t('pages.envelopes') }}</h1>
       <p class="mt-3 text-lead text-ink-2">
@@ -41,6 +42,7 @@
 </template>
 
 <script setup>
+import PageTabs from '../components/PageTabs.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ChartGroup from '../components/charts/ChartGroup.vue'

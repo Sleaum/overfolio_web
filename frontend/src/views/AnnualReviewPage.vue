@@ -22,6 +22,7 @@
 -->
 <template>
   <div>
+    <PageTabs page="annual-review" />
     <header class="max-w-3xl">
       <h1 class="text-h2 text-ink">{{ t('pages.annualReview') }}</h1>
       <p class="mt-3 text-lead text-ink-2">{{ t('annualReview.lead') }}</p>
@@ -216,6 +217,7 @@
 </template>
 
 <script setup>
+import PageTabs from '../components/PageTabs.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppSelect from '../components/ui/AppSelect.vue'

@@ -65,9 +65,28 @@ const groupOf = (slug) =>
   GROUPS.find((group) => group.has?.(slug) || group.charts.some((chart) => chart.slug === slug)) ?? null
 
 /**
+ * Pages réunies sous une entrée du menu, en onglets (components/PageTabs.vue) : la première est celle du menu. Chaque
+ * page garde son adresse.
+ */
+export const PAGE_TABS = [
+  [
+    { key: 'performance', to: '/charts/performance', title: MENU_NAMES.performance },
+    // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
+    { key: 'annual-review', to: '/charts/annual-review', title: MENU_NAMES.annualReview },
+  ],
+  [
+    { key: 'strategy', to: '/charts/strategy', title: MENU_NAMES.strategy },
+    { key: ENVELOPES.key, to: ENVELOPES.to, title: MENU_NAMES.envelopes },
+  ],
+]
+
+/** Entrée du menu qui porte la page `key` : elle-même, ou le premier onglet de son groupe. */
+export const menuEntryFor = (key) => PAGE_TABS.find((tabs) => tabs.some((tab) => tab.key === key))?.[0].key ?? key
+
+/**
  * Entrées du menu de la rubrique Graphiques : d'abord Snapshot, le bilan du jour, où /charts mène (router/index.ts) ;
- * puis l'historique (Flow), ce que tes placements ont rapporté (Performance), le bilan de l'année (Annual review) et le
- * détail.
+ * puis l'historique (Flow), ce que tes placements ont rapporté (Performance, avec Annual review en onglet) et le détail (Strategy,
+ * avec Envelopes en onglet).
  */
 export const MENU = [
   {
@@ -85,17 +104,6 @@ export const MENU = [
     key: 'performance',
     to: '/charts/performance',
     title: MENU_NAMES.performance,
-  },
-  {
-    // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
-    key: 'annual-review',
-    to: '/charts/annual-review',
-    title: MENU_NAMES.annualReview,
-  },
-  {
-    key: ENVELOPES.key,
-    to: ENVELOPES.to,
-    title: MENU_NAMES.envelopes,
   },
   {
     key: 'strategy',
@@ -119,7 +127,7 @@ export const MENU = [
 export const visibleMenu = () => MENU.filter((item) => !item.chart || isSlugVisible(item.chart))
 
 /**
- * Entrée du menu à mettre en avant pour une route : la page elle-même, ou, pour /charts/<slug>,
+ * Page de la route (menuEntryFor donne l'entrée du menu à mettre en avant) : la page elle-même, ou, pour /charts/<slug>,
  * la page qui regroupe ce graphique (Portfolio Flow, Enveloppes, Volatilité) ou le graphique lui-même (Flux du budget).
  */
 export function menuKeyFor(route) {
@@ -129,7 +137,7 @@ export function menuKeyFor(route) {
     if (group) return group.key
     return MENU.some((item) => item.key === slug) ? slug : null
   }
-  return MENU.find((item) => typeof item.to === 'string' && item.to === route.path)?.key ?? null
+  return [...MENU, ...PAGE_TABS.flat()].find((item) => typeof item.to === 'string' && item.to === route.path)?.key ?? null
 }
 
 export const getChart = (slug) => {
