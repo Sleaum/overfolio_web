@@ -39,7 +39,7 @@
     "title": "Devise des pages Charts et Plan",
     "euros": "euros",
     "convertedNote": "Montants convertis de {from} en {to} au taux de la BCE du jour de chaque ligne.",
-    "unconvertedNote": "{count} ligne sans taux de la BCE pour son jour n’est pas comptée en {to} ; relance « Tout actualiser » sur la page GoogleSheet plus tard. | {count} lignes sans taux de la BCE pour leur jour ne sont pas comptées en {to} ; relance « Tout actualiser » sur la page GoogleSheet plus tard."
+    "unconvertedNote": "{count} ligne sans taux de la BCE pour son jour n’est pas comptée en {to} ; relance « Tout actualiser » sur la page Sheet plus tard. | {count} lignes sans taux de la BCE pour leur jour ne sont pas comptées en {to} ; relance « Tout actualiser » sur la page Sheet plus tard."
   },
   "projection": {
     "note": "Dernier point : tes positions actuelles (onglet portfolio, au {positions})."
@@ -73,7 +73,7 @@
   "pages": {
     "home": "Ton patrimoine en graphiques",
     "login": "Connexion",
-    "sheet": "GoogleSheet",
+    "sheet": "Sheet",
     "flow": "Historique du patrimoine",
     "snapshot": "Patrimoine aujourd’hui",
     "strategy": "Stratégie actions",
@@ -111,7 +111,7 @@
     "unreachable": "Impossible de joindre le serveur. Vérifie que l’application est démarrée.",
     "http": "Erreur HTTP {status}",
     "notJson": "Réponse inattendue du serveur (ce n’est pas du JSON).",
-    "table_not_found": "Table « {name} » introuvable en base. Lance la synchronisation (bouton Tout actualiser de la page GoogleSheet).",
+    "table_not_found": "Table « {name} » introuvable en base. Lance la synchronisation (bouton Tout actualiser de la page Sheet).",
     "tab_not_syncable": "Onglet « {name} » non synchronisable.",
     "sync_too_soon": "Synchronisation déjà faite à l’instant, réessaie dans {seconds} secondes.",
     "throttled": "Trop de requêtes en peu de temps : attends un peu, puis réessaie.",
@@ -600,11 +600,11 @@
       },
       "access": {
         "q": "Overfolio peut-il modifier ma feuille ou voir mes comptes bancaires ?",
-        "a": "Non. Overfolio ne se connecte à aucune banque : il lit uniquement la feuille que tu lui indiques (par son lien public, choisie dans ton Google Drive, ou importée depuis un fichier Excel), sans y écrire, sauf si tu le lui demandes : avec une feuille choisie dans ton Google Drive, le bouton de Monthly copy (GoogleSheet) recopie portfolio à la fin de history. Les lignes lues sont copiées dans sa base de données pour que les pages s’affichent vite. Si tu retires le partage ou l’accès, Overfolio ne peut plus la lire."
+        "a": "Non. Overfolio ne se connecte à aucune banque : il lit uniquement la feuille que tu lui indiques (par son lien public, choisie dans ton Google Drive, ou importée depuis un fichier Excel), sans y écrire, sauf si tu le lui demandes : avec une feuille choisie dans ton Google Drive, le bouton de Monthly copy (Sheet) recopie portfolio à la fin de history. Les lignes lues sont copiées dans sa base de données pour que les pages s’affichent vite. Si tu retires le partage ou l’accès, Overfolio ne peut plus la lire."
       },
       "update": {
         "q": "Comment les chiffres sont-ils mis à jour ?",
-        "a": "À la demande. Sur la page GoogleSheet, le bouton Tout actualiser relit tous tes onglets. La date et l’heure de la dernière synchronisation restent visibles, et chaque graphique rappelle la date de ses données."
+        "a": "À la demande. Sur la page Sheet, le bouton Tout actualiser relit tous tes onglets. La date et l’heure de la dernière synchronisation restent visibles, et chaque graphique rappelle la date de ses données."
       },
       "advice": {
         "q": "Overfolio me dit-il quoi acheter ou vendre ?",
@@ -624,7 +624,7 @@
       },
       "connect": {
         "title": "Branche ta feuille",
-        "text": "Sur la page GoogleSheet : le lien d’une feuille partagée, ou ta feuille privée choisie dans ton Google Drive. Overfolio n’a accès qu’à elle."
+        "text": "Sur la page Sheet : le lien d’une feuille partagée, ou ta feuille privée choisie dans ton Google Drive. Overfolio n’a accès qu’à elle."
       },
       "sync": {
         "title": "Tout actualiser",
@@ -650,10 +650,10 @@
     "missingTableTitle": "Cette table n’est pas encore dans la base",
     "loadErrorTitle": "Impossible de charger les données",
     "missingTableText": "La table « {table} » n’a pas encore été synchronisée depuis Google Sheets.",
-    "openSheet": "Ouvrir la page GoogleSheet",
+    "openSheet": "Ouvrir la page Sheet",
     "retry": "Réessayer",
     "problemTitle": "Les données ne correspondent pas à ce graphique",
-    "problemHint": "Compare avec les noms de colonnes de la page GoogleSheet.",
+    "problemHint": "Compare avec les noms de colonnes de la page Sheet.",
     "emptyTitle": "Pas de données à afficher",
     "tableVersion": "{title}, version tableau",
     "amountsByPart": "Montants par part",
@@ -2617,7 +2617,7 @@
     "loading": "Calcul de ta performance…",
     "notEnough": "Il faut au moins deux relevés dans l’onglet history pour mesurer une performance.",
     "periodTooShort": "Pas assez de relevés sur cette période : il en faut au moins deux. Choisis une période plus longue.",
-    "noInout": "Pas d’onglet inout : tes versements ne peuvent pas être mis à part, ils sont comptés comme des gains. Ajoute l’onglet inout (date, in, out, tax) sur la page GoogleSheet.",
+    "noInout": "Pas d’onglet inout : tes versements ne peuvent pas être mis à part, ils sont comptés comme des gains. Ajoute l’onglet inout (date, in, out, tax) sur la page Sheet.",
     "inoutProblem": "L’onglet inout n’a pas pu être lu ({message}) : tes versements sont comptés comme des gains.",
     "yourPerformance": "Ta performance",
     "range": "Du {from} au {to}",
@@ -2704,7 +2704,7 @@
   "estatePage": {
     "disclaimer": "Des chiffres d’après les règles françaises vérifiées le {date}, pas un conseil : un notaire reste celui qui valide ta situation.",
     "saveError": "L’enregistrement a échoué : {message}",
-    "noData": "La table portfolio n’est pas encore dans la base : la page s’affichera après une synchronisation (page GoogleSheet).",
+    "noData": "La table portfolio n’est pas encore dans la base : la page s’affichera après une synchronisation (page Sheet).",
     "noRate": "Pas de taux de change pour {currency} : les règles sont en euros, la page ne peut pas calculer. Choisis l’euro dans le menu du compte, ou réessaie plus tard.",
     "status": {
       "single": "Célibataire",
@@ -3625,14 +3625,14 @@
   },
   "subscription": {
     "reserved": "Les pages Charts, Plan, Macro et Resources sont réservées aux abonnés.",
-    "sheet": "Ton compte a déjà accès à la page GoogleSheet : branche ta feuille, clique sur Tout actualiser et vérifie qu’Overfolio lit bien tes onglets.",
+    "sheet": "Ton compte a déjà accès à la page Sheet : branche ta feuille, clique sur Tout actualiser et vérifie qu’Overfolio lit bien tes onglets.",
     "soon": "L’abonnement en ligne arrive bientôt sur cette page.",
-    "openSheet": "Ouvrir GoogleSheet",
+    "openSheet": "Ouvrir Sheet",
     "full": "Ton compte a accès à tout le site.",
     "continue": "Continuer",
     "ended": "Ton abonnement est terminé. Les pages Charts, Plan, Macro et Resources sont réservées aux abonnés.",
     "plan": "Abonnement annuel",
-    "benefitAll": "Tout le site : Charts, Plan, Macro et Resources, en plus de GoogleSheet.",
+    "benefitAll": "Tout le site : Charts, Plan, Macro et Resources, en plus de Sheet.",
     "benefitTrial": "{days} jours d’essai gratuit : rien n’est débité avant la fin de l’essai.",
     "benefitCancel": "Résiliable à tout moment dans « Gérer mon abonnement ».",
     "benefitStripe": "Paiement sécurisé par Stripe : Overfolio ne voit jamais ta carte.",
@@ -3895,7 +3895,7 @@
     },
     "locked": {
       "short": "Indisponible pendant la démo",
-      "title": "Indisponible pendant la démo : quitte la démo (GoogleSheet > Demo) pour y revenir.",
+      "title": "Indisponible pendant la démo : quitte la démo (Sheet > Demo) pour y revenir.",
       "page": "{menu} n’est pas accessible pendant la démo. Quitte la démo pour y revenir.",
       "note": "Pendant la démo, Plan, Macro et Resources sont fermés."
     }

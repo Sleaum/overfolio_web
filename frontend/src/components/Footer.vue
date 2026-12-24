@@ -72,6 +72,7 @@
 </template>
 
 <script setup>
+import { explorePath } from '../lib/explore.js'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -114,7 +115,7 @@ const columns = computed(() => {
         { to: '/googlesheet', label: MENU_NAMES.sheet },
         { to: '/charts', label: MENU_NAMES.charts },
         { to: PLAN_PATH, label: MENU_NAMES.plan },
-        { to: '/macro', label: MENU_NAMES.macroSection },
+        { to: explorePath(session), label: MENU_NAMES.explore },
       ],
     },
     {
@@ -123,7 +124,6 @@ const columns = computed(() => {
         { to: '/googlesheet/tutorial', label: MENU_NAMES.tutorial },
         { to: '/googlesheet', label: MENU_NAMES.connection },
         { to: DEMO_PATH, label: MENU_NAMES.demo },
-        { to: '/resources', label: MENU_NAMES.resources },
       ],
     },
     { key: 'account', links: account },

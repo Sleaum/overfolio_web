@@ -4,10 +4,10 @@
   ou la photo du compte. Il ouvre le menu des réglages : devise, langue, mode sombre, Privacy, PDF de tout le site
   (AccountSettings.vue), et Se connecter / Se déconnecter.
   Mobile : bouton burger accessible (clavier, aria-expanded, libellé qui change, Échap, fermeture au clic extérieur).
-  Plan, Macro et Resources portent la mention « Bêta » (`beta` de LINKS) : en exposant dans le menu de
+  Plan et Explore (Macro et Resources, lib/explore.js) portent la mention « Bêta » (`beta` de LINKS) : en exposant dans le menu de
   l'ordinateur (sans largeur en plus), à côté du nom dans le menu mobile. Pendant la démo de Charts (lib/demo.js), ces
   quatre rubriques sont fermées : grisées, sans lien, avec la raison (au survol, et lue par les lecteurs d'écran).
-  Le menu de l'ordinateur (GoogleSheet, Charts, Plan, Macro, Resources) n'apparaît qu'à partir de 1024 px ; en dessous, il est
+  Le menu de l'ordinateur (Sheet, Charts, Plan, Explore) n'apparaît qu'à partir de 1024 px ; en dessous, il est
   dans le menu burger. Sous 640 px, le compte et ses réglages passent aussi dans le menu burger. Le bouton Connexion ne
   garde que son icône entre 1024 et 1280 px (place du menu) ; la date des positions est cachée sous 400 px.
 -->
@@ -152,6 +152,8 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import AccountMenu from './AccountMenu.vue'
 import { demoLockedSection, demoProfile } from '../lib/demo.js'
 import { PLAN_PATH } from '../lib/planMenu.js'
+import { explorePath } from '../lib/explore.js'
+import { session } from '../lib/auth.js'
 import { formatDateShort } from '../lib/format.js'
 import { loadPortfolioDate, portfolioDate, portfolioStale, refreshError, refreshing, refreshSheet } from '../lib/portfolioDate.js'
 
@@ -174,8 +176,14 @@ const LINKS = [
     under: ['/charts'],
   },
   { label: MENU_NAMES.plan, to: PLAN_PATH, under: [PLAN_PATH], beta: true },
-  { label: MENU_NAMES.macroSection, to: '/macro', under: ['/macro'], beta: true },
-  { label: MENU_NAMES.resources, to: '/resources', under: ['/resources'], beta: true },
+  {
+    label: MENU_NAMES.explore,
+    get to() {
+      return explorePath(session)
+    },
+    under: ['/macro', '/resources'],
+    beta: true,
+  },
 ]
 
 // Mention « Bêta » : petite pastille, en exposant dans le menu de l'ordinateur, à côté du nom dans le menu mobile

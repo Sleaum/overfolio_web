@@ -189,7 +189,7 @@
         </ul>
         <i18n-t keypath="performancePage.footer" tag="p" scope="global" class="mt-4">
           <template #sheet>
-            <router-link to="/googlesheet" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">GoogleSheet</router-link>
+            <router-link to="/googlesheet" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">Sheet</router-link>
           </template>
         </i18n-t>
       </section>
