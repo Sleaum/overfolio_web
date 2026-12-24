@@ -358,6 +358,7 @@ overfolio/
 │   └── blackbox/blackbox.yml       # sonde HTTPS : réponse et expiration des certificats
 ├── .env                            # secrets, NE PAS COMMITER
 ├── .env.example                    # modèle du .env, avec les variables de la surveillance
+├── .github/workflows/deploy.yml    # déploiement automatique à chaque merge sur main (voir « Déploiement automatique »)
 ├── .gitignore                      # exclut .env, backups/, clés SSH et fichiers de compte de service
 ├── docker-compose.yml              # les services (développement et base de la production)
 ├── docker-compose.prod.yml         # production : code de l'image, DEBUG et admin coupés, redémarrage automatique
@@ -973,13 +974,30 @@ Rappels à vérifier avec un professionnel (comptable, juriste) avant le premier
 
 ### 11. Ensuite
 
-- **Mise à jour du code** : `git pull`, puis `docker compose up -d --build` (le backend tourne sur le code de son image).
+- **Mise à jour du code** : automatique à chaque merge sur `main` (voir « Déploiement automatique ») ; à la main, `git pull`, puis `docker compose up -d --build` (le backend tourne sur le code de son image).
 - **Synchronisation automatique** : cron avec `sync_sheets --all` (voir « Synchronisation automatique »).
 - **Sauvegardes** : copie régulière de `backups/` hors de la machine (voir « Sauvegardes »).
 - **Surveillance** (facultatif) : Prometheus, Grafana et alertes par mail ou Telegram (voir « Surveillance »).
 - **Failles connues** : `pip-audit` et `npm audit` de temps en temps (voir « Sécurité »).
 - **Ajouter ou retirer quelqu'un** : `docker compose exec backend python manage.py access grant | revoke | block <adresse>` (voir « Comptes et droits »). Sans redémarrer ; un accès retiré ou un blocage prend effet à la requête suivante, même avec une session ouverte.
 - **Abonnements** : `access list` montre qui est abonné et jusqu'à quand. Un webhook en échec (Workbench → Webhooks → livraisons) est renvoyé par Stripe pendant 3 jours ; après un changement de clés ou de domaine, relancer `billing_check`.
+
+### Déploiement automatique
+
+À chaque merge sur `main`, GitHub Actions (`.github/workflows/deploy.yml`) se connecte au serveur en SSH et lance, dans `~/vibe_overfolio` : `git pull --ff-only`, `docker compose up -d --build`, puis `docker compose ps`. Le résultat se lit dans l'onglet **Actions** du dépôt, où **Run workflow** relance aussi un déploiement à la main.
+
+À faire une fois, dans GitHub → Settings → Secrets and variables → Actions → **New repository secret** :
+
+| Secret | Contenu |
+|---|---|
+| `DEPLOY_HOST` | Adresse IP ou nom du serveur |
+| `DEPLOY_USER` | Utilisateur SSH |
+| `DEPLOY_SSH_KEY` | La clé privée SSH, en entier, lignes `BEGIN` et `END` comprises. Sans phrase de passe |
+| `DEPLOY_KNOWN_HOSTS` | L'empreinte du serveur : sur un PC qui s'y est déjà connecté, le résultat de `ssh-keygen -F <adresse>`, avec la même adresse que `DEPLOY_HOST` |
+
+- Le port 22 du serveur doit accepter les connexions venant de GitHub, dont les adresses changent.
+- Le dépôt est public : les journaux des déploiements le sont aussi (les secrets y sont masqués).
+- La clé ouvre tout le serveur, et toute personne qui peut modifier `main` peut s'en servir.
 
 ## HTTPS et nom de domaine
 

@@ -1,0 +1,40 @@
+name: Déploiement
+
+# Met le site à jour sur le serveur à chaque merge sur main (voir README, « Déploiement automatique »).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Un seul déploiement à la fois : le suivant attend la fin de celui en cours.
+concurrency:
+  group: deploiement
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  deploiement:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: git pull et docker compose sur le serveur
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          for nom in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!nom}" ]; then
+              echo "::error::Secret $nom manquant (README, « Déploiement automatique »)"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > cle
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > known_hosts
+          ssh -i cle -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 "$DEPLOY_USER@$DEPLOY_HOST" \
+            'cd ~/vibe_overfolio && git pull --ff-only && docker compose up -d --build && docker compose ps'
