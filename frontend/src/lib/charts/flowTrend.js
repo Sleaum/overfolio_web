@@ -3,6 +3,8 @@
 // sinon Assets Master Currency.
 // Une ligne sans type d'actif ni instrument (seulement une date et un montant) est un objectif, pas un relevé :
 // elle est tracée à part (points reliés en pointillés) et n'entre ni dans les barres ni dans la tendance.
+// Axe du temps : de la première date de history à la plus tardive entre sa dernière date et la date visée de ton plan,
+// dont le montant est tracé à part. Une année choisie sur Flow reste dans cette année.
 
 import { DataError, columnNames, findColumn, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
 import { displayCurrency } from '../displayCurrency.js'
@@ -21,6 +23,7 @@ const DAY = 86_400_000
 const BARS = () => t('charts.trend.bars', { currency: currencyLabel() })
 const TREND = () => t('charts.trend.trend')
 const GOALS = () => t('charts.trend.goals')
+const PLAN = () => t('charts.trend.planGoal')
 
 /** Montant visé du plan, en monnaie de sa date. */
 function goalAtDate({ amount, iso }) {
@@ -63,15 +66,15 @@ function goalAt(goals, ts) {
   return goals.length === 1 && goals[0][0] === ts ? goals[0][1] : null
 }
 
-export function trendOption(points, trend, goals = []) {
+export function trendOption(points, trend, goals = [], { plan = null, from = points[0][0], to = points[points.length - 1][0] } = {}) {
   const first = points[0][0]
   const lastPoint = points[points.length - 1][0]
-  // Avec des objectifs, la tendance est prolongée jusqu'au dernier d'entre eux pour comparer les deux
-  const last = goals.length ? Math.max(lastPoint, goals[goals.length - 1][0]) : lastPoint
-  const zoom = points.length > 24 || goals.length > 0
-  const max = Math.max(...points.map(([, value]) => value), trend.at(last), ...goals.map(([, value]) => value))
+  // La tendance est prolongée jusqu'à la fin de l'axe, pour la comparer aux objectifs
+  const last = Math.max(lastPoint, to)
+  const zoom = points.length > 24 || goals.length > 0 || Boolean(plan)
+  const max = Math.max(...points.map(([, value]) => value), trend.at(last), ...goals.map(([, value]) => value), plan?.[1] ?? 0)
   const byTimestamp = new Map(points)
-  const legend = goals.length ? [BARS(), TREND(), GOALS()] : [BARS(), TREND()]
+  const legend = [BARS(), TREND(), ...(goals.length ? [GOALS()] : []), ...(plan ? [PLAN()] : [])]
 
   return {
     ...baseOption(),
@@ -81,7 +84,7 @@ export function trendOption(points, trend, goals = []) {
       trigger: 'axis',
       axisPointer: { type: 'line', lineStyle: { width: 1, type: 'solid' } },
       formatter: (params) => {
-        const item = [].concat(params).find((p) => p.seriesName === BARS() || p.seriesName === GOALS())
+        const item = [].concat(params).find((p) => p.seriesName === BARS() || p.seriesName === GOALS() || p.seriesName === PLAN())
         if (!item) return ''
         const ts = item.value[0]
         const rows = []
@@ -89,11 +92,14 @@ export function trendOption(points, trend, goals = []) {
         rows.push({ color: NAVY, label: TREND(), value: formatAmount(trend.at(ts)) })
         const goal = goals.length ? goalAt(goals, ts) : null
         if (goal !== null) rows.push({ color: BLUE, label: GOALS(), value: formatAmount(goal), strong: !byTimestamp.has(ts) })
+        if (plan && plan[0] === ts) rows.push({ color: NAVY, label: PLAN(), value: formatAmount(plan[1]), strong: true })
         return tooltipHtml(formatDateLong(ts), rows)
       },
     }),
     xAxis: {
       type: 'time',
+      min: from,
+      max: last,
       axisTick: { show: false },
       splitLine: { show: false },
       axisLabel: { ...axisLabelStyle, hideOverlap: true, formatter: (value) => formatMonthYear(value) },
@@ -154,6 +160,9 @@ export function trendOption(points, trend, goals = []) {
             },
           ]
         : []),
+      ...(plan
+        ? [{ name: PLAN(), type: 'scatter', data: [plan], symbol: 'triangle', symbolSize: 13, itemStyle: { color: NAVY }, z: 5 }]
+        : []),
     ],
   }
 }
@@ -194,12 +203,13 @@ export default {
 
     const labelColumns = [findColumn(table.columns, ['Asset']), findColumn(table.columns, ['Instrument'])].filter(Boolean)
     const split = splitGoals(monthlyRows(rowsOf(table), cols.date), cols.date, valueColumn, labelColumns)
-    const { totals } = split
-    // Le montant visé de ton plan (lib/goal.js) s'il a une date ; sinon les lignes d'objectif de history. Le plan est en
-    // monnaie d'aujourd'hui et ce graphique en monnaie de chaque date : le montant grossit avec l'inflation du plan
+    const { totals, goals } = split
+    // Le montant visé de ton plan (lib/goal.js), s'il a une date, en plus des lignes d'objectif de history. Le plan est en
+    // monnaie d'aujourd'hui et ce graphique en monnaie de chaque date : le montant grossit avec l'inflation du plan.
+    // Une année choisie (table.year, filterByYear) ne montre que le plan qui y tombe
     const mine = goalFor(profileGoal.value, displayCurrency.value)
-    const goalSource = mine.amount && mine.iso ? 'profile' : 'history'
-    const goals = goalSource === 'profile' ? [[isoToTimestamp(mine.iso), goalAtDate(mine)]] : split.goals
+    const planned = mine.amount && mine.iso && (!table.year || mine.iso.startsWith(`${table.year}-`))
+    const plan = planned ? [isoToTimestamp(mine.iso), goalAtDate(mine)] : null
     const points = [...totals.entries()]
       .filter(([, value]) => value > 0)
       .map(([iso, value]) => [isoToTimestamp(iso), Math.round(value)])
@@ -210,7 +220,11 @@ export default {
     const trend = { at: (ts) => slope * ts + intercept }
     const perYear = slope * DAY * 365.25
     const last = points[points.length - 1]
-    const nextGoal = goals.find(([ts]) => ts > last[0]) ?? null
+    const allGoals = [...goals, ...(plan ? [plan] : [])].sort((a, b) => a[0] - b[0])
+    const nextGoal = allGoals.find(([ts]) => ts > last[0]) ?? null
+    // Axe du temps : toutes les dates de history, objectifs compris, et la date visée du plan
+    const dates = rowsOf(table).filter((row) => row[cols.date]).map((row) => isoToTimestamp(row[cols.date]))
+    if (plan) dates.push(plan[0])
     const goalText = nextGoal
       ? ` ${t('charts.trend.nextGoal', { goal: formatAmount(nextGoal[1]), date: formatDateLong(nextGoal[0]), projected: formatAmount(trend.at(nextGoal[0])) })}`
       : ''
@@ -226,12 +240,12 @@ export default {
           last: formatAmount(last[1]),
           perYear: formatAmount(perYear),
         }) + goalText,
-      option: trendOption(points, trend, goals),
+      option: trendOption(points, trend, goals, { plan, from: Math.min(...dates), to: Math.max(...dates) }),
       height: 380,
       table: {
         columns: [t('chart.date'), t('chart.wealth'), t('charts.trend.trend'), t('charts.trend.goal')],
         numeric: [false, true, true, true],
-        rows: [...points.map(([ts, value]) => ({ ts, value, goal: false })), ...goals.map(([ts, value]) => ({ ts, value, goal: true }))]
+        rows: [...points.map(([ts, value]) => ({ ts, value, goal: false })), ...allGoals.map(([ts, value]) => ({ ts, value, goal: true }))]
           .sort((a, b) => b.ts - a.ts)
           .map(({ ts, value, goal }) => [
             formatDateNumeric(ts),
@@ -242,11 +256,9 @@ export default {
       },
       note:
         t('charts.trend.note', { column: valueColumn, perYear: formatAmount(perYear) }) +
-        (goalSource === 'profile'
-          ? ` ${t('charts.trend.goalProfile')}${goalText}`
-          : goals.length
-            ? ` ${t('charts.trend.goalCount', { count: goals.length }, goals.length)}${goalText}`
-            : ''),
+        (goals.length ? ` ${t('charts.trend.goalCount', { count: goals.length }, goals.length)}` : '') +
+        (plan ? ` ${t('charts.trend.goalProfile')}` : '') +
+        goalText,
     }
   },
 }

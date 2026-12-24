@@ -365,7 +365,8 @@
         "The diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
         "Goals stretch the time axis: the slider at the bottom lets you zoom in on the records."
       ],
-      "goalProfile": "Goal: your plan’s target amount (Plan section), adjusted for inflation up to its date; the goal rows in history are only a fallback."
+      "goalProfile": "The triangle is your plan’s target amount (Plan section), adjusted for inflation up to its date.",
+      "planGoal": "Plan goal"
     },
     "envelopes": {
       "none": "No investment envelope in the {table} table: it needs an Envelope (or Account) column and at least one row of shares, ETFs or funds.",

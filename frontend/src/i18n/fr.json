@@ -365,7 +365,8 @@
         "Les losanges sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
         "Les objectifs étirent l’axe du temps : le curseur du bas permet de zoomer sur les relevés."
       ],
-      "goalProfile": "Objectif : le montant visé de ton plan (rubrique Plan), ajusté de l’inflation jusqu’à sa date ; les lignes d’objectif de history ne servent plus qu’en secours."
+      "goalProfile": "Le triangle est le montant visé de ton plan (rubrique Plan), ajusté de l’inflation jusqu’à sa date.",
+      "planGoal": "Objectif du plan"
     },
     "envelopes": {
       "none": "Aucune enveloppe de placement dans la table {table} : il faut une colonne Envelope (ou Account) et au moins une ligne d’actions, d’ETF ou de fonds.",
