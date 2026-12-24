@@ -4,7 +4,7 @@
 // Une ligne sans type d'actif ni instrument (seulement une date et un montant) est un objectif, pas un relevé :
 // elle est tracée à part (points reliés en pointillés) et n'entre ni dans les barres ni dans la tendance.
 // Axe du temps : de la première date de history à la plus tardive entre sa dernière date et la date visée de ton plan,
-// dont le montant est tracé à part. Une année choisie sur Flow reste dans cette année.
+// dont le montant (un triangle) rejoint la ligne des objectifs. Une année choisie sur Flow reste dans cette année.
 
 import { DataError, columnNames, findColumn, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
 import { displayCurrency } from '../displayCurrency.js'
@@ -68,13 +68,15 @@ function goalAt(goals, ts) {
 
 export function trendOption(points, trend, goals = [], { plan = null, from = points[0][0], to = points[points.length - 1][0] } = {}) {
   const first = points[0][0]
+  // Une seule ligne d'objectifs : ceux de history et celui du plan, qui remplace un objectif de history à la même date
+  const line = plan ? [...goals.filter(([ts]) => ts !== plan[0]), plan].sort((a, b) => a[0] - b[0]) : goals
   const lastPoint = points[points.length - 1][0]
   // La tendance est prolongée jusqu'à la fin de l'axe, pour la comparer aux objectifs
   const last = Math.max(lastPoint, to)
-  const zoom = points.length > 24 || goals.length > 0 || Boolean(plan)
-  const max = Math.max(...points.map(([, value]) => value), trend.at(last), ...goals.map(([, value]) => value), plan?.[1] ?? 0)
+  const zoom = points.length > 24 || line.length > 0
+  const max = Math.max(...points.map(([, value]) => value), trend.at(last), ...line.map(([, value]) => value))
   const byTimestamp = new Map(points)
-  const legend = [BARS(), TREND(), ...(goals.length ? [GOALS()] : []), ...(plan ? [PLAN()] : [])]
+  const legend = [BARS(), TREND(), ...(line.length ? [GOALS()] : [])]
 
   return {
     ...baseOption(),
@@ -84,15 +86,14 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
       trigger: 'axis',
       axisPointer: { type: 'line', lineStyle: { width: 1, type: 'solid' } },
       formatter: (params) => {
-        const item = [].concat(params).find((p) => p.seriesName === BARS() || p.seriesName === GOALS() || p.seriesName === PLAN())
+        const item = [].concat(params).find((p) => p.seriesName === BARS() || p.seriesName === GOALS())
         if (!item) return ''
         const ts = item.value[0]
         const rows = []
         if (byTimestamp.has(ts)) rows.push({ color: PALE_BLUE, label: BARS(), value: formatAmount(byTimestamp.get(ts)), strong: true })
         rows.push({ color: NAVY, label: TREND(), value: formatAmount(trend.at(ts)) })
-        const goal = goals.length ? goalAt(goals, ts) : null
-        if (goal !== null) rows.push({ color: BLUE, label: GOALS(), value: formatAmount(goal), strong: !byTimestamp.has(ts) })
-        if (plan && plan[0] === ts) rows.push({ color: NAVY, label: PLAN(), value: formatAmount(plan[1]), strong: true })
+        const goal = line.length ? goalAt(line, ts) : null
+        if (goal !== null) rows.push({ color: BLUE, label: plan?.[0] === ts ? PLAN() : GOALS(), value: formatAmount(goal), strong: !byTimestamp.has(ts) })
         return tooltipHtml(formatDateLong(ts), rows)
       },
     }),
@@ -146,12 +147,12 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
             },
           ]
         : []),
-      ...(goals.length
+      ...(line.length
         ? [
             {
               name: GOALS(),
               type: 'line',
-              data: goals,
+              data: line.map((point) => (point === plan ? { value: point, symbol: 'triangle', symbolSize: 13 } : point)),
               symbol: 'diamond',
               symbolSize: 11,
               lineStyle: { width: 2, color: BLUE, type: 'dotted' },
@@ -159,9 +160,6 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
               z: 4,
             },
           ]
-        : []),
-      ...(plan
-        ? [{ name: PLAN(), type: 'scatter', data: [plan], symbol: 'triangle', symbolSize: 13, itemStyle: { color: NAVY }, z: 5 }]
         : []),
     ],
   }

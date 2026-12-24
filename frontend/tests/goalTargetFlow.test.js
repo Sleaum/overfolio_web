@@ -13,23 +13,26 @@ afterEach(() => {
 describe('« Patrimoine et tendance » lit ton objectif', () => {
   const trend = FLOW_CHARTS.find((spec) => spec.slug === 'wealth-trend')
 
-  it('le montant visé de ton plan, ajusté de l’inflation, s’ajoute aux lignes de history et termine l’axe', () => {
+  it('le montant visé de ton plan, ajusté de l’inflation, rejoint la ligne d’objectifs de history et termine l’axe', () => {
     profileGoal.value = { amount: 650000, date: '2042-06-30', currency: 'EUR' }
-    const model = buildChart(trend, historyCleanTable())
+    // Un objectif de history inventé : une date et un montant, sans actif ni instrument
+    const table = historyCleanTable()
+    table.rows = [...table.rows, { Date: '2035-12-31', 'Assets Master Currency': 500000, EUR: 500000 }]
+    const model = buildChart(trend, table)
     const months = monthsBetween(new Date().toISOString().slice(0, 10), '2042-06-30')
     const wanted = Math.round(650000 * priceLevel(2, months))
-    const goals = model.option.series.find((serie) => serie.data?.length === 1 && serie.data[0][1] === wanted)
-    expect(goals).toBeTruthy()
     expect(model.note).toContain('ton plan')
     const without = (() => {
       const kept = profileGoal.value
       profileGoal.value = {}
-      const result = buildChart(trend, historyCleanTable())
+      const result = buildChart(trend, table)
       profileGoal.value = kept
       return result
     })()
     const history = (option) => option.series.find((serie) => serie.name === 'Objectifs')?.data
-    expect(history(model.option)).toEqual(history(without.option))
+    // Une seule ligne : les objectifs de history, puis celui du plan
+    expect(history(without.option)).toEqual([[Date.parse('2035-12-31'), 500000]])
+    expect(history(model.option)).toEqual([...history(without.option), { value: [Date.parse('2042-06-30'), wanted], symbol: 'triangle', symbolSize: 13 }])
     expect(model.option.xAxis.max).toBe(Date.parse('2042-06-30'))
     expect(model.option.xAxis.min).toBe(without.option.xAxis.min)
   })
