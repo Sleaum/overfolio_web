@@ -25,9 +25,10 @@
         >
           <img :src="LOGO" alt="" class="h-7 w-7" />
           <!-- En minuscules : avec Major Mono Display, un « O » majuscule prend un autre dessin que « verfolio » -->
-          <span class="flex flex-col">
+          <span class="relative font-bold">
             overfolio
-            <span v-if="PR_NUMBER" class="font-sans text-[0.625rem] leading-none tabular-nums text-ink-3" data-testid="header-version">
+            <!-- Numéro de la PR en ligne : même pastille que « Bêta », en exposant au-dessus de la fin du nom -->
+            <span v-if="PR_NUMBER" :class="['pointer-events-none absolute -top-2.5 right-0 whitespace-nowrap font-sans', BETA_CLASSES]" data-testid="header-version">
               {{ t('nav.version', { number: PR_NUMBER }) }}
             </span>
           </span>

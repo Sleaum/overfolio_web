@@ -985,7 +985,7 @@ Rappels à vérifier avec un professionnel (comptable, juriste) avant le premier
 
 ### Numéro de version
 
-L'en-tête affiche sous « overfolio » le numéro de la dernière PR mergée (`PR #123`). `version.sh` le lit dans l'historique git et le donne au build du frontend (`VITE_APP_PR`). `./init.sh` et le déploiement automatique le font seuls ; à la main : `. ./version.sh && docker compose up -d --build`. Sans lui (développement, `docker compose up` seul), rien n'est affiché.
+L'en-tête affiche au-dessus de « overfolio », dans la même pastille que « Bêta », le numéro de la dernière PR mergée (`PR #123`). `version.sh` le lit dans l'historique git et le donne au build du frontend (`VITE_APP_PR`). `./init.sh` et le déploiement automatique le font seuls ; à la main : `. ./version.sh && docker compose up -d --build`. Sans lui (développement, `docker compose up` seul), rien n'est affiché.
 
 ### Déploiement automatique
 
