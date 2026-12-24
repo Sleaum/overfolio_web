@@ -48,6 +48,17 @@ class ParseTests(TestCase):
             yahoo.parse_chart({"chart": {"result": None, "error": {"code": "Not Found"}}})
 
 
+class FetchTests(TestCase):
+    def test_full_history_is_asked_with_dates(self):  # range=max : un cours par mois seulement
+        with mock.patch.object(yahoo.requests, "get") as get:
+            yahoo._fetch("GC=F", True)
+            yahoo._fetch("GC=F", False)
+        full, recent = [call.kwargs["params"] for call in get.call_args_list]
+        self.assertEqual((full["interval"], full["period1"], "range" in full), ("1d", 0, False))
+        self.assertGreater(full["period2"], 0)
+        self.assertEqual((recent["range"], "period1" in recent), ("3mo", False))
+
+
 @override_settings(BENCHMARKS_FETCH=True)
 class UpdateTests(TestCase):
     def setUp(self):

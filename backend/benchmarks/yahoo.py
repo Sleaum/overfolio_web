@@ -3,7 +3,8 @@ Cours des ETF de comparaison de la page Performance, lus chez Yahoo Finance (gra
 https://query1.finance.yahoo.com/v8/finance/chart/<symbole>). Cours de clôture ajusté : dividendes réinvestis, comme
 dans un ETF capitalisant, pour comparer avec ta performance TWR.
 
-- Symbole sans cours en base, ou dernier cours vieux de plus de RECENT_DAYS jours : tout l'historique (range=max).
+- Symbole sans cours en base, ou dernier cours vieux de plus de RECENT_DAYS jours : tout l'historique, demandé avec des dates (period1, period2) : avec
+  range=max, Yahoo ne rend qu'un cours par mois malgré interval=1d, et il en manque.
 - Sinon : les 3 derniers mois, seuls les jours manquants sont ajoutés (et le dernier jour, encore mouvant, remplacé).
 Une vérification au plus par heure et par symbole (cache), sauf force=True. Une erreur (réseau, réponse illisible) ne
 lève jamais : elle est renvoyée dans le résultat, et les cours déjà en base restent utilisables.
@@ -20,6 +21,7 @@ que d'insister et de faire bloquer l'adresse du serveur.
 """
 import datetime
 import logging
+import time
 from dataclasses import dataclass, field
 
 import requests
@@ -112,7 +114,11 @@ def parse_chart(payload: dict):
 
 
 def _fetch(symbol: str, full: bool) -> dict:
-    params = {"interval": "1d", "range": "max" if full else "3mo", "events": "div,split"}
+    params = {"interval": "1d", "events": "div,split"}
+    if full:
+        params.update(period1=0, period2=int(time.time()) + 86400)
+    else:
+        params["range"] = "3mo"
     response = requests.get(FETCH_URL.format(symbol=symbol), params=params, headers=HEADERS, timeout=TIMEOUT)
     response.raise_for_status()
     return response.json()
@@ -128,11 +134,11 @@ def update_symbol(symbol: str, update: Update, force: bool = False, today: datet
     if not force:
         if latest is not None and latest >= today:
             return
-        if not cache.add(f"benchmark-checked-{symbol}", 1, CHECK_EVERY):
+        if not cache.add(f"benchmark-checked-daily-{symbol}", 1, CHECK_EVERY):
             return
     full = latest is None or (today - latest).days > RECENT_DAYS
     if paused():  # trop de requêtes il y a peu : les cours en base restent
-        cache.delete(f"benchmark-checked-{symbol}")
+        cache.delete(f"benchmark-checked-daily-{symbol}")
         update.errors[symbol] = "benchmarks_unreachable"
         return
     try:
@@ -140,7 +146,7 @@ def update_symbol(symbol: str, update: Update, force: bool = False, today: datet
     except Exception as exc:  # réseau, réponse HTTP en erreur, JSON illisible
         pause_if_limited(exc)
         logger.warning("Cours de %s injoignables : %s", symbol, exc.__class__.__name__)
-        cache.delete(f"benchmark-checked-{symbol}")
+        cache.delete(f"benchmark-checked-daily-{symbol}")
         update.errors[symbol] = "benchmarks_unreachable"
         return
     try:
