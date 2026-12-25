@@ -112,7 +112,7 @@ describe('cas limites', () => {
 describe('Annual review dans Charts', () => {
   it('a son entrée de menu (nom anglais) après Performance, et sa page dans le PDF', () => {
     expect(MENU.map((item) => item.key)).not.toContain('annual-review')
-    expect(PAGE_TABS[0].map((tab) => tab.key)).toEqual(['performance', 'annual-review', 'month-review'])
+    expect(PAGE_TABS[0].map((tab) => tab.key)).toEqual(['month-review', 'annual-review', 'performance'])
     expect(PAGE_TABS[0][1].title).toBe(MENU_NAMES.annualReview)
     expect(menuKeyFor({ path: '/charts/annual-review' })).toBe('annual-review')
     expect(menuEntryFor('annual-review')).toBe('performance')
