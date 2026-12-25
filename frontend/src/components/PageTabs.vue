@@ -1,6 +1,7 @@
 <!--
-  Onglets des pages réunies sous une même entrée du menu de Charts (PAGE_TABS de lib/charts/index.js) : Performance et
-  Annual review, Strategy et Envelopes. Chaque onglet est un lien vers l'adresse de sa page. Absents du PDF.
+  Onglets des pages réunies sous une même entrée du menu de Charts (PAGE_TABS de lib/charts/index.js) : Performance,
+  Annual review et Month review ; Strategy et Envelopes. Chaque onglet est un lien vers l'adresse de sa page. Absents
+  du PDF.
 -->
 <template>
   <nav :aria-label="tabs[0].title" class="mb-6 flex gap-6 overflow-x-auto border-b border-line" data-pdf-ignore data-testid="page-tabs">

@@ -1,6 +1,7 @@
 <!--
   Snapshot : d'où vient la variation du mois (lib/monthBridge.js), en cascade ; Annual review : celle de l'année
-  (lib/annualReview.js, avec les impôts à part), textes dans la rubrique `rubric`. Une ligne par étape : patrimoine au
+  (lib/annualReview.js, avec les impôts à part) ; Month review : celle d'un mois choisi (lib/monthReview.js). Textes dans
+  la rubrique `rubric`. Une ligne par étape : patrimoine au
   départ, versements, retraits et impôts, gain de tes placements, variation du mois, patrimoine d'aujourd'hui. Les
   montants sont écrits en toutes lettres ; les barres, sur une échelle commune, ne sont qu'un repère visuel (cachées aux
   lecteurs d'écran). Hausse en bleu, baisse en rouge, variation du mois en bleu nuit (lib/palette.js).

@@ -73,6 +73,8 @@ export const PAGE_TABS = [
     { key: 'performance', to: '/charts/performance', title: MENU_NAMES.performance },
     // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
     { key: 'annual-review', to: '/charts/annual-review', title: MENU_NAMES.annualReview },
+    // Le bilan d'un mois : ce qui a bougé, par sous-type puis par ticker (views/MonthReviewPage.vue)
+    { key: 'month-review', to: '/charts/month-review', title: MENU_NAMES.monthReview },
   ],
   [
     { key: 'strategy', to: '/charts/strategy', title: MENU_NAMES.strategy },
@@ -85,8 +87,8 @@ export const menuEntryFor = (key) => PAGE_TABS.find((tabs) => tabs.some((tab) =>
 
 /**
  * Entrées du menu de la rubrique Graphiques : d'abord Snapshot, le bilan du jour, où /charts mène (router/index.ts) ;
- * puis l'historique (Flow), ce que tes placements ont rapporté (Performance, avec Annual review en onglet) et le détail (Strategy,
- * avec Envelopes en onglet).
+ * puis l'historique (Flow), ce que tes placements ont rapporté (Performance, avec Annual review
+ * et Month review en onglets) et le détail (Strategy, avec Envelopes en onglet).
  */
 export const MENU = [
   {

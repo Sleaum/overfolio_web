@@ -91,6 +91,7 @@
     "ownerCharts": "Graphiques affichés",
     "ownerResources": "Rubriques de Resources",
     "annualReview": "Bilan de l’année",
+    "monthReview": "Bilan du mois",
     "macroRates": "Taux d’intérêt",
     "ownerMacro": "Graphiques de Macro",
     "macroInflation": "Inflation",
@@ -3549,6 +3550,95 @@
       "file": "Overfolio bilan {year}"
     }
   },
+  "monthReview": {
+    "lead": "Ton mois en un coup d’œil : ce qui a changé dans ton patrimoine, financier et d’usage, par sous-type puis par ticker. En net, comme Performance.",
+    "loading": "Chargement de ton bilan…",
+    "notEnough": "Il faut au moins deux relevés dans l’onglet history pour faire le bilan d’un mois.",
+    "month": "Mois",
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "inProgress": "Mois en cours : l’arrivée est ta dernière position connue.",
+    "gap": "Il manque des relevés avant ce mois : ce bilan couvre {count} mois.",
+    "pdf": {
+      "button": "Télécharger le bilan en PDF",
+      "running": "Préparation du PDF…",
+      "file": "Overfolio bilan {month}"
+    },
+    "figures": {
+      "title": "Le mois en chiffres",
+      "lead": "En net : tes actifs moins tes dettes.",
+      "change": "Variation du mois",
+      "changeHint": "{pct} sur le mois, versements compris"
+    },
+    "wealth": {
+      "title": "Ton patrimoine d’un mois à l’autre",
+      "lead": "Au relevé de départ et à celui d’arrivée du mois."
+    },
+    "lines": {
+      "title": "Ce qui a changé, par sous-type",
+      "lead": "De la plus grosse variation à la plus petite, en net. Touche un sous-type pour voir ses tickers.",
+      "name": "Sous-type et ticker",
+      "start": "Départ",
+      "end": "Arrivée",
+      "price": "Effet des prix",
+      "moves": "Autres mouvements",
+      "change": "Variation",
+      "expand": "Tout déplier",
+      "collapse": "Tout replier",
+      "total": "Patrimoine net",
+      "detail": "Prix {price} · autres {moves}",
+      "note": "Effet des prix : ce que la hausse ou la baisse du prix unitaire t’a fait gagner ou perdre. Autres mouvements : achats, ventes, versements, intérêts, remboursements de prêt. Sans quantité dans ta feuille (liquidités, fonds euros…), le prix n’est pas connu : tout est dans les autres mouvements."
+    },
+    "highlights": {
+      "title": "Ce qu’il faut retenir du mois",
+      "lead": "Dans ton patrimoine financier, à partir de {share} de son montant.",
+      "best": "Ce qui a aidé",
+      "worst": "Ce qui a pesé",
+      "moves": "Tes achats et tes ventes",
+      "noBest": "Aucun prix en hausse notable.",
+      "noWorst": "Aucun prix en baisse notable.",
+      "noMoves": "Ni achat ni vente notable.",
+      "buy": "Achat",
+      "sell": "Vente",
+      "new": "Nouvelle ligne",
+      "gone": "Ligne sortie",
+      "more": "et {count} autre | et {count} autres"
+    },
+    "bridge": {
+      "title": "D’où vient la variation du mois",
+      "lead": "En net : tes versements, retraits et impôts (onglet inout) sont mis à part ; le reste est le gain de tes placements.",
+      "a11y": "Détail de la variation du mois",
+      "valueAt": "Patrimoine net au {date}",
+      "in": "Versements",
+      "out": "Retraits",
+      "tax": "Impôts",
+      "gain": "Gain de tes placements",
+      "gainHint": "Prix, intérêts, dividendes, loyers : tout ce qui n’est pas une ligne de inout",
+      "change": "Variation du mois",
+      "split": "Dans ce gain, {price} viennent des prix et {rest} du reste : intérêts, dividendes, loyers, frais."
+    },
+    "returns": {
+      "title": "Ta performance du mois",
+      "lead": "Les mêmes calculs que Performance, versements mis à part.",
+      "month": "Performance du mois",
+      "financial": "De ton patrimoine financier",
+      "all": "De tout ton patrimoine net",
+      "rank": "Rang du mois",
+      "rankValue": "{rank} sur {count}",
+      "rankHint": "Un mois moyen : {average}",
+      "year": "Performance {year}",
+      "yearHint": "Du {from} au {to}",
+      "benchmark": "Face à {name}",
+      "benchmarkHint": "Même période, dividendes réinvestis",
+      "benchmarkNone": "Cours pas encore disponibles.",
+      "more": "Tous les mois et d’autres ETF :"
+    },
+    "checks": {
+      "title": "À vérifier dans ta feuille",
+      "lead": "Des lignes ont changé sans que rien ne l’explique.",
+      "price": "{name} : son prix unitaire a changé de {change} depuis le {since}. Vérifie sa quantité et son montant dans ta feuille."
+    }
+  },
   "annualIncome": {
     "title": "Revenus de tes placements en {year}",
     "lead": "Dividendes, loyers et intérêts reçus dans l’année, d’après l’onglet income de ta feuille. Ce ne sont pas des gains en plus : restés sur tes comptes, ils sont déjà dans la variation de ton patrimoine.",
@@ -4330,7 +4420,7 @@
     "warnUsage": "D’habitude usage : un bien que tu utilises",
     "noSub": "Sans sous-type",
     "total": "Total",
-    "tableNote": "Les types d’actifs et les sous-types viennent des colonnes Asset et Sub Asset de portfolio. Ton choix est gardé sur ton compte et vaut pour Snapshot, Performance, Annual review, les alertes et Allocation."
+    "tableNote": "Les types d’actifs et les sous-types viennent des colonnes Asset et Sub Asset de portfolio. Ton choix est gardé sur ton compte et vaut pour Snapshot, Performance, Annual review, Month review, les alertes et Allocation."
   },
   "unrealized": {
     "title": "Plus-values latentes",

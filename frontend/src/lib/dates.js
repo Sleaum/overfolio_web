@@ -60,7 +60,7 @@ export function closingMonth(iso) {
  * récent. À plusieurs pour un mois, le plus proche du changement de mois ; un relevé de début de mois compte alors pour
  * son propre mois si aucun autre ne le clôt (positions du 12 décembre après un relevé du 5 ; relevé du 14 décembre après
  * celui du 16 novembre) : un relevé n'est laissé de côté que s'il n'y a pas de mois libre. La même règle pour
- * Performance, Annual review, Flow et Snapshot (« Cette année », « Ce mois-ci »).
+ * Performance, Annual review, Month review, Flow et Snapshot (« Cette année », « Ce mois-ci »).
  */
 export function monthClosings(isos) {
   const distance = (iso, key) => {
