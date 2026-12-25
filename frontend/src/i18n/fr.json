@@ -3558,7 +3558,6 @@
     "previous": "Mois précédent",
     "next": "Mois suivant",
     "inProgress": "Mois en cours : l’arrivée est ta dernière position connue.",
-    "gap": "Il manque des relevés avant ce mois : ce bilan couvre {count} mois.",
     "pdf": {
       "button": "Télécharger le bilan en PDF",
       "running": "Préparation du PDF…",
@@ -3569,6 +3568,40 @@
       "lead": "En net : tes actifs moins tes dettes.",
       "change": "Variation du mois",
       "changeHint": "{pct} sur le mois, versements compris"
+    },
+    "alerts": {
+      "title": "Alertes du mois",
+      "lead": "Ce qui sort de l’ordinaire, d’après ce que tu savais à la fin du mois.",
+      "none": "Rien à signaler.",
+      "gap": "Il manque des relevés avant ce mois : ce bilan couvre {count} mois au lieu d’un.",
+      "price": "{name} : son prix unitaire a changé de {change} depuis le {since}. Vérifie sa quantité et son montant dans ta feuille.",
+      "contribution": "Aucun versement noté dans inout en {month}, alors qu’il y en a presque tous les mois. En as-tu oublié un ?",
+      "frozen": "{names} : exactement le même prix qu’au {since}. Vérifie que le cours est à jour dans ta feuille.",
+      "move": "{name} : {change} dans le mois, {ratio} fois son mouvement habituel (environ {usual} par mois).",
+      "drop": "{name} est passé plus de {limit} sous son plus haut : {change} depuis le relevé du {date}.",
+      "worst": "Ton pire mois depuis {since} : {rate}, versements mis à part.",
+      "worstEver": "Ton pire mois depuis le début de tes relevés ({count} mois) : {rate}, versements mis à part.",
+      "best": "Ton meilleur mois depuis {since} : {rate}, versements mis à part.",
+      "bestEver": "Ton meilleur mois depuis le début de tes relevés ({count} mois) : {rate}, versements mis à part.",
+      "milestone": "Ton patrimoine net dépasse {amount} pour la première fois.",
+      "checks": {
+        "fix": [
+          "Des relevés manquent avant ce mois",
+          "Une ligne disparue, apparue ou qui saute, sans explication dans les prix, les autres lignes ou inout",
+          "Aucun versement dans inout, alors qu’il y en a eu au moins {least} mois sur les {months} d’avant",
+          "Un ticker au même prix exactement qu’au relevé d’avant, alors que son prix bouge d’habitude"
+        ],
+        "warn": [
+          "Un sous-type qui bouge au moins {ratio} fois plus que d’habitude",
+          "Un ticker qui passe {drop} sous son plus haut, signalé seulement le mois où il franchit ce seuil",
+          "Le pire mois depuis un an ou plus"
+        ],
+        "info": [
+          "Le meilleur mois depuis un an ou plus",
+          "Ton patrimoine net qui dépasse un montant rond pour la première fois"
+        ]
+      },
+      "checksNote": "Les mouvements de prix comptent à partir de {minimum} de ton patrimoine financier."
     },
     "wealth": {
       "title": "Ton patrimoine d’un mois à l’autre",
@@ -3632,11 +3665,6 @@
       "benchmarkHint": "Même période, dividendes réinvestis",
       "benchmarkNone": "Cours pas encore disponibles.",
       "more": "Tous les mois et d’autres ETF :"
-    },
-    "checks": {
-      "title": "À vérifier dans ta feuille",
-      "lead": "Des lignes ont changé sans que rien ne l’explique.",
-      "price": "{name} : son prix unitaire a changé de {change} depuis le {since}. Vérifie sa quantité et son montant dans ta feuille."
     }
   },
   "annualIncome": {

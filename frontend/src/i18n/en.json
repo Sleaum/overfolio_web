@@ -3558,7 +3558,6 @@
     "previous": "Previous month",
     "next": "Next month",
     "inProgress": "Month in progress: the end point is your latest known position.",
-    "gap": "Records are missing before this month: this review covers {count} months.",
     "pdf": {
       "button": "Download the review as PDF",
       "running": "Preparing the PDF…",
@@ -3569,6 +3568,40 @@
       "lead": "Net: your assets minus your debts.",
       "change": "Change over the month",
       "changeHint": "{pct} over the month, contributions included"
+    },
+    "alerts": {
+      "title": "Alerts of the month",
+      "lead": "What is out of the ordinary, from what you knew at the end of the month.",
+      "none": "Nothing to report.",
+      "gap": "Records are missing before this month: this review covers {count} months instead of one.",
+      "price": "{name}: its unit price has changed by {change} since {since}. Check its quantity and amount in your sheet.",
+      "contribution": "No contribution noted in inout for {month}, although there is one almost every month. Did you forget one?",
+      "frozen": "{names}: exactly the same price as on {since}. Check that the price is up to date in your sheet.",
+      "move": "{name}: {change} over the month, {ratio} times its usual move (about {usual} a month).",
+      "drop": "{name} has gone more than {limit} below its high: {change} since the record of {date}.",
+      "worst": "Your worst month since {since}: {rate}, contributions set apart.",
+      "worstEver": "Your worst month since your records began ({count} months): {rate}, contributions set apart.",
+      "best": "Your best month since {since}: {rate}, contributions set apart.",
+      "bestEver": "Your best month since your records began ({count} months): {rate}, contributions set apart.",
+      "milestone": "Your net worth is above {amount} for the first time.",
+      "checks": {
+        "fix": [
+          "Records missing before this month",
+          "A line that disappears, appears or jumps, with no explanation in prices, other lines or inout",
+          "No contribution in inout, although there was one in at least {least} of the {months} months before",
+          "A ticker at exactly the same price as in the record before, although its price usually moves"
+        ],
+        "warn": [
+          "A sub-type that moves at least {ratio} times more than usual",
+          "A ticker that goes {drop} below its high, reported only in the month it crosses that threshold",
+          "The worst month in a year or more"
+        ],
+        "info": [
+          "The best month in a year or more",
+          "Your net worth going above a round amount for the first time"
+        ]
+      },
+      "checksNote": "Price moves count from {minimum} of your financial wealth."
     },
     "wealth": {
       "title": "Your wealth from one month to the next",
@@ -3632,11 +3665,6 @@
       "benchmarkHint": "Same period, dividends reinvested",
       "benchmarkNone": "Prices not available yet.",
       "more": "Every month and other ETFs:"
-    },
-    "checks": {
-      "title": "To check in your sheet",
-      "lead": "Lines have changed with nothing to explain it.",
-      "price": "{name}: its unit price has changed by {change} since {since}. Check its quantity and amount in your sheet."
     }
   },
   "annualIncome": {

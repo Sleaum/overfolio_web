@@ -2,12 +2,12 @@
   Page « Month review » (/charts/month-review) : le bilan d'un mois, sur une page (lib/monthReview.js). Le même que celui
   d'une année (Annual review), avec le détail de ce qui a bougé.
   1. Le mois en chiffres (components/KeyFigures.vue) : patrimoine net à l'arrivée, variation, versements nets, gain.
-  2. Ton patrimoine d'un mois à l'autre (components/PeriodWealth.vue) : net, financier, d'usage, brut.
-  3. Ce qui a changé, par sous-type puis par ticker (components/MonthVariations.vue).
-  4. Ce qu'il faut retenir (components/MonthHighlights.vue) : ce qui a aidé, ce qui a pesé, tes achats et tes ventes.
-  5. D'où vient la variation : versements, retraits, impôts, gain (components/MonthBridge.vue).
-  6. Ta performance du mois : son rang parmi tous tes mois, celle de l'année, l'ETF choisi sur Performance.
-  7. À vérifier dans ta feuille : les lignes qui ont changé sans explication (suspectLines de lib/recordCompare.js).
+  2. Les alertes du mois (components/MonthReviewAlerts.vue, lib/monthReviewAlerts.js) : fix:, warn:, info:.
+  3. Ton patrimoine d'un mois à l'autre (components/PeriodWealth.vue) : net, financier, d'usage, brut.
+  4. Ce qui a changé, par sous-type puis par ticker (components/MonthVariations.vue).
+  5. Ce qu'il faut retenir (components/MonthHighlights.vue) : ce qui a aidé, ce qui a pesé, tes achats et tes ventes.
+  6. D'où vient la variation : versements, retraits, impôts, gain (components/MonthBridge.vue).
+  7. Ta performance du mois : son rang parmi tous tes mois, celle de l'année, l'ETF choisi sur Performance.
   Le mois est gardé dans l'adresse (?mois=2026-11) ; à l'ouverture, le dernier mois terminé. Toujours en net, comme
   Performance. Tables : history (positions actuelles comprises) obligatoire ; inout et portfolio facultatives.
 -->
@@ -53,7 +53,6 @@
         <p v-if="review" class="w-full max-w-2xl text-sm text-ink-3" aria-live="polite" data-testid="month-range">
           {{ t('annualReview.range', { from: formatDateLong(review.start.iso), to: formatDateLong(review.end.iso) }) }}
           <template v-if="review.inProgress">{{ ' ' + t('monthReview.inProgress') }}</template>
-          <template v-if="review.months > 1">{{ ' ' + t('monthReview.gap', { count: review.months }) }}</template>
         </p>
       </div>
 
@@ -70,7 +69,10 @@
           <p v-if="!review.flowsKnown" class="px-4 pb-4 text-sm text-ink-2 sm:px-6" data-testid="month-no-inout">{{ t('annualReview.noInout') }}</p>
         </KeyFigures>
 
-        <!-- 2. Patrimoine d'un mois à l'autre : net, dont financier et dont d'usage, brut -->
+        <!-- 2. Alertes du mois -->
+        <MonthReviewAlerts class="mt-10" :review="review" :history="history.data.value" :inout="inout.data.value" :today="today" />
+
+        <!-- 3. Patrimoine d'un mois à l'autre : net, dont financier et dont d'usage, brut -->
         <PeriodWealth
           class="mt-10"
           :review="review"
@@ -81,13 +83,13 @@
           testid="month-wealth"
         />
 
-        <!-- 3. Par sous-type, puis par ticker -->
+        <!-- 4. Par sous-type, puis par ticker -->
         <MonthVariations class="mt-10" :sides="review.sides" />
 
-        <!-- 4. Ce qu'il faut retenir -->
+        <!-- 5. Ce qu'il faut retenir -->
         <MonthHighlights class="mt-10" :review="review" />
 
-        <!-- 5. D'où vient la variation du mois -->
+        <!-- 6. D'où vient la variation du mois -->
         <section aria-labelledby="titre-mois-pont" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
           <div class="border-b border-line px-4 py-4 sm:px-6">
             <h2 id="titre-mois-pont" class="text-h3 text-ink">{{ t('monthReview.bridge.title') }}</h2>
@@ -101,7 +103,7 @@
           </p>
         </section>
 
-        <!-- 6. Ta performance du mois, face à tes autres mois et à l'ETF de comparaison -->
+        <!-- 7. Ta performance du mois, face à tes autres mois et à l'ETF de comparaison -->
         <template v-if="returnFigures.length">
           <KeyFigures
             class="mt-10"
@@ -116,17 +118,6 @@
             <router-link to="/charts/performance" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.performance }}</router-link>
           </p>
         </template>
-
-        <!-- 7. Lignes à vérifier -->
-        <section v-if="checks.length" aria-labelledby="titre-mois-verifier" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="month-checks">
-          <div class="border-b border-line px-4 py-4 sm:px-6">
-            <h2 id="titre-mois-verifier" class="text-h3 text-ink">{{ t('monthReview.checks.title') }}</h2>
-            <p class="mt-1 text-sm text-ink-2">{{ t('monthReview.checks.lead') }}</p>
-          </div>
-          <ul class="divide-y divide-line">
-            <li v-for="check in checks" :key="check.key" class="break-words px-4 py-3 text-ink sm:px-6">{{ check.text }}</li>
-          </ul>
-        </section>
       </template>
     </PageState>
   </div>
@@ -139,6 +130,7 @@ import { useRoute, useRouter } from 'vue-router'
 import KeyFigures from '../components/KeyFigures.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import MonthHighlights from '../components/MonthHighlights.vue'
+import MonthReviewAlerts from '../components/MonthReviewAlerts.vue'
 import MonthVariations from '../components/MonthVariations.vue'
 import PageState from '../components/PageState.vue'
 import PageTabs from '../components/PageTabs.vue'
@@ -236,7 +228,7 @@ const monthFigures = computed(() => {
   return items
 })
 
-// 6. Performance du mois : la même mesure que Performance, puis l'ETF choisi là-bas sur la même période
+// 7. Performance du mois : la même mesure que Performance, puis l'ETF choisi là-bas sur la même période
 const { name: benchName, rate: benchRate, error: benchError } = useBenchmarkReturn(review)
 const returnFigures = computed(() => {
   const r = review.value
@@ -269,19 +261,6 @@ const returnFigures = computed(() => {
   })
   return items
 })
-
-// 7. Lignes à vérifier : les textes des alertes de Snapshot
-const checks = computed(() =>
-  (review.value?.suspects ?? []).map((line) => ({
-    key: line.key,
-    text: t(line.kind === 'price' ? 'monthReview.checks.price' : `monthAlerts.suspect.${line.kind}`, {
-      name: line.name,
-      since: formatDateLong(review.value.start.iso),
-      amount: line.kind === 'gone' ? formatAmount(Math.abs(line.amount)) : formatAmountChange(line.amount),
-      change: line.ratio === null ? '' : formatChange(line.ratio - 1),
-    }),
-  })),
-)
 
 // PDF de cette page seule : « Overfolio bilan nov. 2026 » (nom traduit), photographiée telle qu'elle s'affiche
 const downloadPdf = () => exportPage(router, t('monthReview.pdf.file', { month: formatMonthKey(month.value) }))

@@ -38,14 +38,22 @@ export function defaultYear(years, points, todayIso) {
  * Lignes de positions (objectifs écartés) du relevé de la date `iso`, même étalé sur plusieurs jours (recordRows, comme
  * readWealth) ; positions actuelles à leur date de relevé.
  */
-export function rowsAt(history, iso) {
+export const rowsAt = (history, iso) => recordReader(history)(iso)
+
+/** Le même pour plusieurs relevés, sans relire toute la table à chaque fois : (date) -> lignes. */
+export function recordReader(history) {
   const cols = requireColumns(history, { date: ['Date'] })
   const labels = [findColumn(history.columns, ['Asset']), findColumn(history.columns, ['Instrument'])].filter(Boolean)
   const positions = rowsOf(history).filter((row) => labels.some((column) => text(row[column])))
   const projection = history?.projection?.rows && history.projection.source_date ? history.projection : null
   const isCurrent = (row) => Boolean(projection) && row[cols.date] === projection.date
-  if (projection && iso === projection.source_date && positions.some(isCurrent)) return positions.filter(isCurrent)
-  return recordRows(positions.filter((row) => !isCurrent(row)), cols.date).filter((row) => row[cols.date] === iso)
+  const current = positions.filter(isCurrent)
+  const records = new Map()
+  for (const row of recordRows(positions.filter((item) => !isCurrent(item)), cols.date)) {
+    if (!records.has(row[cols.date])) records.set(row[cols.date], [])
+    records.get(row[cols.date]).push(row)
+  }
+  return (iso) => (current.length && iso === projection?.source_date ? current : (records.get(iso) ?? []))
 }
 
 /**
