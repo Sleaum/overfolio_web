@@ -14,14 +14,14 @@
 
 import { capitalize } from './format.js'
 import { findColumn } from './aggregate.js'
-import { periodReview, rowsAt } from './annualReview.js'
+import { periodReview, recordReader } from './annualReview.js'
 import { monthsBetween } from './dates.js'
 import { shortTicker } from './lineKeys.js'
 import { compareWithRecord, isCashAsset, suspectLines } from './recordCompare.js'
 import { computeReturns, periodPoints, readFlows, readWealth } from './returns.js'
 import { isCurrencyTicker, usageTest } from './usageWealth.js'
 
-const TOP = 3 // lignes au plus de « ce qui a aidé », « ce qui a pesé » et « à vérifier »
+const TOP = 3 // lignes au plus de « ce qui a aidé », « ce qui a pesé » et des lignes suspectes
 /** Achat ou vente, gain ou perte à retenir : 0,1 % du patrimoine financier au moins. */
 export const MIN_MOVE = 0.001
 const MIN_SUSPECT = 0.005 // ligne à vérifier : 0,5 %, comme les alertes de Snapshot
@@ -71,15 +71,33 @@ function groupLines(lines, keyOf, labelOf) {
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || Math.abs(b.after) - Math.abs(a.after))
 }
 
-/** Un côté du patrimoine : { key, …tally, groups: [{ key, label, asset, …tally, tickers: [{ label, ticker, …tally }] }] }. */
-function sideOf(key, lines, tickerColumn) {
+/**
+ * Lignes d'un relevé à l'autre (compareWithRecord), et de quoi les ranger : `groupKey` (type d'actif et sous-type),
+ * `tickerKey` (ticker, sinon instrument) et `tickerOf` (ticker à montrer, sans les devises). Lu par le bilan du mois et,
+ * pour tous les mois passés, par ses alertes (lib/monthReviewAlerts.js).
+ */
+export function comparedLines(history, startIso, endIso, read = recordReader(history)) {
+  const at = (iso) => ({ ...history, rows: read(iso) })
+  return compareWithRecord(at(endIso), at(startIso), startIso, endIso)
+}
+export function lineKeys(history) {
+  const column = findColumn(history.columns, ['Ticker'])
   const tickerOf = (line) => {
-    const ticker = tickerColumn ? shortTicker(line.row[tickerColumn]) : ''
+    const ticker = column ? shortTicker(line.row[column]) : ''
     return isCurrencyTicker(ticker) ? '' : ticker
   }
+  return {
+    tickerOf,
+    groupKey: (line) => `${lower(line.asset)}|${lower(line.subAsset)}`,
+    tickerKey: (line) => lower(tickerOf(line)) || lower(line.name),
+  }
+}
+
+/** Un côté du patrimoine : { key, …tally, groups: [{ key, label, asset, …tally, tickers: [{ label, ticker, …tally }] }] }. */
+function sideOf(key, lines, { tickerOf, groupKey, tickerKey }) {
   const groups = groupLines(
     lines,
-    (line) => `${lower(line.asset)}|${lower(line.subAsset)}`,
+    groupKey,
     (line) => capitalize(line.subAsset || line.asset || line.name),
   )
   const labels = groups.map((group) => lower(group.label))
@@ -91,7 +109,7 @@ function sideOf(key, lines, tickerColumn) {
       // Deux types d'actifs ont ce sous-type (« Euro » en fiat et en real estate) : le type les distingue
       label: labels.filter((label) => label === lower(group.label)).length > 1 ? `${group.label} (${main.asset})` : group.label,
       asset: main.asset,
-      tickers: groupLines(own, (line) => lower(tickerOf(line)) || lower(line.name), (line) => line.name).map(({ main: top, lines: rows, ...item }) => ({
+      tickers: groupLines(own, tickerKey, (line) => line.name).map(({ main: top, lines: rows, ...item }) => ({
         ...item,
         ticker: tickerOf(top),
         cash: isCashAsset(top.asset),
@@ -114,8 +132,8 @@ function movesOf(tickers, minimum) {
 }
 
 /**
- * Performance du mois `key` parmi tous les mois connus : { scope, rate, rank, count, average, year: { rate, from } }, ou
- * null. `scope` : 'financial' (achats et ventes lus dans les lignes, comme sur Performance), sinon 'all'.
+ * Performance du mois `key` parmi tous les mois connus : { scope, rate, rank, count, average, earlier: [{ key, rate }]
+ * (les mois d'avant, du plus ancien au plus récent), year: { rate, from } }, ou null. `scope` : 'financial' (achats et ventes lus dans les lignes, comme sur Performance), sinon 'all'.
  */
 function monthPerformance(history, inout, key, usageNames, split) {
   const own = split ? readWealth(history, { scope: 'financial', usageNames }) : null
@@ -140,17 +158,19 @@ function monthPerformance(history, inout, key, usageNames, split) {
     rank: 1 + steps.filter((item) => item.rate > step.rate).length,
     count: steps.length,
     average: steps.reduce((sum, item) => sum + item.rate, 0) / steps.length,
+    earlier: steps.filter((item) => item.key < key).map((item) => ({ key: item.key, rate: item.rate })),
     year: year ? { rate: year.twr, from: inYear[0].iso } : null,
   }
 }
 
 /**
- * Bilan du mois `key` ("2026-11") : { key, inProgress, months, ...periodReview, sides, best, worst, moves, suspects,
+ * Bilan du mois `key` ("2026-11") : { key, inProgress, months, ...periodReview, sides, financial, best, worst, moves, suspects,
  * priceGain, rest, performance }, ou null sans relevé ce mois-là ni avant.
  * - `history` : avec les positions actuelles ; `inout` facultative ; `today` : AAAA-MM-JJ ;
  * - `inProgress` : l'arrivée est tes positions actuelles et le mois n'est pas fini ; `months` : mois couverts (plus d'un
  *   quand un relevé manque) ;
  * - `sides` : 'financial' puis 'usage' ; un seul, 'all', si tout est du même côté ou sans colonne Sub Asset ;
+ * - `financial` : { amount, groups }, le montant et les sous-types du patrimoine financier (alertes du mois) ;
  * - `priceGain` : ce que les prix ont fait gagner ou perdre, toutes lignes ; `rest` : le reste du gain de tes placements
  *   (intérêts, dividendes, loyers, frais…), null sans inout.
  */
@@ -162,18 +182,18 @@ export function monthReview(history, inout, key, usageNames = [], today = '') {
   const review = periodReview(history, inout, pair, usageNames)
   const { start, end } = review
 
-  const at = (iso) => ({ ...history, rows: rowsAt(history, iso) })
-  const lines = compareWithRecord(at(end.iso), at(start.iso), start.iso, end.iso)
+  const lines = comparedLines(history, start.iso, end.iso)
   const hasSubtypes = Boolean(findColumn(history.columns, ['Sub Asset']))
   const isUsage = hasSubtypes ? usageTest(history, usageNames, history) : () => false
   const usage = lines.filter((line) => isUsage(line.row))
   const financial = lines.filter((line) => !usage.includes(line))
   const split = Boolean(usage.length && financial.length)
-  const ticker = findColumn(history.columns, ['Ticker'])
-  const sides = split ? [sideOf('financial', financial, ticker), sideOf('usage', usage, ticker)] : [sideOf('all', lines, ticker)]
+  const keys = lineKeys(history)
+  const sides = split ? [sideOf('financial', financial, keys), sideOf('usage', usage, keys)] : [sideOf('all', lines, keys)]
 
   const size = financial.reduce((sum, line) => sum + Math.max(line.after ?? 0, 0), 0)
-  const tickers = usage.length && !split ? [] : sides[0].groups.flatMap((group) => group.tickers)
+  const groups = usage.length && !split ? [] : sides[0].groups // sous-types du patrimoine financier
+  const tickers = groups.flatMap((group) => group.tickers)
   const gains = tickers.filter((item) => item.gain !== null && Math.abs(item.gain) >= size * MIN_MOVE && item.gain)
   const priceGain = lines.reduce((sum, line) => sum + line.gain, 0)
   const net = review.flows ? review.flows.inflows - review.flows.outflows - review.flows.taxes : null
@@ -184,6 +204,7 @@ export function monthReview(history, inout, key, usageNames = [], today = '') {
     months: monthsBetween(`${start.key}-01`, `${key}-01`),
     ...review,
     sides,
+    financial: { amount: size, groups },
     best: gains.filter((item) => item.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, TOP),
     worst: gains.filter((item) => item.gain < 0).sort((a, b) => a.gain - b.gain).slice(0, TOP),
     moves: movesOf(tickers, size * MIN_MOVE),

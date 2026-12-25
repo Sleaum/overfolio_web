@@ -3,27 +3,20 @@
   Snapshot (fix:, warn:, info:). Un bilan : pas de bouton « Vu ».
 -->
 <template>
-  <section aria-labelledby="titre-alertes-annee" class="rounded-xl border border-line bg-paper shadow-soft" data-testid="year-alerts">
-    <div class="border-b border-line px-4 py-4 sm:px-6">
-      <h2 id="titre-alertes-annee" class="text-h3 text-ink">{{ t('yearAlerts.title', { year: review.year }) }}</h2>
-      <p class="mt-1 text-sm text-ink-3">{{ t('yearAlerts.lead', LIMITS) }}</p>
-    </div>
-    <p v-if="!alerts.length" class="px-4 py-4 text-ink-2 sm:px-6" data-testid="year-alerts-none">{{ t('yearAlerts.none') }}</p>
-    <ul v-else class="divide-y divide-line">
-      <li v-for="alert in alerts" :key="alert.id" class="px-4 py-3 sm:px-6" :data-testid="`year-alert-${alert.key}`">
-        <p class="break-words text-ink">
-          <code class="mr-1 font-mono text-sm font-semibold" :class="TAG_COLORS[alert.tag]" :title="t(`monthAlerts.tags.${alert.tag}`)">{{ alert.tag }}:</code>
-          <span class="sr-only">{{ t(`monthAlerts.tags.${alert.tag}`) }}.</span>
-          {{ alert.text }}
-        </p>
-      </li>
-    </ul>
-  </section>
+  <AlertList
+    :title="t('yearAlerts.title', { year: review.year })"
+    :lead="t('yearAlerts.lead', LIMITS)"
+    :none="t('yearAlerts.none')"
+    :alerts="alerts"
+    title-id="titre-alertes-annee"
+    testid="year-alert"
+  />
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AlertList from './AlertList.vue'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, percent } from '../lib/format.js'
 import { MOVE_LIMITS } from '../lib/priceMoves.js'
 import { YEAR_LIMITS, yearAlerts } from '../lib/yearAlerts.js'
@@ -35,7 +28,6 @@ const props = defineProps({
   history: { type: Object, required: true },
 })
 
-const TAG_COLORS = { fix: 'text-danger', warn: 'text-warning', info: 'text-accent' }
 const LIMITS = { drawdown: percent(YEAR_LIMITS.drawdown), drop: percent(MOVE_LIMITS.drop) }
 
 const TEXTS = {

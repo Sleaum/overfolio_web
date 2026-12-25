@@ -228,6 +228,8 @@ overfolio/
 │       │   ├── PeriodWealth.vue    # Annual review et Month review : patrimoine net, financier, d'usage et brut, du départ à l'arrivée
 │       │   ├── MonthVariations.vue # Month review : ce qui a changé, par sous-type, dépliable par ticker (effet des prix, autres mouvements)
 │       │   ├── MonthHighlights.vue # Month review : ce qui a aidé, ce qui a pesé, achats et ventes du mois
+│       │   ├── AlertList.vue       # liste d'alertes d'un bilan (Annual review, Month review) : en-tête fix:, warn:, info:, phrase, lien facultatif
+│       │   ├── MonthReviewAlerts.vue # Month review : alertes du mois choisi, et ce qui est vérifié
 │       │   ├── YearAlerts.vue      # Annual review : alertes de l'année choisie
 │       │   ├── MonthAlerts.vue     # Snapshot : alertes du mois, avec un en-tête comme un commit git (fix:, warn:, info:), bouton « Vu », liste de ce qui est vérifié
 │       │   ├── PeriodPicker.vue    # choix de la période (année, mois de début et de fin) de Flow et Performance
@@ -324,6 +326,7 @@ overfolio/
 │           ├── usageRings.js       # Snapshot : financier et usage côte à côte, montants, parts et un anneau par type d'actif ou par sous-type pour chacun
 │           ├── usageTable.js       # choix du patrimoine d'usage (menu de Charts) : types d'actifs puis sous-types (chacun sa ligne), montants, bien suivi, remarque sur un choix inhabituel
 │           ├── monthAlerts.js      # Snapshot : alertes du mois, leurs seuils (ALERT_LIMITS) et leurs en-têtes (ALERT_TAGS)
+│           ├── monthReviewAlerts.js # Month review : alertes du mois choisi (relevé manquant, ligne suspecte, versement oublié, prix figé, mouvement inhabituel, plus haut, pire et meilleur mois, palier)
 │           ├── yearAlerts.js       # Annual review : alertes de l'année (relevés manquants, baisses, retraits, impôts)
 │           ├── priceMoves.js       # alertes : mouvements inhabituels d'un sous-type, baisses depuis le plus haut de l'année
 │           ├── recordCompare.js    # alertes et Month review : positions (ou un relevé) face au relevé d'avant, ligne par ligne (argent mis, gain), lignes suspectes
@@ -2026,15 +2029,33 @@ La page `/charts/month-review` (`views/MonthReviewPage.vue`, calculs dans `lib/m
 
 | Bloc | Contenu |
 |---|---|
-| Période | Du relevé qui clôt le mois d'avant à celui qui clôt le mois (`monthClosings`, comme partout). S'il manque des relevés entre les deux, la page dit combien de mois le bilan couvre. Le premier relevé, sans départ, n'est pas proposé |
+| Période | Du relevé qui clôt le mois d'avant à celui qui clôt le mois (`monthClosings`, comme partout). S'il manque des relevés entre les deux, une alerte dit combien de mois le bilan couvre. Le premier relevé, sans départ, n'est pas proposé |
 | Le mois en chiffres | Patrimoine net à l'arrivée, variation du mois, versements nets, gain de tes placements |
+| Alertes du mois | `components/MonthReviewAlerts.vue`, `lib/monthReviewAlerts.js` (voir « Month review : les alertes du mois ») ; sans rien d'inhabituel, « Rien à signaler » |
 | D'un mois à l'autre | `components/PeriodWealth.vue`, le même tableau qu'Annual review : net, dont financier et dont d'usage, brut |
 | Ce qui a changé | `components/MonthVariations.vue`. **Patrimoine financier** puis **patrimoine d'usage** (`usageTest`), leurs **sous-types** (`Sub Asset`, sinon `Asset`) de la plus grosse variation à la plus petite, et en touchant un sous-type ses **tickers** (`Ticker`, sinon `Instrument` ; les enveloppes d'un même ticker sont additionnées). La variation nette est la même à chaque niveau. Elle se partage en deux (`compareWithRecord` de `lib/recordCompare.js`) : **effet des prix** (quantité de départ × hausse ou baisse du prix unitaire) et **autres mouvements** (achats, ventes, versements, intérêts, remboursements de prêt). Sans `Quantity` (liquidités, fonds euros), le prix est inconnu : tout est dans les autres mouvements. Sans usage ni colonne `Sub Asset`, un seul bloc |
 | Ce qu'il faut retenir | `components/MonthHighlights.vue`, dans le patrimoine financier, à partir de 0,1 % de son montant (`MIN_MOVE`) : les trois tickers dont le prix a le plus aidé, les trois qui ont le plus pesé, et les achats, ventes, lignes nouvelles et lignes sorties (sans les liquidités) |
 | D'où vient la variation du mois | `components/MonthBridge.vue` (textes `monthReview.bridge`), puis le gain partagé entre les prix et le reste (intérêts, dividendes, loyers, frais) |
 | Ta performance du mois | La même mesure que Performance, sur le patrimoine financier quand les achats et ventes se lisent dans les lignes, sinon sur tout le net : performance du mois, **rang** parmi tous tes mois et mois moyen, performance de l'année jusqu'à ce mois, et le premier ETF choisi sur Performance sur la même période (`composables/useBenchmarkReturn.js`) |
-| À vérifier dans ta feuille | Affiché seulement s'il y en a : les lignes suspectes du mois, comme les alertes de Snapshot (`suspectLines`) |
 | PDF | « Télécharger le bilan en PDF », comme Annual review (voir « Le PDF ») |
+
+**Month review : les alertes du mois** (`lib/monthReviewAlerts.js`, seuils `REVIEW_LIMITS`), pour le mois choisi, avec les en-têtes de Snapshot. Seulement ce qui sort de l'ordinaire ; chaque alerte ne regarde que ce qui était connu à la fin du mois, et ne change donc pas quand d'autres mois s'ajoutent. Trois au plus par type.
+
+| En-tête | Alerte | Règle |
+|---|---|---|
+| `fix:` | Relevé manquant | Le bilan couvre plus d'un mois |
+| `fix:` | Ligne suspecte | Comme sur Snapshot (`suspectLines`) : disparue, apparue, qui saute, prix unitaire multiplié ou divisé par 1,5 |
+| `fix:` | Versement oublié | Aucun `In` dans `inout` ce mois-là (mois du calendrier, terminé), alors qu'il y en a 5 des 6 mois d'avant |
+| `fix:` | Prix figé | Tickers au même prix exactement qu'au relevé d'avant, si leur prix a bougé 3 fois sur 4 dans l'année d'avant (une SCPI, dont la part garde son prix des mois, n'en fait pas partie) |
+| `warn:` | Sous-type agité | Son prix bouge au moins 2 fois plus que d'habitude (moyenne quadratique des mois d'avant, 6 au moins) |
+| `warn:` | Ticker loin de son plus haut | Il passe 20 % sous son plus haut : seulement le mois où il franchit ce seuil, puis de nouveau s'il est remonté à moins de 10 % entre-temps |
+| `warn:` | Pire mois | Performance négative, la pire depuis 12 mois au moins ; dit depuis quand |
+| `info:` | Meilleur mois | Performance positive, la meilleure depuis 12 mois au moins |
+| `info:` | Palier franchi | Le patrimoine net dépasse un montant rond pour la première fois : tous les 50 000 de 100 000 à 500 000, puis tous les 100 000 jusqu'à 1 000 000, et de même à chaque puissance de dix (`roundBelow`) |
+
+- Sous-types et tickers : ceux du patrimoine financier, mesurés sur les prix comme dans « Ce qui a changé », à partir de 0,5 % de ce patrimoine.
+- Un prix suspect ou un relevé manquant fausserait la comparaison des mois : dans ce cas, ni pire ni meilleur mois, l'alerte `fix:` passe d'abord.
+- Écartées, parce qu'elles reviendraient presque chaque mois : nouveau record de patrimoine, sous-type qui explique la moitié du mois, écart à la cible, concentration.
 
 ### Strategy
 
@@ -2609,6 +2630,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `envelopeAccounts.test.js` | `lib/envelopeAccounts.js` | Plafonds et dates clés : type lu dans le nom ou la colonne Type, années pleines et ajout d'années (29 février), plafond connu et reste à verser, date clé atteinte ou à venir, plafond de la feuille avant celui du site, versements absents, conversion des plafonds, rien sans onglet ni colonne Envelope |
 | `fireOrder.test.js` | `lib/fireOrder.js` | Plan > FIRE : montant net par enveloppe, ordre de retrait (assurance vie passée 8 ans, PEA passé 5 ans, compte-titres, matelas, bloqués, autres), dates clés pas encore passées ou inconnues |
 | `unrealized.test.js` | `lib/unrealized.js` | Plus-values latentes : chaque ligne face à son montant investi (lignes identiques additionnées), regroupement par enveloppe, total, dettes et lignes sans montant investi écartées, part des actifs couverte ; rien sans colonne `Invested` |
+| `monthReviewAlerts.test.js` | `lib/monthReviewAlerts.js`, `components/MonthReviewAlerts.vue` | Alertes de Month review : rien un mois ordinaire ; relevé manquant, ligne suspecte, versement oublié (pas pour le mois en cours), prix figé, sous-type agité, plus haut signalé une seule fois, pire et meilleur mois, palier ; phrases, lien vers Sheet et liste des contrôles |
 | `monthReview.test.js` | `lib/monthReview.js`, `lib/annualReview.js` (`periodReview`), onglets de Performance, `lib/pdfExport.js` | Month review : mois proposés et mois ouvert, mois en cours, relevé manquant ; même variation nette à chaque niveau (financier et usage, sous-types, tickers), enveloppes d'un ticker additionnées, effet du prix et reste, sous-types de même nom ; ce qui a aidé ou pesé, achats et ventes ; gain partagé entre prix et reste, sans `inout` ; rang du mois ; onglet et page du PDF |
 | `annualReview.test.js` | `lib/annualReview.js`, menu de Charts, `lib/pdfExport.js` | Annual review : années proposées, départ et arrivée de l'année, net, brut et financier (résidence et prêt écartés, objectif ignoré), versements, retraits et impôts séparés, gain, barres du pont, performance ; sans `inout`, sans départ, année en cours (positions actuelles) ; entrée de menu après Performance et page dans le PDF |
 | `freedomMonths.test.js` | `lib/freedomMonths.js` | Annual review : hausse du patrimoine financier en mois de dépenses, dont le gain ; sans dépenses ou sans hausse |
