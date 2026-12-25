@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MENU_NAMES } from '../src/i18n/menu.js'
-import { PAGE_TABS, menuEntryFor, menuKeyFor } from '../src/lib/charts/index.js'
+import { MENU, PAGE_TABS, menuEntryFor, menuKeyFor } from '../src/lib/charts/index.js'
 import { defaultMonth, monthReview, reviewMonths } from '../src/lib/monthReview.js'
 import { sitePages } from '../src/lib/pdfExport.js'
 import { readWealth } from '../src/lib/returns.js'
@@ -153,11 +153,14 @@ describe('gain et performance', () => {
 })
 
 describe('Month review dans Charts', () => {
-  it('est le troisième onglet de Performance, et sa page est dans le PDF', () => {
-    expect(PAGE_TABS[0].map((tab) => tab.key)).toEqual(['performance', 'annual-review', 'month-review'])
-    expect(PAGE_TABS[0][2].title).toBe(MENU_NAMES.monthReview)
+  it('est le premier onglet de Performance, celui qu’ouvre le menu, et sa page est dans le PDF', () => {
+    expect(PAGE_TABS[0].map((tab) => tab.key)).toEqual(['month-review', 'annual-review', 'performance'])
+    expect(PAGE_TABS[0][0].title).toBe(MENU_NAMES.monthReview)
     expect(menuKeyFor({ path: '/charts/month-review' })).toBe('month-review')
     expect(menuEntryFor('month-review')).toBe('performance')
+    expect(menuEntryFor('performance')).toBe('performance')
+    expect(menuKeyFor({ path: '/charts/performance' })).toBe('performance')
+    expect(MENU.find((item) => item.key === 'performance').to).toBe('/charts/month-review')
     expect(sitePages()).toContain('/charts/month-review')
   })
 })

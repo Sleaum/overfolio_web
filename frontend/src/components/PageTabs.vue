@@ -1,10 +1,10 @@
 <!--
-  Onglets des pages réunies sous une même entrée du menu de Charts (PAGE_TABS de lib/charts/index.js) : Performance,
-  Annual review et Month review ; Strategy et Envelopes. Chaque onglet est un lien vers l'adresse de sa page. Absents
+  Onglets des pages réunies sous une même entrée du menu de Charts (PAGE_TABS de lib/charts/index.js) : Month review,
+  Annual review et Performance ; Strategy et Envelopes. Chaque onglet est un lien vers l'adresse de sa page. Absents
   du PDF.
 -->
 <template>
-  <nav :aria-label="tabs[0].title" class="mb-6 flex gap-6 overflow-x-auto border-b border-line" data-pdf-ignore data-testid="page-tabs">
+  <nav :aria-label="entry.title" class="mb-6 flex gap-6 overflow-x-auto border-b border-line" data-pdf-ignore data-testid="page-tabs">
     <router-link
       v-for="tab in tabs"
       :key="tab.key"
@@ -20,11 +20,12 @@
 
 <script setup>
 import { computed } from 'vue'
-import { PAGE_TABS } from '../lib/charts/index.js'
+import { PAGE_TABS, menuEntryFor } from '../lib/charts/index.js'
 
 const props = defineProps({
   page: { type: String, required: true }, // clé de la page affichée
 })
 
 const tabs = computed(() => PAGE_TABS.find((group) => group.some((tab) => tab.key === props.page)))
+const entry = computed(() => tabs.value.find((tab) => tab.key === menuEntryFor(props.page))) // nom de l'entrée du menu
 </script>

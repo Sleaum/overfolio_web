@@ -65,16 +65,16 @@ const groupOf = (slug) =>
   GROUPS.find((group) => group.has?.(slug) || group.charts.some((chart) => chart.slug === slug)) ?? null
 
 /**
- * Pages réunies sous une entrée du menu, en onglets (components/PageTabs.vue) : la première est celle du menu. Chaque
- * page garde son adresse.
+ * Pages réunies sous une entrée du menu, en onglets (components/PageTabs.vue) : l'entrée du menu ouvre la première.
+ * Chaque page garde son adresse.
  */
 export const PAGE_TABS = [
   [
-    { key: 'performance', to: '/charts/performance', title: MENU_NAMES.performance },
-    // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
-    { key: 'annual-review', to: '/charts/annual-review', title: MENU_NAMES.annualReview },
     // Le bilan d'un mois : ce qui a bougé, par sous-type puis par ticker (views/MonthReviewPage.vue)
     { key: 'month-review', to: '/charts/month-review', title: MENU_NAMES.monthReview },
+    // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
+    { key: 'annual-review', to: '/charts/annual-review', title: MENU_NAMES.annualReview },
+    { key: 'performance', to: '/charts/performance', title: MENU_NAMES.performance },
   ],
   [
     { key: 'strategy', to: '/charts/strategy', title: MENU_NAMES.strategy },
@@ -82,13 +82,14 @@ export const PAGE_TABS = [
   ],
 ]
 
-/** Entrée du menu qui porte la page `key` : elle-même, ou le premier onglet de son groupe. */
-export const menuEntryFor = (key) => PAGE_TABS.find((tabs) => tabs.some((tab) => tab.key === key))?.[0].key ?? key
+/** Entrée du menu qui porte la page `key` : elle-même, ou l'onglet de son groupe qui a une entrée dans MENU. */
+export const menuEntryFor = (key) =>
+  PAGE_TABS.find((tabs) => tabs.some((tab) => tab.key === key))?.find((tab) => MENU.some((item) => item.key === tab.key))?.key ?? key
 
 /**
  * Entrées du menu de la rubrique Graphiques : d'abord Snapshot, le bilan du jour, où /charts mène (router/index.ts) ;
- * puis l'historique (Flow), ce que tes placements ont rapporté (Performance, avec Annual review
- * et Month review en onglets) et le détail (Strategy, avec Envelopes en onglet).
+ * puis l'historique (Flow), ce que tes placements ont rapporté (Performance, qui s'ouvre sur
+ * Month review, avec Annual review et Performance en onglets) et le détail (Strategy, avec Envelopes en onglet).
  */
 export const MENU = [
   {
@@ -103,8 +104,9 @@ export const MENU = [
   },
   {
     // Ce que tes placements ont rapporté, versements mis à part (views/PerformancePage.vue, lib/returns.js)
+    // L'entrée ouvre son premier onglet, Month review
     key: 'performance',
-    to: '/charts/performance',
+    to: '/charts/month-review',
     title: MENU_NAMES.performance,
   },
   {
@@ -139,7 +141,7 @@ export function menuKeyFor(route) {
     if (group) return group.key
     return MENU.some((item) => item.key === slug) ? slug : null
   }
-  return [...MENU, ...PAGE_TABS.flat()].find((item) => typeof item.to === 'string' && item.to === route.path)?.key ?? null
+  return [...PAGE_TABS.flat(), ...MENU].find((item) => typeof item.to === 'string' && item.to === route.path)?.key ?? null
 }
 
 export const getChart = (slug) => {
