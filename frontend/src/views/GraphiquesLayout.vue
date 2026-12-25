@@ -6,7 +6,7 @@
   En haut du menu, le bouton Brut / Net choisit les montants des graphiques de Flow, Snapshot et Envelopes ; sur les
   autres pages, il laisse la place à une phrase qui dit pourquoi elles ne le suivent pas (AmountModeToggle.vue).
   Sous le menu, sur toutes les pages : « Financier ou usage » (UsageMenuSettings.vue, ancre
-  #patrimoine-usage), le choix que suivent Snapshot, Performance et Annual review.
+  #patrimoine-usage), le choix que suivent Snapshot, Performance, Annual review et Month review.
   Mode démo (lib/demo.js) : la rubrique fournit le profil de démo à ses pages (provide DEMO_KEY), qui lisent alors sa
   feuille de démo (composables/useTable.js), et un bandeau le rappelle au-dessus (DemoBanner.vue).
   Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.

@@ -1,5 +1,5 @@
 // Tes positions d'aujourd'hui comparées, ligne par ligne, au relevé de history qui ouvre le mois, pour les alertes de
-// Snapshot (lib/monthAlerts.js). Fonctions pures, testées dans tests/recordCompare.test.js.
+// Snapshot (lib/monthAlerts.js) ; et deux relevés qui se suivent, pour Month review (lib/monthReview.js). Fonctions pures, testées dans tests/recordCompare.test.js.
 //
 // Pour chaque ligne (même instrument, enveloppe, courtier et ticker : lib/lineKeys.js), en net (actif + dette) :
 // - `flow` : l'argent mis ou retiré, la même règle que Performance (positionFlows de lib/returns.js) : parts achetées ou
@@ -15,6 +15,8 @@ import { splitRatio } from './splits.js'
 
 const DAY = 86_400_000
 const CASH = new Set(['fiat', 'cash', 'liquidités']) // un livret noté « 1 » en quantité n'a pas de cours
+/** Vrai pour des liquidités (type d'actif) : pas de cours, ni achat ni vente. */
+export const isCashAsset = (asset) => CASH.has(String(asset ?? '').trim().toLowerCase())
 const NEAR_DAYS = 6 // une ligne d'un relevé peut être datée de quelques jours avant ou après les autres
 
 export const LINE_LIMITS = {
@@ -70,7 +72,7 @@ export function compareWithRecord(portfolio, history, since, asOf) {
     .map(([key, a, b]) => {
       const { row, name, asset, subAsset, instrument } = b ?? a
       const [before, after] = [a?.value ?? 0, b?.value ?? 0]
-      const priced = Boolean(a?.quantity && b?.quantity && a.value > 0 && b.value > 0) && !CASH.has(asset.trim().toLowerCase())
+      const priced = Boolean(a?.quantity && b?.quantity && a.value > 0 && b.value > 0) && !isCashAsset(asset)
       const split = priced ? splitRatio({ quantity: a.quantity, amount: a.value }, { quantity: b.quantity, amount: b.value }) : 1
       const flow = priced ? ((b.quantity - a.quantity * split) * after) / b.quantity : after - before
       return {

@@ -3,14 +3,14 @@
   1. L'année en chiffres (components/KeyFigures.vue) : patrimoine net à l'arrivée, variation de l'année, versements
      nets, gain de tes placements.
   Puis les alertes de l'année (components/YearAlerts.vue).
-  2. Ton patrimoine d'une fin d'année à l'autre : net, dont financier et dont d'usage (résidence, voiture… : sous-types
+  2. Ton patrimoine d'une fin d'année à l'autre (components/PeriodWealth.vue) : net, dont financier et dont d'usage (résidence, voiture… : sous-types
      choisis sous le menu de Charts, lien vers #patrimoine-usage), brut, avec l'écart.
   3. D'où vient la variation de l'année : départ, versements, retraits, impôts, gain, arrivée (components/MonthBridge.vue).
   4. Les revenus de tes placements (components/AnnualIncome.vue, onglet facultatif income) : dividendes, loyers,
      intérêts, mois par mois, par type et par source.
   5. Les frais de tes placements (components/AnnualFees.vue, colonne facultative Fees) : estimés relevé par relevé.
   6. Ta performance de l'année : TWR, IRR, perte maximale, et l'ETF de comparaison choisi sur Performance
-     (lib/benchmarks.js, GET /api/benchmarks/).
+     (composables/useBenchmarkReturn.js).
   7. Ton objectif (lib/goal.js) et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
      (lib/monteCarloSettings.js : mêmes tirages, même graine, donc la même chance), calculée dans un Web Worker.
   8. Tes décisions pour l'année suivante : une note par année, gardée sur ton profil (lib/annualNotes.js), enregistrée
@@ -91,48 +91,15 @@
         <YearAlerts class="mt-10" :review="review" :history="history.data.value" />
 
         <!-- 2. Patrimoine d'une fin d'année à l'autre : net, dont financier et dont d'usage, brut -->
-        <section aria-labelledby="titre-annee-patrimoine" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
-          <div class="border-b border-line px-4 py-4 sm:px-6">
-            <h2 id="titre-annee-patrimoine" class="text-h3 text-ink">{{ t('annualReview.wealth.title') }}</h2>
-            <p class="mt-1 text-sm text-ink-2">{{ t('annualReview.wealth.lead') }}</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[34rem] border-collapse text-sm" data-testid="annual-wealth">
-              <caption class="sr-only">{{ t('annualReview.wealth.title') }}</caption>
-              <thead>
-                <tr class="border-b border-line-strong text-left text-xs font-semibold text-ink-3">
-                  <th scope="col" class="px-4 py-3 sm:px-6"></th>
-                  <th scope="col" class="px-3 py-3 text-right">{{ formatDateLong(review.start.iso) }}</th>
-                  <th scope="col" class="px-3 py-3 text-right">{{ formatDateLong(review.end.iso) }}</th>
-                  <th scope="col" class="px-4 py-3 text-right sm:px-6">{{ t('annualReview.wealth.change') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in wealthRows" :key="row.key" class="border-b border-line last:border-b-0" :data-testid="`annual-wealth-${row.key}`">
-                  <!-- Financier et usage : les deux parts du net, en retrait sous lui -->
-                  <th scope="row" class="py-2.5 pr-4 text-left font-medium text-ink" :class="row.part ? 'pl-8 sm:pl-10' : 'pl-4 sm:pl-6'">
-                    <span v-if="row.part" class="mr-2 inline-block h-2.5 w-2.5 rounded-sm align-[-1px]" :class="row.swatch" aria-hidden="true"></span>{{ row.label }}
-                    <span class="block text-xs font-normal text-ink-3">{{ row.hint }}</span>
-                  </th>
-                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.start) }}</td>
-                  <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.end) }}</td>
-                  <td class="px-4 py-2.5 text-right tabular-nums sm:px-6" :class="row.end - row.start < 0 ? 'text-danger' : 'text-ink'">
-                    <span class="font-semibold">{{ formatAmountChange(row.end - row.start) }}</span>
-                    <span class="block text-xs">{{ row.start > 0 ? formatChange(row.end / row.start - 1) : '–' }}</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <!-- Ce qui compte comme usage : choisi sous le menu de Charts (même page), le même pour toutes les années du bilan -->
-          <p v-if="hasUsageRows" class="border-t border-line px-4 py-3 text-sm text-ink-2 sm:px-6" data-testid="annual-usage-note">
-            {{ t('annualReview.wealth.usageNote') }}
-            {{ usageFound.length ? t('annualReview.wealth.usageChosen', { subtypes: usageFound.join(', ') }) : t('annualReview.wealth.usageNone') }}
-            <router-link :to="{ hash: '#patrimoine-usage' }" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">
-              {{ t('annualReview.wealth.usageLink') }}
-            </router-link>
-          </p>
-        </section>
+        <PeriodWealth
+          class="mt-10"
+          :review="review"
+          :portfolio="portfolio.data.value"
+          :title="t('annualReview.wealth.title')"
+          :lead="t('annualReview.wealth.lead')"
+          title-id="titre-annee-patrimoine"
+          testid="annual-wealth"
+        />
 
         <!-- 3. D'où vient la variation de l'année -->
         <section aria-labelledby="titre-annee-pont" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
@@ -228,11 +195,11 @@ import AnnualFees from '../components/AnnualFees.vue'
 import YearAlerts from '../components/YearAlerts.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import PageState from '../components/PageState.vue'
+import PeriodWealth from '../components/PeriodWealth.vue'
+import { useBenchmarkReturn } from '../composables/useBenchmarkReturn.js'
 import { usePageModel } from '../composables/usePageModel.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { annualReview, defaultYear, reviewYears } from '../lib/annualReview.js'
-import { getBenchmarks } from '../lib/api.js'
-import { BENCHMARK_NAMES, alignBenchmark, selectedBenchmarks } from '../lib/benchmarks.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { budgetSavings } from '../lib/budgetSavings.js'
@@ -247,7 +214,7 @@ import { MAX_NOTE_LENGTH, annualNotes, annualNotesError, saveNote } from '../lib
 import { readWealth } from '../lib/returns.js'
 import { exportPage, pdfExport } from '../lib/pdfExport.js'
 import { useRouter } from 'vue-router'
-import { splitUsage, usageSubtypes } from '../lib/usageWealth.js'
+import { usageSubtypes } from '../lib/usageWealth.js'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -349,41 +316,6 @@ const freedomText = computed(() => {
   return freedom.value.fromGain === null ? text : `${text} ${t('annualReview.freedom.fromGain', { months: formatDecimal(freedom.value.fromGain) })}`
 })
 
-// 2. Net, dont financier et dont d'usage (net moins financier : les deux parts du net), puis brut
-const wealthRows = computed(() => {
-  const r = review.value
-  if (!r) return []
-  const { start, end } = r.wealth
-  const rows = [{ key: 'net', label: t('annualReview.wealth.net'), hint: t('annualReview.wealth.netHint'), start: r.start.value, end: r.end.value }]
-  if (start.financial !== null && end.financial !== null) {
-    rows.push(
-      {
-        key: 'financial',
-        part: true,
-        swatch: 'bg-accent',
-        label: t('annualReview.wealth.financial'),
-        hint: t('annualReview.wealth.financialHint'),
-        start: start.financial,
-        end: end.financial,
-      },
-      {
-        key: 'usage',
-        part: true,
-        swatch: 'bg-usage',
-        label: t('annualReview.wealth.usage'),
-        hint: t('annualReview.wealth.usageHint'),
-        start: start.net - start.financial,
-        end: end.net - end.financial,
-      },
-    )
-  }
-  rows.push({ key: 'gross', label: t('annualReview.wealth.gross'), hint: t('annualReview.wealth.grossHint'), start: start.gross, end: end.gross })
-  return rows
-})
-const hasUsageRows = computed(() => wealthRows.value.some((row) => row.key === 'usage'))
-// Sous-types d'usage présents dans tes positions actuelles, tels qu'écrits dans la feuille (pas toute la liste par défaut)
-const usageFound = computed(() => splitUsage(portfolio.data.value, usageSubtypes.value, 'net')?.subtypes ?? [])
-
 // 4. Revenus : mois couverts (une année en cours : ceux déjà écoulés) ; rendement sur le patrimoine financier de départ
 const incomeMonths = computed(() => {
   const r = review.value
@@ -395,30 +327,8 @@ const incomeBase = computed(() => {
   return start.financial !== null && start.financial > 0 ? { amount: start.financial, kind: 'financial' } : { amount: start.gross, kind: 'gross' }
 })
 
-// 6. Performance : l'ETF choisi sur Performance (le premier), sur la même période ; une réponse en retard est ignorée
-const benchId = computed(() => selectedBenchmarks.value[0] ?? 'msciWorld')
-const bench = ref({ key: '', points: null, error: '' })
-const benchKey = computed(() => (review.value ? JSON.stringify([benchId.value, displayCurrency.value, review.value.start.iso]) : ''))
-watch(
-  benchKey,
-  async (key) => {
-    if (!key) return
-    const [id, currency, from] = JSON.parse(key)
-    try {
-      const body = await getBenchmarks({ ids: [id], currency, from })
-      if (key === benchKey.value) bench.value = { key, points: body.series?.[0]?.points ?? null, error: body.error ? t(`apiErrors.${body.error}`) : '' }
-    } catch (err) {
-      if (key === benchKey.value) bench.value = { key, points: null, error: err.message }
-    }
-  },
-  { immediate: true },
-)
-const benchPerf = computed(() => {
-  const r = review.value
-  if (!r || bench.value.key !== benchKey.value || !bench.value.points?.length) return null
-  const aligned = alignBenchmark([r.start, r.end], bench.value.points)
-  return aligned.startIso === r.start.iso ? aligned.values[1] : null
-})
+// 6. Performance, face à l'ETF choisi sur Performance (le premier), sur la même période
+const { name: benchName, rate: benchPerf, error: benchError } = useBenchmarkReturn(review)
 
 const returnFigures = computed(() => {
   const r = review.value?.returns
@@ -436,12 +346,12 @@ const returnFigures = computed(() => {
     },
     {
       key: 'benchmark',
-      label: t('annualReview.returns.benchmark', { name: BENCHMARK_NAMES[benchId.value] }),
+      label: t('annualReview.returns.benchmark', { name: benchName.value }),
       value: benchPerf.value === null ? '–' : formatChange(benchPerf.value),
       negative: benchPerf.value !== null && benchPerf.value < 0,
       hint:
         benchPerf.value === null
-          ? bench.value.error || t('annualReview.returns.benchmarkNone')
+          ? benchError.value || t('annualReview.returns.benchmarkNone')
           : t('annualReview.returns.benchmarkHint', { twr: formatChange(r.twr) }),
     },
   ]

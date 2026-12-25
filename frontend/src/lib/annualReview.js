@@ -81,20 +81,16 @@ export function yearFlows(inout, fromIso, toIso) {
 }
 
 /**
- * Bilan de l'année `year` ("2025"). `history` : avec les positions actuelles (projection) ; `inout` facultative (null :
- * versements et gain ne sont pas séparés) ; `usageNames` : sous-types du patrimoine d'usage (profil).
- * Renvoie null sans relevé dans l'année ou sans point de départ, sinon
- * { year, complete, start, end, dates, wealth: { start, end }, flowsKnown, flows, gain, change, steps, returns }.
+ * Bilan d'une période, du premier au dernier des points `points` (readWealth de lib/returns.js), pour Annual review et
+ * Month review (lib/monthReview.js) : { start, end, dates, wealth: { start, end }, flowsKnown, flows, gain, change,
+ * steps, returns }. `history` : avec les positions actuelles (projection) ; `inout` facultative (null : versements et
+ * gain ne sont pas séparés) ; `usageNames` : sous-types du patrimoine d'usage (profil).
  * `dates` : les relevés de la période, du départ à l'arrivée (frais de l'année : lib/fees.js).
- * `steps` : barres du pont (components/MonthBridge.vue) : in, out, tax, gain, puis change (la variation de l'année).
+ * `steps` : barres du pont (components/MonthBridge.vue) : in, out, tax, gain, puis change (la variation).
  */
-export function annualReview(history, inout, year, usageNames = []) {
-  if (!history || !year) return null
-  const { points } = readWealth(history)
-  const inYear = periodPoints(points, `${year}-01`, `${year}-12`)
-  if (inYear.length < 2 || inYear[0].key >= `${year}-01`) return null // aucun relevé ne clôt l'année d'avant
-  const start = inYear[0]
-  const end = inYear[inYear.length - 1]
+export function periodReview(history, inout, points, usageNames = []) {
+  const start = points[0]
+  const end = points[points.length - 1]
   const change = end.value - start.value
 
   let flowsList = null
@@ -103,7 +99,7 @@ export function annualReview(history, inout, year, usageNames = []) {
   } catch {
     flowsList = null // colonnes manquantes : versements non séparés, la page le dit
   }
-  const returns = computeReturns(inYear, flowsList ?? [])
+  const returns = computeReturns(points, flowsList ?? [])
   const flows = flowsList ? yearFlows(inout, start.iso, end.iso) : null
   const gain = flows ? change - flows.inflows + flows.outflows + flows.taxes : change
 
@@ -124,11 +120,9 @@ export function annualReview(history, inout, year, usageNames = []) {
   steps.push({ key: 'change', amount: change, from: 0, to: change })
 
   return {
-    year,
-    complete: end.key === `${year}-12`,
     start: { iso: start.iso, key: start.key, value: start.value },
     end: { iso: end.iso, key: end.key, value: end.value },
-    dates: inYear.map((point) => point.iso),
+    dates: points.map((point) => point.iso),
     wealth: { start: wealthAt(history, start.iso, usageNames), end: wealthAt(history, end.iso, usageNames) },
     flowsKnown: Boolean(flows),
     flows,
@@ -137,4 +131,16 @@ export function annualReview(history, inout, year, usageNames = []) {
     steps,
     returns,
   }
+}
+
+/**
+ * Bilan de l'année `year` ("2025") : { year, complete, ...periodReview }, ou null sans relevé dans l'année ou sans point
+ * de départ.
+ */
+export function annualReview(history, inout, year, usageNames = []) {
+  if (!history || !year) return null
+  const { points } = readWealth(history)
+  const inYear = periodPoints(points, `${year}-01`, `${year}-12`)
+  if (inYear.length < 2 || inYear[0].key >= `${year}-01`) return null // aucun relevé ne clôt l'année d'avant
+  return { year, complete: inYear[inYear.length - 1].key === `${year}-12`, ...periodReview(history, inout, inYear, usageNames) }
 }

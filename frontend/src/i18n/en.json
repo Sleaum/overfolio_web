@@ -91,6 +91,7 @@
     "ownerCharts": "Charts shown",
     "ownerResources": "Resources sections",
     "annualReview": "Annual review",
+    "monthReview": "Month review",
     "macroRates": "Interest rates",
     "ownerMacro": "Macro charts",
     "macroInflation": "Inflation",
@@ -3549,6 +3550,95 @@
       "file": "Overfolio annual review {year}"
     }
   },
+  "monthReview": {
+    "lead": "Your month at a glance: what changed in your wealth, financial and personal use, by sub-type then by ticker. Net, like Performance.",
+    "loading": "Loading your review…",
+    "notEnough": "The history tab needs at least two records to review a month.",
+    "month": "Month",
+    "previous": "Previous month",
+    "next": "Next month",
+    "inProgress": "Month in progress: the end point is your latest known position.",
+    "gap": "Records are missing before this month: this review covers {count} months.",
+    "pdf": {
+      "button": "Download the review as PDF",
+      "running": "Preparing the PDF…",
+      "file": "Overfolio review {month}"
+    },
+    "figures": {
+      "title": "The month in figures",
+      "lead": "Net: your assets minus your debts.",
+      "change": "Change over the month",
+      "changeHint": "{pct} over the month, contributions included"
+    },
+    "wealth": {
+      "title": "Your wealth from one month to the next",
+      "lead": "At the month’s starting and ending records."
+    },
+    "lines": {
+      "title": "What changed, by sub-type",
+      "lead": "From the largest change to the smallest, net. Tap a sub-type to see its tickers.",
+      "name": "Sub-type and ticker",
+      "start": "Start",
+      "end": "End",
+      "price": "Price effect",
+      "moves": "Other movements",
+      "change": "Change",
+      "expand": "Expand all",
+      "collapse": "Collapse all",
+      "total": "Net worth",
+      "detail": "Price {price} · other {moves}",
+      "note": "Price effect: what the rise or fall of the unit price made you gain or lose. Other movements: purchases, sales, contributions, interest, loan repayments. Without a quantity in your sheet (cash, euro funds…), the price is unknown: everything is in the other movements."
+    },
+    "highlights": {
+      "title": "What to remember from the month",
+      "lead": "In your financial wealth, from {share} of its amount.",
+      "best": "What helped",
+      "worst": "What weighed",
+      "moves": "Your purchases and sales",
+      "noBest": "No notable price rise.",
+      "noWorst": "No notable price fall.",
+      "noMoves": "No notable purchase or sale.",
+      "buy": "Purchase",
+      "sell": "Sale",
+      "new": "New line",
+      "gone": "Line gone",
+      "more": "and {count} other | and {count} others"
+    },
+    "bridge": {
+      "title": "Where the month’s change came from",
+      "lead": "Net: your contributions, withdrawals and taxes (inout tab) are set apart; the rest is your investment gain.",
+      "a11y": "Breakdown of the month’s change",
+      "valueAt": "Net worth on {date}",
+      "in": "Contributions",
+      "out": "Withdrawals",
+      "tax": "Taxes",
+      "gain": "Investment gain",
+      "gainHint": "Prices, interest, dividends, rents: everything that is not an inout row",
+      "change": "Change over the month",
+      "split": "Of this gain, {price} came from prices and {rest} from the rest: interest, dividends, rents, fees."
+    },
+    "returns": {
+      "title": "Your performance over the month",
+      "lead": "The same calculations as Performance, contributions set apart.",
+      "month": "Performance over the month",
+      "financial": "Of your financial wealth",
+      "all": "Of your whole net worth",
+      "rank": "Rank of the month",
+      "rankValue": "{rank} of {count}",
+      "rankHint": "An average month: {average}",
+      "year": "{year} performance",
+      "yearHint": "From {from} to {to}",
+      "benchmark": "Against {name}",
+      "benchmarkHint": "Same period, dividends reinvested",
+      "benchmarkNone": "Prices not available yet.",
+      "more": "Every month and other ETFs:"
+    },
+    "checks": {
+      "title": "To check in your sheet",
+      "lead": "Lines have changed with nothing to explain it.",
+      "price": "{name}: its unit price has changed by {change} since {since}. Check its quantity and amount in your sheet."
+    }
+  },
   "annualIncome": {
     "title": "Income from your investments in {year}",
     "lead": "Dividends, rents and interest received during the year, from the income tab of your sheet. They are not extra gains: if they stayed in your accounts, they are already in the change of your wealth.",
@@ -4330,7 +4420,7 @@
     "warnUsage": "Usually personal use: something you use",
     "noSub": "No sub-type",
     "total": "Total",
-    "tableNote": "Asset types and sub-types come from the Asset and Sub Asset columns of portfolio. Your choice is kept on your account and applies to Snapshot, Performance, Annual review, the alerts and Allocation."
+    "tableNote": "Asset types and sub-types come from the Asset and Sub Asset columns of portfolio. Your choice is kept on your account and applies to Snapshot, Performance, Annual review, Month review, the alerts and Allocation."
   },
   "unrealized": {
     "title": "Unrealized gains",

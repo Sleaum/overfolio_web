@@ -1,5 +1,5 @@
 // Bouton PDF du menu du compte (en haut à droite) : tout le site en un seul PDF, une page web = une page PDF, à sa taille réelle.
-// Bouton « Télécharger le bilan en PDF » d'Annual review : cette page seule, telle qu'elle s'affiche (exportPage).
+// Bouton « Télécharger le bilan en PDF » d'Annual review et de Month review : cette page seule, telle qu'elle s'affiche (exportPage).
 //
 // Le site parcourt lui-même chaque page (SITE_PAGES), attend qu'elle soit chargée, la photographie en entier telle
 // qu'elle s'affiche (html2canvas : mise en page, couleurs et mode sombre gardés, largeur de la fenêtre), puis l'ajoute
@@ -26,6 +26,7 @@ export function sitePages(demo = demoProfile.value) {
     '/charts/flow',
     '/charts/performance',
     '/charts/annual-review',
+    '/charts/month-review',
     '/charts/envelopes',
     '/charts/strategy',
     '/charts/volatility',
@@ -136,7 +137,7 @@ export function exportSite(router) {
 }
 
 /**
- * Exporte la page affichée seule (Annual review) : un PDF d'une page, nommé `fileName` (sans .pdf). La page reste telle
+ * Exporte la page affichée seule (Annual review, Month review) : un PDF d'une page, nommé `fileName` (sans .pdf). La page reste telle
  * qu'elle est (rien n'est rechargé) ; le bandeau de progression et les boutons marqués data-pdf-ignore n'y sont pas.
  */
 export function exportPage(router, fileName) {
