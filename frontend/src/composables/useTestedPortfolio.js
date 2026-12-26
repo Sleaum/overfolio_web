@@ -1,6 +1,6 @@
 // Portefeuille testé par une méthode de Projection ou de Risk : celui de ton plan (champ « Portefeuille testé » du bandeau,
 // composables/usePlan.js) : ta répartition d'aujourd'hui (ton patrimoine financier net, rangé par classe d'actifs comme
-// dans Plan > Allocation ; ta résidence et ta voiture n'y sont pas, lib/usageWealth.js), ta cible de Plan > Allocation, ou un
+// dans Plan > Your plan ; ta résidence et ta voiture n'y sont pas, lib/usageWealth.js), ta cible de Plan > Your plan, ou un
 // portefeuille modèle de Explore > Classic. Ce module dit ce qui est testé, ou pourquoi ce n'est pas possible.
 //
 //   const tested = useTestedPortfolio()
@@ -50,7 +50,7 @@ export function useTestedPortfolio() {
         return {
           status: 'unavailable',
           message: t('testedPortfolio.unavailable.target'),
-          link: { to: '/plan/allocation', label: t('testedPortfolio.unavailable.openTarget') },
+          link: { to: '/plan/your-plan#plan-group-target', label: t('testedPortfolio.unavailable.openTarget') },
         }
       }
     } else {

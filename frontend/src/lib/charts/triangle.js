@@ -170,7 +170,7 @@ function average(weights) {
 }
 
 /**
- * Barycentre de la cible de Plan > Allocation ({ basis, types, classes } en %), ou null si elle ne fait pas 100 %. La
+ * Barycentre de la cible de Plan > Your plan ({ basis, types, classes } en %), ou null si elle ne fait pas 100 %. La
  * part d'une catégorie va aux familles où `portfolio` la détient (une matière première gardée en or reste en or, des
  * actions sur un PER restent bloquées) ; sinon à sa famille habituelle. Les catégories sans famille sont ignorées.
  */

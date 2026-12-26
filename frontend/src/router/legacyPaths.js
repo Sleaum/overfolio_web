@@ -31,16 +31,18 @@ export const LEGACY_PAGES = {
   '/simulation/backtest': '/plan/risk/backtesting',
   '/simulation/parametric': '/plan/risk/parametric',
   '/simulation/parametrique': '/plan/risk/parametric',
-  '/models': '/plan/allocation',
-  '/models/target': '/plan/allocation',
+  '/models': '/plan/your-plan',
+  '/models/target': '/plan/your-plan',
   '/models/classic': '/explore/classic',
+  // Page Allocation supprimée : ta cible et sa comparaison sont sur Your plan
+  '/plan/allocation': '/plan/your-plan',
   // Classic déplacé de Plan > Allocation vers Explore
   '/plan/allocation/classic': '/explore/classic',
   '/models/fire': '/plan/fire',
   '/models/estate': '/plan/estate',
   '/models/diversifier': '/plan/risk/parametric', // menu Diversifier retiré : sa frontière est sur la page Parametric
   '/modeles': '/explore/classic', // ancienne adresse des portefeuilles modèles (Classic)
-  '/modeles/target': '/plan/allocation',
+  '/modeles/target': '/plan/your-plan',
   // Variation mensuelle retirée de Flow : la performance par mois, versements mis à part, est sur Performance
   '/charts/monthly-change': '/charts/performance',
   // Pages du propriétaire réunies sous le menu Visibility

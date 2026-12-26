@@ -1,5 +1,5 @@
 <!--
-  Sous un anneau de Plan > Allocation (views/AllocationTargetPage.vue) : patrimoine financier (l'anneau, ce que la cible
+  Sous un anneau de ta cible (components/plan/PlanTarget.vue) : patrimoine financier (l'anneau, ce que la cible
   répartit), patrimoine d'usage (hors cible) et total, pour aujourd'hui ou pour l'année visée (wealthSides de
   lib/target.js). Props : `sides` ({ financial, usage, total }), `when` (« Aujourd'hui », « Cible 2060 »),
   `usageHint` (sous « Patrimoine d'usage »).

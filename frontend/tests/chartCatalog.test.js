@@ -12,9 +12,9 @@ describe('catalogues des éléments masquables (Charts, Plan, Macro et Resources
     expect(all.every((id) => id.length <= 80)).toBe(true)
   })
 
-  it('Plan : une carte par méthode, dans l’ordre du menu et des onglets, chacune avec ses graphiques', () => {
+  it('Plan : Your plan puis une carte par méthode, dans l’ordre du menu et des onglets, chacune avec ses graphiques', () => {
     expect(PLAN_CATALOG.map((page) => page.title)).toEqual([
-      'Allocation',
+      'Your plan',
       'Projection · Monte Carlo',
       'Projection · Compound',
       'Projection · Scenarios',

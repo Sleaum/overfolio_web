@@ -6,7 +6,7 @@
     :data-testid="`plan-link-${group}`"
     @click="go"
   >
-    <slot>{{ t('planBar.editIn', { group: t(`planBar.groups.${group}`) }) }}</slot>
+    <slot>{{ t('planBar.editIn', { group: t(group === 'target' ? 'targetPage.settings.title' : `planBar.groups.${group}`) }) }}</slot>
   </button>
 </template>
 
@@ -16,7 +16,7 @@ import { useRouter } from 'vue-router'
 import { PLAN_GROUPS, PLAN_INPUTS_PATH, openPlanGroup } from '../../lib/planForm.js'
 
 const props = defineProps({
-  group: { type: String, required: true, validator: (value) => PLAN_GROUPS.includes(value) },
+  group: { type: String, required: true, validator: (value) => value === 'target' || PLAN_GROUPS.includes(value) },
 })
 
 const { t } = useI18n()

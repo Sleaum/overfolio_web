@@ -5,7 +5,7 @@ import { mergeGoal } from '../src/lib/goal.js'
 import { PLAN_DEFAULTS, futureValue, neededMonthly, parsePlanNumber, planPatch, priceLevel, resolvePlan } from '../src/lib/plan.js'
 import { projectPath, projectRuns } from '../src/lib/projection.js'
 import { simulate } from '../src/lib/simulation.js'
-import { buildPlan, projectTotals } from '../src/lib/target.js'
+import { projectTotals } from '../src/lib/target.js'
 
 const from = '2026-01-15'
 const sheet = { start: 100000, average: 700, goal: null }
@@ -106,24 +106,20 @@ describe('monnaie d’aujourd’hui et monnaie courante : la même simulation', 
     expect(runs.goalChance).toBe(1)
   })
 
-  it('Target : même somme finale et même plan d’actions, à la hausse des prix près', () => {
+  it('cible : même somme finale, à la hausse des prix près', () => {
     const span = { fromYear: 2026, toYear: 2036, start: from, end: '2036-01-15' }
     const inReal = projectTotals({ today: 100000, monthly: 800, rate: (1.05 / 1.02 - 1) * 100, ...span }).at(-1).total
     const nominal = projectTotals({ today: 100000, monthly: 800, rate: 5, indexation: 2, ...span }).at(-1).total
     expect(nominal / inReal).toBeCloseTo(level, 6)
-    const plan = buildPlan({ amounts: { fiat: 100000 }, target: { fiat: 50, crypto: 50 }, monthly: 800, rate: 5, indexation: 2, ...span })
-    expect(Object.values(plan.final).reduce((sum, value) => sum + value, 0)).toBeCloseTo(nominal, 4)
   })
 
-  it('versement négatif : un retrait qui suit les prix, dans la projection comme dans le plan d’actions', () => {
+  it('versement négatif : un retrait qui suit les prix, dans les deux monnaies', () => {
     const span = { fromYear: 2026, toYear: 2036, start: from, end: '2036-01-15' }
     const inReal = projectTotals({ today: 300000, monthly: -500, rate: (1.05 / 1.02 - 1) * 100, ...span }).at(-1)
     const nominal = projectTotals({ today: 300000, monthly: -500, rate: 5, indexation: 2, ...span }).at(-1)
     expect(inReal.total).toBeCloseTo(futureValue({ start: 300000, monthly: -500, rate: (1.05 / 1.02 - 1) * 100, months }), 4)
     expect(nominal.total / inReal.total).toBeCloseTo(level, 6)
     expect(inReal).toMatchObject({ contributions: 0, withdrawals: 60000 })
-    const plan = buildPlan({ amounts: { fiat: 300000 }, target: { fiat: 100 }, monthly: -500, rate: 5, indexation: 2, ...span })
-    expect(plan.final.fiat).toBeCloseTo(nominal.total, 4)
   })
 
   it('Monte Carlo sans volatilité retombe sur le calcul du plan', () => {

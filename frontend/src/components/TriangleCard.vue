@@ -103,7 +103,7 @@ const tracked = computed(() => {
 })
 const built = computed(() => buildTriangle(tracked.value, 'net'))
 const triangle = computed(() => (built.value.empty ? null : built.value))
-// La cible de Plan > Allocation ne porte que sur le patrimoine financier
+// La cible de Plan > Your plan ne porte que sur le patrimoine financier
 const target = computed(() => (triangle.value && scope.value === 'financial' ? targetBarycenter(tracked.value, modelTarget.value) : null))
 const moves = computed(() => (target.value ? movesText(triangle.value.barycenter, target.value) : ''))
 const showPath = ref(true)

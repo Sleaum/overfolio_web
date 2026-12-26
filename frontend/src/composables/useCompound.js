@@ -1,5 +1,5 @@
 // Ton plan à rendement constant (intérêts composés) : versements, retraits et horizon pour lib/target.js (projectTotals,
-// targetAmounts, buildPlan). Versement, rendement, inflation, date : ton plan (composables/usePlan.js) ; fin des versements
+// targetAmounts). Versement, rendement, inflation, date : ton plan (composables/usePlan.js) ; fin des versements
 // et retraits d'ici là : réglages gardés avec ta cible (lib/modelTarget.js). En monnaie d'aujourd'hui, tout avance au
 // rendement réel ; en monnaie courante, au rendement affiché, et le versement suit l'inflation (lib/plan.js, planUnit).
 //

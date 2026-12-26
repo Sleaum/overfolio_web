@@ -101,7 +101,6 @@
     "macroMarkets": "Marchés",
     "macroMegatrends": "Grandes tendances",
     "macroCalendar": "Calendrier des banques centrales",
-    "target": "Allocation cible",
     "fire": "Indépendance financière (FIRE)",
     "estate": "Transmission du patrimoine",
     "ownerPlan": "Graphiques de Plan"
@@ -1187,12 +1186,12 @@
       "label": "Portefeuille testé",
       "mine": "Le tien",
       "today": "Ta répartition d’aujourd’hui",
-      "target": "Ta cible (Plan > Allocation)",
+      "target": "Ta cible (Plan > Your plan)",
       "models": "Portefeuilles modèles (Explore > Classic)",
       "todayShort": "Ton portefeuille",
       "targetShort": "Ta cible",
       "todayHint": "Ton patrimoine financier net, rangé par classe d’actifs. Une classe plus endettée que possédée compte pour 0.",
-      "targetHint": "La répartition cible que tu as enregistrée dans Plan > Allocation.",
+      "targetHint": "La répartition cible que tu as enregistrée en bas de Your plan.",
       "modelHint": "Un portefeuille modèle de Explore > Classic, avec sa répartition publiée."
     },
     "loading": "Lecture de ta feuille…",
@@ -1200,8 +1199,8 @@
       "title": "Ce portefeuille ne peut pas être testé pour l’instant",
       "sheet": "Ta feuille n’a pas pu être lue : {message}",
       "sheetEmpty": "Ta feuille ne contient encore aucun actif à tester.",
-      "target": "Tu n’as pas encore enregistré de cible complète (100 %) dans Plan > Allocation.",
-      "openTarget": "Ouvrir Plan > Allocation",
+      "target": "Tu n’as pas encore enregistré de cible complète (100 %) dans Plan > Your plan.",
+      "openTarget": "Définir ta cible dans Your plan",
       "nothing": "Aucune classe d’actifs de cette répartition n’a de série historique (par exemple, uniquement des cryptos).",
       "tryModel": "Tester le 60/40 à la place"
     },
@@ -1269,7 +1268,7 @@
       "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout). Il augmente avec l’inflation.",
       "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
       "monthlySolved": "Calculé : ce qu’il faut verser pour atteindre ce montant à cette date.",
-      "rate": "Vide : {value} %. Pour Allocation, Compound, FIRE et le champ calculé ; les autres méthodes ont leurs propres rendements.",
+      "rate": "Vide : {value} %. Pour ta cible, Compound, FIRE et le champ calculé ; les autres méthodes ont leurs propres rendements.",
       "inflation": "Vide : {value} %, ce que vise la BCE.",
       "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an, pour FIRE et après ton objectif.",
       "start": "Réglé à la main, à la place de ta feuille.",
@@ -1278,7 +1277,7 @@
     },
     "stopTrying": "Arrêter l’essai",
     "editIn": "Modifier dans Ton plan : {group}",
-    "earlyWithdrawalsHint": "Facultatif : de l’argent retiré avant la date de ton plan (Compound et plan d’actions).",
+    "earlyWithdrawalsHint": "Facultatif : de l’argent retiré avant la date de ton plan (ta cible et Compound).",
     "groups": {
       "goal": "Objectif et épargne",
       "savings": "Avant ta date",
@@ -1322,15 +1321,13 @@
       "expenses": "Dépenses / an",
       "withdrawalRate": "Taux de retrait",
       "birthYear": "Né en",
-      "pensionAge": "Retraite à"
+      "pensionAge": "Retraite à",
+      "allocation": "Répartition",
+      "total": "Total"
     }
   },
   "planPages": {
     "methods": "Méthodes",
-    "allocation": {
-      "question": "Comment répartir ton patrimoine ?",
-      "lead": "La répartition que tu vises, l’écart avec aujourd’hui et le plan pour l’atteindre. Les grands portefeuilles modèles sont dans Explore > Classic."
-    },
     "projection": {
       "question": "Où vas-tu arriver ?",
       "lead": "Ton patrimoine jusqu’à la date de ton plan, par six méthodes : elles lisent toutes le même plan, seule la façon d’imaginer l’avenir change."
@@ -1349,14 +1346,14 @@
     },
     "compound": {
       "title": "Intérêts composés",
-      "lead": "Ton plan avec le même rendement chaque année ({rate} % par an) : la projection la plus simple. Le plan d’actions d’Allocation part d’elle.",
+      "lead": "Ton plan avec le même rendement chaque année ({rate} % par an) : la projection la plus simple. Les montants de ta cible partent d’elle.",
       "under": "Il manque {gap} pour atteindre ton objectif de {goal}.",
       "over": "{gap} de plus que ton objectif de {goal}."
     },
     "inputs": {
       "title": "Ton plan",
       "question": "Sur quoi reposent tes calculs ?",
-      "lead": "Tout ce que Plan te demande est ici. Les champs liés sont encadrés ensemble, et chacun dit quelles pages l’utilisent."
+      "lead": "Tout ce que Plan te demande est ici. Les champs liés sont encadrés ensemble, et chacun dit quelles pages l’utilisent. En bas : ta cible et sa comparaison avec aujourd’hui."
     }
   },
   "projectionInputs": {
@@ -2271,7 +2268,6 @@
     }
   },
   "targetPage": {
-    "lead": "Ta cible pour l’année de ton plan, l’écart avec ton patrimoine d’aujourd’hui et, année par année, où placer tes versements pour l’atteindre.",
     "today": "Aujourd'hui",
     "other": "Autres (crypto, objets…)",
     "points": "{points} pts",
@@ -2314,7 +2310,7 @@
       "financialPart": "{name} · financier",
       "usagePart": "{name} · usage",
       "financialLead": "Ce que ta cible répartit, à 100 % : tes placements et tes liquidités.",
-      "usageLead": "Pour chaque type d’actif d’usage, le montant que tu vises, en {currency} d’aujourd’hui (vide : celui d’aujourd’hui). Le site l’ajuste de l’inflation jusqu’à l’année de ton plan. Hors plan d’actions : tes versements ne vont qu’au financier. La liste suit ton choix de ce qui compte comme usage.",
+      "usageLead": "Pour chaque type d’actif d’usage, le montant que tu vises, en {currency} d’aujourd’hui (vide : celui d’aujourd’hui). Le site l’ajuste de l’inflation jusqu’à l’année de ton plan. Tes versements ne vont qu’au financier. La liste suit ton choix de ce qui compte comme usage.",
       "usageTitle": "Patrimoine d’usage visé, par type d’actif",
       "usageReset": "Revenir aux montants d’aujourd’hui",
       "usageInputA11y": "{name} : montant visé en {currency} d’aujourd’hui",
@@ -2330,7 +2326,7 @@
       "target": "Cible {year}",
       "financialToday": "Financier aujourd'hui",
       "financialTarget": "Financier, cible {year}",
-      "noData": "La table portfolio n'est pas encore dans la base : la comparaison et le plan apparaîtront après une synchronisation.",
+      "noData": "La table portfolio n'est pas encore dans la base : la comparaison apparaîtra après une synchronisation.",
       "emptyTarget": "Règle au moins une part pour voir ta cible.",
       "tableCaption": "Écart entre ta répartition d'aujourd'hui et ta cible, par catégorie",
       "columns": {
@@ -2345,7 +2341,7 @@
         "usageGap": "Écart",
         "usageInflated": "Visé en {year}, inflation comprise"
       },
-      "moveHint": "Montant cible : ta part cible × la somme finale de {year}, c'est-à-dire ton patrimoine financier d'aujourd'hui plus tes versements jusque-là ({monthly} par mois, soit {added}) et les intérêts composés, moins tes retraits. « À investir ou vendre » : montant cible moins montant d'aujourd'hui, + à investir, − à vendre. Le plan ci-dessous répartit ces mouvements année par année.",
+      "moveHint": "Montant cible : ta part cible × la somme finale de {year}, c'est-à-dire ton patrimoine financier d'aujourd'hui plus tes versements jusque-là ({monthly} par mois, soit {added}) et les intérêts composés, moins tes retraits. « À investir ou vendre » : montant cible moins montant d'aujourd'hui, + à investir, − à vendre.",
       "total": "Total",
       "totalFinancial": "Total financier",
       "sides": {
@@ -2357,28 +2353,7 @@
       },
       "usageTableCaption": "Patrimoine d’usage : aujourd’hui, montant visé en valeur d’aujourd’hui, écart, et montant ajusté de l’inflation à l’année cible, par type d’actif",
       "totalUsage": "Total d’usage",
-      "usageHint": "Montants visés en {currency} d’aujourd’hui ; la dernière colonne les ajuste de l’inflation ({rate} % par an jusqu’en {year}, soit × {factor}). Le plan d’actions ne compte que le financier."
-    },
-    "plan": {
-      "title": "Plan d'actions jusqu'en {year}",
-      "lead": "Chaque année, tes versements ({amount} par mois) vont d'abord à ce qui est en dessous de la cible. Rien n'est vendu, sauf la dernière année si les versements n'ont pas suffi.",
-      "invalidSum": "Le plan apparaîtra quand le total de ta cible fera 100 %.",
-      "already": "Ta répartition est déjà à la cible : garde-la en plaçant tes versements selon la cible.",
-      "reached": "Cible atteinte en {year} avec tes seuls versements, sans rien vendre.",
-      "needSales": "Les versements ne suffisent pas : en {year}, il faudra vendre une partie pour finir d'atteindre la cible.",
-      "buy": "Verse {amount} en {name}",
-      "buyBack": "Achète {amount} de {name}",
-      "sell": "Vends {amount} de {name}",
-      "nothing": "Aucune action à prévoir.",
-      "tableCaption": "Plan d'actions année par année : montant à verser ou acheter (+) et à vendre (−) par catégorie",
-      "year": "Année",
-      "legend": "+ : à verser (ou à racheter la dernière année) · − : à vendre. Survole une case pour la phrase complète.",
-      "withdrawal": "Retrait",
-      "withdrawalText": "Retrait de {amount}, pris dans chaque catégorie selon son poids",
-      "assumption": {
-        "real": "Hypothèses simples : {rate} % de rendement et {inflation} % d’inflation par an, montants en valeur d’aujourd’hui, un versement chaque mois, retraits répartis sur l’année et pris dans chaque catégorie selon son poids. La première ligne compte aussi les mois qui restent cette année ; la dernière s’arrête à la date de ton plan.",
-        "nominal": "Hypothèses simples : {rate} % de rendement par an, montants en valeur courante, un versement chaque mois qui suit l’inflation ({inflation} %), retraits répartis sur l’année et pris dans chaque catégorie selon son poids. La première ligne compte aussi les mois qui restent cette année ; la dernière s’arrête à la date de ton plan."
-      }
+      "usageHint": "Montants visés en {currency} d’aujourd’hui ; la dernière colonne les ajuste de l’inflation ({rate} % par an jusqu’en {year}, soit × {factor}). Les versements ne comptent que dans le financier."
     },
     "growth": {
       "title": "Ton patrimoine année par année jusqu'en {year}",
@@ -4453,7 +4428,7 @@
     "warnUsage": "D’habitude usage : un bien que tu utilises",
     "noSub": "Sans sous-type",
     "total": "Total",
-    "tableNote": "Les types d’actifs et les sous-types viennent des colonnes Asset et Sub Asset de portfolio. Ton choix est gardé sur ton compte et vaut pour Snapshot, Performance, Annual review, Month review, les alertes et Allocation."
+    "tableNote": "Les types d’actifs et les sous-types viennent des colonnes Asset et Sub Asset de portfolio. Ton choix est gardé sur ton compte et vaut pour Snapshot, Performance, Annual review, Month review, les alertes et Your plan."
   },
   "unrealized": {
     "title": "Plus-values latentes",

@@ -17,7 +17,7 @@
       <h1 class="text-h2 text-ink">{{ t(`planPages.${activeKey}.question`) }}</h1>
       <p class="mt-3 text-lead text-ink-2">{{ t(`planPages.${activeKey}.lead`) }}</p>
     </header>
-    <PlanPrint v-if="!inputs" />
+    <PlanPrint />
     <ProjectionCompare v-if="activeKey === 'projection'" class="mb-8" />
     <MethodTabs v-if="page && page.methods.length > 1" class="mb-8" :methods="page.methods" :label="t('planPages.methods')" />
     <router-view />
