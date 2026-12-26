@@ -55,31 +55,9 @@
     </section>
     </div>
 
-    <details class="group mt-6 rounded-xl border border-line bg-paper shadow-soft" data-testid="compound-advanced">
-      <summary class="flex cursor-pointer items-center justify-between gap-4 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-        <span class="font-semibold text-ink">{{ t('targetPage.settings.advanced') }}</span>
-        <span class="text-sm font-semibold text-accent group-open:hidden">{{ t('simulationPage.show') }}</span>
-        <span class="hidden text-sm font-semibold text-accent group-open:inline">{{ t('simulationPage.hide') }}</span>
-      </summary>
-      <div class="grid gap-x-6 gap-y-5 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div v-for="field in fields" :key="field.key">
-          <label :for="`cible-${field.key}`" class="block text-sm text-ink-2">{{ field.label }}</label>
-          <input
-            :id="`cible-${field.key}`"
-            type="number"
-            :min="field.min"
-            :max="field.max"
-            :step="field.step"
-            :value="target[field.key] ?? ''"
-            :placeholder="field.placeholder"
-            class="mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            aria-describedby="cible-flux-aide"
-            @change="change(field, $event.target.value)"
-          />
-        </div>
-      </div>
-      <p id="cible-flux-aide" class="px-4 pb-4 text-xs text-ink-3">{{ endHint }} {{ withdrawalHint }}</p>
-    </details>
+    <p class="mt-6 text-sm text-ink-2" data-testid="compound-flows">
+      {{ endHint }} {{ withdrawalHint }} <PlanLink group="savings" /> · <PlanLink group="lifestyle" />
+    </p>
     <p class="mt-6 text-sm text-ink-3">{{ t('simulationPage.notAdvice') }}</p>
     </template>
   </div>
@@ -94,9 +72,10 @@ import { useCompound } from '../composables/useCompound.js'
 import { usePlan } from '../composables/usePlan.js'
 import { useTheme } from '../composables/useTheme.js'
 import { targetGrowthOption } from '../lib/charts/targetGrowth.js'
-import { currencyLabel, formatAmount, formatDecimal } from '../lib/format.js'
+import { formatAmount, formatDecimal } from '../lib/format.js'
+import PlanLink from '../components/plan/PlanLink.vue'
 import { isChartVisible } from '../lib/hiddenCharts.js'
-import { modelTarget, updateTarget } from '../lib/modelTarget.js'
+import { modelTarget } from '../lib/modelTarget.js'
 import { chartInk } from '../lib/palette.js'
 import { planUnit, priceLevel } from '../lib/plan.js'
 import { projectTotals } from '../lib/target.js'
@@ -131,21 +110,7 @@ const summary = computed(() =>
   }),
 )
 
-/* ---------- Fin des versements, retraits d'ici la date du plan ---------- */
-
-const fields = computed(() => [
-  { key: 'monthlyEnd', label: t('targetPage.settings.monthlyEnd'), min: thisYear, max: 2200, step: 1, round: 1, placeholder: String(year.value) },
-  { key: 'withdrawal', label: t('targetPage.settings.withdrawal', { currency: currencyLabel() }), min: 0, max: 1e9, step: 500, round: 1, placeholder: '0' },
-  { key: 'withdrawalStart', label: t('targetPage.settings.withdrawalStart'), min: thisYear, max: 2200, step: 1, round: 1, placeholder: String(thisYear + 1) },
-  { key: 'withdrawalGrowth', label: t('targetPage.settings.withdrawalGrowth'), min: -10, max: 20, step: 0.5, round: 0.1, placeholder: String(plan.value.inflation) },
-])
-/** Champ vide : rien de réglé (null) ; sinon le nombre, arrondi au pas et borné. */
-function change(field, raw) {
-  const text = String(raw).trim()
-  const value = Number(text.replace(',', '.'))
-  const rounded = Math.round(Math.round(value / field.round) * field.round * 1e6) / 1e6
-  updateTarget({ [field.key]: text === '' || !Number.isFinite(value) ? null : Math.min(field.max, Math.max(field.min, rounded)) })
-}
+/* ---------- Fin des versements, retraits d'ici la date du plan (saisis dans « Ton plan ») ---------- */
 
 const endHint = computed(() =>
   target.value.monthlyEnd != null ? t('targetPage.settings.monthlyEndHint', { year: target.value.monthlyEnd }) : t('targetPage.settings.monthlyEndEmpty'),

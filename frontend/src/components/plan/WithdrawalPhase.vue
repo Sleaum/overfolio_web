@@ -14,7 +14,9 @@
       </p>
     </header>
     <div class="grid gap-x-6 gap-y-5 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
-      <NumberField id="sim-duree" v-model="settings.withdrawalYears" :label="t('simulationPage.withdrawals.years')" :suffix="t('simulationPage.withdrawals.yearsUnit')" :step="5" :hint="t('simulationPage.withdrawals.yearsHint')" />
+        <p class="text-sm text-ink-2">
+          {{ t('simulationPage.withdrawals.durationInPlan', { years: formatNumber(settings.withdrawalYears) }) }} <PlanLink group="lifestyle" />
+        </p>
       <div>
         <p class="text-sm font-medium text-ink">{{ t('simulationPage.withdrawals.strategy') }}</p>
         <SegmentedControl v-model="settings.withdrawalStrategy" class="mt-1" :options="STRATEGY_OPTIONS" :label="t('simulationPage.withdrawals.strategy')" />
@@ -68,7 +70,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SegmentedControl from '../ui/SegmentedControl.vue'
-import NumberField from '../ui/NumberField.vue'
+import PlanLink from './PlanLink.vue'
 import BaseChart from '../charts/BaseChart.vue'
 import { useSimulationWorker } from '../../composables/useMonteCarlo.js'
 import { fanOption } from '../../lib/charts/simulationFan.js'

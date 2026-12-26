@@ -15,21 +15,9 @@
 
     <!-- Ton âge et l'horizon -->
     <div class="grid gap-x-6 gap-y-4 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
-      <div>
-        <label for="estate-naissance" class="block text-sm text-ink-2">{{ t('estatePage.gifts.birthYear') }}</label>
-        <input
-          id="estate-naissance"
-          type="number"
-          min="1900"
-          :max="thisYear"
-          step="1"
-          :value="donorBirthYear ?? ''"
-          :class="[INPUT, 'mt-1 w-full']"
-          aria-describedby="estate-naissance-aide"
-          @change="setBirthYear($event.target.value)"
-        />
-        <p id="estate-naissance-aide" class="mt-1 text-xs text-ink-3">{{ donorAge === null ? t('estatePage.gifts.birthYearHint') : t('estatePage.gifts.age', { age: donorAge }) }}</p>
-      </div>
+      <p v-if="donorAge !== null" class="text-sm text-ink-2" data-testid="estate-gifts-age">
+        {{ t('estatePage.gifts.age', { age: donorAge }) }} <PlanLink group="you" />
+      </p>
       <div>
         <label for="estate-horizon" class="block text-sm text-ink-2">{{ t('estatePage.gifts.horizon') }}</label>
         <input
@@ -91,7 +79,7 @@
       <AppButton v-if="people.length" class="mt-3" variant="secondary" size="sm" :disabled="gifts.length >= MAX_GIFTS" data-testid="estate-add-gift" @click="addGift">{{ t('estatePage.gifts.addGift') }}</AppButton>
     </fieldset>
 
-    <p v-if="donorBirthYear === null" class="border-t border-line px-4 py-4 text-sm text-ink-2 sm:px-6" data-testid="estate-gifts-need-age">{{ t('estatePage.gifts.needAge') }}</p>
+    <p v-if="donorBirthYear === null" class="border-t border-line px-4 py-4 text-sm text-ink-2 sm:px-6" data-testid="estate-gifts-need-age">{{ t('estatePage.gifts.needAge') }} <PlanLink group="you" /></p>
     <p v-else-if="!people.length" class="border-t border-line px-4 py-4 text-sm text-ink-2 sm:px-6">{{ t('estatePage.gifts.needPeople') }}</p>
     <template v-else>
       <!-- Ce que tu peux donner aujourd'hui -->
@@ -169,7 +157,8 @@ import { RECALL_YEARS } from '../../lib/estate.js'
 import { DEFAULT_HORIZON, GIFT_KINDS, MAX_GIFTS, availableAt, bareOwnershipReach, compareGiving, giftBeneficiaries, giftPlan } from '../../lib/estateGifts.js'
 import { rule, ruleOf } from '../../lib/estateRules.js'
 import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
-import { fireSettings, updateFire } from '../../lib/fireSettings.js'
+import PlanLink from '../plan/PlanLink.vue'
+import { fireSettings } from '../../lib/fireSettings.js'
 import { estateGiftsOption } from '../../lib/charts/estate.js'
 import { formatAmount, formatDateLong, formatMonthYear, percent } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
@@ -212,8 +201,6 @@ function parseNumber(raw, min, max, step = 1) {
   return Math.min(max, Math.max(min, Math.round(value / step) * step))
 }
 const parseAmount = (raw) => parseNumber(raw, 0, 1e10, 1)
-// L'année de naissance est celle de FIRE : une seule pour tout le site
-const setBirthYear = (raw) => updateFire({ birthYear: parseNumber(raw, 1900, thisYear) })
 const setHorizon = (raw) => updateEstate({ horizonAge: parseNumber(raw, 50, 110) })
 
 function setGift(index, patch) {

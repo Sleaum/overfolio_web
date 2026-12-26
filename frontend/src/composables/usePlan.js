@@ -1,5 +1,5 @@
 // Ton plan dans une rubrique : lu une fois par le layout (createPlan, qui le donne à ses pages), puis par le bandeau
-// « Ton plan » (components/plan/PlanBar.vue) et par chaque page (usePlan). Calculs : lib/plan.js ; feuille : lib/planSheet.js.
+// « Ton plan » (components/plan/PlanForm.vue) et par chaque page (usePlan). Calculs : lib/plan.js ; feuille : lib/planSheet.js.
 //
 // Une page suit toujours le plan. Un essai (`setTrial`) change une ou plusieurs valeurs pour la seule page `scope`, sans
 // rien enregistrer : on le garde (`keepTrial` : il devient le plan, partout) ou on revient au plan (`dropTrial`). Les
@@ -39,6 +39,7 @@ export function createPlan(scope = () => 'page') {
   const portfolio = useTable('portfolio')
   const inout = useTable('inout')
   const history = useTable('history')
+  const budget = useTable('budget') // facultative : dépenses du mois (useExpenses.js)
   const today = new Date().toISOString().slice(0, 10)
 
   const sheet = computed(() =>
@@ -81,7 +82,7 @@ export function createPlan(scope = () => 'page') {
     return kept
   }
 
-  const plan = { ready, portfolio, inout, history, sheet, page, base, current, trial, set, followSheet, setTrial, dropTrial, keepTrial, error: goalSetting.error }
+  const plan = { ready, portfolio, inout, history, budget, sheet, page, base, current, trial, set, followSheet, setTrial, dropTrial, keepTrial, error: goalSetting.error }
   provide(PLAN_KEY, plan)
   return plan
 }

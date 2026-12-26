@@ -1071,8 +1071,6 @@
     "reset": "Revenir aux valeurs par défaut",
     "contributionGrowth": "Hausse du versement en plus de l’inflation",
     "contributionGrowthHint": "Le versement suit déjà l’inflation. Ajoute par exemple tes augmentations de salaire.",
-    "debtPayment": "Capital de prêt remboursé",
-    "fees": "Frais annuels",
     "feesHint": "ETF, courtiers, gestion : sur les actifs financiers.",
     "perYear": "% par an",
     "perMonth": "{currency} / mois",
@@ -1132,8 +1130,6 @@
     "withdrawals": {
       "title": "Après ton objectif : vivre de ton capital",
       "lead": "À la date de ton objectif ({date}), tu arrêtes de verser et tu vis de tes placements (les types d’actifs où vont tes versements, pas ta résidence) pendant {years} ans. Montants en valeur d’aujourd’hui.",
-      "years": "Durée",
-      "yearsUnit": "ans",
       "yearsHint": "Combien de temps ton capital doit tenir : 30 ans pour une retraite classique, 50 pour un FIRE jeune.",
       "strategy": "Stratégie montrée",
       "strategies": {
@@ -1165,12 +1161,14 @@
       "tableHelp": "Revenus et capital en {currency} d’aujourd’hui. « Tient » : le capital placé ne tombe jamais à zéro. La part du capital tient toujours : regarde plutôt son année la plus maigre.",
       "fanTitle": "Ton capital placé pendant la retraite : {strategy}",
       "chartName": "Capital pendant la retraite",
-      "summary": "{strategy} : ton capital tient {years} ans dans {success} des cas ; capital final médian {median}, en valeur d’aujourd’hui."
+      "summary": "{strategy} : ton capital tient {years} ans dans {success} des cas ; capital final médian {median}, en valeur d’aujourd’hui.",
+      "durationInPlan": "Durée des retraits : {years} ans."
     },
     "advanced": "Réglages avancés",
     "show": "Afficher",
     "hide": "Masquer",
-    "byClassHelp": "Hypothèses tirées des rendements de chaque classe depuis 1928 (Damodaran), modifiables. Le départ de ton plan est placé selon la répartition testée."
+    "byClassHelp": "Hypothèses tirées des rendements de chaque classe depuis 1928 (Damodaran), modifiables. Le départ de ton plan est placé selon la répartition testée.",
+    "inPlan": "La hausse du versement, le prêt remboursé et les frais se règlent dans Ton plan."
   },
   "simMethods": {
     "backtest": {
@@ -1234,14 +1232,11 @@
     "title": "Ton plan",
     "trialTitle": "Essai sur cette page",
     "loading": "Lecture de ta feuille…",
-    "edit": "Modifier",
     "try": "Essayer",
-    "editTrial": "Modifier l’essai",
-    "close": "Fermer",
     "keep": "Garder dans le plan",
     "drop": "Revenir au plan",
-    "lead": "Ces valeurs valent pour toutes les pages de Plan. Elles sont gardées sur ton compte. Laisse le montant, la date ou le versement vide : le site le calcule.",
-    "trialLead": "Change une valeur pour voir ce que cela donne ici. Ton plan et les autres pages ne bougent pas.",
+    "lead": "Tout ce que Plan te demande, saisi une seule fois. Montant, date ou versement vide : calculé.",
+    "trialLead": "Change une valeur du plan pour voir ce que cela donne ici ; rien n’est enregistré.",
     "saveError": "Ton plan n’a pas pu être enregistré : {message}",
     "solved": "calculé",
     "instead": "au lieu de {value}",
@@ -1272,7 +1267,10 @@
       "rate": "Rendement moyen",
       "inflation": "Inflation",
       "withdrawalRate": "Taux de retrait",
-      "start": "Départ ({currency})"
+      "start": "Départ ({currency})",
+      "debtPayment": "Capital de prêt remboursé ({currency} / mois)",
+      "withdrawalYears": "Durée des retraits (ans)",
+      "fees": "Frais annuels (%)"
     },
     "hints": {
       "amount": "Ce que ce montant achète aujourd’hui.",
@@ -1293,6 +1291,22 @@
       "start": "Réglé à la main, à la place de ta feuille.",
       "startSheet": "Ton patrimoine financier net, lu dans ta feuille : sans ta résidence ni ta voiture.",
       "startNone": "Ta feuille n’est pas lisible : règle le montant de départ."
+    },
+    "stopTrying": "Arrêter l’essai",
+    "perYear": "{amount} / an",
+    "born": "né en {year}",
+    "retireAt": "retraite à {age} ans",
+    "toComplete": "à compléter",
+    "editIn": "Modifier dans Ton plan : {group}",
+    "earlyWithdrawals": "Retraits avant ta date",
+    "earlyWithdrawalsHint": "Facultatif : de l’argent retiré avant la date de ton plan (Compound et plan d’actions).",
+    "groups": {
+      "goal": "Objectif",
+      "savings": "Épargne",
+      "lifestyle": "Vivre dessus",
+      "assumptions": "Hypothèses",
+      "you": "Toi",
+      "portfolio": "Portefeuille"
     }
   },
   "planPages": {
@@ -2312,8 +2326,7 @@
       "unit": {
         "real": "Rendement {rate} % et inflation {inflation} % par an, versement chaque mois. En valeur d’aujourd’hui.",
         "nominal": "Rendement {rate} % par an, versement chaque mois, qui suit l’inflation ({inflation} %). En valeur courante."
-      },
-      "advanced": "Réglages avancés : fin des versements, retraits"
+      }
     },
     "compare": {
       "title": "Aujourd'hui et ta cible",
@@ -2397,10 +2410,8 @@
   "firePage": {
     "disclaimer": "Des projections simples, pas un conseil en investissement : tes rendements, l’inflation et tes dépenses réels varieront.",
     "saveError": "L’enregistrement a échoué : {message}",
-    "noExpenses": "Indique tes dépenses annuelles dans Tes hypothèses : l’onglet budget n’en donne pas.",
+    "noExpenses": "Indique tes dépenses annuelles : l’onglet budget n’en donne pas.",
     "settings": {
-      "title": "Tes hypothèses",
-      "lead": "Gardées sur ton compte. Versement, rendement, inflation et taux de retrait sont dans ton plan, en haut de la page. Montants en valeur d’aujourd’hui.",
       "expenses": {
         "label": "Dépenses par an ({currency})",
         "budget": "Vide : celles de l’onglet budget, {amount} par an.",
@@ -2421,7 +2432,7 @@
       },
       "pension": {
         "label": "Pension estimée ({currency}/mois)",
-        "hint": "Ta retraite à l’âge indiqué, en valeur d’aujourd’hui : pour le pont jusqu’à la retraite. Vide : celle de ta table des âges de départ, plus bas, à cet âge."
+        "hint": "Ta retraite à l’âge indiqué, en valeur d’aujourd’hui. Vide : celle de la table des âges de départ de la page FIRE."
       }
     },
     "number": {
@@ -2487,7 +2498,7 @@
     "coast": {
       "name": "Coast FIRE",
       "lead": "Le capital à partir duquel tu peux arrêter d’épargner : placé, il atteint seul ton nombre FIRE à {age} ans. Il baisse chaque année qui passe.",
-      "needBirth": "Indique ton année de naissance dans Tes hypothèses.",
+      "needBirth": "Il faut ton année de naissance.",
       "retired": "Tu as déjà l’âge de la retraite indiqué.",
       "notBefore": "Pas avant {age} ans au rythme actuel."
     },
@@ -2495,7 +2506,7 @@
       "name": "Barista FIRE",
       "lead": "Le capital qui suffit quand un temps partiel paie une partie de tes dépenses.",
       "detail": "Avec {partTime} par mois d’un temps partiel.",
-      "needPartTime": "Indique le revenu d’un temps partiel dans Tes hypothèses."
+      "needPartTime": "Il faut le revenu d’un temps partiel."
     },
     "reached": "Atteint",
     "never": "Pas avant 100 ans",
@@ -2819,7 +2830,7 @@
         "spouse": "Ton conjoint ou ton partenaire",
         "half": "Moitié conjoint, moitié enfants"
       },
-      "ageUnknown": "Indique ton année de naissance sur la page FIRE pour savoir à partir de quand tes versements comptent comme faits après 70 ans.",
+      "ageUnknown": "Indique ton année de naissance dans Ton plan (groupe Toi) pour savoir à partir de quand tes versements comptent comme faits après 70 ans.",
       "ageBefore": "Tu as {age} ans : tes versements compteront comme faits après 70 ans à partir de {year}.",
       "ageAfter": "Tu as {age} ans : tes versements d’aujourd’hui comptent comme faits après 70 ans."
     },
@@ -2830,9 +2841,7 @@
     "gifts": {
       "title": "Calendrier de donations",
       "lead": "Donner de ton vivant, c’est profiter d’abattements qui se rechargent : {allowance} à chaque enfant et {grandchild} à chaque petit-enfant tous les {years} ans, plus {cash} en don familial d’argent. Une donation de moins de {years} ans au titre de l’abattement réduit celui de la succession.",
-      "birthYear": "Ton année de naissance",
-      "birthYearHint": "La même que sur la page FIRE.",
-      "age": "Tu as {age} ans. La même année que sur la page FIRE.",
+      "age": "Tu as {age} ans.",
       "horizon": "Jusqu’à quel âge",
       "horizonHint": "Vide : {age} ans. Le calendrier s’arrête là, et la comparaison suppose un décès à cet âge.",
       "past": "Tes donations déjà faites",
@@ -3073,9 +3082,7 @@
         "children": "Tes enfants",
         "grandchildren": "Tes petits-enfants"
       },
-      "expenses": "Tes dépenses par an (en euros)",
-      "expensesHint": "Vide : celles de la page FIRE. Le niveau de vie à faire durer pour chaque enfant.",
-      "needExpenses": "Indique tes dépenses par an, ici ou sur la page FIRE, pour voir combien de temps chaque enfant peut vivre comme toi.",
+      "needExpenses": "Indique tes dépenses par an dans Ton plan pour voir combien de temps chaque enfant peut vivre comme toi.",
       "caption": "Combien de temps chaque enfant peut vivre comme toi avec ce qu’il reçoit",
       "cover": "Années de ton niveau de vie",
       "required": "Rendement réel nécessaire jusqu’à {age} ans",
@@ -3103,7 +3110,8 @@
           "name": "Réunion de famille chaque année",
           "hint": "Faire le point ensemble sur le patrimoine et les projets."
         }
-      }
+      },
+      "expensesUsed": "Dépenses par an à faire durer pour chaque enfant : {amount}."
     }
   },
   "macroBoard": {
