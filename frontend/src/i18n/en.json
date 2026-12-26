@@ -829,11 +829,6 @@
     "tableMissing": "The {table} table isn’t in the database yet"
   },
   "monthAlerts": {
-    "title": "This month’s alerts",
-    "when": "Positions of {date}, compared with the record of {since}. Checked every time the page opens.",
-    "whenAlone": "Positions of {date}, with no recent record in history to compare with. Checked every time the page opens.",
-    "none": "Nothing to report.",
-    "noneNew": "Nothing new to report.",
     "tags": {
       "fix": "To correct in your sheet",
       "warn": "To decide",
@@ -843,8 +838,6 @@
     "seenLabel": "Mark as seen: {alert}",
     "seenHint": "Hidden until next month, unless it gets worse",
     "showSeen": "{count} alert seen: show it again | {count} alerts seen: show them again",
-    "more": "Show {count} more alert | Show {count} more alerts",
-    "less": "Show less",
     "suspect": {
       "gone": "{name} has disappeared since {since}: {amount} with no trace on another line or in inout. A sale, or a forgotten line?",
       "new": "{name} has appeared since {since}: {amount} with no trace on another line or in inout. A deposit may be missing in inout.",
@@ -893,19 +886,6 @@
     "sinceDate": "Since a date",
     "pickDate": "Pick a start date",
     "dateTooLate": "Pick a date before {date}",
-    "bridge": {
-      "title": "Where this month’s change comes from",
-      "lead": "Net, as on Performance: your contributions, withdrawals and taxes (inout tab) are set apart; the rest is the gain on your investments.",
-      "leadGross": "“This month”, above, is gross: it may differ.",
-      "valueAt": "Net worth on {date}",
-      "in": "Contributions",
-      "out": "Withdrawals and taxes",
-      "gain": "Gain on your investments",
-      "gainHint": "Prices, interest, dividends, rent: everything that is not a line of inout",
-      "change": "Change this month",
-      "noInout": "Without the inout tab, your contributions can’t be separated from the gain on your investments.",
-      "a11y": "Change this month, step by step"
-    },
     "table": {
       "type": "Asset type",
       "sub": "Sub-type",

@@ -1,4 +1,4 @@
-// Alertes de Snapshot marquées « Vu » : masquées jusqu'au mois suivant, sauf si elles s'aggravent (AGGRAVATED). Choix
+// Alertes de Month review marquées « Vu » : masquées jusqu'au mois suivant, sauf si elles s'aggravent (AGGRAVATED). Choix
 // gardé par le navigateur (préférence alertsSeen de lib/preferences.js) : { id: { month: '2026-12', size } }.
 
 import { ref } from 'vue'

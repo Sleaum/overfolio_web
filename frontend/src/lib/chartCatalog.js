@@ -30,9 +30,7 @@ export const CHART_CATALOG = [
     key: 'snapshot',
     title: MENU_NAMES.snapshot,
     charts: [
-      own('snapshot-alerts', 'monthAlerts.title'),
       own('snapshot-donut', 'chartVisibility.snapshotDonut'),
-      own('snapshot-bridge', 'snapshotPage.bridge.title'),
       ...SNAPSHOT_CHARTS.map(fromSpec),
       own('snapshot-triangle', 'triangle.title'),
     ],

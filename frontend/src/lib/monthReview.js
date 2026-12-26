@@ -35,14 +35,6 @@ export const reviewMonths = (points) =>
     .map((point) => point.key)
     .reverse()
 
-/**
- * Mois proposé à l'ouverture : le dernier terminé, sinon le mois en cours. `wealth` : readWealth de lib/returns.js.
- */
-export function defaultMonth(wealth, today) {
-  const months = reviewMonths(wealth?.points)
-  return (isInProgress(wealth, months[0], today) ? months[1] : months[0]) ?? months[0] ?? ''
-}
-
 /** Vrai si `key` n'est pas fini : son arrivée est tes positions actuelles, qui bougeront encore. */
 function isInProgress({ points, current, positionsDate }, key, today) {
   const last = points[points.length - 1]
