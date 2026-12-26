@@ -109,7 +109,7 @@
           <p class="mt-1 text-sm text-ink-2">{{ changesLead }}</p>
         </div>
         <dl class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-4" data-testid="snapshot-changes">
-          <div v-for="kpi in kpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4">
+          <div v-for="kpi in kpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4" :class="kpi.key === 'custom' ? '' : inMenuClass">
             <dt class="text-sm text-ink-2">
               <label v-if="kpi.key === 'custom'" for="snapshot-since">{{ kpi.label }}</label>
               <template v-else>{{ kpi.label }}</template>
@@ -157,6 +157,8 @@
 </template>
 
 <script setup>
+import { amountTotals } from '../lib/amounts.js'
+import { inMenuClass, useSideFigures } from '../lib/sideFigures.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
@@ -295,5 +297,22 @@ const kpis = computed(() => {
       hint: customHint(),
     },
   ]
+})
+
+useSideFigures(() => {
+  if (status.value !== 'ready') return null
+  const net = amountMode.value === 'net'
+  const { assets, debts } = amountTotals(portfolio.data.value)
+  const changes = kpis.value
+    .filter((kpi) => kpi.key !== 'custom')
+    .flatMap((kpi) => [
+      { key: kpi.key, label: kpi.label, value: kpi.amount || '–', negative: kpi.amount.startsWith('−'), hint: kpi.hint },
+      ...(kpi.amount ? [{ key: `${kpi.key}-pct`, label: '', value: kpi.value, negative: kpi.amount.startsWith('−'), sub: true }] : []),
+      ...(kpi.details ?? []).map((line, i) => ({ key: `${kpi.key}-${i}`, label: line.label, value: line.amount, sub: true })),
+    ])
+  return {
+    period: model.value.asOf ? formatDateLong(model.value.asOf) : '',
+    rows: [{ key: 'total', label: t(net ? 'sideFigures.netWorth' : 'sideFigures.grossWorth'), value: formatAmount(net ? assets + debts : assets) }, ...changes],
+  }
 })
 </script>

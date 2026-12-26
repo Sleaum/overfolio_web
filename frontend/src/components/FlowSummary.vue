@@ -7,6 +7,7 @@
   <!-- Même rangée de chiffres que les autres pages (components/KeyFigures.vue) -->
   <KeyFigures
     v-if="summary"
+    :class="inMenuClass"
     :title="t('flowSummary.title')"
     :lead="t('flowSummary.lead')"
     :items="kpis"
@@ -18,11 +19,12 @@
 </template>
 
 <script setup>
+import { inMenuClass, sideRow, useSideFigures } from '../lib/sideFigures.js'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import KeyFigures from './KeyFigures.vue'
 import { flowSummary } from '../lib/flowSummary.js'
-import { formatAmount, formatAmountChange, formatChange, formatDateLong } from '../lib/format.js'
+import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatMonthKey } from '../lib/format.js'
 
 const { t } = useI18n()
 
@@ -66,5 +68,23 @@ const kpis = computed(() => {
       hint: s.twr === null ? t('flowSummary.flowsUnknown') : t('flowSummary.performance', { rate: formatChange(s.twr) }),
     },
   ]
+})
+
+// Dans le menu de gauche, comme une addition : départ + versé + gagné = arrivée
+useSideFigures(() => {
+  const s = summary.value
+  if (!s) return null
+  const [start, end, flows, gain] = kpis.value
+  return {
+    period: t('sideFigures.range', { from: formatMonthKey(s.start.iso.slice(0, 7)), to: formatMonthKey(s.end.iso.slice(0, 7)) }),
+    rows: [
+      sideRow(start, { label: t('sideFigures.start') }),
+      sideRow(flows, { label: t('sideFigures.paid'), sub: true }),
+      sideRow(gain, { label: t('sideFigures.gained'), sub: true }),
+      sideRow(end, { label: t('sideFigures.end') }),
+      s.twr === null ? null : { key: 'twr', label: t('sideFigures.performance'), value: formatChange(s.twr), negative: s.twr < 0 },
+    ].filter(Boolean),
+    note: s.flowsKnown ? '' : t('flowSummary.noInout'),
+  }
 })
 </script>

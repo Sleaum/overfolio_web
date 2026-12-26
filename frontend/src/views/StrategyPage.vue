@@ -57,6 +57,7 @@
       <!-- Chiffres clés de l'enveloppe choisie : actions, lignes, premier pays, premier secteur -->
       <KeyFigures
         class="mt-8"
+        :class="inMenuClass"
         :title="t('strategyPage.figures.title')"
         :lead="t('strategyPage.figures.lead', { scope: model.scopeLabel || t('strategyPage.figures.allScopes') })"
         :items="figures"
@@ -103,6 +104,7 @@
 </template>
 
 <script setup>
+import { inMenuClass, sideRow, useSideFigures } from '../lib/sideFigures.js'
 import PageTabs from '../components/PageTabs.vue'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { useI18n } from 'vue-i18n'
@@ -206,5 +208,23 @@ const scope = computed({
   set: (value) => {
     scopeChoice.value = value
   },
+})
+
+// Dans le menu de gauche : le total, puis le poids du premier pays, du premier secteur et de la plus grosse ligne
+useSideFigures(() => {
+  const f = model.value?.figures
+  const [total, , country, sector] = figures.value
+  if (!f || !total) return null
+  const share = (item, part, label) =>
+    part && { key: item, label: t('sideFigures.weighted', { label, name: part.name }), value: percent(part.share) }
+  return {
+    period: total.hint,
+    rows: [
+      sideRow(total),
+      share('country', f.country, country.label),
+      share('sector', f.sector, sector.label),
+      share('top', f.top, t('sideFigures.top')),
+    ].filter(Boolean),
+  }
 })
 </script>

@@ -8,6 +8,7 @@
     v-if="summary"
     aria-labelledby="titre-epargne"
     class="rounded-xl border border-line bg-paper shadow-soft"
+    :class="inMenuClass"
     data-testid="budget-savings"
   >
     <div class="border-b border-line px-4 py-4 sm:px-6">
@@ -25,6 +26,7 @@
 </template>
 
 <script setup>
+import { inMenuClass, sideRow, useSideFigures } from '../lib/sideFigures.js'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTable } from '../composables/useTable.js'
@@ -81,5 +83,21 @@ const kpis = computed(() => {
       hint: liquidHint(),
     },
   ]
+})
+
+useSideFigures(() => {
+  const s = summary.value
+  if (!s) return null
+  const [rate, expenses, covered] = kpis.value
+  return {
+    period: t('sideFigures.thisMonth'),
+    rows: [
+      s.savingsFound ? { key: 'savings', label: t('sideFigures.savings'), value: formatAmount(s.savings), hint: rate.hint } : null,
+      sideRow(rate, { sub: s.savingsFound }),
+      sideRow(expenses),
+      sideRow(covered),
+      { key: 'advised', label: '', value: t('sideFigures.advised'), sub: true },
+    ].filter(Boolean),
+  }
 })
 </script>

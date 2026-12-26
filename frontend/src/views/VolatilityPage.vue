@@ -20,6 +20,7 @@
     <!-- Chiffres clés : la variation pondérée du prix de tes placements cotés, période par période (4 au plus) -->
     <KeyFigures
       class="mt-8"
+      :class="inMenuClass"
       :title="t('volatilityPage.figures.title')"
       :lead="t('volatilityPage.figures.lead')"
       :items="figures"
@@ -37,6 +38,7 @@
 </template>
 
 <script setup>
+import { inMenuClass, sideRow, useSideFigures } from '../lib/sideFigures.js'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ChartGroup from '../components/charts/ChartGroup.vue'
@@ -71,4 +73,6 @@ const figures = computed(() => {
     }),
   }))
 })
+
+useSideFigures(() => ({ period: t('sideFigures.prices'), rows: figures.value.map((item) => sideRow(item)) }))
 </script>

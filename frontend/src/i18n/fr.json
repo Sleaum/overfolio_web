@@ -4516,5 +4516,25 @@
     "withdrawals": "Tu as retiré {amount} de plus que tu n’as versé.",
     "drop": "{name} finit l’année {change} sous son plus haut du {date}.",
     "taxes": "Impôts payés dans l’année : {amount}."
+  },
+  "sideFigures": {
+    "title": "Chiffres",
+    "netWorth": "Patrimoine net",
+    "grossWorth": "Patrimoine brut",
+    "change": "Variation",
+    "paid": "versé",
+    "gained": "gagné",
+    "performance": "Performance",
+    "gap": "face à {name}",
+    "points": "{n} pts",
+    "range": "{from} à {to}",
+    "start": "Départ",
+    "end": "Arrivée",
+    "prices": "Prix des placements",
+    "weighted": "{label} : {name}",
+    "top": "Plus grosse ligne",
+    "savings": "Épargne",
+    "thisMonth": "Du mois",
+    "advised": "3 à 6 mois conseillés"
   }
 }
