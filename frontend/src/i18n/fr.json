@@ -1230,11 +1230,6 @@
     "solved": "calculé",
     "instead": "au lieu de {value}",
     "unreachable": "pas avant 100 ans",
-    "perMonth": "{amount} / mois",
-    "rate": "rendement {rate} %",
-    "inflation": "inflation {rate} %",
-    "withdrawal": "retrait {rate} %",
-    "start": "départ {amount}",
     "unit": "Unité des montants",
     "units": {
       "real": "Valeur d’aujourd’hui",
@@ -1282,10 +1277,6 @@
       "startNone": "Ta feuille n’est pas lisible : règle le montant de départ."
     },
     "stopTrying": "Arrêter l’essai",
-    "perYear": "{amount} / an",
-    "born": "né en {year}",
-    "retireAt": "retraite à {age} ans",
-    "toComplete": "à compléter",
     "editIn": "Modifier dans Ton plan : {group}",
     "earlyWithdrawalsHint": "Facultatif : de l’argent retiré avant la date de ton plan (Compound et plan d’actions).",
     "groups": {
@@ -1309,8 +1300,6 @@
     },
     "linked": "Liés",
     "usedBy": "Utilisé par :",
-    "withdrawing": "retrait {amount} / an avant ta date",
-    "noWithdrawal": "aucun retrait avant ta date",
     "links": {
       "goal": "Le départ et le versement donnent le montant à la date. Laisse vide le montant, la date ou le versement : il est calculé avec les trois autres et les hypothèses.",
       "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement.",
@@ -1320,6 +1309,20 @@
       "fireNumber": "Nombre FIRE : {amount}",
       "retirement": "L’année de naissance et l’âge de la retraite fixent l’année du départ, à partir de laquelle la pension est touchée.",
       "retirementYear": "Retraite en {year}"
+    },
+    "short": {
+      "amount": "Montant visé",
+      "date": "Date",
+      "monthly": "Versement / mois",
+      "start": "Départ",
+      "rate": "Rendement",
+      "inflation": "Inflation",
+      "source": "Portefeuille",
+      "withdrawal": "Retrait / an",
+      "expenses": "Dépenses / an",
+      "withdrawalRate": "Taux de retrait",
+      "birthYear": "Né en",
+      "pensionAge": "Retraite à"
     }
   },
   "planPages": {

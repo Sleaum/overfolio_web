@@ -116,7 +116,7 @@ describe('page « Your plan » et synthèse', () => {
     expect(plan.current.value.monthly).toBe(1200)
     expect(plan.base.value.monthly).toBe(800)
     expect(saved).toEqual([])
-    expect(button(wrapper, 'plan-summary-goal').classes()).toContain('text-warning')
+    expect(button(wrapper, 'plan-summary-goal').find('dd.text-warning').exists()).toBe(true)
     await button(wrapper, 'plan-keep').trigger('click')
     await flushPromises()
     expect(plan.base.value.monthly).toBe(1200)

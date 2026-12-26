@@ -1230,11 +1230,6 @@
     "solved": "calculated",
     "instead": "instead of {value}",
     "unreachable": "not within 100 years",
-    "perMonth": "{amount} / month",
-    "rate": "return {rate}%",
-    "inflation": "inflation {rate}%",
-    "withdrawal": "withdrawal {rate}%",
-    "start": "start {amount}",
     "unit": "Unit of the amounts",
     "units": {
       "real": "Today’s value",
@@ -1282,10 +1277,6 @@
       "startNone": "Your sheet can’t be read: set the starting amount."
     },
     "stopTrying": "Stop the trial",
-    "perYear": "{amount} / year",
-    "born": "born {year}",
-    "retireAt": "retiring at {age}",
-    "toComplete": "to fill in",
     "editIn": "Edit in Your plan: {group}",
     "earlyWithdrawalsHint": "Optional: money taken out before your plan date (Compound and action plan).",
     "groups": {
@@ -1309,8 +1300,6 @@
     },
     "linked": "Linked",
     "usedBy": "Used by:",
-    "withdrawing": "{amount} / year withdrawn before your date",
-    "noWithdrawal": "no withdrawal before your date",
     "links": {
       "goal": "The start and the contribution give the amount at the date. Leave the amount, date or contribution empty: it is worked out from the other three and the assumptions.",
       "returns": "The plan counts in today’s money: inflation is removed from the return.",
@@ -1320,6 +1309,20 @@
       "fireNumber": "FIRE number: {amount}",
       "retirement": "Year of birth and retirement age set the year you retire, when the pension starts.",
       "retirementYear": "Retirement in {year}"
+    },
+    "short": {
+      "amount": "Target",
+      "date": "Date",
+      "monthly": "Monthly",
+      "start": "Start",
+      "rate": "Return",
+      "inflation": "Inflation",
+      "source": "Portfolio",
+      "withdrawal": "Withdrawal / year",
+      "expenses": "Spending / year",
+      "withdrawalRate": "Withdrawal rate",
+      "birthYear": "Born",
+      "pensionAge": "Retiring at"
     }
   },
   "planPages": {
