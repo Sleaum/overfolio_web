@@ -33,9 +33,10 @@ describe('catalogues des éléments masquables (Charts, Plan, Macro et Resources
 
   it('Plan : les identifiants d’avant la réunion de Simulation et de Models sont gardés', () => {
     const plan = ids(PLAN_CATALOG)
-    for (const id of ['simulation-monteCarlo-fan', 'simulation-monteCarlo-withdrawals', 'models-target-growth', 'snapshot-triangle', 'models-fire-path', 'models-classic-pies']) {
+    for (const id of ['simulation-monteCarlo-fan', 'simulation-monteCarlo-withdrawals', 'models-target-growth', 'models-fire-path', 'models-classic-pies']) {
       expect(plan).toContain(id)
     }
+    expect(ids(CHART_CATALOG)).toContain('snapshot-triangle') // revenu sur Snapshot
   })
 
   it('Resources : une page par actif, une ligne par format présent sur la page', () => {
