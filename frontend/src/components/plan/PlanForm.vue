@@ -1,11 +1,12 @@
 <!--
-  Page « Your plan » : tout ce que Plan demande, saisi ici une seule fois, en cartes (lib/planForm.js). Les champs liés
-  sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
+  Page « Your plan » : en haut, ton plan sur toute la vie (LifePlan.vue) ; puis tout ce que Plan demande, saisi ici une
+  seule fois, en cartes (lib/planForm.js) : objectif, hypothèses de marché, capitalisation, retrait et retraite. Les
+  champs liés sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
   (FIELD_PAGES).
   - valeurs du plan (composables/usePlan.js), sur ton compte ; montant, date ou versement laissé vide : calculé ;
-  - dépenses, pension, temps partiel, année de naissance, âge de la retraite (lib/fireSettings.js), sur ton compte ;
-  - fin des versements et retraits avant la date (lib/modelTarget.js), sur ton compte ;
-  - hausse du versement, prêt, frais, durée des retraits (lib/monteCarloSettings.js), dans ce navigateur.
+  - dépenses, temps partiel, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
+  - fin des versements, parts par actif, début des retraits, âge à tenir (lib/modelTarget.js), sur ton compte ;
+  - hausse du versement, prêt, durée des retraits (lib/monteCarloSettings.js), dans ce navigateur.
   « Essayer » : les valeurs du plan changent dans toute la rubrique sans être enregistrées ; les autres sont grisées.
   Montants des résultats avec formatAmount (masqués par Privacy).
 -->
@@ -25,6 +26,8 @@
     </div>
     <p v-if="error || fireError || targetError" role="alert" class="mt-3 text-sm text-danger">{{ t('planBar.saveError', { message: error || fireError || targetError }) }}</p>
 
+    <LifePlan :disabled="trying" />
+
     <section
       v-for="card in cards"
       :id="`plan-group-${card.key}`"
@@ -37,8 +40,9 @@
     >
       <h2 :id="`titre-${card.key}`" class="border-b border-line px-4 py-3 text-h3 text-ink sm:px-6">{{ t(`planBar.groups.${card.key}`) }}</h2>
       <div class="space-y-4 p-4 sm:p-6">
-        <MarketBox v-if="card.key === 'assumptions'" :disabled="trying" />
-        <div v-for="block in card.blocks" :key="block.key" :class="block.link ? 'rounded-lg border-l-4 border-accent bg-accent-wash p-3 sm:p-4' : ''" :data-testid="block.link ? `plan-linked-${block.key}` : undefined">
+        <template v-for="block in card.blocks" :key="block.key">
+        <component :is="BOXES[block.box]" v-if="block.box" :disabled="trying" />
+        <div v-else :class="block.link ? 'rounded-lg border-l-4 border-accent bg-accent-wash p-3 sm:p-4' : ''" :data-testid="block.link ? `plan-linked-${block.key}` : undefined">
           <p v-if="block.link" class="mb-3 text-sm text-ink-2">
             <span class="mr-2 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.linked') }}</span>{{ block.link }}
           </p>
@@ -100,6 +104,7 @@
           </div>
           <p v-if="block.result" class="mt-3 text-sm font-semibold tabular-nums text-ink" :data-testid="`plan-result-${block.key}`">{{ block.result }}</p>
         </div>
+        </template>
       </div>
     </section>
   </div>
@@ -110,10 +115,15 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ContributionSplit from './ContributionSplit.vue'
+import LifePlan from './LifePlan.vue'
 import MarketBox from './MarketBox.vue'
+import NeedTable from './NeedTable.vue'
+import PensionTable from './PensionTable.vue'
 import PlanTarget from './PlanTarget.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppSelect from '../ui/AppSelect.vue'
+import { useCompound } from '../../composables/useCompound.js'
 import { useExpenses } from '../../composables/useExpenses.js'
 import { usePlan } from '../../composables/usePlan.js'
 import { MODEL_CHOICES } from '../../lib/backtest.js'
@@ -132,6 +142,10 @@ import { WITHDRAWAL_DEFAULTS } from '../../lib/withdrawals.js'
 const { t } = useI18n()
 const { ready, base, current, sheet, trial, set, setTrial, followSheet, keepTrial, dropTrial, error } = usePlan()
 const { expenses, fromBudget } = useExpenses()
+const { dates } = useCompound()
+
+/** Les tableaux d'une carte, entre ses champs. */
+const BOXES = { market: MarketBox, split: ContributionSplit, need: NeedTable, pensions: PensionTable }
 
 const thisYear = Number(new Date().toISOString().slice(0, 4))
 
@@ -275,8 +289,8 @@ const fields = computed(() => {
     planField('amount', t('planBar.fields.amount', { currency: money }), { step: 1000, round: 1 }), planField('date', t('planBar.fields.date')),
       planField('start', t('planBar.fields.start', { currency: money }), { step: 1000, round: 1 }),
       planField('monthly', t('planBar.fields.monthly', { currency: money }), { step: 50, round: 1 }),
-      targetField('monthlyEnd', t('targetPage.settings.monthlyEnd'), {
-        min: thisYear, max: 2200, step: 1, round: 1, placeholder: (current.value.date ?? '').slice(0, 4), hint: t('targetPage.settings.monthlyEndEmpty'),
+      targetField('monthlyEnd', t('lifePlan.fields.monthlyEnd'), {
+        min: thisYear, max: 2200, step: 1, round: 1, placeholder: String(dates.value.monthlyEnd), hint: t('lifePlan.fields.monthlyEndHint'),
       }),
       simulationField('sim-hausse', 'extraGrowth', t('simulationPage.contributionGrowth'), {
         min: -20, max: 30, step: 0.5, placeholder: '0', hint: t('simulationPage.contributionGrowthHint'),
@@ -289,21 +303,16 @@ const fields = computed(() => {
       simulationField('sim-duree', 'withdrawalYears', t('planBar.fields.withdrawalYears'), {
         min: 1, max: 60, step: 5, placeholder: String(WITHDRAWAL_DEFAULTS.years), hint: t('simulationPage.withdrawals.yearsHint'),
       }),
-      fireField('fire-pension', 'pension', t('firePage.settings.pension.label', { currency: money }), { step: 50, hint: t('firePage.settings.pension.hint') }),
       fireField('fire-temps-partiel', 'partTime', t('firePage.settings.partTime.label', { currency: money }), { step: 50, hint: t('firePage.settings.partTime.hint') }),
-      targetField('withdrawal', t('targetPage.settings.withdrawal', { currency: money }), {
-        min: 0, max: 1e9, step: 500, round: 1, placeholder: '0', hint: t('planBar.earlyWithdrawalsHint'),
+      targetField('withdrawalStart', t('lifePlan.fields.withdrawalStart'), {
+        min: thisYear + 1, max: 2200, step: 1, round: 1, placeholder: String(dates.value.withdrawalStart), hint: t('lifePlan.fields.withdrawalStartHint'),
       }),
-      targetField('withdrawalStart', t('targetPage.settings.withdrawalStart'), { min: thisYear, max: 2200, step: 1, round: 1, placeholder: String(thisYear + 1), hint: '' }),
-      targetField('withdrawalGrowth', t('targetPage.settings.withdrawalGrowth'), { min: -10, max: 20, step: 0.5, round: 0.1, placeholder: String(current.value.inflation), hint: '' }),
+      targetField('lastAge', t('lifePlan.fields.lastAge'), { min: 50, max: 120, step: 1, round: 1, placeholder: String(dates.value.lastAge), hint: t('lifePlan.fields.lastAgeHint') }),
       planField('inflation', t('planBar.fields.inflation'), { step: 0.1 }),
       fireField('fire-naissance', 'birthYear', t('firePage.settings.birthYear.label'), {
         min: 1900,
         max: thisYear,
         hint: fireSettings.value.birthYear ? t('firePage.settings.birthYear.age', { age: thisYear - fireSettings.value.birthYear }) : t('firePage.settings.birthYear.hint'),
-      }),
-      fireField('fire-retraite', 'pensionAge', t('firePage.settings.pensionAge.label'), {
-        min: 40, max: 80, placeholder: String(FIRE_DEFAULTS.pensionAge), hint: t('firePage.settings.pensionAge.hint'),
       }),
       {
         id: 'plan-source',
@@ -322,28 +331,31 @@ const cards = computed(() => {
   const pick = (...ids) => ids.map((id) => fields.value[id])
   const { real, withdrawalRate } = plan.value
   const spending = expenses.value.value
-  const birth = fireSettings.value.birthYear
-  const age = fireSettings.value.pensionAge ?? FIRE_DEFAULTS.pensionAge
   const layout = {
-    goal: [{ key: 'goal', link: t('planBar.links.goal'), fields: pick('plan-start', 'plan-monthly', 'plan-date', 'plan-amount') }],
-    assumptions: [{ key: 'returns', link: t('planBar.links.returns'), result: t('planBar.links.realReturn', { rate: formatDecimal(real) }), fields: pick('plan-inflation') }],
+    goal: [{ key: 'goal', link: t('planBar.links.goal'), fields: pick('plan-start', 'plan-date', 'plan-amount') }],
+    assumptions: [
+      { key: 'market', box: 'market' },
+      { key: 'returns', link: t('planBar.links.returns'), result: t('planBar.links.realReturn', { rate: formatDecimal(real) }), fields: pick('plan-inflation') },
+    ],
     portfolio: [{ key: 'portfolio', fields: pick('plan-source') }],
     savings: [
-      { key: 'savings', fields: pick('cible-monthlyEnd', 'sim-hausse', 'sim-pret') },
-      { key: 'early', link: t('planBar.links.early'), fields: pick('cible-withdrawal', 'cible-withdrawalStart', 'cible-withdrawalGrowth') },
+      { key: 'savings', fields: pick('plan-monthly', 'cible-monthlyEnd') },
+      { key: 'split', box: 'split' },
+      { key: 'growth', fields: pick('sim-hausse', 'sim-pret') },
     ],
     lifestyle: [
+      { key: 'need', fields: pick('fire-depenses', 'cible-withdrawalStart', 'cible-lastAge') },
+      { key: 'table', box: 'need' },
       {
         key: 'fire',
         link: t('planBar.links.fire'),
         result: spending > 0 && withdrawalRate > 0 ? t('planBar.links.fireNumber', { amount: formatAmount((spending * 100) / withdrawalRate) }) : '',
-        fields: pick('fire-depenses', 'plan-withdrawalRate'),
+        fields: pick('plan-withdrawalRate', 'sim-duree'),
       },
-      { key: 'duration', fields: pick('sim-duree') },
     ],
     you: [
-      { key: 'retirement', link: t('planBar.links.retirement'), result: birth ? t('planBar.links.retirementYear', { year: birth + age }) : '', fields: pick('fire-naissance', 'fire-retraite', 'fire-pension') },
-      { key: 'partTime', fields: pick('fire-temps-partiel') },
+      { key: 'retirement', fields: pick('fire-naissance', 'fire-temps-partiel') },
+      { key: 'pensions', box: 'pensions' },
     ],
   }
   return PLAN_GROUPS.map((key) => ({ key, blocks: layout[key] }))

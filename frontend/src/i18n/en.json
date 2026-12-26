@@ -1274,13 +1274,12 @@
     },
     "stopTrying": "Stop the trial",
     "editIn": "Edit in Your plan: {group}",
-    "earlyWithdrawalsHint": "Optional: money taken out before your plan date (your target and Compound).",
     "groups": {
-      "goal": "Goal and savings",
-      "savings": "Before your date",
-      "lifestyle": "Living on your capital",
+      "goal": "Goal",
+      "savings": "Saving phase",
+      "lifestyle": "Withdrawal phase",
       "assumptions": "Market assumptions",
-      "you": "You and retirement",
+      "you": "Retirement",
       "portfolio": "Portfolio"
     },
     "compare": {
@@ -1297,14 +1296,11 @@
     "linked": "Linked",
     "usedBy": "Used by:",
     "links": {
-      "goal": "The start and the contribution give the amount at the date. Leave the amount, date or contribution empty: it is worked out from the other three and the assumptions.",
+      "goal": "Your starting amount and contribution (saving phase) give the amount at the date. Leave the amount, the date or the contribution empty: it is worked out from the other three and the assumptions.",
       "returns": "The plan counts in today’s money: inflation is removed from the average return worked out above.",
       "realReturn": "Real return: {rate}% a year",
-      "early": "A withdrawal, its first year and its increase: the last two only matter once an amount is entered.",
       "fire": "Your spending divided by the withdrawal rate gives the capital you need.",
-      "fireNumber": "FIRE number: {amount}",
-      "retirement": "Year of birth and retirement age set the year you retire, when the pension starts.",
-      "retirementYear": "Retirement in {year}"
+      "fireNumber": "FIRE number: {amount}"
     },
     "short": {
       "amount": "Target",
@@ -1314,13 +1310,14 @@
       "rate": "Return",
       "inflation": "Inflation",
       "source": "Portfolio",
-      "withdrawal": "Withdrawal / year",
       "expenses": "Spending / year",
       "withdrawalRate": "Withdrawal rate",
       "birthYear": "Born",
       "pensionAge": "Retiring at",
       "allocation": "Allocation",
-      "total": "Total"
+      "total": "Total",
+      "monthlyEnd": "Contributions until",
+      "withdrawalStart": "Withdrawals from"
     }
   },
   "planPages": {
@@ -1345,7 +1342,9 @@
       "title": "Compound interest",
       "lead": "Your plan with the same return every year ({rate}% a year): the simplest projection. The amounts of your target start from it.",
       "under": "{gap} short of your goal of {goal}.",
-      "over": "{gap} above your goal of {goal}."
+      "over": "{gap} above your goal of {goal}.",
+      "flows": "Contributions until {end} included; withdrawals from {start}: your spending, minus your pension once retired.",
+      "chart": "See the year-by-year chart in Your plan"
     },
     "inputs": {
       "title": "Your plan",
@@ -2295,15 +2294,6 @@
         "interest": "Compound interest",
         "withdrawals": "Withdrawals"
       },
-      "monthlyEnd": "Last year of contributions",
-      "monthlyEndHint": "Contributions until {year} included.",
-      "monthlyEndEmpty": "Without a last year, you contribute until your plan’s date.",
-      "withdrawal": "Withdrawal per year ({currency})",
-      "withdrawalStart": "First year of withdrawal",
-      "withdrawalGrowth": "Yearly increase in the withdrawal (%)",
-      "withdrawalEmpty": "No withdrawal before your plan’s date.",
-      "withdrawalAfter": "Withdrawals start in {start}, after {year}: they do not change the target amount.",
-      "withdrawalHint": "{amount} in today’s value withdrawn each year from {start}, then +{growth}% a year.",
       "financialPart": "{name} · financial",
       "usagePart": "{name} · personal use",
       "financialLead": "What your target allocates, to 100%: your investments and cash.",
@@ -2353,13 +2343,12 @@
       "usageHint": "Target amounts in today’s {currency}; the last column adjusts them for inflation ({rate}% a year until {year}, i.e. × {factor}). Contributions only count towards the financial part."
     },
     "growth": {
-      "title": "Your wealth year by year until {year}",
       "today": "Today",
       "contributions": "Cumulative contributions",
       "interest": "Cumulative interest",
       "total": "Total",
-      "summary": "Projected wealth until {year}: {total}, with {added} of contributions, {interest} of interest and {withdrawn} of withdrawals.",
-      "withdrawals": "Cumulative withdrawals"
+      "withdrawals": "Cumulative withdrawals",
+      "left": "Capital left"
     }
   },
   "fireIncome": {
@@ -2391,17 +2380,9 @@
         "hint": "For your age at each date and Coast FIRE.",
         "age": "You are {age} this year."
       },
-      "pensionAge": {
-        "label": "Retirement age",
-        "hint": "Empty: 64. For Coast FIRE."
-      },
       "partTime": {
         "label": "Part-time income ({currency}/month)",
         "hint": "For Barista FIRE: what a part-time job would pay you each month."
-      },
-      "pension": {
-        "label": "Estimated pension ({currency}/month)",
-        "hint": "Your pension at the age given, in today’s money. Empty: the one from the retirement age table on the FIRE page."
       }
     },
     "number": {
@@ -2491,8 +2472,8 @@
     "title": "The bridge to retirement",
     "lead": "Your pension only arrives at retirement age. Before that, your capital pays all your expenses: that’s the bridge. After, it only tops up what your pension doesn’t cover. Your estimated pension:",
     "link": "info-retraite.fr",
-    "needBoth": "Enter your year of birth and your estimated pension in Your assumptions.",
-    "needPension": "Enter your estimated pension in Your assumptions.",
+    "needBoth": "Enter your birth year and estimated pension in Your plan.",
+    "needPension": "Enter your estimated pension in Your plan.",
     "stopLabel": "With your pension, you can stop",
     "stop": "in {date}, at {age}",
     "gain": "{duration} earlier than with your FIRE number alone.",
@@ -2516,15 +2497,13 @@
     "title": "Your pension by retirement age",
     "lead": "Copy your estimates: a net amount per month for each retirement age, as given by",
     "amounts": "Net amount per month ({currency})",
-    "addAge": "Add an age",
-    "clear": "Clear all",
     "start": "Earliest retirement date",
     "startHint": "The month you can retire at {age}. Empty: January of that year.",
     "yield": "Return on the amounts invested (% a year)",
     "yieldHint": "Empty: {rate}%. Above inflation: amounts are in today’s value.",
     "horizon": "Up to what age",
     "horizonHint": "Empty: {age}.",
-    "needStart": "Enter your earliest retirement date, or your year of birth in Your assumptions.",
+    "needStart": "Enter your first possible retirement date, or your birth year in Your plan.",
     "needAmounts": "Enter at least one amount to see the curves.",
     "chart": {
       "title": "What you would receive in total, month after month",
@@ -2550,7 +2529,9 @@
       "atAgeMonths": "at {age} and {months} months",
       "never": "not before {age}",
       "note": "Retiring later pays more each month but starts later: the catch-up age says from when the later retirement has received more. Invested, the first pensions of an earlier retirement have more time to grow: catching up comes later. Estimates in today’s value, without tax or indexation."
-    }
+    },
+    "editInPlan": "Amounts are entered in Your plan.",
+    "amountsNone": "No amount entered."
   },
   "performancePage": {
     "lead": "What your investments really earned: your contributions and withdrawals (inout tab) are set aside, so only the gain counts. Always on your net worth, in {currency}.",
@@ -4324,7 +4305,8 @@
       "estateChildren": "Inheritance tax by number of children (Estate)",
       "estateAssets": "By asset: in the estate, outside it, special rules (Estate)",
       "estateGifts": "Gift calendar (Estate)",
-      "estateGenerations": "Your wealth over two generations (Estate)"
+      "estateGenerations": "Your wealth over two generations (Estate)",
+      "lifeWealth": "Lifetime wealth"
     },
     "intro_macro": "Choose which charts the Macro pages show. A hidden chart disappears for every account, yours included; the rest of the page stays the same. Each change is saved right away.",
     "intro_plan": "Choose which charts the Plan pages show. A hidden chart disappears for every account, yours included, along with its card. Each change is saved right away."
@@ -4527,6 +4509,91 @@
     "average": {
       "target": "With your target allocation: {rate}% a year, net of fees.",
       "today": "With your current allocation: {rate}% a year, net of fees (your target does not add up to 100%)."
+    }
+  },
+  "lifePlan": {
+    "title": "Your financial wealth, year by year",
+    "lead": "Move the ①②③ markers: everything is recalculated.",
+    "flowsTitle": "Each year: what comes in, what goes out",
+    "growthTitle": "Where your money comes from, year by year",
+    "age": "age {age}",
+    "exhausted": "Runs out in {year}",
+    "badExhausted": "Bad markets (1 case in 10): runs out in {year}.",
+    "summary": "Projected capital at the start of {year}: {capital}. Your money lasts: {lasts}.",
+    "unit": {
+      "real": "in today’s money",
+      "nominal": "in future money"
+    },
+    "tiles": {
+      "capital": "Capital at the start of retirement ({year})",
+      "capitalWithdrawals": "Capital when withdrawals start ({year})",
+      "lasts": "Your money lasts until",
+      "until": "{year} · age {age}",
+      "beyondAge": "Beyond age {age}",
+      "beyondYear": "Beyond {year}",
+      "noSpending": "Enter your yearly spending (withdrawal phase) to find out.",
+      "noBirthYear": "Enter your birth year to see your age.",
+      "missing": "goal: age {age} → {years} year short | goal: age {age} → {years} years short",
+      "reached": "goal of age {age} reached",
+      "sustainable": "Sustainable spending until age {age}",
+      "sustainableYear": "Sustainable spending until {year}",
+      "perYear": "{amount} / year",
+      "instead": "instead of {amount}",
+      "apply": "Apply"
+    },
+    "series": {
+      "wealth": "Wealth (central case)",
+      "bad": "Bad markets (1 case in 10)",
+      "contributions": "Contributions",
+      "withdrawals": "Taken from your wealth",
+      "pension": "Paid by your pension"
+    },
+    "tooltip": {
+      "need": "Spending for the year"
+    },
+    "phases": {
+      "saving": "You save",
+      "pause": "Pause",
+      "capital": "On your capital",
+      "retirement": "Retirement:\npension + capital",
+      "withdrawals": "Withdrawals"
+    },
+    "markers": {
+      "monthlyEnd": "End of contributions",
+      "withdrawalStart": "Withdrawals start",
+      "retirement": "Retirement"
+    },
+    "fields": {
+      "monthlyEnd": "① Last year of contributions",
+      "monthlyEndHint": "Empty: the year before withdrawals.",
+      "withdrawalStart": "② Withdrawals start",
+      "withdrawalStartHint": "Empty: the year after your plan date.",
+      "lastAge": "Money must last until (age)",
+      "lastAgeHint": "Empty: 95."
+    },
+    "split": {
+      "mine": "Your shares by asset. Enter the share or the amount: the other is worked out.",
+      "target": "Same as your target. Enter a share or an amount to change it.",
+      "today": "Same as your current allocation (your target does not add up to 100%). Enter a share or an amount to change it.",
+      "share": "Share (%)",
+      "amount": "Per month ({currency})",
+      "a11yShare": "Share of {asset} in the contribution, in percent",
+      "a11yAmount": "Monthly amount into {asset}",
+      "notHundred": "The total is not 100%: shares are applied proportionally.",
+      "reset": "Use my target again"
+    },
+    "need": {
+      "year": "Year",
+      "need": "Need",
+      "pension": "Pension",
+      "taken": "Taken from capital",
+      "note": "In future money, after inflation. Taxes on withdrawals are not counted."
+    },
+    "pensions": {
+      "lead": "Pick your retirement age (③) and note the net monthly pension estimated by",
+      "age": "Retire at",
+      "monthly": "Pension / month ({currency})",
+      "a11y": "Monthly pension when retiring at {age}"
     }
   }
 }

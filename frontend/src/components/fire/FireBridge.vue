@@ -50,6 +50,7 @@ import { useI18n } from 'vue-i18n'
 import { bridgePlan, fireNumber } from '../../lib/fire.js'
 import { fireSettings } from '../../lib/fireSettings.js'
 import { formatAmount, formatDecimal, formatMonthKey, percent } from '../../lib/format.js'
+import { pensionAt } from '../../lib/lifePlan.js'
 
 const props = defineProps({
   financial: { type: Number, required: true }, // patrimoine financier net d'aujourd'hui
@@ -66,8 +67,8 @@ const props = defineProps({
 const { t } = useI18n()
 
 const number = computed(() => fireNumber(props.expenses, props.withdrawalRate))
-// Pension : celle de Tes hypothèses, sinon celle de ta table des âges de départ (FirePensionAges) à l'âge de la retraite
-const pension = computed(() => fireSettings.value.pension ?? fireSettings.value.pensions?.[String(props.pensionAge)] ?? null)
+// Pension : celle de ton âge de départ (tableau de Your plan), la même que dans le plan
+const pension = computed(() => pensionAt(fireSettings.value, props.pensionAge) || null)
 const plan = computed(() => bridgePlan({ ...props, pension: pension.value }))
 
 /** « 14 ans et 3 mois », « 8 mois », « 3 ans » (mêmes textes que la page). */

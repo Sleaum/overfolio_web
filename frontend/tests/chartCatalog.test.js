@@ -16,7 +16,6 @@ describe('catalogues des éléments masquables (Charts, Plan, Macro et Resources
     expect(PLAN_CATALOG.map((page) => page.title)).toEqual([
       'Your plan',
       'Projection · Monte Carlo',
-      'Projection · Compound',
       'Projection · Scenarios',
       'Projection · Bootstrap',
       'Projection · Regimes',

@@ -182,7 +182,11 @@ export const PERCENTILES = [0.1, 0.25, 0.5, 0.75, 0.9]
  *   years, runs, seed,
  *   goal: { months, amount } | null, // objectif à tester (en euros courants), n mois après le départ
  *   fatTails: true,
+ *   schedule: [montant du mois 1, 2, …] | absent, // Your plan : versements (positifs) et retraits (négatifs) de chaque
+ *     // mois, à la place de `contribution` ; un retrait est pris sur tous les actifs selon leur poids
+ *   checkpoints: [mois] | absent, // mois dont on veut les centiles (sinon la fin de chaque année)
  * }
+ * Chaque actif peut porter `share`, sa part des versements (sinon selon les montants des actifs « investissables »).
  * Retourne { years: [{ year, nominal: [p10..p90], real: [p10..p90] }], finalNet: tableau trié, goalChance, ruin }.
  */
 export function simulate(params) {
@@ -205,15 +209,19 @@ export function simulate(params) {
   const monthlyFee = fees / 12
 
   const investTotal = assets.reduce((sum, asset) => sum + (asset.invest ? asset.amount : 0), 0)
+  const schedule = params.schedule ?? null
   const split = assets.map((asset) =>
-    investTotal > 0 ? (asset.invest ? asset.amount / investTotal : 0) : asset.invest ? 1 / Math.max(1, assets.filter((a) => a.invest).length) : 0,
+    asset.share !== undefined ? asset.share : investTotal > 0 ? (asset.invest ? asset.amount / investTotal : 0) : asset.invest ? 1 / Math.max(1, assets.filter((a) => a.invest).length) : 0,
   )
 
-  const placed = assets.map((asset) => Boolean(asset.invest))
+  const placed = assets.map((asset) => Boolean(schedule) || Boolean(asset.invest))
 
   const checkpoints = [] // fin de chaque année (et dernier mois)
-  for (let m = 12; m <= months; m += 12) checkpoints.push(m)
-  if (checkpoints[checkpoints.length - 1] !== months) checkpoints.push(months)
+  if (params.checkpoints) checkpoints.push(...params.checkpoints)
+  else {
+    for (let m = 12; m <= months; m += 12) checkpoints.push(m)
+    if (checkpoints[checkpoints.length - 1] !== months) checkpoints.push(months)
+  }
   const atCheckpoint = checkpoints.map(() => new Float64Array(runs))
   const goalMonth = params.goal ? Math.min(months, Math.max(1, params.goal.months)) : null
   let reached = 0
@@ -229,13 +237,16 @@ export function simulate(params) {
     for (let m = 1; m <= months; m++) {
       const market = draw()
       payment *= monthlyIndex
+      const flow = schedule ? (schedule[m - 1] ?? 0) : payment
+      const paid = schedule ? Math.max(0, flow) : flow
       let total = 0
-      let missing = 0
+      // Retrait d'un calendrier : pris sur tous les actifs après leur mois
+      let missing = schedule ? Math.max(0, -flow) : 0
       for (let i = 0; i < n; i++) {
         const z = rho[i] * market + idio[i] * draw()
         let v = values[i] * Math.exp(drift[i] + vol[i] * z)
         if (assets[i].fees) v *= 1 - monthlyFee
-        v += payment * split[i]
+        v += paid * split[i]
         // Un retrait plus gros que ce qui reste vide l'actif, sans descendre sous zéro : le reste est pris ailleurs
         if (v < 0) {
           missing -= v

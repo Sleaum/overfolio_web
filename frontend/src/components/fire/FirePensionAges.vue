@@ -1,6 +1,6 @@
 <!--
   Plan > FIRE, « Ta retraite selon l'âge de départ » (views/FirePage.vue, après le pont) : tes estimations
-  d'info-retraite.fr, un montant net par mois pour chaque âge de départ, gardées sur ton compte (profil fire :
+  d'info-retraite.fr, un montant net par mois pour chaque âge de départ, saisies dans Your plan (profil fire :
   pensions, pensionStart, pensionYield, pensionHorizon). Le graphique (lib/charts/firePensions.js) : mois par mois, le
   total touché depuis chaque âge de départ (trait plein) et ce total placé au fur et à mesure au rendement choisi
   (pointillés) ; le tableau : total à l'âge de fin, placé, et l'âge où chaque départ rattrape le plus jeune
@@ -20,27 +20,17 @@
 
     <!-- Tes estimations et les réglages du graphique -->
     <div class="grid gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <fieldset>
-        <legend class="text-sm font-semibold text-ink">{{ t('firePensions.amounts', { currency: currencyLabel() }) }}</legend>
-        <ul class="mt-2 space-y-2">
-          <li v-for="age in ages" :key="age" class="flex items-center gap-3">
-            <label :for="`fire-age-${age}`" class="w-20 shrink-0 text-sm text-ink-2">{{ t('firePensions.chart.age', { age }) }}</label>
-            <input
-              :id="`fire-age-${age}`"
-              type="number"
-              min="0"
-              step="10"
-              :value="pensions[age] ?? ''"
-              :class="[INPUT, 'w-32 text-right']"
-              @change="setAmount(age, $event.target.value)"
-            />
+      <div>
+        <p class="text-sm font-semibold text-ink">{{ t('firePensions.amounts', { currency: currencyLabel() }) }}</p>
+        <ul v-if="filled.length" class="mt-2 space-y-1 text-sm" data-testid="fire-pensions-amounts">
+          <li v-for="age in filled" :key="age" class="flex items-center gap-3">
+            <span class="w-20 shrink-0 text-ink-2">{{ t('firePensions.chart.age', { age }) }}</span>
+            <span class="tabular-nums text-ink">{{ formatAmount(pensions[age]) }}</span>
           </li>
         </ul>
-        <div class="mt-3 flex flex-wrap gap-2">
-          <AppButton variant="secondary" size="sm" :disabled="ages[ages.length - 1] >= PENSION_AGES.max" @click="extra += 1">{{ t('firePensions.addAge') }}</AppButton>
-          <AppButton v-if="Object.keys(pensions).length" variant="secondary" size="sm" @click="clearAll">{{ t('firePensions.clear') }}</AppButton>
-        </div>
-      </fieldset>
+        <p v-else class="mt-2 text-sm text-ink-2">{{ t('firePensions.amountsNone') }}</p>
+        <p class="mt-3 text-sm text-ink-3">{{ t('firePensions.editInPlan') }} <PlanLink group="you" /></p>
+      </div>
       <div class="grid content-start gap-4 sm:grid-cols-3">
         <div>
           <label for="fire-depart" class="block text-sm text-ink-2">{{ t('firePensions.start') }}</label>
@@ -128,14 +118,14 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import AppButton from '../ui/AppButton.vue'
 import BaseChart from '../charts/BaseChart.vue'
+import PlanLink from '../plan/PlanLink.vue'
 import { useTheme } from '../../composables/useTheme.js'
 import { firePensionsOption, pensionColors } from '../../lib/charts/firePensions.js'
 import { PENSION_DEFAULTS, pensionCurves } from '../../lib/firePensions.js'
-import { PENSION_AGES, fireSettings, updateFire } from '../../lib/fireSettings.js'
+import { fireSettings, updateFire } from '../../lib/fireSettings.js'
 import { currencyLabel, formatAmount, formatDecimal, formatMonthKey } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { chartInk, seriesColor } from '../../lib/palette.js'
@@ -149,18 +139,8 @@ const { t } = useI18n()
 const theme = useTheme()
 
 const INPUT = 'rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-/** Âges proposés : sept à partir de l'âge de la retraite (comme info-retraite.fr), plus ceux déjà remplis. */
-const SHOWN = 7
-
 const pensions = computed(() => fireSettings.value.pensions ?? {})
-const extra = ref(0)
-const ages = computed(() => {
-  const saved = Object.keys(pensions.value).map(Number)
-  const first = Math.min(props.pensionAge, ...saved)
-  const last = Math.min(PENSION_AGES.max, Math.max(first + SHOWN - 1, ...saved) + extra.value)
-  return Array.from({ length: last - first + 1 }, (_, i) => first + i)
-})
-const filled = computed(() => Object.keys(pensions.value).map(Number).filter((age) => pensions.value[age] > 0))
+const filled = computed(() => Object.keys(pensions.value).map(Number).filter((age) => pensions.value[age] > 0).sort((a, b) => a - b))
 const firstAge = computed(() => (filled.value.length ? Math.min(...filled.value) : props.pensionAge))
 // Premier départ : celui réglé, sinon janvier de l'année où tu as cet âge
 const start = computed(() => fireSettings.value.pensionStart ?? (props.birthYear ? `${props.birthYear + firstAge.value}-01` : ''))
@@ -196,17 +176,6 @@ function catchUpText(row) {
 
 /* ---------- Réglages (profil fire) ---------- */
 
-function setAmount(age, raw) {
-  const text = String(raw).trim()
-  const value = Number(text.replace(',', '.'))
-  const next = { ...pensions.value }
-  if (text === '' || !Number.isFinite(value) || value <= 0) delete next[age]
-  else next[age] = Math.min(1e7, Math.round(value))
-  updateFire({ pensions: next })
-}
-function clearAll() {
-  updateFire({ pensions: null, pensionStart: null })
-}
 function setStart(value) {
   updateFire({ pensionStart: /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : null })
 }

@@ -11,6 +11,7 @@ import { modelTarget } from '../lib/modelTarget.js'
 import { PLAN_GROUPS } from '../lib/planForm.js'
 import { categoryLabel, currentAmounts, financialShares, targetSum } from '../lib/target.js'
 import { usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
+import { useCompound } from './useCompound.js'
 import { useExpenses } from './useExpenses.js'
 import { usePlan } from './usePlan.js'
 import { sourceName } from './useTestedPortfolio.js'
@@ -19,6 +20,7 @@ export function usePlanSummary() {
   const { t } = useI18n()
   const { base, current, trial, portfolio } = usePlan()
   const { expenses } = useExpenses()
+  const { dates } = useCompound()
 
   /** Ta cible : une ligne par catégorie visée, la plus grosse d'abord ; le total s'il n'est pas à 100 %. */
   function targetRows() {
@@ -40,20 +42,19 @@ export function usePlanSummary() {
     const changed = (key) => Boolean(trial.value) && plan[key] !== base.value[key]
     /** Une ligne : libellé, valeur ; `key` d'une valeur du plan pour la signaler calculée ou à l'essai. */
     const row = (label, value, key = '') => ({ label: t(`planBar.short.${label}`), value, note: key ? solved(key) : '', changed: key ? changed(key) : false, key: label })
-    const withdrawal = modelTarget.value.withdrawal
     const { birthYear, pensionAge } = fireSettings.value
     const rows = {
       goal: [
         row('amount', formatAmount(plan.amount), 'amount'),
         row('date', plan.date ? formatMonthYear(plan.date) : t('planBar.unreachable'), 'date'),
-        row('monthly', formatAmount(plan.monthly), 'monthly'),
         row('start', formatAmount(plan.start), 'start'),
       ],
       assumptions: [row('rate', `${formatDecimal(plan.rate)} %`, 'rate'), row('inflation', `${formatDecimal(plan.inflation)} %`, 'inflation')],
       portfolio: [row('source', sourceName(plan.source), 'source')],
-      savings: [row('withdrawal', withdrawal > 0 ? formatAmount(withdrawal) : '–')],
+      savings: [row('monthly', formatAmount(plan.monthly), 'monthly'), row('monthlyEnd', String(dates.value.monthlyEnd))],
       lifestyle: [
         row('expenses', expenses.value.value > 0 ? formatAmount(expenses.value.value) : '–'),
+        row('withdrawalStart', String(dates.value.withdrawalStart)),
         row('withdrawalRate', `${formatDecimal(plan.withdrawalRate)} %`, 'withdrawalRate'),
       ],
       you: [row('birthYear', birthYear ? String(birthYear) : '–'), row('pensionAge', String(pensionAge ?? FIRE_DEFAULTS.pensionAge))],

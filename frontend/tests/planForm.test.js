@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
 const tables = vi.hoisted(() => ({ portfolio: null }))
+vi.mock('../src/components/charts/BaseChart.vue', () => ({ default: { name: 'BaseChart', props: ['option'], template: '<div class="chart" />' } }))
 vi.mock('../src/composables/useTable.js', async () => {
   const { ref: r } = await import('vue')
   return { useTable: (name) => ({ data: r(name === 'portfolio' ? tables.portfolio : null), error: r(name === 'portfolio' ? null : new Error('absente')), reload: () => {} }) }
@@ -23,6 +24,7 @@ import { estateSettings } from '../src/lib/estateSettings.js'
 import { fireSettings } from '../src/lib/fireSettings.js'
 import { FIELD_PAGES, requestedGroup } from '../src/lib/planForm.js'
 import { profileGoal } from '../src/lib/goal.js'
+import { modelTarget } from '../src/lib/modelTarget.js'
 import { market } from '../src/lib/market.js'
 import { savedSimulation } from '../src/lib/monteCarloSettings.js'
 import { writePreference } from '../src/lib/preferences.js'
@@ -55,7 +57,10 @@ const Layout = defineComponent({
 const render = () => mount(Layout, { global: { plugins: [i18n] } })
 const button = (wrapper, id) => wrapper.find(`[data-testid="${id}"]`)
 
+const thisYear = new Date().getFullYear()
+
 beforeEach(() => {
+  modelTarget.value = modelTarget.value && { ...modelTarget.value, monthlyEnd: null, withdrawalStart: null, split: {}, lastAge: null }
   market.value = {}
   saved.length = 0
   page.value = 'projection'
@@ -81,7 +86,7 @@ describe('page « Your plan » et synthèse', () => {
   it('résume le plan et part du patrimoine financier net, sans la résidence', () => {
     const wrapper = render()
     expect(plan.current.value.start).toBe(100000)
-    expect(button(wrapper, 'plan-summary-goal').text()).toContain('800')
+    expect(button(wrapper, 'plan-summary-savings').text()).toContain('800')
     expect(wrapper.findAll('[data-testid="plan-summary"] input')).toHaveLength(0)
   })
 
@@ -89,8 +94,8 @@ describe('page « Your plan » et synthèse', () => {
     const wrapper = render()
     const ids = wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select').map((field) => field.attributes('id'))
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'sim-duree', 'cible-withdrawal']) expect(ids).toContain(id)
-    for (const id of ['plan-rate', 'sim-frais']) expect(ids).not.toContain(id)
+    for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'sim-duree', 'plan-monthly', 'cible-monthlyEnd', 'cible-withdrawalStart', 'cible-lastAge']) expect(ids).toContain(id)
+    for (const id of ['plan-rate', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension']) expect(ids).not.toContain(id)
   })
 
   it('finit par ta cible puis la comparaison avec aujourd’hui ; la synthèse reprend la cible', () => {
@@ -105,7 +110,7 @@ describe('page « Your plan » et synthèse', () => {
     fireSettings.value = { expenses: 20000 }
     const wrapper = render()
     const goal = wrapper.find('[data-testid="plan-linked-goal"]')
-    for (const id of ['plan-start', 'plan-monthly', 'plan-date', 'plan-amount']) expect(goal.find(`#${id}`).exists()).toBe(true)
+    for (const id of ['plan-start', 'plan-date', 'plan-amount']) expect(goal.find(`#${id}`).exists()).toBe(true)
     expect(wrapper.find('[data-testid="plan-linked-fire"] #plan-withdrawalRate').exists()).toBe(true)
     expect(button(wrapper, 'plan-result-fire').text()).toMatch(/500.000/)
     expect(button(wrapper, 'sim-hausse-pages').text()).toContain('Monte Carlo')
@@ -132,7 +137,7 @@ describe('page « Your plan » et synthèse', () => {
     expect(plan.current.value.monthly).toBe(1200)
     expect(plan.base.value.monthly).toBe(800)
     expect(saved).toEqual([])
-    expect(button(wrapper, 'plan-summary-goal').find('dd.text-warning').exists()).toBe(true)
+    expect(button(wrapper, 'plan-summary-savings').find('dd.text-warning').exists()).toBe(true)
     await button(wrapper, 'plan-keep').trigger('click')
     await flushPromises()
     expect(plan.base.value.monthly).toBe(1200)
@@ -182,6 +187,39 @@ describe('page « Your plan » et synthèse', () => {
     await type(wrapper, 'fire-depenses', '36000')
     expect(spending.value.value).toBe(36000)
     expect(estateSettings.value.lifestyle ?? null).toBeNull()
+  })
+
+  it('montre la vie du plan : les chiffres, les repères ①②③ au clavier et la dépense tenable à appliquer', async () => {
+    fireSettings.value = { expenses: 40000, birthYear: thisYear - 40, pensions: { 64: 1000 } }
+    const wrapper = render()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="life-lasts"]').text()).toMatch(/ans/)
+    // Vides : retraits l'année qui suit la date du plan, versements jusqu'à la veille, retraite à 64 ans
+    const year = (key) => Number(wrapper.find(`[data-testid="marker-${key}"]`).attributes('aria-valuenow'))
+    expect(year('withdrawalStart')).toBe(year('monthlyEnd') + 1)
+    expect(year('retirement')).toBe(thisYear + 24)
+    await wrapper.find('[data-testid="marker-retirement"]').trigger('keydown', { key: 'ArrowRight' })
+    expect(fireSettings.value.pensionAge).toBe(65)
+    const before = year('monthlyEnd')
+    await wrapper.find('[data-testid="marker-monthlyEnd"]').trigger('keydown', { key: 'ArrowLeft' })
+    expect(modelTarget.value.monthlyEnd).toBe(before - 1)
+    await wrapper.find('[data-testid="life-apply"]').trigger('click')
+    expect(fireSettings.value.expenses).not.toBe(40000)
+  })
+
+  it('répartit le versement par actif, et la pension se choisit dans son tableau', async () => {
+    fireSettings.value = { birthYear: thisYear - 40 }
+    const wrapper = render()
+    // Sans cible : comme aujourd'hui (90 000 en actions, 10 000 en liquidités)
+    expect(wrapper.find('[data-testid="split-share-public equity"]').element.value).toBe('90')
+    await wrapper.find('[data-testid="split-amount-fiat"]').setValue('400')
+    expect(modelTarget.value.split).toEqual({ 'public equity': 90, fiat: 50 })
+    expect(wrapper.find('[data-testid="split-total"]').text()).toContain('140')
+    await button(wrapper, 'split-reset').trigger('click')
+    expect(modelTarget.value.split).toEqual({})
+    await wrapper.find('[data-testid="pension-age-66"]').setValue(true)
+    await wrapper.find('[data-testid="pension-amount-66"]').setValue('1500')
+    expect(fireSettings.value).toMatchObject({ pensionAge: 66, pensions: { 66: 1500 } })
   })
 
   it('un titre de la synthèse demande son groupe à la page', async () => {

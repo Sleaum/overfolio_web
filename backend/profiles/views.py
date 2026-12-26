@@ -333,7 +333,9 @@ USAGE_INFLATION = (-5, 20)
 def _clean_target(value):
     """
     Cible reçue -> {year, basis, types, classes, monthly, rate, monthlyEnd, withdrawal, withdrawalStart,
-    withdrawalGrowth, usageTargets, usageInflation, usageYear} ; {} pour l'effacer ; None si non valable.
+    withdrawalGrowth, usageTargets, usageInflation, usageYear, split, lastAge} ; {} pour l'effacer ; None si non valable.
+    `split` : part de chaque actif dans les versements de Your plan, en % ({} : la cible) ; `lastAge` : âge jusqu'auquel
+    l'argent doit durer (40 à 130, None = 95).
     `usageTargets` : patrimoine d'usage visé, un montant en monnaie d'aujourd'hui par type d'actif (0 à 1e11 ; absent =
     son montant d'aujourd'hui) ; `usageInflation` : inflation en % par an pour l'ajuster (-5 à 20, None = aucune) ;
     `usageYear` : son année cible (None = celle de la cible). `rate` : rendement annuel moyen en % (intérêts composés
@@ -369,9 +371,12 @@ def _clean_target(value):
     }
     if any(v is not None and not ok(v) for v, ok in flows.values()):
         return None
+    split, last_age = _clean_shares(value.get("split", {})), value.get("lastAge")
+    if split is None or not (last_age is None or (isinstance(last_age, int) and _number(last_age, 40, 130))):
+        return None
     cleaned = {"year": year, "basis": basis, "types": types, "classes": classes, "monthly": monthly, "rate": rate}
     usage = {"usageTargets": usage_targets, "usageInflation": usage_inflation, "usageYear": usage_year}
-    return {**cleaned, **{key: v for key, (v, _) in flows.items()}, **usage}
+    return {**cleaned, **{key: v for key, (v, _) in flows.items()}, **usage, "split": split, "lastAge": last_age}
 
 
 CURRENCY_CODE = re.compile(r"^[A-Z]{3}$")
