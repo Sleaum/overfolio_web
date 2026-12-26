@@ -28,17 +28,6 @@
     <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
 
     <template v-else>
-      <section aria-labelledby="titre-reperes" class="mt-8">
-        <h2 id="titre-reperes" class="sr-only">{{ t('bootstrapPage.results') }}</h2>
-        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div v-for="kpi in kpis" :key="kpi.label" class="rounded-xl border border-line bg-paper p-5 shadow-soft">
-            <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
-            <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
-            <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
-          </div>
-        </dl>
-      </section>
-
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-bootstrap-fan')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
         <ChartHeader
@@ -80,8 +69,8 @@
         </div>
       </section>
 
-      <section class="mt-8 max-w-3xl text-ink-2" aria-labelledby="titre-limites">
-        <h2 id="titre-limites" class="text-h3 text-ink">{{ t('bootstrapPage.limitsTitle') }}</h2>
+      <details class="mt-8 max-w-3xl text-ink-2" data-testid="limits">
+        <summary class="cursor-pointer select-none font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">{{ t('bootstrapPage.limitsTitle') }}</summary>
         <p class="mt-3">
           {{ t('bootstrapPage.sourceText', { name: SOURCE.name }) }}
           <a :href="SOURCE.url" target="_blank" rel="noopener" class="font-semibold text-accent underline-offset-4 hover:underline">{{ t('bootstrapPage.sourceLink') }}</a>
@@ -90,7 +79,7 @@
           <li v-for="limit in tList('bootstrapPage.limits')" :key="limit">{{ limit }}</li>
         </ul>
         <p class="mt-4 text-sm">{{ t('simulationPage.notAdvice') }}</p>
-      </section>
+      </details>
     </template>
   </div>
 </template>
@@ -181,26 +170,6 @@ const option = computed(() => fanOption(points.value, goalPoint.value))
 
 const median = (run) => atEnd(quantile(run.finals, 0.5))
 const chance = (run) => (run.goalChance === null ? '–' : percent(run.goalChance))
-
-const kpis = computed(() => {
-  const r = result.value
-  if (!r) return []
-  const goal = projection.goal.value
-  return [
-    {
-      label: t('bootstrapPage.kpi.chance'),
-      value: chance(r),
-      hint: goal ? t('bootstrapPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value, ever: percent(r.everChance) }) : t('bootstrapPage.kpi.noGoal'),
-    },
-    { label: t('bootstrapPage.kpi.median'), value: formatAmount(median(r)), hint: t('bootstrapPage.kpi.medianHint', { date: goalDate.value }) },
-    {
-      label: t('bootstrapPage.kpi.range'),
-      value: formatAmount(atEnd(quantile(r.finals, 0.1))),
-      hint: t('bootstrapPage.kpi.rangeHint', { high: formatAmount(atEnd(quantile(r.finals, 0.9))) }),
-    },
-    { label: t('bootstrapPage.kpi.normal'), value: chance(normal.value), hint: t('bootstrapPage.kpi.normalHint') },
-  ]
-})
 
 const compared = computed(() => [
   { key: 'block', name: t('bootstrapPage.compare.blocks', { block: blockLabel(prefs.block) }), run: result.value },

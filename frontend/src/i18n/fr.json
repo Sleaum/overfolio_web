@@ -1103,17 +1103,6 @@
     "noPositive": "La table portfolio ne contient aucun montant positif dans Assets Master Currency.",
     "realUnitText": "en {currency} d’aujourd’hui",
     "nominalUnitText": "en {currency} courants",
-    "kpi": {
-      "chance": "Chance d’atteindre l’objectif",
-      "chooseGoal": "Règle un montant et une date future dans ton plan.",
-      "goalAt": "{amount} au {date}",
-      "medianIn": "Médiane en {date}",
-      "medianHint": "Une trajectoire sur deux fait mieux, {unit}.",
-      "poor": "Scénario défavorable",
-      "poorHint": "1 trajectoire sur 10 fait moins bien.",
-      "good": "Scénario favorable",
-      "goodHint": "1 trajectoire sur 10 fait mieux."
-    },
     "summaryDefault": "Simulation du patrimoine financier",
     "summary": "Éventail de {runs} trajectoires du patrimoine net jusqu’en {date}. Médiane finale {median}, entre {p10} et {p90} dans 8 cas sur 10.",
     "summaryChance": "Chance d’atteindre {amount} : {chance}.",
@@ -1307,6 +1296,17 @@
       "assumptions": "Hypothèses",
       "you": "Toi",
       "portfolio": "Portefeuille"
+    },
+    "compare": {
+      "title": "Les six méthodes côte à côte",
+      "goal": "Objectif : {amount} en {date}.",
+      "noGoal": "Règle un montant et une date dans Ton plan pour voir la chance.",
+      "chance": "Chance",
+      "bad": "Mauvais cas",
+      "median": "Médiane",
+      "good": "Bon cas",
+      "reach": "Atteint en",
+      "note": "Mauvais et bon cas : 10 % des tirages sont en dessous, 10 % au-dessus. Scenarios : pessimiste, central, optimiste. Compound : un seul rendement, sans hasard."
     }
   },
   "planPages": {
@@ -1527,14 +1527,12 @@
   },
   "scenariosPage": {
     "lead": "Projette ton patrimoine jusqu’à ton objectif selon trois hypothèses fixes, sans tirage au hasard : pessimiste, centrale et optimiste.",
-    "results": "Résultats",
     "names": {
       "pessimistic": "Pessimiste",
       "central": "Central",
       "optimistic": "Optimiste"
     },
     "kpi": {
-      "label": "{name} ({rate} par an)",
       "noGoal": "Valeur dans 15 ans : ton plan n’a pas de date à venir.",
       "notReached": "Objectif pas atteint en {date}.",
       "already": "Objectif déjà atteint aujourd’hui.",
@@ -1652,18 +1650,6 @@
     "block": "Taille des blocs",
     "blockHint": "Des blocs longs gardent les enchaînements (krach puis reprise, inflation qui dure).",
     "years": "{count} an | {count} ans",
-    "results": "Résultats",
-    "kpi": {
-      "chance": "Chance d’atteindre l’objectif",
-      "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
-      "noGoal": "Pas d’objectif à venir : règle-le dans ton plan.",
-      "median": "Patrimoine médian",
-      "medianHint": "En {date} : la moitié des tirages fait mieux.",
-      "range": "Dans les 10 % les moins bons",
-      "rangeHint": "Et {high} ou plus dans les 10 % les meilleurs.",
-      "normal": "Avec une loi normale",
-      "normalHint": "Chance d’atteindre l’objectif, mêmes moyenne et volatilité (comme Monte Carlo)."
-    },
     "chart": {
       "title": "Éventail de ton patrimoine",
       "note": "Fin de chaque année, versements compris : médiane, la moitié des tirages (25-75 %) et huit sur dix (10-90 %). Blocs de {block}.",
@@ -1702,11 +1688,6 @@
     "results": "Résultats",
     "years": "{count} an | {count} ans",
     "kpi": {
-      "chance": "Chance d’atteindre l’objectif",
-      "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
-      "noGoal": "Pas d’objectif à venir : règle-le dans ton plan.",
-      "median": "Patrimoine médian",
-      "medianHint": "En {date} : la moitié des tirages fait mieux.",
       "crisisTime": "Temps passé en crise",
       "crisisTimeHint": "En moyenne sur les {years} ans à venir, selon les tirages.",
       "crisisLength": "Durée moyenne d’une crise",
@@ -1761,11 +1742,6 @@
     "lead": "Simule ensemble l’inflation, la croissance et les taux d’intérêt, en tire les rendements de chaque actif selon sa sensibilité à ces variables, puis projette ton patrimoine jusqu’à ton objectif.",
     "results": "Résultats",
     "kpi": {
-      "chance": "Chance d’atteindre l’objectif",
-      "chanceHint": "{amount} en {date}. Atteint au moins une fois d’ici là : {ever}.",
-      "noGoal": "Pas d’objectif à venir : règle-le dans ton plan.",
-      "median": "Patrimoine médian",
-      "medianHint": "En {date}, en monnaie de l’époque.",
       "real": "En monnaie d’aujourd’hui",
       "realHint": "En valeur d’aujourd’hui, une fois retirée l’inflation simulée plutôt que celle de ton plan.",
       "worst": "Pire situation",

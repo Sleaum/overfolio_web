@@ -16,18 +16,6 @@
     <PortfolioUnavailable v-if="pageState.status !== 'ready'" class="mt-8" :state="pageState" @fallback="fallback" />
 
     <template v-else>
-      <!-- Un repère par scénario -->
-      <section aria-labelledby="titre-reperes" class="mt-8">
-        <h2 id="titre-reperes" class="sr-only">{{ t('scenariosPage.results') }}</h2>
-        <dl class="grid gap-4 sm:grid-cols-3">
-          <div v-for="kpi in kpis" :key="kpi.key" class="rounded-xl border border-line bg-paper p-5 shadow-soft">
-            <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
-            <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
-            <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
-          </div>
-        </dl>
-      </section>
-
       <!-- Courbes -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-scenarios-curves')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-courbes">
@@ -99,8 +87,8 @@
       </section>
 
       <!-- Source et limites -->
-      <section class="mt-8 max-w-3xl text-ink-2" aria-labelledby="titre-limites">
-        <h2 id="titre-limites" class="text-h3 text-ink">{{ t('scenariosPage.limitsTitle') }}</h2>
+      <details class="mt-8 max-w-3xl text-ink-2" data-testid="limits">
+        <summary class="cursor-pointer select-none font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">{{ t('scenariosPage.limitsTitle') }}</summary>
         <p class="mt-3">
           {{ t('scenariosPage.sourceText', { name: SOURCE.name }) }}
           <a :href="SOURCE.url" target="_blank" rel="noopener" class="font-semibold text-accent underline-offset-4 hover:underline">{{ t('scenariosPage.sourceLink') }}</a>
@@ -109,7 +97,7 @@
           <li v-for="limit in tList('scenariosPage.limits')" :key="limit">{{ limit }}</li>
         </ul>
         <p class="mt-4 text-sm">{{ t('scenariosPage.notAdvice') }}</p>
-      </section>
+      </details>
     </template>
   </div>
 </template>
@@ -219,15 +207,6 @@ const reachText = (run) => {
   if (run.reached === null) return t('scenariosPage.kpi.notReached', { date: formatMonthYear(goal.iso) })
   return run.reached === 0 ? t('scenariosPage.kpi.already') : t('scenariosPage.kpi.reached', { date: formatMonthYear(dateAt(run.reached)) })
 }
-
-const kpis = computed(() =>
-  runs.value.map((run) => ({
-    key: run.key,
-    label: t('scenariosPage.kpi.label', { name: run.name, rate: percent(run.rate) }),
-    value: formatAmount(run.final),
-    hint: reachText(run),
-  })),
-)
 
 const table = computed(() => ({
   columns: [t('scenariosPage.chart.date'), ...series.value.map((run) => run.name)],

@@ -1103,17 +1103,6 @@
     "noPositive": "The portfolio table has no positive amount in Assets Master Currency.",
     "realUnitText": "in today’s {currency}",
     "nominalUnitText": "in nominal {currency}",
-    "kpi": {
-      "chance": "Chance of reaching the goal",
-      "chooseGoal": "Set an amount and a future date in your plan.",
-      "goalAt": "{amount} by {date}",
-      "medianIn": "Median in {date}",
-      "medianHint": "One path in two does better, {unit}.",
-      "poor": "Poor scenario",
-      "poorHint": "1 path in 10 does worse.",
-      "good": "Good scenario",
-      "goodHint": "1 path in 10 does better."
-    },
     "summaryDefault": "Financial wealth simulation",
     "summary": "Fan of {runs} net worth paths up to {date}. Final median {median}, between {p10} and {p90} in 8 cases out of 10.",
     "summaryChance": "Chance of reaching {amount}: {chance}.",
@@ -1307,6 +1296,17 @@
       "assumptions": "Assumptions",
       "you": "You",
       "portfolio": "Portfolio"
+    },
+    "compare": {
+      "title": "The six methods side by side",
+      "goal": "Goal: {amount} in {date}.",
+      "noGoal": "Set an amount and a date in Your plan to see the chance.",
+      "chance": "Chance",
+      "bad": "Bad case",
+      "median": "Median",
+      "good": "Good case",
+      "reach": "Reached in",
+      "note": "Bad and good case: 10% of the draws are below, 10% above. Scenarios: pessimistic, central, optimistic. Compound: a single return, no chance."
     }
   },
   "planPages": {
@@ -1527,14 +1527,12 @@
   },
   "scenariosPage": {
     "lead": "Projects your wealth up to your goal under three fixed assumptions, with no random draws: pessimistic, central and optimistic.",
-    "results": "Results",
     "names": {
       "pessimistic": "Pessimistic",
       "central": "Central",
       "optimistic": "Optimistic"
     },
     "kpi": {
-      "label": "{name} ({rate} a year)",
       "noGoal": "Value in 15 years: your plan has no future date.",
       "notReached": "Goal not reached by {date}.",
       "already": "Goal already reached today.",
@@ -1652,18 +1650,6 @@
     "block": "Block size",
     "blockHint": "Long blocks keep sequences (crash then recovery, lasting inflation).",
     "years": "{count} year | {count} years",
-    "results": "Results",
-    "kpi": {
-      "chance": "Chance of reaching the goal",
-      "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
-      "noGoal": "No upcoming goal: set it in your plan.",
-      "median": "Median wealth",
-      "medianHint": "In {date}: half of the draws do better.",
-      "range": "In the worst 10%",
-      "rangeHint": "And {high} or more in the best 10%.",
-      "normal": "With a normal distribution",
-      "normalHint": "Chance of reaching the goal, same average and volatility (like Monte Carlo)."
-    },
     "chart": {
       "title": "Range of your wealth",
       "note": "End of each year, contributions included: median, half of the draws (25-75%) and eight in ten (10-90%). Blocks of {block}.",
@@ -1702,11 +1688,6 @@
     "results": "Results",
     "years": "{count} year | {count} years",
     "kpi": {
-      "chance": "Chance of reaching the goal",
-      "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
-      "noGoal": "No upcoming goal: set it in your plan.",
-      "median": "Median wealth",
-      "medianHint": "In {date}: half of the draws do better.",
       "crisisTime": "Time spent in crisis",
       "crisisTimeHint": "On average over the next {years} years, across the draws.",
       "crisisLength": "Average length of a crisis",
@@ -1761,11 +1742,6 @@
     "lead": "Simulates inflation, growth and interest rates together, derives each asset's returns from its sensitivity to these variables, then projects your wealth up to your goal.",
     "results": "Results",
     "kpi": {
-      "chance": "Chance of reaching the goal",
-      "chanceHint": "{amount} in {date}. Reached at least once before then: {ever}.",
-      "noGoal": "No upcoming goal: set it in your plan.",
-      "median": "Median wealth",
-      "medianHint": "In {date}, in the money of the time.",
       "real": "In today's money",
       "realHint": "In today’s value, with the simulated inflation removed instead of your plan’s.",
       "worst": "Worst situation",

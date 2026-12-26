@@ -18,6 +18,7 @@
       <p class="mt-3 text-lead text-ink-2">{{ t(`planPages.${page.key}.lead`) }}</p>
     </header>
     <PlanPrint />
+    <ProjectionCompare v-if="page.key === 'projection'" class="mb-8" />
     <MethodTabs v-if="page.methods.length > 1" class="mb-8" :methods="page.methods" :label="t('planPages.methods')" />
     <router-view />
   </SectionLayout>
@@ -31,6 +32,7 @@ import SectionLayout from '../components/SectionLayout.vue'
 import MethodTabs from '../components/plan/MethodTabs.vue'
 import PlanForm from '../components/plan/PlanForm.vue'
 import PlanPrint from '../components/plan/PlanPrint.vue'
+import ProjectionCompare from '../components/plan/ProjectionCompare.vue'
 import { createPlan } from '../composables/usePlan.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { PLAN_PAGES } from '../lib/planMenu.js'

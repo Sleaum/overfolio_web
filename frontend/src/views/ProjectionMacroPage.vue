@@ -19,7 +19,7 @@
     <template v-else>
       <section aria-labelledby="titre-reperes" class="mt-8">
         <h2 id="titre-reperes" class="sr-only">{{ t('macroPage.results') }}</h2>
-        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
           <div v-for="kpi in kpis" :key="kpi.label" class="rounded-xl border border-line bg-paper p-5 shadow-soft">
             <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
             <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
@@ -120,8 +120,8 @@
         </div>
       </section>
 
-      <section class="mt-8 max-w-3xl text-ink-2" aria-labelledby="titre-limites">
-        <h2 id="titre-limites" class="text-h3 text-ink">{{ t('macroPage.limitsTitle') }}</h2>
+      <details class="mt-8 max-w-3xl text-ink-2" data-testid="limits">
+        <summary class="cursor-pointer select-none font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">{{ t('macroPage.limitsTitle') }}</summary>
         <p class="mt-3">{{ t('macroPage.sourceText', { name: SOURCE.name }) }}</p>
         <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           <li v-for="source in [SOURCE, ...MACRO_SOURCES]" :key="source.url">
@@ -132,7 +132,7 @@
           <li v-for="limit in tList('macroPage.limits')" :key="limit">{{ limit }}</li>
         </ul>
         <p class="mt-4 text-sm">{{ t('simulationPage.notAdvice') }}</p>
-      </section>
+      </details>
     </template>
   </div>
 </template>
@@ -272,12 +272,6 @@ const kpis = computed(() => {
   const goal = projection.goal.value
   const worst = situationRows.value[0]
   return [
-    {
-      label: t('macroPage.kpi.chance'),
-      value: r.goalChance === null ? '–' : percent(r.goalChance),
-      hint: goal ? t('macroPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value, ever: percent(r.everChance) }) : t('macroPage.kpi.noGoal'),
-    },
-    { label: t('macroPage.kpi.median'), value: formatAmount(atEnd(quantile(r.finals, 0.5))), hint: t('macroPage.kpi.medianHint', { date: goalDate.value }) },
     { label: t('macroPage.kpi.real'), value: formatAmount(quantile(r.realFinals, 0.5)), hint: t('macroPage.kpi.realHint') },
     {
       label: t('macroPage.kpi.worst'),
