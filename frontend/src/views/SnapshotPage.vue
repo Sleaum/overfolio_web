@@ -1,12 +1,12 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
-  Haut : « Ton patrimoine » : en tête, patrimoine financier et patrimoine d'usage (UsageSummary.vue), anneau des types
+  Haut : alertes du mois, puis le triangle rendement, sécurité, liquidité (TriangleCard.vue), puis « Ton patrimoine » : en tête, patrimoine financier et patrimoine d'usage (UsageSummary.vue), anneau des types
   d'actifs (ou, au choix, des sous-types : colonne Sub Asset, en nuances de la couleur de leur type), puis un anneau pour le financier et un pour l'usage, par type ou par sous-type comme celui du bloc (UsageSplit.vue) ; en sous-type, la dette d'un bien (son prêt) le suit par le compte commun (lib/snapshot.js) ; le choix des sous-types d'usage est sous le menu de Charts (UsageMenuSettings.vue) ;
   puis « Variation du patrimoine » : l'année, le mois, 24 h et
   depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
   la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
   gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis la variation par sous-type sur les périodes choisies
-  (lib/charts/subAssetPerformance.js). Puis le triangle rendement, sécurité, liquidité (TriangleCard.vue).
+  (lib/charts/subAssetPerformance.js).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
   Calculs dans lib/snapshot.js. Les deux variations vont du dernier relevé de history avant le 1er janvier / le 1er du mois
   (de la date des positions) jusqu'à portfolio ; si history manque, la page s'affiche quand même. La variation sur 24 h
@@ -33,6 +33,9 @@
     >
       <!-- Alertes du mois : données à corriger, décisions à prendre, bon à savoir (lib/monthAlerts.js) -->
       <MonthAlerts v-if="isChartVisible('snapshot-alerts')" class="mt-10" :tables="alertTables" />
+
+      <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre -->
+      <TriangleCard v-if="isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="portfolio.data.value" :history="history.data.value" :as-of="model.asOf" />
 
       <!-- Vue d'ensemble -->
       <section aria-labelledby="titre-actifs" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
@@ -159,8 +162,6 @@
       <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
       <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
-      <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre -->
-      <TriangleCard v-if="isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="portfolio.data.value" :history="history.data.value" :as-of="model.asOf" />
 
       <div class="mt-12 max-w-3xl space-y-1 border-t border-line pt-6 text-sm text-ink-2">
         <i18n-t keypath="snapshotPage.footer" tag="p" scope="global">
