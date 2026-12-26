@@ -80,7 +80,6 @@ export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((ch
 // (`simulation-…`, `models-…`, du temps de Simulation et de Models) : un choix de Visibility déjà fait reste.
 const PLAN_CHARTS = {
   target: [own('models-target-pies', 'chartVisibility.items.targetPies')],
-  classic: [own('models-classic-pies', 'chartVisibility.items.classicPies')],
   monteCarlo: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle')],
   compound: [own('models-target-growth', 'chartVisibility.items.targetGrowth')],
   scenarios: [own('simulation-scenarios-curves', 'scenariosPage.chart.title')],
@@ -108,12 +107,12 @@ const PLAN_CHARTS = {
 /** Graphiques de la rubrique Plan, une carte par méthode, dans l'ordre du menu et des onglets. Masqué : toute sa carte disparaît. */
 export const PLAN_CATALOG = PLAN_METHODS.map((method) => ({
   key: method.key,
-  title: method.page.methods.length > 1 ? `${method.page.title} · ${method.title}` : method.title,
+  title: method.page.methods.length > 1 ? `${method.page.title} · ${method.title}` : method.page.title,
   charts: PLAN_CHARTS[method.key] ?? [],
 }))
 
-/** Graphiques des pages de Macro ; titre de chaque page : son entrée du menu (préfixe mac_). */
-export const MACRO_CATALOG = [
+/** Graphiques des pages de Macro (titre : entrée du menu, préfixe mac_), puis de Classic (Explore). */
+export const MACRO_CATALOG = [...[
   { key: 'overview', charts: [own('macro-overview-clock', 'macroBoard.overview.clockTitle')] },
   {
     key: 'rates',
@@ -160,7 +159,9 @@ export const MACRO_CATALOG = [
       own('macro-megatrends-debt', 'macroBoard.megatrends.debtTitle'),
     ],
   },
-].map((page) => ({ ...page, title: MENU_NAMES[`mac_${page.key}`] }))
+].map((page) => ({ ...page, title: MENU_NAMES[`mac_${page.key}`] })),
+  { key: 'classic', title: MENU_NAMES.classic, charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
+]
 
 /** Rubriques de chaque page de Resources : les formats qu'elle propose (dans l'ordre de RESOURCE_FORMATS). */
 export const RESOURCES_CATALOG = RESOURCE_ASSETS.map((asset) => ({

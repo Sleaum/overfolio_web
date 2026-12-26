@@ -5,7 +5,7 @@
   onglets des méthodes si la page en a plusieurs (components/plan/MethodTabs.vue), puis la méthode choisie. Un essai
   vaut pour toute la rubrique. Dans le PDF du site, la synthèse est remplacée par une ligne par groupe (PlanPrint.vue).
   Tout part de ton patrimoine financier net (lib/plan.js), sauf Estate : on transmet aussi sa résidence.
-  Contenu plus large que les autres pages : le tableau de Classic a besoin de place à côté du menu.
+  Contenu plus large que les autres pages : les tableaux ont besoin de place à côté du menu.
   Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
 <template>

@@ -33,11 +33,13 @@ export const LEGACY_PAGES = {
   '/simulation/parametrique': '/plan/risk/parametric',
   '/models': '/plan/allocation',
   '/models/target': '/plan/allocation',
-  '/models/classic': '/plan/allocation/classic',
+  '/models/classic': '/explore/classic',
+  // Classic déplacé de Plan > Allocation vers Explore
+  '/plan/allocation/classic': '/explore/classic',
   '/models/fire': '/plan/fire',
   '/models/estate': '/plan/estate',
   '/models/diversifier': '/plan/risk/parametric', // menu Diversifier retiré : sa frontière est sur la page Parametric
-  '/modeles': '/plan/allocation/classic', // ancienne adresse des portefeuilles modèles (Classic)
+  '/modeles': '/explore/classic', // ancienne adresse des portefeuilles modèles (Classic)
   '/modeles/target': '/plan/allocation',
   // Variation mensuelle retirée de Flow : la performance par mois, versements mis à part, est sur Performance
   '/charts/monthly-change': '/charts/performance',

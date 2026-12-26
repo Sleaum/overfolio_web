@@ -14,8 +14,7 @@ describe('catalogues des éléments masquables (Charts, Plan, Macro et Resources
 
   it('Plan : une carte par méthode, dans l’ordre du menu et des onglets, chacune avec ses graphiques', () => {
     expect(PLAN_CATALOG.map((page) => page.title)).toEqual([
-      'Allocation · Target',
-      'Allocation · Classic',
+      'Allocation',
       'Projection · Monte Carlo',
       'Projection · Compound',
       'Projection · Scenarios',
@@ -33,9 +32,10 @@ describe('catalogues des éléments masquables (Charts, Plan, Macro et Resources
 
   it('Plan : les identifiants d’avant la réunion de Simulation et de Models sont gardés', () => {
     const plan = ids(PLAN_CATALOG)
-    for (const id of ['simulation-monteCarlo-fan', 'simulation-monteCarlo-withdrawals', 'models-target-growth', 'models-fire-path', 'models-classic-pies']) {
+    for (const id of ['simulation-monteCarlo-fan', 'simulation-monteCarlo-withdrawals', 'models-target-growth', 'models-fire-path']) {
       expect(plan).toContain(id)
     }
+    expect(ids(MACRO_CATALOG)).toContain('models-classic-pies') // Classic est passé dans Explore
     expect(ids(CHART_CATALOG)).toContain('snapshot-triangle') // revenu sur Snapshot
   })
 

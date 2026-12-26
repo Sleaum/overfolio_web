@@ -1,9 +1,11 @@
-// Rubrique « Explore » : les données extérieures au patrimoine. Une entrée dans l'en-tête et le pied de page pour les
-// pages Macro (/macro/…, accès complet) et Resources (/resources/…, publiques), avec un même menu à gauche. Les
-// adresses des pages ne changent pas.
+// Rubrique « Explore » : ce qui vient de l'extérieur de ton patrimoine. Une entrée dans l'en-tête et le pied de page
+// pour les pages Macro (/macro/…, accès complet), Classic (/explore/classic, les portefeuilles modèles, accès complet)
+// et Resources (/resources/…, publiques), avec un même menu à gauche.
 import { MENU_NAMES } from '../i18n/menu.js'
 import { RESOURCES_PATH, hasFullAccess } from './access.js'
 import { RESOURCE_ASSETS } from './resources.js'
+
+export const CLASSIC_PATH = '/explore/classic'
 
 const MACRO_PAGES = ['overview', 'rates', 'inflation', 'labor', 'leading', 'markets', 'megatrends', 'calendar']
 
@@ -14,6 +16,7 @@ export const EXPLORE_MENU = [
     title: MENU_NAMES[`mac_${key}`],
     ...(i === 0 ? { section: MENU_NAMES.macroSection } : {}),
   })),
+  { key: 'classic', to: CLASSIC_PATH, title: MENU_NAMES.classic, section: MENU_NAMES.allocation },
   ...RESOURCE_ASSETS.map((item, i) => (i === 0 ? { ...item, section: MENU_NAMES.resources } : item)),
 ]
 

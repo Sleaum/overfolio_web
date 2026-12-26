@@ -1188,12 +1188,12 @@
       "mine": "Le tien",
       "today": "Ta répartition d’aujourd’hui",
       "target": "Ta cible (Plan > Allocation)",
-      "models": "Portefeuilles modèles (Allocation > Classic)",
+      "models": "Portefeuilles modèles (Explore > Classic)",
       "todayShort": "Ton portefeuille",
       "targetShort": "Ta cible",
       "todayHint": "Ton patrimoine financier net, rangé par classe d’actifs. Une classe plus endettée que possédée compte pour 0.",
       "targetHint": "La répartition cible que tu as enregistrée dans Plan > Allocation.",
-      "modelHint": "Un portefeuille modèle de Allocation > Classic, avec sa répartition publiée."
+      "modelHint": "Un portefeuille modèle de Explore > Classic, avec sa répartition publiée."
     },
     "loading": "Lecture de ta feuille…",
     "unavailable": {
@@ -1329,7 +1329,7 @@
     "methods": "Méthodes",
     "allocation": {
       "question": "Comment répartir ton patrimoine ?",
-      "lead": "La répartition que tu vises, l’écart avec aujourd’hui et le plan pour l’atteindre ; et les grands portefeuilles modèles pour t’en inspirer."
+      "lead": "La répartition que tu vises, l’écart avec aujourd’hui et le plan pour l’atteindre. Les grands portefeuilles modèles sont dans Explore > Classic."
     },
     "projection": {
       "question": "Où vas-tu arriver ?",
@@ -3988,7 +3988,7 @@
       "short": "Indisponible pendant la démo",
       "title": "Indisponible pendant la démo : quitte la démo (Sheet > Demo) pour y revenir.",
       "page": "{menu} n’est pas accessible pendant la démo. Quitte la démo pour y revenir.",
-      "note": "Pendant la démo, Plan, Macro et Resources sont fermés."
+      "note": "Pendant la démo, Plan et Explore sont fermés."
     }
   },
   "owner": {

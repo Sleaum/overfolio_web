@@ -47,10 +47,10 @@ export function stopDemo() {
 }
 
 /** Rubriques fermées pendant la démo : clé (nom dans MENU_NAMES, voir DEMO_LOCKED_MENU) -> adresse de la rubrique. */
-export const DEMO_LOCKED = { plan: PLAN_PATH, macro: '/macro', resources: '/resources' }
+export const DEMO_LOCKED = { plan: PLAN_PATH, macro: '/macro', resources: '/resources', explore: '/explore' }
 
 /** Nom de chaque rubrique fermée dans MENU_NAMES (i18n/menu.js). */
-export const DEMO_LOCKED_MENU = { plan: 'plan', macro: 'macroSection', resources: 'resources' }
+export const DEMO_LOCKED_MENU = { plan: 'plan', macro: 'macroSection', resources: 'resources', explore: 'explore' }
 
 /** Clé de la rubrique fermée pendant la démo à laquelle appartient `path` ('plan'…), sinon ''. */
 export function demoLockedSection(path) {
