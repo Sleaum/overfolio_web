@@ -2022,7 +2022,7 @@ La page `/charts/annual-review` (`views/AnnualReviewPage.vue`, calculs dans `lib
 
 ### Charts : les chiffres clés dans le menu de gauche
 
-Sur grand écran, les chiffres clés de Snapshot, Flow, Month review, Annual review, Performance, Strategy, Volatility et Budget sont sous le menu (`components/SideFigures.vue`, `lib/sideFigures.js`) : une ligne par chiffre, la période en titre, l'explication au survol ; « versé » et « gagné » sont toujours séparés, et la performance est comparée à l'ETF en points. Les cases de la page qu'ils remplacent portent `inMenuClass` : elles restent sur petit écran (menu en onglets) et dans le PDF. « Financier ou usage », dessous, est replié par défaut. Restent dans la page : « Depuis une date » (Snapshot), le Sharpe, la volatilité et le meilleur mois (Performance), les mois de liberté (Annual review).
+Sur grand écran, les chiffres clés de Snapshot, Flow, Month review, Annual review, Performance, Strategy, Volatility et Budget sont sous le menu (`components/SideFigures.vue`, `lib/sideFigures.js`) : une ligne par chiffre, la période en titre, l'explication au survol ; « versé » et « gagné » sont toujours séparés, et la performance est comparée à l'ETF en points. Les cases de la page qu'ils remplacent portent `inMenuClass` : elles restent sur petit écran (menu en onglets) et dans le PDF. Le panneau se replie (préférence `sideFigures` du navigateur) ; « Financier ou usage », dessous, est replié par défaut. Restent dans la page : « Depuis une date » (Snapshot), le Sharpe, la volatilité et le meilleur mois (Performance), les mois de liberté (Annual review).
 
 ### Month review
 

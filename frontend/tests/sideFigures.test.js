@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import SideFigures from '../src/components/SideFigures.vue'
 import { i18n } from '../src/i18n/index.js'
+import { readPreference, writePreference } from '../src/lib/preferences.js'
 import { gapRow, sideFigures, useSideFigures } from '../src/lib/sideFigures.js'
 
 const page = (value) =>
@@ -38,6 +39,19 @@ describe('panneau « Chiffres » du menu', () => {
     two.unmount()
     await nextTick()
     expect(panel.find('[data-testid="side-figures"]').exists()).toBe(false)
+  })
+
+  it('se replie, et le reste', async () => {
+    const panel = mount(SideFigures, { global: { plugins: [i18n] } })
+    page(ref('1'))
+    await nextTick()
+    const details = panel.get('details')
+    expect(details.element.open).toBe(true)
+    details.element.open = false
+    await details.trigger('toggle')
+    expect(readPreference('sideFigures')).toBe('closed')
+    expect(mount(SideFigures, { global: { plugins: [i18n] } }).get('details').element.open).toBe(false)
+    writePreference('sideFigures', null)
   })
 
   it('écrit l’écart avec un ETF en points, rien s’il en manque un', () => {
