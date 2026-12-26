@@ -1,7 +1,7 @@
 <!--
   Your plan, en haut : trois chiffres (capital au début de la retraite, jusqu'à quand dure ton argent, dépense tenable),
   le patrimoine année par année avec ses repères ①②③ (lib/charts/lifeWealth.js) et, dessous, d'où vient l'argent
-  (lib/charts/targetGrowth.js). La projection : composables/useCompound.js puis lib/target.js ; les marchés mauvais :
+  (lib/charts/targetGrowth.js). La projection : composables/usePlanFlows.js puis lib/target.js ; les marchés mauvais :
   Monte Carlo dans un Web Worker (lib/lifePlan.js). `disabled` : pendant un essai, les repères ne bougent pas.
   Masquables pour tous par le propriétaire (Visibility).
 -->
@@ -63,7 +63,7 @@ import { useI18n } from 'vue-i18n'
 import PlanMarkers from './PlanMarkers.vue'
 import BaseChart from '../charts/BaseChart.vue'
 import SegmentedControl from '../ui/SegmentedControl.vue'
-import { useCompound } from '../../composables/useCompound.js'
+import { usePlanFlows } from '../../composables/usePlanFlows.js'
 import { useSimulationWorker } from '../../composables/useMonteCarlo.js'
 import { usePlan } from '../../composables/usePlan.js'
 import { useTheme } from '../../composables/useTheme.js'
@@ -86,7 +86,7 @@ defineProps({ disabled: { type: Boolean, default: false } })
 const { t } = useI18n()
 const theme = useTheme()
 const { current, sheet } = usePlan()
-const { thisYear, flows, dates, retired, need } = useCompound()
+const { thisYear, flows, dates, retired, need } = usePlanFlows()
 
 const unitOptions = computed(() => PLAN_UNITS.map((value) => ({ value, label: t(`planBar.units.${value}`) })))
 const birthYear = computed(() => fireSettings.value.birthYear ?? null)

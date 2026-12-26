@@ -1283,7 +1283,7 @@
       "portfolio": "Portfolio"
     },
     "compare": {
-      "title": "The six methods side by side",
+      "title": "The five methods side by side",
       "goal": "Goal: {amount} in {date}.",
       "noGoal": "Set an amount and a date in Your plan to see the chance.",
       "chance": "Chance",
@@ -1291,7 +1291,7 @@
       "median": "Median",
       "good": "Good case",
       "reach": "Reached in",
-      "note": "Bad and good case: 10% of the draws are below, 10% above. Scenarios: pessimistic, central, optimistic. Compound: a single return, no chance."
+      "note": "Bad and good case: 10% of the draws are below, 10% above. Scenarios: pessimistic, central, optimistic."
     },
     "linked": "Linked",
     "usedBy": "Used by:",
@@ -1324,7 +1324,7 @@
     "methods": "Methods",
     "projection": {
       "question": "Where are you heading?",
-      "lead": "Your wealth up to your plan’s date, with six methods: they all read the same plan, only the way of imagining the future changes."
+      "lead": "Your wealth up to your plan’s date, with five methods: they all read the same plan, only the way of imagining the future changes."
     },
     "risk": {
       "question": "How much could you lose?",
@@ -1337,14 +1337,6 @@
     "estate": {
       "question": "What will you pass on?",
       "lead": "What your family would receive if you died today, how much inheritance tax they would pay, and how to reduce it."
-    },
-    "compound": {
-      "title": "Compound interest",
-      "lead": "Your plan with the same return every year ({rate}% a year): the simplest projection. The amounts of your target start from it.",
-      "under": "{gap} short of your goal of {goal}.",
-      "over": "{gap} above your goal of {goal}.",
-      "flows": "Contributions until {end} included; withdrawals from {start}: your spending, minus your pension once retired.",
-      "chart": "See the year-by-year chart in Your plan"
     },
     "inputs": {
       "title": "Your plan",
@@ -2285,15 +2277,8 @@
       "clear": "Clear all",
       "sliderA11y": "Target share for {name}",
       "inputA11y": "Target share for {name}, in percent",
-      "finalAmount": "Projected amount in {year}",
       "ratePerYear": "% a year",
       "allocation": "Target allocation",
-      "breakdown": {
-        "today": "Wealth today",
-        "contributions": "Contributions",
-        "interest": "Compound interest",
-        "withdrawals": "Withdrawals"
-      },
       "financialPart": "{name} · financial",
       "usagePart": "{name} · personal use",
       "financialLead": "What your target allocates, to 100%: your investments and cash.",
@@ -2302,11 +2287,7 @@
       "usageReset": "Back to today’s amounts",
       "usageInputA11y": "{name}: target amount in today’s {currency}",
       "usageInflatedRow": "{amount} in {year}",
-      "usageTotal": "Total: {today} today · {wanted} targeted in today’s value · {inflated} in {year}",
-      "unit": {
-        "real": "{rate}% return and {inflation}% inflation a year, contribution every month. In today’s value.",
-        "nominal": "{rate}% return a year, contribution every month, following inflation ({inflation}%). In nominal value."
-      }
+      "usageTotal": "Total: {today} today · {wanted} targeted in today’s value · {inflated} in {year}"
     },
     "compare": {
       "title": "Today and your target",

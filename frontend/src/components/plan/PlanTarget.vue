@@ -300,7 +300,7 @@ import AppButton from '../../components/ui/AppButton.vue'
 import SegmentedControl from '../../components/ui/SegmentedControl.vue'
 import AssetRing from '../../components/AssetRing.vue'
 import WealthSides from '../../components/WealthSides.vue'
-import { useCompound } from '../../composables/useCompound.js'
+import { usePlanFlows } from '../../composables/usePlanFlows.js'
 import { usePlan } from '../../composables/usePlan.js'
 import { amountNote } from '../../lib/amounts.js'
 import { currencyLabel, formatAmount, formatDecimal, formatDecimal2 } from '../../lib/format.js'
@@ -327,7 +327,7 @@ const field =
 
 // Ton plan (cartes du dessus) : année, versement, rendement, inflation, départ ; ta cible (profil) : la répartition visée
 const { portfolio, current: plan } = usePlan()
-const { thisYear, year, flows, span, amounts: scaled } = useCompound()
+const { thisYear, year, flows, span, amounts: scaled } = usePlanFlows()
 const target = computed(() => modelTarget.value)
 const basis = computed(() => target.value.basis)
 // Parts financières visées (lib/target.js, financialShares)

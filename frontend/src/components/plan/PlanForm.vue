@@ -123,7 +123,7 @@ import PensionTable from './PensionTable.vue'
 import PlanTarget from './PlanTarget.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppSelect from '../ui/AppSelect.vue'
-import { useCompound } from '../../composables/useCompound.js'
+import { usePlanFlows } from '../../composables/usePlanFlows.js'
 import { useExpenses } from '../../composables/useExpenses.js'
 import { usePlan } from '../../composables/usePlan.js'
 import { MODEL_CHOICES } from '../../lib/backtest.js'
@@ -142,7 +142,7 @@ import { WITHDRAWAL_DEFAULTS } from '../../lib/withdrawals.js'
 const { t } = useI18n()
 const { ready, base, current, sheet, trial, set, setTrial, followSheet, keepTrial, dropTrial, error } = usePlan()
 const { expenses, fromBudget } = useExpenses()
-const { dates } = useCompound()
+const { dates } = usePlanFlows()
 
 /** Les tableaux d'une carte, entre ses champs. */
 const BOXES = { market: MarketBox, split: ContributionSplit, need: NeedTable, pensions: PensionTable }

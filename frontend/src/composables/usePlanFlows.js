@@ -4,7 +4,7 @@
 // des versements et début des retraits : gardés avec ta cible (lib/modelTarget.js). En monnaie d'aujourd'hui, tout
 // avance au rendement réel ; en monnaie courante, au rendement affiché, et les montants suivent l'inflation (planUnit).
 //
-//   const { year, flows, span, amounts, dates, retired, need } = useCompound()
+//   const { year, flows, span, amounts, dates, retired, need } = usePlanFlows()
 //   year      année du plan (dans 15 ans si sa date est hors d'atteinte)
 //   flows     { monthly, monthlyEnd, rate, indexation, mix, withdrawal, withdrawalStart, withdrawalGrowth, indexed,
 //               pension, pensionStart }
@@ -26,7 +26,7 @@ import { usePlan } from './usePlan.js'
 
 const thisYear = Number(new Date().toISOString().slice(0, 4))
 
-export function useCompound() {
+export function usePlanFlows() {
   const { sheet, current } = usePlan()
   const { expenses } = useExpenses()
 

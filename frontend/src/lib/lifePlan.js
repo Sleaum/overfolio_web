@@ -69,7 +69,7 @@ export const BAD_SEED = 20261226
 /**
  * Paramètres de simulate() (lib/simulation.js) pour la ligne « marchés mauvais » : les mêmes actifs et les mêmes mois que
  * le scénario central, en monnaie courante. `mix` : assetMix (rendements nets en %) ; `flows` : ceux de la projection en
- * monnaie courante (useCompound) ; `risks` : volatilité et corrélation réglées dans Monte Carlo ({ actif: { sigma, rho } }
+ * monnaie courante (usePlanFlows) ; `risks` : volatilité et corrélation réglées dans Monte Carlo ({ actif: { sigma, rho } }
  * en %). Null sans actifs ou sans départ.
  */
 export function badMarketParams({ mix, start, flows, span, inflation, risks = {} }) {

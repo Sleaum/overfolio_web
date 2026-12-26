@@ -17,7 +17,6 @@ import { demoLockedSection, demoProfile } from '../lib/demo.js'
 // Vue de chaque méthode de la rubrique Plan (clés de lib/planMenu.js)
 const PLAN_VIEWS: Record<string, () => Promise<unknown>> = {
   monteCarlo: () => import('../views/ProjectionMonteCarloPage.vue'),
-  compound: () => import('../views/ProjectionCompoundPage.vue'),
   scenarios: () => import('../views/ProjectionScenariosPage.vue'),
   bootstrap: () => import('../views/ProjectionBootstrapPage.vue'),
   regimes: () => import('../views/ProjectionRegimesPage.vue'),

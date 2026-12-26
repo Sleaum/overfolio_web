@@ -11,7 +11,7 @@ import { modelTarget } from '../lib/modelTarget.js'
 import { PLAN_GROUPS } from '../lib/planForm.js'
 import { categoryLabel, currentAmounts, financialShares, targetSum } from '../lib/target.js'
 import { usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
-import { useCompound } from './useCompound.js'
+import { usePlanFlows } from './usePlanFlows.js'
 import { useExpenses } from './useExpenses.js'
 import { usePlan } from './usePlan.js'
 import { sourceName } from './useTestedPortfolio.js'
@@ -20,7 +20,7 @@ export function usePlanSummary() {
   const { t } = useI18n()
   const { base, current, trial, portfolio } = usePlan()
   const { expenses } = useExpenses()
-  const { dates } = useCompound()
+  const { dates } = usePlanFlows()
 
   /** Ta cible : une ligne par catégorie visée, la plus grosse d'abord ; le total s'il n'est pas à 100 %. */
   function targetRows() {
