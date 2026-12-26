@@ -20,18 +20,6 @@
     <PortfolioUnavailable v-if="state.status !== 'ready'" class="mt-10" :state="state" @fallback="fallback" />
 
     <template v-else>
-      <!-- Repères -->
-      <section aria-labelledby="titre-resultats" class="mt-10">
-        <h2 id="titre-resultats" class="sr-only">{{ t('simulationPage.results') }}</h2>
-        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">
-          <div v-for="kpi in kpis" :key="kpi.label" class="rounded-xl border border-line bg-paper p-5 shadow-soft">
-            <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
-            <dd class="mt-1 text-2xl font-bold tabular-nums" :class="kpi.tone || 'text-ink'">{{ kpi.value }}</dd>
-            <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
-          </div>
-        </dl>
-      </section>
-
       <!-- Éventail -->
       <!-- Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
       <section v-if="isChartVisible('simulation-monteCarlo-fan')" class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-eventail">
@@ -132,13 +120,13 @@
         </div>
       </details>
 
-      <section class="mt-8 max-w-3xl text-ink-2" aria-labelledby="titre-limites">
-        <h2 id="titre-limites" class="text-h3 text-ink">{{ t('simulationPage.limitsTitle') }}</h2>
+      <details class="mt-8 max-w-3xl text-ink-2" data-testid="limits">
+        <summary class="cursor-pointer select-none font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">{{ t('simulationPage.limitsTitle') }}</summary>
         <ul class="mt-3 list-disc space-y-1 pl-5">
           <li v-for="limit in tList('simulationPage.limits')" :key="limit">{{ limit }}</li>
         </ul>
         <p class="mt-4 text-sm">{{ t('simulationPage.notAdvice') }}</p>
-      </section>
+      </details>
     </template>
   </div>
 </template>
@@ -214,28 +202,6 @@ const goalPoint = computed(() => {
 })
 
 const option = computed(() => fanOption(points.value, goalPoint.value))
-
-const kpis = computed(() => {
-  if (!result.value || !last.value) return []
-  const [p10, , p50, , p90] = last.value.values
-  const chance = result.value.goalChance
-  const unitText = t(planUnit.value === 'real' ? 'simulationPage.realUnitText' : 'simulationPage.nominalUnitText', { currency: currencyLabel() })
-  return [
-    {
-      label: t('simulationPage.kpi.chance'),
-      value: chance === null ? '–' : percent(chance),
-      hint: chance === null ? t('simulationPage.kpi.chooseGoal') : t('simulationPage.kpi.goalAt', { amount: formatAmount(goalAmount.value), date: formatMonthYear(plan.value.date) }),
-      tone: chance === null ? '' : chance >= 0.75 ? 'text-success' : chance < 0.4 ? 'text-danger' : 'text-ink',
-    },
-    {
-      label: t('simulationPage.kpi.medianIn', { date: last.value.label }),
-      value: formatAmount(p50),
-      hint: t('simulationPage.kpi.medianHint', { unit: unitText }),
-    },
-    { label: t('simulationPage.kpi.poor'), value: formatAmount(p10), hint: t('simulationPage.kpi.poorHint') },
-    { label: t('simulationPage.kpi.good'), value: formatAmount(p90), hint: t('simulationPage.kpi.goodHint') },
-  ]
-})
 
 const summary = computed(() => {
   if (!last.value) return t('simulationPage.summaryDefault')

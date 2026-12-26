@@ -3,6 +3,9 @@
 //
 // Pas d'import dans ce fichier : il est lu aussi par Node (vite.config.ts, pour le script de index.html).
 
+/** Appelées à chaque préférence gardée : un calcul qui en lit une (ProjectionCompare.vue) la relit. */
+export const writeListeners = new Set()
+
 /** Nom de chaque préférence → clé dans le navigateur. */
 export const PREFERENCES = {
   theme: 'overfolio-theme', // 'light' | 'dark' ; absente = suivre le système
@@ -50,6 +53,7 @@ export function readPreference(name) {
 
 /** Enregistre une valeur ; null l'efface. Sans stockage, le choix vaut pour cette visite. */
 export function writePreference(name, value) {
+  for (const listener of writeListeners) listener()
   try {
     if (value === null || value === undefined) localStorage.removeItem(PREFERENCES[name])
     else localStorage.setItem(PREFERENCES[name], value)

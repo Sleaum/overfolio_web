@@ -19,7 +19,7 @@
     <template v-else>
       <section aria-labelledby="titre-reperes" class="mt-8">
         <h2 id="titre-reperes" class="sr-only">{{ t('regimesPage.results') }}</h2>
-        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
           <div v-for="kpi in kpis" :key="kpi.label" class="rounded-xl border border-line bg-paper p-5 shadow-soft">
             <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
             <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
@@ -113,8 +113,8 @@
         </div>
       </section>
 
-      <section class="mt-8 max-w-3xl text-ink-2" aria-labelledby="titre-limites">
-        <h2 id="titre-limites" class="text-h3 text-ink">{{ t('regimesPage.limitsTitle') }}</h2>
+      <details class="mt-8 max-w-3xl text-ink-2" data-testid="limits">
+        <summary class="cursor-pointer select-none font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">{{ t('regimesPage.limitsTitle') }}</summary>
         <p class="mt-3">
           {{ t('regimesPage.sourceText', { name: SOURCE.name }) }}
           <a :href="SOURCE.url" target="_blank" rel="noopener" class="font-semibold text-accent underline-offset-4 hover:underline">{{ t('regimesPage.sourceLink') }}</a>
@@ -123,7 +123,7 @@
           <li v-for="limit in tList('regimesPage.limits')" :key="limit">{{ limit }}</li>
         </ul>
         <p class="mt-4 text-sm">{{ t('simulationPage.notAdvice') }}</p>
-      </section>
+      </details>
     </template>
   </div>
 </template>
@@ -232,12 +232,6 @@ const kpis = computed(() => {
   const goal = projection.goal.value
   const meanShare = r.outcomes.reduce((s, o) => s + o.share, 0) / r.outcomes.length
   return [
-    {
-      label: t('regimesPage.kpi.chance'),
-      value: r.goalChance === null ? '–' : percent(r.goalChance),
-      hint: goal ? t('regimesPage.kpi.chanceHint', { amount: formatAmount(goal.amount), date: goalDate.value, ever: percent(r.everChance) }) : t('regimesPage.kpi.noGoal'),
-    },
-    { label: t('regimesPage.kpi.median'), value: formatAmount(atEnd(quantile(r.finals, 0.5))), hint: t('regimesPage.kpi.medianHint', { date: goalDate.value }) },
     { label: t('regimesPage.kpi.crisisTime'), value: percent(meanShare), hint: t('regimesPage.kpi.crisisTimeHint', { years: horizonYears.value }) },
     { label: t('regimesPage.kpi.crisisLength'), value: yearsText(duration(MODEL.P, 1)), hint: t('regimesPage.kpi.crisisLengthHint', { expansion: yearsText(duration(MODEL.P, 0)) }) },
   ]
