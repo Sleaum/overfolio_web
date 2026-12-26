@@ -165,7 +165,12 @@ class ModelTargetTests(SignedInTestCase):
         self.put({"theme": "dark"})
         target = {"year": 2040, "basis": "types", "types": {"public equity": 60, " fiat ": 40.123}, "classes": {}, "monthly": 500}
         body = self.put({"model_target": target}).json()
-        self.assertEqual(body["model_target"], {"year": 2040, "basis": "types", "types": {"public equity": 60.0, "fiat": 40.12}, "classes": {}, "monthly": 500, "rate": None, "monthlyEnd": None, "withdrawal": None, "withdrawalStart": None, "withdrawalGrowth": None, "usageTargets": {}, "usageInflation": None, "usageYear": None})
+        self.assertEqual(body["model_target"], {"year": 2040, "basis": "types", "types": {"public equity": 60.0, "fiat": 40.12}, "classes": {}, "monthly": 500, "rate": None, "monthlyEnd": None, "withdrawal": None, "withdrawalStart": None, "withdrawalGrowth": None, "usageTargets": {}, "usageInflation": None, "usageYear": None, "split": {}, "lastAge": None})
+        # Parts des versements par actif et âge à tenir
+        saved = self.put({"model_target": {**target, "split": {"fiat": 30}, "lastAge": 90}}).json()["model_target"]
+        self.assertEqual((saved["split"], saved["lastAge"]), ({"fiat": 30.0}, 90))
+        for wrong in [{"split": {"fiat": 500}}, {"lastAge": 20}, {"lastAge": 90.5}]:
+            self.assertEqual(self.put({"model_target": {**target, **wrong}}).status_code, 400, wrong)
         # Patrimoine d'usage visé : un montant d'aujourd'hui par type d'actif, inflation et année cible
         usage = {"usageTargets": {"real estate": 400000, "depreciating": 25000}, "usageInflation": 2, "usageYear": 2035}
         saved = self.put({"model_target": {**target, **usage}}).json()["model_target"]

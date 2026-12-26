@@ -1,9 +1,8 @@
 <!--
   Projection, méthode « Compound » (/plan/projection/compound, rubrique Plan : PlanLayout.vue) : ton plan à rendement
-  constant, le montant à sa date (aujourd'hui + versements + intérêts composés), son détail, l'écart avec ton objectif et
-  le graphique année / montant ; en réglages avancés, la fin des versements et des retraits d'ici là, gardés avec ta cible
-  (lib/modelTarget.js). Versement, rendement, inflation, date et départ : ton plan (composables/useCompound.js). Calculs :
-  projectTotals de lib/target.js, comme le plan d'actions d'Allocation, qui part de cette projection.
+  constant, le montant à sa date (aujourd'hui + versements + intérêts composés − retraits), son détail et l'écart avec ton
+  objectif. Le graphique année par année est dans Your plan. Calculs : composables/useCompound.js, projectTotals de
+  lib/target.js.
 -->
 <template>
   <div>
@@ -22,8 +21,7 @@
     </section>
 
     <template v-else>
-    <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-    <section class="rounded-xl border border-line bg-paper p-5 shadow-soft" aria-labelledby="titre-projete" aria-live="polite">
+    <section class="mt-8 max-w-xl rounded-xl border border-line bg-paper p-5 shadow-soft" aria-labelledby="titre-projete" aria-live="polite">
       <h3 id="titre-projete" class="text-sm text-ink-2">{{ t('targetPage.settings.finalAmount', { year }) }}</h3>
       <p class="mt-1 text-3xl font-bold tabular-nums text-ink" data-testid="target-final-amount">{{ formatAmount(last.total) }}</p>
       <p v-if="goalText" class="mt-1 text-sm" :class="reached ? 'text-success' : 'text-ink-2'" data-testid="compound-goal">{{ goalText }}</p>
@@ -48,15 +46,9 @@
       <p class="mt-4 text-xs text-ink-3">{{ t(`targetPage.settings.unit.${planUnit}`, { rate: formatDecimal(plan.rate), inflation: formatDecimal(plan.inflation) }) }}</p>
     </section>
 
-    <!-- Masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
-    <section v-if="isChartVisible('models-target-growth')" class="rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-annees">
-      <h3 id="titre-annees" class="text-h3 text-ink">{{ t('targetPage.growth.title', { year }) }}</h3>
-      <BaseChart class="mt-3" :option="chart" :height="320" :label="summary" />
-    </section>
-    </div>
-
     <p class="mt-6 text-sm text-ink-2" data-testid="compound-flows">
-      {{ endHint }} {{ withdrawalHint }} <PlanLink group="savings" /> · <PlanLink group="lifestyle" />
+      {{ t('planPages.compound.flows', { end: dates.monthlyEnd, start: dates.withdrawalStart }) }}
+      <PlanLink group="savings">{{ t('planPages.compound.chart') }}</PlanLink>
     </p>
     <p class="mt-6 text-sm text-ink-3">{{ t('simulationPage.notAdvice') }}</p>
     </template>
@@ -67,24 +59,16 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '../components/ui/AppButton.vue'
-import BaseChart from '../components/charts/BaseChart.vue'
 import { useCompound } from '../composables/useCompound.js'
 import { usePlan } from '../composables/usePlan.js'
-import { useTheme } from '../composables/useTheme.js'
-import { targetGrowthOption } from '../lib/charts/targetGrowth.js'
 import { formatAmount, formatDecimal } from '../lib/format.js'
 import PlanLink from '../components/plan/PlanLink.vue'
-import { isChartVisible } from '../lib/hiddenCharts.js'
-import { modelTarget } from '../lib/modelTarget.js'
-import { chartInk } from '../lib/palette.js'
 import { planUnit, priceLevel } from '../lib/plan.js'
 import { projectTotals } from '../lib/target.js'
 
 const { t } = useI18n()
-const theme = useTheme()
 const { ready, current: plan } = usePlan()
-const { thisYear, year, flows, span } = useCompound()
-const target = computed(() => modelTarget.value)
+const { year, flows, span, dates } = useCompound()
 const today = computed(() => plan.value.start ?? 0)
 
 const path = computed(() => projectTotals({ today: today.value, ...flows.value, ...span.value }))
@@ -97,29 +81,5 @@ const goalText = computed(() => {
   if (!(goal.value > 0) || plan.value.solved === 'amount' || !(plan.value.months > 0)) return ''
   const gap = Math.abs(last.value.total - goal.value)
   return t(`planPages.compound.${reached.value ? 'over' : 'under'}`, { goal: formatAmount(goal.value), gap: formatAmount(gap) })
-})
-
-const chart = computed(() => targetGrowthOption(path.value, today.value, chartInk(theme.isDark.value ? 'dark' : 'light')))
-const summary = computed(() =>
-  t('targetPage.growth.summary', {
-    year: year.value,
-    total: formatAmount(last.value.total),
-    added: formatAmount(last.value.contributions),
-    interest: formatAmount(last.value.interest),
-    withdrawn: formatAmount(last.value.withdrawals),
-  }),
-)
-
-/* ---------- Fin des versements, retraits d'ici la date du plan (saisis dans « Ton plan ») ---------- */
-
-const endHint = computed(() =>
-  target.value.monthlyEnd != null ? t('targetPage.settings.monthlyEndHint', { year: target.value.monthlyEnd }) : t('targetPage.settings.monthlyEndEmpty'),
-)
-const withdrawalHint = computed(() => {
-  const amount = target.value.withdrawal ?? 0
-  if (!(amount > 0)) return t('targetPage.settings.withdrawalEmpty')
-  const start = target.value.withdrawalStart ?? thisYear + 1
-  if (start > year.value) return t('targetPage.settings.withdrawalAfter', { start, year: year.value })
-  return t('targetPage.settings.withdrawalHint', { amount: formatAmount(amount), start, growth: formatDecimal(target.value.withdrawalGrowth ?? plan.value.inflation) })
 })
 </script>

@@ -1274,13 +1274,12 @@
     },
     "stopTrying": "Arrêter l’essai",
     "editIn": "Modifier dans Ton plan : {group}",
-    "earlyWithdrawalsHint": "Facultatif : de l’argent retiré avant la date de ton plan (ta cible et Compound).",
     "groups": {
-      "goal": "Objectif et épargne",
-      "savings": "Avant ta date",
-      "lifestyle": "Vivre de ton capital",
+      "goal": "Objectif",
+      "savings": "Phase de capitalisation",
+      "lifestyle": "Phase de retrait",
       "assumptions": "Hypothèses de marché",
-      "you": "Toi et ta retraite",
+      "you": "Retraite",
       "portfolio": "Portefeuille"
     },
     "compare": {
@@ -1297,14 +1296,11 @@
     "linked": "Liés",
     "usedBy": "Utilisé par :",
     "links": {
-      "goal": "Le départ et le versement donnent le montant à la date. Laisse vide le montant, la date ou le versement : il est calculé avec les trois autres et les hypothèses.",
+      "goal": "Le départ et le versement (phase de capitalisation) donnent le montant à la date. Laisse vide le montant, la date ou le versement : il est calculé avec les trois autres et les hypothèses.",
       "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement moyen calculé ci-dessus.",
       "realReturn": "Rendement réel : {rate} % par an",
-      "early": "Un retrait, son année de début et sa hausse : les deux derniers ne servent que si un montant est saisi.",
       "fire": "Tes dépenses divisées par le taux de retrait donnent le capital qu’il te faut.",
-      "fireNumber": "Nombre FIRE : {amount}",
-      "retirement": "L’année de naissance et l’âge de la retraite fixent l’année du départ, à partir de laquelle la pension est touchée.",
-      "retirementYear": "Retraite en {year}"
+      "fireNumber": "Nombre FIRE : {amount}"
     },
     "short": {
       "amount": "Montant visé",
@@ -1314,13 +1310,14 @@
       "rate": "Rendement",
       "inflation": "Inflation",
       "source": "Portefeuille",
-      "withdrawal": "Retrait / an",
       "expenses": "Dépenses / an",
       "withdrawalRate": "Taux de retrait",
       "birthYear": "Né en",
       "pensionAge": "Retraite à",
       "allocation": "Répartition",
-      "total": "Total"
+      "total": "Total",
+      "monthlyEnd": "Versements jusqu’en",
+      "withdrawalStart": "Retraits dès"
     }
   },
   "planPages": {
@@ -1345,7 +1342,9 @@
       "title": "Intérêts composés",
       "lead": "Ton plan avec le même rendement chaque année ({rate} % par an) : la projection la plus simple. Les montants de ta cible partent d’elle.",
       "under": "Il manque {gap} pour atteindre ton objectif de {goal}.",
-      "over": "{gap} de plus que ton objectif de {goal}."
+      "over": "{gap} de plus que ton objectif de {goal}.",
+      "flows": "Versements jusqu’en {end} inclus ; retraits dès {start} : tes dépenses, moins ta pension à la retraite.",
+      "chart": "Voir le graphique année par année dans Your plan"
     },
     "inputs": {
       "title": "Ton plan",
@@ -2295,15 +2294,6 @@
         "interest": "Intérêts composés",
         "withdrawals": "Retraits"
       },
-      "monthlyEnd": "Dernière année de versement",
-      "monthlyEndHint": "Versements jusqu'en {year} inclus.",
-      "monthlyEndEmpty": "Sans dernière année, tu verses jusqu’à la date de ton plan.",
-      "withdrawal": "Retrait par an ({currency})",
-      "withdrawalStart": "Première année de retrait",
-      "withdrawalGrowth": "Hausse du retrait par an (%)",
-      "withdrawalEmpty": "Aucun retrait avant la date de ton plan.",
-      "withdrawalAfter": "Les retraits commencent en {start}, après {year} : ils ne changent pas le montant visé.",
-      "withdrawalHint": "{amount} d’aujourd’hui retirés chaque année dès {start}, puis +{growth} % par an.",
       "financialPart": "{name} · financier",
       "usagePart": "{name} · usage",
       "financialLead": "Ce que ta cible répartit, à 100 % : tes placements et tes liquidités.",
@@ -2353,13 +2343,12 @@
       "usageHint": "Montants visés en {currency} d’aujourd’hui ; la dernière colonne les ajuste de l’inflation ({rate} % par an jusqu’en {year}, soit × {factor}). Les versements ne comptent que dans le financier."
     },
     "growth": {
-      "title": "Ton patrimoine année par année jusqu'en {year}",
       "today": "Aujourd'hui",
       "contributions": "Versements cumulés",
       "interest": "Intérêts cumulés",
       "total": "Total",
-      "summary": "Patrimoine projeté jusqu'en {year} : {total}, avec {added} de versements, {interest} d'intérêts et {withdrawn} de retraits.",
-      "withdrawals": "Retraits cumulés"
+      "withdrawals": "Retraits cumulés",
+      "left": "Capital restant"
     }
   },
   "fireIncome": {
@@ -2391,17 +2380,9 @@
         "hint": "Pour ton âge à chaque date et le Coast FIRE.",
         "age": "Tu as {age} ans cette année."
       },
-      "pensionAge": {
-        "label": "Âge de la retraite",
-        "hint": "Vide : 64 ans. Pour le Coast FIRE."
-      },
       "partTime": {
         "label": "Revenu d’un temps partiel ({currency}/mois)",
         "hint": "Pour le Barista FIRE : ce qu’un travail à temps partiel te paierait chaque mois."
-      },
-      "pension": {
-        "label": "Pension estimée ({currency}/mois)",
-        "hint": "Ta retraite à l’âge indiqué, en valeur d’aujourd’hui. Vide : celle de la table des âges de départ de la page FIRE."
       }
     },
     "number": {
@@ -2491,8 +2472,8 @@
     "title": "Le pont jusqu’à la retraite",
     "lead": "Ta pension n’arrive qu’à l’âge de la retraite. Avant, ton capital paie toutes tes dépenses : c’est le pont. Après, il ne complète que ce que ta pension ne couvre pas. Ta pension estimée :",
     "link": "info-retraite.fr",
-    "needBoth": "Indique ton année de naissance et ta pension estimée dans Tes hypothèses.",
-    "needPension": "Indique ta pension estimée dans Tes hypothèses.",
+    "needBoth": "Indique ton année de naissance et ta pension estimée dans Your plan.",
+    "needPension": "Indique ta pension estimée dans Your plan.",
     "stopLabel": "Avec ta pension, tu peux arrêter",
     "stop": "en {date}, à {age} ans",
     "gain": "{duration} plus tôt qu’avec ton seul nombre FIRE.",
@@ -2516,15 +2497,13 @@
     "title": "Ta retraite selon l’âge de départ",
     "lead": "Recopie tes estimations : un montant net par mois pour chaque âge de départ, comme les donne",
     "amounts": "Montant net par mois ({currency})",
-    "addAge": "Ajouter un âge",
-    "clear": "Tout effacer",
     "start": "Premier départ possible",
     "startHint": "Le mois de ton départ à {age} ans (« Votre 1er âge de départ est… »). Vide : janvier de cette année-là.",
     "yield": "Rendement des sommes placées (% par an)",
     "yieldHint": "Vide : {rate} %. Au-delà de l’inflation : les montants sont en valeur d’aujourd’hui.",
     "horizon": "Jusqu’à quel âge",
     "horizonHint": "Vide : {age} ans.",
-    "needStart": "Indique ton premier départ possible, ou ton année de naissance dans Tes hypothèses.",
+    "needStart": "Indique ton premier départ possible, ou ton année de naissance dans Your plan.",
     "needAmounts": "Indique au moins un montant pour voir les courbes.",
     "chart": {
       "title": "Ce que tu toucherais au total, mois après mois",
@@ -2550,7 +2529,9 @@
       "atAgeMonths": "à {age} ans et {months} mois",
       "never": "pas avant {age} ans",
       "note": "Partir plus tard paie plus chaque mois, mais commence plus tard : l’âge de rattrapage dit à partir de quand le départ tardif a touché davantage. Placées, les premières pensions d’un départ plus jeune ont plus de temps pour fructifier : le rattrapage arrive plus tard. Estimations en valeur d’aujourd’hui, sans impôt ni revalorisation."
-    }
+    },
+    "editInPlan": "Les montants se saisissent dans Your plan.",
+    "amountsNone": "Aucun montant saisi."
   },
   "performancePage": {
     "lead": "Ce que tes placements ont vraiment rapporté : tes versements et retraits (onglet inout) sont mis à part, pour ne compter que le gain. Toujours sur ton patrimoine net, en {currency}.",
@@ -4324,7 +4305,8 @@
       "estateChildren": "Droits selon le nombre d’enfants (Estate)",
       "estateAssets": "Par actif : dans la succession, hors succession, à part (Estate)",
       "estateGifts": "Calendrier de donations (Estate)",
-      "estateGenerations": "Ton patrimoine sur deux générations (Estate)"
+      "estateGenerations": "Ton patrimoine sur deux générations (Estate)",
+      "lifeWealth": "Patrimoine sur toute la vie"
     },
     "intro_macro": "Choisis les graphiques des pages de Macro que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris ; le reste de la page ne change pas. Chaque changement est enregistré tout de suite.",
     "intro_plan": "Choisis les graphiques des pages de Plan que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris, avec sa carte. Chaque changement est enregistré tout de suite."
@@ -4527,6 +4509,91 @@
     "average": {
       "target": "Avec la répartition de ta cible : {rate} % net de frais par an.",
       "today": "Avec ta répartition d’aujourd’hui : {rate} % net de frais par an (ta cible ne fait pas 100 %)."
+    }
+  },
+  "lifePlan": {
+    "title": "Ton patrimoine financier, année par année",
+    "lead": "Déplace les repères ①②③ : tout se recalcule.",
+    "flowsTitle": "Chaque année : ce qui entre, ce qui sort",
+    "growthTitle": "D’où vient ton argent, année par année",
+    "age": "{age} ans",
+    "exhausted": "Épuisé en {year}",
+    "badExhausted": "Marchés mauvais (1 cas sur 10) : épuisé en {year}.",
+    "summary": "Capital projeté au début de {year} : {capital}. Ton argent dure : {lasts}.",
+    "unit": {
+      "real": "en monnaie d’aujourd’hui",
+      "nominal": "en monnaie courante"
+    },
+    "tiles": {
+      "capital": "Capital au début de la retraite ({year})",
+      "capitalWithdrawals": "Capital au début des retraits ({year})",
+      "lasts": "Ton argent dure jusqu’en",
+      "until": "{year} · {age} ans",
+      "beyondAge": "Au-delà de {age} ans",
+      "beyondYear": "Au-delà de {year}",
+      "noSpending": "Indique tes dépenses par an (phase de retrait) pour le savoir.",
+      "noBirthYear": "Indique ton année de naissance pour voir ton âge.",
+      "missing": "objectif : {age} ans → il manque {years} an | objectif : {age} ans → il manque {years} ans",
+      "reached": "objectif de {age} ans atteint",
+      "sustainable": "Dépense tenable jusqu’à {age} ans",
+      "sustainableYear": "Dépense tenable jusqu’en {year}",
+      "perYear": "{amount} / an",
+      "instead": "au lieu de {amount}",
+      "apply": "Appliquer"
+    },
+    "series": {
+      "wealth": "Patrimoine (scénario central)",
+      "bad": "Marchés mauvais (1 cas sur 10)",
+      "contributions": "Versements",
+      "withdrawals": "Retrait sur ton patrimoine",
+      "pension": "Payé par ta pension"
+    },
+    "tooltip": {
+      "need": "Dépense de l’année"
+    },
+    "phases": {
+      "saving": "Tu épargnes",
+      "pause": "Pause",
+      "capital": "Sur le capital",
+      "retirement": "Retraite :\npension + capital",
+      "withdrawals": "Retraits"
+    },
+    "markers": {
+      "monthlyEnd": "Fin des versements",
+      "withdrawalStart": "Début des retraits",
+      "retirement": "Retraite"
+    },
+    "fields": {
+      "monthlyEnd": "① Dernière année de versement",
+      "monthlyEndHint": "Vide : l’année d’avant les retraits.",
+      "withdrawalStart": "② Début des retraits",
+      "withdrawalStartHint": "Vide : l’année qui suit la date de ton plan.",
+      "lastAge": "L’argent doit durer jusqu’à (âge)",
+      "lastAgeHint": "Vide : 95 ans."
+    },
+    "split": {
+      "mine": "Tes parts par actif. Saisis la part ou le montant : l’autre se calcule.",
+      "target": "Comme ta cible. Saisis la part ou le montant pour changer.",
+      "today": "Comme ta répartition d’aujourd’hui (ta cible ne fait pas 100 %). Saisis la part ou le montant pour changer.",
+      "share": "Part (%)",
+      "amount": "Par mois ({currency})",
+      "a11yShare": "Part de {asset} dans le versement, en pourcentage",
+      "a11yAmount": "Montant par mois sur {asset}",
+      "notHundred": "Le total ne fait pas 100 % : les parts sont appliquées en proportion.",
+      "reset": "Reprendre ma cible"
+    },
+    "need": {
+      "year": "Année",
+      "need": "Besoin",
+      "pension": "Pension",
+      "taken": "Pris sur ton capital",
+      "note": "En monnaie courante, après inflation. Les impôts sur les retraits ne sont pas comptés."
+    },
+    "pensions": {
+      "lead": "Choisis ton âge de départ (③) et note la pension nette par mois estimée par",
+      "age": "Départ",
+      "monthly": "Pension / mois ({currency})",
+      "a11y": "Pension par mois au départ à {age} ans"
     }
   }
 }

@@ -80,7 +80,6 @@ export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((ch
 // (`simulation-…`, `models-…`, du temps de Simulation et de Models) : un choix de Visibility déjà fait reste.
 const PLAN_CHARTS = {
   monteCarlo: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle')],
-  compound: [own('models-target-growth', 'chartVisibility.items.targetGrowth')],
   scenarios: [own('simulation-scenarios-curves', 'scenariosPage.chart.title')],
   bootstrap: [own('simulation-bootstrap-fan', 'bootstrapPage.chart.title')],
   regimes: [own('simulation-regimes-history', 'regimesPage.regimes.title'), own('simulation-regimes-fan', 'regimesPage.chart.title')],
@@ -106,12 +105,12 @@ const PLAN_CHARTS = {
 /** Graphiques de la rubrique Plan, une carte par méthode, dans l'ordre du menu et des onglets. Masqué : toute sa carte disparaît. */
 export const PLAN_CATALOG = [
   // La comparaison « Aujourd'hui et ta cible », en bas de Your plan
-  { key: 'inputs', title: MENU_NAMES.yourPlan, charts: [own('models-target-pies', 'chartVisibility.items.targetPies')] },
+  { key: 'inputs', title: MENU_NAMES.yourPlan, charts: [own('plan-life-wealth', 'chartVisibility.items.lifeWealth'), own('models-target-growth', 'chartVisibility.items.targetGrowth'), own('models-target-pies', 'chartVisibility.items.targetPies')] },
   ...PLAN_METHODS.map((method) => ({
   key: method.key,
   title: method.page.methods.length > 1 ? `${method.page.title} · ${method.title}` : method.page.title,
   charts: PLAN_CHARTS[method.key] ?? [],
-  })),
+  })).filter((page) => page.charts.length), // Compound n'a plus de graphique à lui
 ]
 
 /** Graphiques des pages de Macro (titre : entrée du menu, préfixe mac_), puis de Classic (Explore). */

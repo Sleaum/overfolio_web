@@ -1,20 +1,23 @@
-// Graphique « année / montant » de Projection > Compound : ton patrimoine total chaque année,
-// d'aujourd'hui à l'année visée, en barres empilées : ce que tu as aujourd'hui (gris), tes versements cumulés (bleu)
+// Graphique « D'où vient ton argent » de Plan > Your plan : ton patrimoine total chaque année,
+// d'aujourd'hui à la fin du plan, en barres empilées : ce que tu as aujourd'hui (gris), tes versements cumulés (bleu)
 // et les intérêts composés cumulés (bleu nuit) au-dessus de zéro ; les retraits cumulés (rouge) en dessous, s'il y en
-// a. Total de l'année = la somme des quatre. Données : projectTotals() de lib/target.js.
+// a. La ligne « capital restant » est le total de l'année ; les traits ①②③, les repères du graphique du dessus.
+// Données : projectTotals() de lib/target.js.
 
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, formatAmount } from '../format.js'
 import { BLUE, CONTEXT, NAVY, NEGATIVE, chartInk } from '../palette.js'
 import { t } from '../../i18n/index.js'
+import { markerLines } from './lifeWealth.js'
 
 /** `path` : [{ year, total, contributions, interest }] (projectTotals) ; `today` : patrimoine d'aujourd'hui. */
-export function targetGrowthOption(path, today, ink = chartInk()) {
+export function targetGrowthOption(path, today, ink = chartInk(), { markers = [] } = {}) {
   const names = {
     today: t('targetPage.growth.today'),
     contributions: t('targetPage.growth.contributions'),
     interest: t('targetPage.growth.interest'),
     withdrawals: t('targetPage.growth.withdrawals'),
+    left: t('targetPage.growth.left'),
   }
   const hasWithdrawals = path.some((p) => p.withdrawals > 0)
   const max = Math.max(...path.map((p) => p.total + p.withdrawals), 1)
@@ -30,7 +33,7 @@ export function targetGrowthOption(path, today, ink = chartInk()) {
   return {
     ...baseOption(),
     grid: { left: 8, right: 16, top: 72, bottom: 8, containLabel: true }, // place pour la légende sur deux lignes (mobile)
-    legend: legendTop([names.today, names.contributions, names.interest, ...(hasWithdrawals ? [names.withdrawals] : [])]),
+    legend: legendTop([names.today, names.contributions, names.interest, ...(hasWithdrawals ? [names.withdrawals] : []), names.left]),
     tooltip: tooltipBox({
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -54,6 +57,15 @@ export function targetGrowthOption(path, today, ink = chartInk()) {
       bar(names.interest, NAVY, path.map((p) => p.interest)),
       // Retraits cumulés : sous zéro (barres négatives empilées à part)
       ...(hasWithdrawals ? [bar(names.withdrawals, NEGATIVE, path.map((p) => -p.withdrawals))] : []),
+      {
+        name: names.left,
+        type: 'line',
+        showSymbol: false,
+        lineStyle: { color: ink.ink, width: 2 },
+        itemStyle: { color: ink.ink },
+        data: path.map((p) => p.total),
+        markLine: markerLines(markers, ink),
+      },
     ],
     textStyle: { color: ink.ink2 },
   }

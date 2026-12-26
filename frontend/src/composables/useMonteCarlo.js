@@ -88,6 +88,7 @@ export function useSimulationWorker(kind, message, { first = 0, next = 350 } = {
   let lastId = 0
 
   function run(body) {
+    if (typeof Worker === 'undefined') return // sans Web Worker (tests), pas de simulation
     const id = ++lastId
     try {
       worker ??= new Worker(new URL('../lib/simulation.worker.js', import.meta.url), { type: 'module' })

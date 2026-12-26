@@ -11,7 +11,9 @@ import {
   GraphicComponent,
   GridComponent,
   LegendComponent,
+  MarkAreaComponent,
   MarkLineComponent,
+  MarkPointComponent,
   TitleComponent,
   TooltipComponent,
   VisualMapComponent,
@@ -33,7 +35,9 @@ use([
   GraphicComponent,
   GridComponent,
   LegendComponent,
+  MarkAreaComponent, // Your plan : les phases
   MarkLineComponent,
+  MarkPointComponent, // Your plan : « épuisé en »
   TitleComponent,
   TooltipComponent,
   VisualMapComponent,

@@ -34,6 +34,8 @@ export const PALE_BLUE = BLUES[7]
 /** Maintenant (bleu plein) et objectif ou cible (violet, évidé ou en pointillés) : la même paire sur tout le site. */
 export const NOW = SERIES_COLORS.now.light[0]
 export const GOAL = SERIES_COLORS.goal.light[0]
+/** Part des dépenses payée par la pension (Your plan) : le violet de la palette. */
+export const PENSION = GOAL
 
 /** Montants négatifs : rouge (baisse, sortie, dette), orange (second montant négatif, comme les impôts). */
 export const NEGATIVE = SERIES_COLORS.reds.light[5]
