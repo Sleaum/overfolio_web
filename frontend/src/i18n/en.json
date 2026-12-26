@@ -1071,8 +1071,6 @@
     "reset": "Back to default values",
     "contributionGrowth": "Contribution increase on top of inflation",
     "contributionGrowthHint": "The contribution already follows inflation. Add your pay rises, for example.",
-    "debtPayment": "Loan principal repaid",
-    "fees": "Annual fees",
     "feesHint": "ETFs, brokers, management: on financial assets.",
     "perYear": "% a year",
     "perMonth": "{currency} / month",
@@ -1132,8 +1130,6 @@
     "withdrawals": {
       "title": "After your goal: living off your capital",
       "lead": "On your goal date ({date}), you stop contributing and live off your investments (the asset types your contributions go to, not your home) for {years} years. Amounts in today’s value.",
-      "years": "Duration",
-      "yearsUnit": "years",
       "yearsHint": "How long your capital must last: 30 years for a classic retirement, 50 for an early FIRE.",
       "strategy": "Strategy shown",
       "strategies": {
@@ -1165,12 +1161,14 @@
       "tableHelp": "Income and capital in today’s {currency}. “Lasts”: the invested capital never hits zero. The share of capital always lasts: look at its leanest year instead.",
       "fanTitle": "Your invested capital during retirement: {strategy}",
       "chartName": "Capital during retirement",
-      "summary": "{strategy}: your capital lasts {years} years in {success} of cases; median final capital {median}, in today’s value."
+      "summary": "{strategy}: your capital lasts {years} years in {success} of cases; median final capital {median}, in today’s value.",
+      "durationInPlan": "Withdrawal period: {years} years."
     },
     "advanced": "Advanced settings",
     "show": "Show",
     "hide": "Hide",
-    "byClassHelp": "Assumptions taken from each class’s returns since 1928 (Damodaran), which you can change. Your plan’s start is invested according to the tested allocation."
+    "byClassHelp": "Assumptions taken from each class’s returns since 1928 (Damodaran), which you can change. Your plan’s start is invested according to the tested allocation.",
+    "inPlan": "Contribution growth, loan repayment and fees are set in Your plan."
   },
   "simMethods": {
     "backtest": {
@@ -1234,14 +1232,11 @@
     "title": "Your plan",
     "trialTitle": "Trial on this page",
     "loading": "Reading your sheet…",
-    "edit": "Edit",
     "try": "Try",
-    "editTrial": "Edit the trial",
-    "close": "Close",
     "keep": "Keep in the plan",
     "drop": "Back to the plan",
-    "lead": "These values apply to every Plan page. They are kept on your account. Leave the amount, the date or the contribution empty and the site works it out.",
-    "trialLead": "Change a value to see what it does here. Your plan and the other pages stay the same.",
+    "lead": "Everything Plan asks you, entered once. Leave the amount, date or contribution empty: it is worked out.",
+    "trialLead": "Change a plan value to see what it does here; nothing is saved.",
     "saveError": "Your plan could not be saved: {message}",
     "solved": "calculated",
     "instead": "instead of {value}",
@@ -1272,7 +1267,10 @@
       "rate": "Average return",
       "inflation": "Inflation",
       "withdrawalRate": "Withdrawal rate",
-      "start": "Start ({currency})"
+      "start": "Start ({currency})",
+      "debtPayment": "Loan principal repaid ({currency} / month)",
+      "withdrawalYears": "Withdrawal period (years)",
+      "fees": "Yearly fees (%)"
     },
     "hints": {
       "amount": "What this amount buys today.",
@@ -1293,6 +1291,22 @@
       "start": "Set by hand, instead of your sheet.",
       "startSheet": "Your net financial wealth, read from your sheet: without your home or car.",
       "startNone": "Your sheet can’t be read: set the starting amount."
+    },
+    "stopTrying": "Stop the trial",
+    "perYear": "{amount} / year",
+    "born": "born {year}",
+    "retireAt": "retiring at {age}",
+    "toComplete": "to fill in",
+    "editIn": "Edit in Your plan: {group}",
+    "earlyWithdrawals": "Withdrawals before your date",
+    "earlyWithdrawalsHint": "Optional: money taken out before your plan date (Compound and action plan).",
+    "groups": {
+      "goal": "Goal",
+      "savings": "Savings",
+      "lifestyle": "Living on it",
+      "assumptions": "Assumptions",
+      "you": "You",
+      "portfolio": "Portfolio"
     }
   },
   "planPages": {
@@ -2312,8 +2326,7 @@
       "unit": {
         "real": "{rate}% return and {inflation}% inflation a year, contribution every month. In today’s value.",
         "nominal": "{rate}% return a year, contribution every month, following inflation ({inflation}%). In nominal value."
-      },
-      "advanced": "Advanced settings: end of contributions, withdrawals"
+      }
     },
     "compare": {
       "title": "Today and your target",
@@ -2397,10 +2410,8 @@
   "firePage": {
     "disclaimer": "Simple projections, not investment advice: your actual returns, inflation and expenses will vary.",
     "saveError": "Saving failed: {message}",
-    "noExpenses": "Enter your yearly expenses in Your assumptions: the budget tab doesn’t give any.",
+    "noExpenses": "Enter your yearly spending: the budget tab gives none.",
     "settings": {
-      "title": "Your assumptions",
-      "lead": "Kept on your account. Contribution, return, inflation and withdrawal rate are in your plan, at the top of the page. Amounts in today’s value.",
       "expenses": {
         "label": "Expenses per year ({currency})",
         "budget": "Empty: those of the budget tab, {amount} a year.",
@@ -2421,7 +2432,7 @@
       },
       "pension": {
         "label": "Estimated pension ({currency}/month)",
-        "hint": "Your pension at the age entered, in today’s value: for the bridge to retirement. Empty: the one in your retirement-age table below, at that age."
+        "hint": "Your pension at the age given, in today’s money. Empty: the one from the retirement age table on the FIRE page."
       }
     },
     "number": {
@@ -2487,7 +2498,7 @@
     "coast": {
       "name": "Coast FIRE",
       "lead": "The capital from which you can stop saving: invested, it reaches your FIRE number on its own by age {age}. It falls with each year that passes.",
-      "needBirth": "Enter your year of birth in Your assumptions.",
+      "needBirth": "Your year of birth is needed.",
       "retired": "You are already past the retirement age entered.",
       "notBefore": "Not before age {age} at the current pace."
     },
@@ -2495,7 +2506,7 @@
       "name": "Barista FIRE",
       "lead": "The capital that is enough when a part-time job pays part of your expenses.",
       "detail": "With {partTime} a month from a part-time job.",
-      "needPartTime": "Enter a part-time income in Your assumptions."
+      "needPartTime": "A part-time income is needed."
     },
     "reached": "Reached",
     "never": "Not within 100 years",
@@ -2819,7 +2830,7 @@
         "spouse": "Your spouse or partner",
         "half": "Half spouse, half children"
       },
-      "ageUnknown": "Enter your year of birth on the FIRE page to see from when your payments count as made after age 70.",
+      "ageUnknown": "Enter your year of birth in Your plan (You group) to know from when your payments count as made after 70.",
       "ageBefore": "You are {age}: your payments will count as made after age 70 from {year}.",
       "ageAfter": "You are {age}: your payments today count as made after age 70."
     },
@@ -2830,9 +2841,7 @@
     "gifts": {
       "title": "Gift calendar",
       "lead": "Giving during your lifetime means using allowances that renew: {allowance} to each child and {grandchild} to each grandchild every {years} years, plus {cash} as a family cash gift. A gift of less than {years} years using the allowance reduces the one available at death.",
-      "birthYear": "Your year of birth",
-      "birthYearHint": "The same as on the FIRE page.",
-      "age": "You are {age}. The same year as on the FIRE page.",
+      "age": "You are {age}.",
       "horizon": "Up to what age",
       "horizonHint": "Empty: {age}. The calendar stops there, and the comparison assumes death at that age.",
       "past": "Gifts you have already made",
@@ -3073,9 +3082,7 @@
         "children": "Your children",
         "grandchildren": "Your grandchildren"
       },
-      "expenses": "Your spending per year (in euros)",
-      "expensesHint": "Empty: the one on the FIRE page. The standard of living to make last for each child.",
-      "needExpenses": "Enter your spending per year, here or on the FIRE page, to see how long each child can live like you.",
+      "needExpenses": "Enter your yearly spending in Your plan to see how long each child can live like you.",
       "caption": "How long each child can live like you with what they receive",
       "cover": "Years of your standard of living",
       "required": "Real return needed until age {age}",
@@ -3103,7 +3110,8 @@
           "name": "A family meeting every year",
           "hint": "Review the wealth and the plans together."
         }
-      }
+      },
+      "expensesUsed": "Yearly spending to sustain for each child: {amount}."
     }
   },
   "macroBoard": {

@@ -11,11 +11,16 @@ vi.mock('../src/composables/useTable.js', async () => {
 const saved = vi.hoisted(() => [])
 vi.mock('../src/lib/api.js', async (original) => ({ ...(await original()), saveProfile: async (patch) => void saved.push(patch) }))
 
-import PlanBar from '../src/components/plan/PlanBar.vue'
+import PlanForm from '../src/components/plan/PlanForm.vue'
+import PlanLink from '../src/components/plan/PlanLink.vue'
+import { useExpenses } from '../src/composables/useExpenses.js'
 import { createPlan, usePlan } from '../src/composables/usePlan.js'
 import { i18n } from '../src/i18n/index.js'
+import { estateSettings } from '../src/lib/estateSettings.js'
 import { fireSettings } from '../src/lib/fireSettings.js'
 import { profileGoal } from '../src/lib/goal.js'
+import { savedSimulation } from '../src/lib/monteCarloSettings.js'
+import { writePreference } from '../src/lib/preferences.js'
 
 tables.portfolio = {
   columns: ['Date', 'Asset', 'Sub Asset', 'Assets Master Currency', 'Liabilities Master Currency'],
@@ -27,17 +32,19 @@ tables.portfolio = {
 }
 
 let plan = null
+let spending = null
 const page = ref('projection')
 const Probe = defineComponent({
   setup() {
     plan = usePlan()
+    spending = useExpenses().expenses
     return () => h('i')
   },
 })
 const Layout = defineComponent({
   setup() {
     createPlan(() => page.value)
-    return () => h('div', [h(PlanBar, { units: true }), h(Probe)])
+    return () => h('div', [h(PlanForm, { units: true }), h(PlanLink, { group: 'you' }), h(Probe)])
   },
 })
 const render = () => mount(Layout, { global: { plugins: [i18n] } })
@@ -52,37 +59,46 @@ afterEach(() => {
   plan?.dropTrial()
   profileGoal.value = {}
   fireSettings.value = {}
+  estateSettings.value = {}
+  writePreference('simulation', null)
 })
 
-describe('bandeau « Ton plan »', () => {
+async function type(wrapper, id, value) {
+  const field = wrapper.find(`#${id}`)
+  field.element.value = value
+  await field.trigger('change')
+  await flushPromises()
+}
+
+describe('formulaire « Ton plan »', () => {
   it('résume le plan et part du patrimoine financier net, sans la résidence', () => {
     const wrapper = render()
     expect(plan.current.value.start).toBe(100000)
-    expect(button(wrapper, 'plan-monthly').text()).toContain('800')
-    expect(wrapper.find('#plan-panneau').exists()).toBe(false)
+    expect(button(wrapper, 'plan-summary-savings').text()).toContain('800')
   })
 
-  it('« Modifier » change le plan partout et l’enregistre ; une ancienne valeur de FIRE ne revient pas', async () => {
+  it('chaque information a un seul champ', () => {
+    const wrapper = render()
+    const ids = wrapper.findAll('[data-testid="plan-form"] input, [data-testid="plan-form"] select').map((field) => field.attributes('id'))
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'sim-frais', 'sim-duree', 'cible-withdrawal']) expect(ids).toContain(id)
+  })
+
+  it('une valeur du plan s’enregistre ; une ancienne valeur de FIRE ne revient pas', async () => {
     fireSettings.value = { inflation: 3 }
     const wrapper = render()
     expect(plan.current.value.inflation).toBe(3)
-    await button(wrapper, 'plan-edit').trigger('click')
-    expect(wrapper.findAll('#plan-panneau input').length + wrapper.findAll('#plan-panneau select').length).toBe(8)
-    const field = wrapper.find('#plan-inflation')
-    field.element.value = '2.5'
-    await field.trigger('change')
-    await flushPromises()
+    await type(wrapper, 'plan-inflation', '2.5')
     expect(plan.base.value.inflation).toBe(2.5)
     expect(saved).toContainEqual({ goal: expect.objectContaining({ inflation: 2.5 }) })
     expect(fireSettings.value.inflation).toBeUndefined()
   })
 
-  it('un essai ne vaut que pour sa page, et ne s’enregistre que si on le garde', async () => {
+  it('un essai ne vaut que pour sa page, ne s’enregistre que si on le garde, et grise les autres champs', async () => {
     const wrapper = render()
     await button(wrapper, 'plan-try').trigger('click')
-    const field = wrapper.find('#plan-monthly')
-    field.element.value = '1200'
-    await field.trigger('change')
+    expect(wrapper.find('#fire-naissance').attributes('disabled')).toBeDefined()
+    await type(wrapper, 'plan-monthly', '1200')
     expect(plan.current.value.monthly).toBe(1200)
     expect(plan.base.value.monthly).toBe(800)
     expect(saved).toEqual([])
@@ -108,10 +124,32 @@ describe('bandeau « Ton plan »', () => {
 
   it('« Calculer » vide un champ : le site trouve sa valeur', async () => {
     const wrapper = render()
-    await button(wrapper, 'plan-edit').trigger('click')
     await button(wrapper, 'plan-monthly-solve').trigger('click')
     await flushPromises()
     expect(plan.base.value.solved).toBe('monthly')
-    expect(button(wrapper, 'plan-monthly').text()).toContain('calculé')
+  })
+
+  it('les frais et la durée des retraits sont gardés dans le navigateur', async () => {
+    const wrapper = render()
+    await type(wrapper, 'sim-frais', '0.5')
+    await type(wrapper, 'sim-duree', '40')
+    expect(savedSimulation('EUR')).toMatchObject({ fees: 0.5, withdrawalYears: 40 })
+  })
+
+  it('les dépenses saisies remplacent l’ancienne valeur d’Estate, gardée tant qu’on n’a rien saisi', async () => {
+    estateSettings.value = { lifestyle: 30000 }
+    const wrapper = render()
+    expect(spending.value.value).toBe(30000)
+    await type(wrapper, 'fire-depenses', '36000')
+    expect(spending.value.value).toBe(36000)
+    expect(estateSettings.value.lifestyle ?? null).toBeNull()
+  })
+
+  it('le bouton d’une page ouvre le groupe à remplir', async () => {
+    const wrapper = render()
+    expect(wrapper.find('[data-testid="plan-group-you"]').element.open).toBe(false)
+    await button(wrapper, 'plan-link-you').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="plan-group-you"]').element.open).toBe(true)
   })
 })

@@ -77,9 +77,9 @@
         </summary>
 
         <div class="grid gap-x-6 gap-y-5 border-t border-line p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
-          <NumberField id="sim-hausse" v-model="settings.extraGrowth" :label="t('simulationPage.contributionGrowth')" :suffix="t('simulationPage.perYear')" :step="0.5" :hint="t('simulationPage.contributionGrowthHint')" />
-          <NumberField id="sim-pret" v-model="settings.debtPayment" :label="t('simulationPage.debtPayment')" :suffix="t('simulationPage.perMonth', { currency: currencySymbol() })" :step="50" :hint="debtHint" />
-          <NumberField id="sim-frais" v-model="settings.fees" :label="t('simulationPage.fees')" suffix="%" :step="0.05" :hint="t('simulationPage.feesHint')" />
+          <p class="text-sm text-ink-2 sm:col-span-2 lg:col-span-3">
+            {{ t('simulationPage.inPlan') }} <PlanLink group="savings" /> · <PlanLink group="assumptions" />
+          </p>
           <div class="flex items-start gap-3 sm:col-span-2">
             <input id="sim-queues" v-model="settings.fatTails" type="checkbox" class="mt-1 h-4 w-4 accent-accent" />
             <label for="sim-queues" class="text-ink">
@@ -148,7 +148,6 @@ import { useI18n } from 'vue-i18n'
 import { tList } from '../i18n/index.js'
 import { computed, ref } from 'vue'
 import AppButton from '../components/ui/AppButton.vue'
-import NumberField from '../components/ui/NumberField.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import ChartHeader from '../components/charts/ChartHeader.vue'
 import DataTableView from '../components/charts/DataTableView.vue'
@@ -157,9 +156,10 @@ import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useMonteCarlo, useSimulationWorker } from '../composables/useMonteCarlo.js'
 import { usePlan } from '../composables/usePlan.js'
 import { fanOption } from '../lib/charts/simulationFan.js'
-import { capitalize, currencyLabel, currencySymbol, formatAmount, formatDateLong, formatMonthYear, formatNumber, percent } from '../lib/format.js'
+import { capitalize, currencyLabel, formatAmount, formatDateLong, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { CLASS_PREFIX, RUNS } from '../lib/monteCarloSettings.js'
+import PlanLink from '../components/plan/PlanLink.vue'
 import { planUnit, priceLevel } from '../lib/plan.js'
 
 const { t } = useI18n()
@@ -262,7 +262,4 @@ const table = computed(() => ({
   rows: points.value.map((point) => [point.label, ...point.values.map((value) => formatAmount(value))]),
 }))
 
-const debtHint = computed(() =>
-  start.value?.debt > 0 ? t('simulationPage.hint.debt', { amount: formatAmount(start.value.debt) }) : t('simulationPage.hint.noDebt'),
-)
 </script>

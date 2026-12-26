@@ -25,21 +25,10 @@
 
       <!-- Niveau de vie de chaque enfant -->
       <div class="border-t border-line p-4 sm:p-6">
-        <div class="max-w-xs">
-          <label for="estate-train" class="block text-sm text-ink-2">{{ t('estatePage.durability.expenses') }}</label>
-          <input
-            id="estate-train"
-            type="number"
-            min="0"
-            step="1000"
-            :value="settings.lifestyle ?? ''"
-            :placeholder="fireExpenses ? String(Math.round(fireExpenses)) : ''"
-            :class="[INPUT, 'mt-1 w-full']"
-            aria-describedby="estate-train-aide"
-            @change="setLifestyle($event.target.value)"
-          />
-          <p id="estate-train-aide" class="mt-1 text-xs text-ink-3">{{ t('estatePage.durability.expensesHint') }}</p>
-        </div>
+        <p class="text-sm text-ink-2" data-testid="estate-expenses">
+          <template v-if="expenses > 0">{{ t('estatePage.durability.expensesUsed', { amount: formatAmount(toDisplay(expenses)) }) }}</template>
+          <PlanLink group="lifestyle" />
+        </p>
         <p v-if="!(expenses > 0)" class="mt-3 text-sm text-ink-2">{{ t('estatePage.durability.needExpenses') }}</p>
         <p v-else-if="!rows.length" class="mt-3 text-sm text-ink-2">{{ t('estatePage.gifts.needPeople') }}</p>
         <div v-else class="mt-4 overflow-x-auto">
@@ -99,7 +88,8 @@ import { useTheme } from '../../composables/useTheme.js'
 import { estateGenerationsOption } from '../../lib/charts/estate.js'
 import { DEFAULT_GRANDCHILDREN, GOVERNANCE, HEIR_PORTFOLIO, LIFE_AGE, lifestyle, twoGenerations } from '../../lib/estateDurability.js'
 import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
-import { fireSettings } from '../../lib/fireSettings.js'
+import PlanLink from '../plan/PlanLink.vue'
+import { useExpenses } from '../../composables/useExpenses.js'
 import { planInflation } from '../../lib/planLegacy.js'
 import { formatAmount, formatDecimal, percent } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
@@ -156,15 +146,10 @@ const generationsOption = computed(() => {
 
 /* ---------- Niveau de vie ---------- */
 
-// Dépenses de FIRE (devise d'affichage) en euros, à défaut des tiennes
-const fireExpenses = computed(() => (fireSettings.value.expenses ? props.toEur(fireSettings.value.expenses) : null))
-const expenses = computed(() => settings.value.lifestyle ?? fireExpenses.value ?? null)
+// Les dépenses de « Ton plan » (devise d'affichage), ramenées en euros
+const { expenses: yearly } = useExpenses()
+const expenses = computed(() => (yearly.value.value > 0 ? props.toEur(yearly.value.value) : null))
 const inflation = computed(() => planInflation() / 100)
-function setLifestyle(raw) {
-  const text = String(raw).trim()
-  const value = Number(text.replace(',', '.'))
-  updateEstate({ lifestyle: text === '' || !Number.isFinite(value) ? null : Math.min(1e8, Math.max(0, Math.round(value))) })
-}
 const rows = computed(() =>
   expenses.value > 0
     ? lifestyle(props.result, {

@@ -10,7 +10,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { t } from '../i18n/index.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
-import { loadMonteCarloSettings, monteCarloParams, monteCarloStart } from '../lib/monteCarloSettings.js'
+import { COMMON_SETTINGS, loadMonteCarloSettings, monteCarloParams, monteCarloStart, savedSimulation, simulationVersion } from '../lib/monteCarloSettings.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { usePlan } from './usePlan.js'
 import { useTestedPortfolio } from './useTestedPortfolio.js'
@@ -53,7 +53,7 @@ export function useMonteCarlo() {
   // Relus quand les actifs simulés changent : autre portefeuille testé, feuille actualisée
   const names = computed(() => start.value?.assets.map((asset) => asset.name).join('|') ?? '')
   const load = () => start.value && Object.assign(settings, loadMonteCarloSettings(start.value, displayCurrency.value))
-  watch(names, load, { immediate: true })
+  watch([names, simulationVersion], load, { immediate: true })
   watch(
     settings,
     (value) => {
@@ -61,8 +61,11 @@ export function useMonteCarlo() {
     },
     { deep: true },
   )
+  // Réinitialise les réglages de la page ; ceux de « Ton plan » (frais, prêt…) restent
   function reset() {
-    writePreference('simulation', null)
+    const saved = savedSimulation(displayCurrency.value)
+    const common = Object.fromEntries(COMMON_SETTINGS.filter((key) => saved[key] !== undefined).map((key) => [key, saved[key]]))
+    writePreference('simulation', Object.keys(common).length ? JSON.stringify({ ...common, currency: displayCurrency.value }) : null)
     load()
   }
 

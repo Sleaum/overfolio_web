@@ -9,10 +9,11 @@
 //   dernier taux s'il était dans une autre devise) ;
 // - monteCarloParams : paramètres de simulate() (lib/simulation.js) pour un point de départ, des réglages et un plan.
 
+import { ref } from 'vue'
 import { convertLatest } from './displayCurrency.js'
 import { PARAM_SERIES, seriesStats } from './parametric.js'
 import { PLAN_DEFAULTS, priceLevel } from './plan.js'
-import { readPreference } from './preferences.js'
+import { readPreference, writePreference } from './preferences.js'
 import { assumptionFor } from './simulation.js'
 import { WITHDRAWAL_DEFAULTS } from './withdrawals.js'
 
@@ -56,6 +57,39 @@ export function monteCarloStart({ plan, positions, tested = null, from }) {
   return { assets: positions.assets.map((asset) => ({ ...asset, amount: asset.amount * scale })), debt: positions.debt * scale, date: from }
 }
 
+/** Réglages de la simulation saisis dans « Ton plan » (components/plan/PlanForm.vue), et non sur la page Monte Carlo. */
+export const COMMON_SETTINGS = ['extraGrowth', 'debtPayment', 'fees', 'withdrawalYears']
+
+/** Change à chaque saisie depuis le formulaire : les pages ouvertes relisent leurs réglages (useMonteCarlo). */
+export const simulationVersion = ref(0)
+
+/** Ce qui est gardé, montant du prêt ramené dans la devise d'affichage ; {} sans rien de lisible. */
+export function savedSimulation(currency) {
+  try {
+    const saved = JSON.parse(readPreference('simulation') ?? 'null')
+    if (!saved || typeof saved !== 'object') return {}
+    const from = typeof saved.currency === 'string' ? saved.currency : 'EUR'
+    if (from !== currency && saved.debtPayment !== undefined) {
+      const value = convertLatest(saved.debtPayment, from, currency)
+      if (value === null) delete saved.debtPayment
+      else saved.debtPayment = Math.round(value)
+    }
+    return { ...saved, currency }
+  } catch {
+    // stockage indisponible ou illisible : valeurs proposées
+    return {}
+  }
+}
+
+/** Garde un réglage saisi dans « Ton plan » ; null : la valeur proposée. */
+export function saveSimulationSetting(key, value, currency) {
+  const saved = { ...savedSimulation(currency), currency }
+  if (value === null) delete saved[key]
+  else saved[key] = value
+  writePreference('simulation', JSON.stringify(saved))
+  simulationVersion.value += 1
+}
+
 /** Réglages avancés proposés pour le point de départ `start` ; `currency` : devise du remboursement de prêt. */
 export function monteCarloDefaults(start, currency) {
   return {
@@ -79,21 +113,9 @@ export function monteCarloDefaults(start, currency) {
 /** Réglages avancés, remplacés par ceux retenus par le navigateur (préférence `simulation`) quand il y en a. */
 export function loadMonteCarloSettings(start, currency) {
   const base = monteCarloDefaults(start, currency)
-  try {
-    const saved = JSON.parse(readPreference('simulation') ?? 'null')
-    if (saved && typeof saved === 'object') {
-      const from = typeof saved.currency === 'string' ? saved.currency : 'EUR'
-      if (from !== currency && saved.debtPayment !== undefined) {
-        const value = convertLatest(saved.debtPayment, from, currency)
-        if (value === null) delete saved.debtPayment
-        else saved.debtPayment = Math.round(value)
-      }
-      for (const key of Object.keys(base)) if (!['assets', 'currency'].includes(key) && saved[key] !== undefined) base[key] = saved[key]
-      for (const name of Object.keys(base.assets)) if (saved.assets?.[name]) Object.assign(base.assets[name], saved.assets[name])
-    }
-  } catch {
-    // stockage indisponible ou illisible : valeurs proposées
-  }
+  const saved = savedSimulation(currency)
+  for (const key of Object.keys(base)) if (!['assets', 'currency'].includes(key) && saved[key] !== undefined) base[key] = saved[key]
+  for (const name of Object.keys(base.assets)) if (saved.assets?.[name]) Object.assign(base.assets[name], saved.assets[name])
   return base
 }
 

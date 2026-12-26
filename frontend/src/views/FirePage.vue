@@ -1,11 +1,9 @@
 <!--
   Page « FIRE » de la rubrique Plan (/plan/fire, menu à gauche : PlanLayout.vue) : ton indépendance financière.
   Sous le nombre FIRE : ce que tes revenus couvrent déjà (components/fire/FireIncome.vue, onglet income).
-  Calculs : lib/fire.js ; épargne mensuelle, rendement, inflation, taux de retrait et départ : ton plan (bandeau du haut,
-  composables/usePlan.js) ; le reste gardé sur le profil (lib/fireSettings.js). Toujours en net, sur le seul patrimoine financier
+  Calculs : lib/fire.js ; tes valeurs (épargne, dépenses, rendement, année de naissance, pension…) se saisissent dans
+  « Ton plan », à gauche (components/plan/PlanForm.vue). Toujours en net, sur le seul patrimoine financier
   (lib/usageWealth.js : ta résidence et ta voiture ne te versent rien), en monnaie d'aujourd'hui.
-  1. Tes hypothèses : dépenses annuelles (vide : celles de l'onglet budget), année de naissance, âge de la retraite,
-     revenu d'un temps partiel, pension estimée.
   2. Ton nombre FIRE : dépenses / taux de retrait, ta progression, les paliers Lean, FIRE et Fat avec leur date.
   3. Ta date d'indépendance : la phrase, deux leviers (épargner plus, dépenser moins), la trajectoire (lib/charts/fire.js),
      et, avec les revenus de l'onglet budget, les années selon ton taux d'épargne.
@@ -21,41 +19,11 @@
       <p class="text-sm text-ink-3">{{ t('firePage.disclaimer') }}</p>
     </header>
 
-    <!-- 1. Tes hypothèses -->
-    <section aria-labelledby="titre-hypotheses" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="fire-settings">
-      <div class="border-b border-line px-4 py-4 sm:px-6">
-        <h2 id="titre-hypotheses" class="text-h3 text-ink">{{ t('firePage.settings.title') }}</h2>
-        <p class="mt-1 text-sm text-ink-3">{{ t('firePage.settings.lead') }}</p>
-      </div>
-      <div class="grid gap-x-6 gap-y-5 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
-        <div v-for="field in fields" :key="field.id">
-          <label :for="field.id" class="block text-sm text-ink-2">{{ field.label }}</label>
-          <div class="relative mt-1">
-            <input
-              :id="field.id"
-              type="number"
-              :min="field.min"
-              :max="field.max"
-              :step="field.step"
-              :value="field.value ?? ''"
-              :placeholder="field.placeholder"
-              :class="[INPUT, field.unit ? 'pr-24' : '']"
-              :aria-describedby="`${field.id}-aide`"
-              @change="field.set($event.target.value)"
-            />
-            <span v-if="field.unit" class="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-ink-3" aria-hidden="true">{{ field.unit }}</span>
-          </div>
-          <p :id="`${field.id}-aide`" class="mt-1 text-xs text-ink-3">{{ field.hint }}</p>
-        </div>
-      </div>
-      <p v-if="fireError" class="px-4 pb-4 text-sm text-danger sm:px-6">{{ t('firePage.saveError', { message: fireError }) }}</p>
-    </section>
-
     <div v-if="loading" role="status" class="mt-10 h-48 rounded-xl bg-wash motion-safe:animate-pulse">
       <span class="sr-only">{{ t('modelsPage.compare.loading') }}</span>
     </div>
     <p v-else-if="financial === null" class="mt-10 rounded-xl border border-line bg-paper p-6 text-ink-2">{{ t('targetPage.compare.noData') }}</p>
-    <p v-else-if="!plan" class="mt-10 rounded-xl border border-line bg-paper p-6 text-ink-2" data-testid="fire-no-expenses">{{ t('firePage.noExpenses') }}</p>
+    <p v-else-if="!plan" class="mt-10 rounded-xl border border-line bg-paper p-6 text-ink-2" data-testid="fire-no-expenses">{{ t('firePage.noExpenses') }} <PlanLink group="lifestyle" /></p>
 
     <template v-else>
       <!-- 2. Ton nombre FIRE -->
@@ -174,7 +142,10 @@
                 {{ plan.coast.months === null ? t('firePage.coast.notBefore', { age: pensionAge }) : when(plan.coast) }}
               </p>
             </template>
-            <p v-else class="mt-3 text-sm text-ink-3">{{ plan.age !== null ? t('firePage.coast.retired') : t('firePage.coast.needBirth') }}</p>
+            <p v-else class="mt-3 text-sm text-ink-3">
+              {{ plan.age !== null ? t('firePage.coast.retired') : t('firePage.coast.needBirth') }}
+              <PlanLink v-if="plan.age === null" group="you" />
+            </p>
           </article>
           <article class="rounded-lg border border-line p-4" data-testid="fire-barista">
             <h3 class="font-semibold text-ink">{{ t('firePage.barista.name') }}</h3>
@@ -187,7 +158,7 @@
               </div>
               <p class="mt-2 text-sm" :class="plan.barista.months === 0 ? 'font-semibold text-success' : 'text-ink-2'">{{ when(plan.barista) }}</p>
             </template>
-            <p v-else class="mt-3 text-sm text-ink-3">{{ t('firePage.barista.needPartTime') }}</p>
+            <p v-else class="mt-3 text-sm text-ink-3">{{ t('firePage.barista.needPartTime') }} <PlanLink group="lifestyle" /></p>
           </article>
         </div>
       </section>
@@ -221,16 +192,16 @@ import FireBridge from '../components/fire/FireBridge.vue'
 import FirePensionAges from '../components/fire/FirePensionAges.vue'
 import WithdrawalPhase from '../components/plan/WithdrawalPhase.vue'
 import { useMonteCarlo } from '../composables/useMonteCarlo.js'
+import PlanLink from '../components/plan/PlanLink.vue'
+import { useExpenses } from '../composables/useExpenses.js'
 import { usePlan } from '../composables/usePlan.js'
-import { useTable } from '../composables/useTable.js'
 import { useTheme } from '../composables/useTheme.js'
 import FireIncome from '../components/fire/FireIncome.vue'
-import { budgetSavings } from '../lib/budgetSavings.js'
 import { firePathOption, savingsCurveOption } from '../lib/charts/fire.js'
 import { FIRE_DEFAULTS, firePath, firePlan, savingsRateCurve } from '../lib/fire.js'
-import { FIRE_LIMITS, fireError, fireSettings, updateFire } from '../lib/fireSettings.js'
+import { fireSettings } from '../lib/fireSettings.js'
 import FireSpending from '../components/fire/FireSpending.vue'
-import { currencyLabel, formatAmount, formatDecimal, formatMonthKey, formatNumber, percent } from '../lib/format.js'
+import { formatAmount, formatDecimal, formatMonthKey, formatNumber, percent } from '../lib/format.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { chartInk } from '../lib/palette.js'
 import FireOrder from '../components/fire/FireOrder.vue'
@@ -238,12 +209,11 @@ import FireOrder from '../components/fire/FireOrder.vue'
 const { t } = useI18n()
 const theme = useTheme()
 
-const INPUT = 'w-full rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 const today = new Date().toISOString().slice(0, 10)
 const thisYear = Number(today.slice(0, 4))
 
 const { ready, portfolio, current } = usePlan()
-const budget = useTable('budget') // facultative : dépenses et revenus du mois
+const { expenses, month } = useExpenses() // dépenses saisies dans « Ton plan », sinon l'onglet budget
 
 const loading = computed(() => !ready.value)
 
@@ -254,20 +224,6 @@ const livable = computed(() => state.value.status === 'ready' && Boolean(current
 // Départ du plan : ton patrimoine financier net (null sans feuille lisible ni départ réglé)
 const financial = computed(() => (current.value.origin.start === 'default' ? null : current.value.start))
 
-// Budget du mois (onglet budget) : revenus, épargne, dépenses ; null sans onglet ou sans flux
-const month = computed(() => {
-  try {
-    return budget.data.value ? budgetSavings(budget.data.value) : null
-  } catch {
-    return null
-  }
-})
-// Dépenses : celles du profil, sinon l'onglet budget
-const expenses = computed(() => {
-  if (typeof fireSettings.value.expenses === 'number') return { value: fireSettings.value.expenses, source: 'mine' }
-  if (month.value?.expenses > 0) return { value: month.value.expenses * 12, source: 'budget' }
-  return { value: null, source: 'none' }
-})
 const monthly = computed(() => current.value.monthly)
 const rate = computed(() => current.value.rate)
 const inflation = computed(() => current.value.inflation)
@@ -290,81 +246,6 @@ const plan = computed(() =>
         today,
       }),
 )
-
-/* ---------- Champs des hypothèses ---------- */
-
-/** Champ vide -> null ; sinon le nombre, arrondi au pas et borné. */
-function parse(raw, { min, max, step = 1 }) {
-  const text = String(raw).trim()
-  const value = Number(text.replace(',', '.'))
-  if (text === '' || !Number.isFinite(value)) return null
-  return Math.min(max, Math.max(min, Math.round(value / step) * step))
-}
-const setFire = (key, step) => (raw) => updateFire({ [key]: parse(raw, { ...FIRE_LIMITS[key], step }) })
-
-// Dépenses : vide, celles de l'onglet budget (12 fois celles du mois) ; sinon il faut les indiquer
-const expensesHint = computed(() => {
-  const fromBudget = month.value?.expenses > 0 ? formatAmount(month.value.expenses * 12) : null
-  if (fromBudget) return t('firePage.settings.expenses.budget', { amount: fromBudget })
-  return t('firePage.settings.expenses.none')
-})
-const fields = computed(() => [
-  {
-    id: 'fire-depenses',
-    label: t('firePage.settings.expenses.label', { currency: currencyLabel() }),
-    value: fireSettings.value.expenses,
-    placeholder: month.value?.expenses > 0 ? String(Math.round(month.value.expenses * 12)) : '',
-    hint: expensesHint.value,
-    min: 0,
-    max: FIRE_LIMITS.expenses.max,
-    step: 100,
-    set: setFire('expenses', 1),
-  },
-  {
-    id: 'fire-naissance',
-    label: t('firePage.settings.birthYear.label'),
-    value: fireSettings.value.birthYear,
-    placeholder: '',
-    hint: plan.value?.age !== null && plan.value?.age !== undefined ? t('firePage.settings.birthYear.age', { age: plan.value.age }) : t('firePage.settings.birthYear.hint'),
-    min: 1900,
-    max: thisYear,
-    step: 1,
-    set: setFire('birthYear', 1),
-  },
-  {
-    id: 'fire-retraite',
-    label: t('firePage.settings.pensionAge.label'),
-    value: fireSettings.value.pensionAge,
-    placeholder: String(FIRE_DEFAULTS.pensionAge),
-    hint: t('firePage.settings.pensionAge.hint'),
-    min: 40,
-    max: 80,
-    step: 1,
-    set: setFire('pensionAge', 1),
-  },
-  {
-    id: 'fire-temps-partiel',
-    label: t('firePage.settings.partTime.label', { currency: currencyLabel() }),
-    value: fireSettings.value.partTime,
-    placeholder: '',
-    hint: t('firePage.settings.partTime.hint'),
-    min: 0,
-    max: FIRE_LIMITS.partTime.max,
-    step: 50,
-    set: setFire('partTime', 1),
-  },
-  {
-    id: 'fire-pension',
-    label: t('firePage.settings.pension.label', { currency: currencyLabel() }),
-    value: fireSettings.value.pension,
-    placeholder: '',
-    hint: t('firePage.settings.pension.hint'),
-    min: 0,
-    max: FIRE_LIMITS.pension.max,
-    step: 50,
-    set: setFire('pension', 1),
-  },
-])
 
 /* ---------- Textes ---------- */
 
