@@ -87,26 +87,14 @@ const PLAN_CHARTS = {
   stress: [own('simulation-stress-crises', 'stressPage.chart.title')],
   backtest: [own('simulation-backtest-curves', 'chartVisibility.items.backtestCurves')],
   parametric: [own('simulation-parametric-frontier', 'parametricPage.frontier.title')],
-  fire: [
-    own('models-fire-income', 'chartVisibility.items.fireIncome'),
-    own('models-fire-path', 'chartVisibility.items.firePath'),
-    own('models-fire-savings', 'chartVisibility.items.fireSavings'),
-    own('simulation-monteCarlo-withdrawals', 'simulationPage.withdrawals.chartName'),
-    own('models-fire-pensions', 'chartVisibility.items.firePensions'),
-  ],
-  estate: [
-    own('models-estate-children', 'chartVisibility.items.estateChildren'),
-    own('models-estate-assets', 'chartVisibility.items.estateAssets'),
-    own('models-estate-gifts', 'chartVisibility.items.estateGifts'),
-    own('models-estate-generations', 'chartVisibility.items.estateGenerations'),
-  ],
 }
 
 /** Graphiques de la rubrique Plan, une carte par méthode, dans l'ordre du menu et des onglets. Masqué : toute sa carte disparaît. */
 export const PLAN_CATALOG = [
   // La comparaison « Aujourd'hui et ta cible », en bas de Your plan
-  { key: 'inputs', title: MENU_NAMES.yourPlan, charts: [own('plan-life-wealth', 'chartVisibility.items.lifeWealth'), own('models-target-growth', 'chartVisibility.items.targetGrowth'), own('models-target-pies', 'chartVisibility.items.targetPies')] },
-  ...PLAN_METHODS.map((method) => ({
+  { key: 'inputs', title: MENU_NAMES.yourPlan, charts: [own('plan-life-wealth', 'chartVisibility.items.lifeWealth'), own('models-target-growth', 'chartVisibility.items.targetGrowth'), own('models-fire-pensions', 'chartVisibility.items.firePensions'), own('models-target-pies', 'chartVisibility.items.targetPies')] },
+  // FIRE et Estate : du texte seul, sans graphique
+  ...PLAN_METHODS.filter((method) => !method.page.guide).map((method) => ({
   key: method.key,
   title: method.page.methods.length > 1 ? `${method.page.title} · ${method.title}` : method.page.title,
   charts: PLAN_CHARTS[method.key] ?? [],

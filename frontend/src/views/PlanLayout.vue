@@ -1,21 +1,21 @@
 <!--
   Rubrique « Plan » (/plan) : en tête du menu de gauche, « Your plan » (views/PlanInputsPage.vue), la seule page où l'on
-  saisit ; puis cinq pages, une question chacune (lib/planMenu.js) : Allocation, Projection, Risk, FIRE, Estate. Sur ces
-  cinq pages, la synthèse du plan reste sous le menu (components/plan/PlanSummary.vue). Dans la page : la question, les
+  saisit ; puis quatre pages, une question chacune (lib/planMenu.js) : Projection, Risk, FIRE, Estate. Sur ces
+  pages, sauf FIRE et Estate (du texte seul), la synthèse du plan reste sous le menu (components/plan/PlanSummary.vue). Dans la page : la question, les
   onglets des méthodes si la page en a plusieurs (components/plan/MethodTabs.vue), puis la méthode choisie. Un essai
   vaut pour toute la rubrique. Dans le PDF du site, la synthèse est remplacée par une ligne par groupe (PlanPrint.vue).
-  Tout part de ton patrimoine financier net (lib/plan.js), sauf Estate : on transmet aussi sa résidence.
+  Tout part de ton patrimoine financier net (lib/plan.js).
   Contenu plus large que les autres pages : les tableaux ont besoin de place à côté du menu.
   Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
 <template>
   <SectionLayout :title="MENU_NAMES.plan" :items="items" :active-key="activeKey" :width="WIDTH">
     <template #below-menu>
-      <PlanSummary v-if="!inputs" :units="Boolean(route.meta.units)" />
+      <PlanSummary v-if="page && !page.guide" :units="Boolean(route.meta.units)" />
     </template>
     <header class="mb-6 max-w-3xl">
       <h1 class="text-h2 text-ink">{{ t(`planPages.${activeKey}.question`) }}</h1>
-      <p class="mt-3 text-lead text-ink-2">{{ t(`planPages.${activeKey}.lead`) }}</p>
+      <p v-if="!page?.guide" class="mt-3 text-lead text-ink-2">{{ t(`planPages.${activeKey}.lead`) }}</p>
     </header>
     <PlanPrint />
     <ProjectionCompare v-if="activeKey === 'projection'" class="mb-8" />

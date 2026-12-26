@@ -1,6 +1,6 @@
 // Simulation de Monte-Carlo de ton plan : point de départ, réglages avancés et paramètres (lib/monteCarloSettings.js), et
-// calcul dans un Web Worker (lib/simulation.worker.js). Partagé par la page Monte Carlo et par « Après ton objectif »
-// (components/plan/WithdrawalPhase.vue) : les mêmes réglages, donc les mêmes trajectoires.
+// calcul dans un Web Worker (lib/simulation.worker.js). Pour la page Monte Carlo, la
+// comparaison des méthodes et les marchés mauvais de Your plan.
 //
 //   const { state, start, settings, params, reset } = useMonteCarlo()
 //   state      { status: 'loading' | 'unavailable' | 'ready', message, link } (components/plan/PortfolioUnavailable.vue)
@@ -77,7 +77,7 @@ export function useMonteCarlo() {
 }
 
 /**
- * Lance le calcul `kind` ('fan' ou 'withdrawals') dans un Web Worker à chaque changement de `message()` ({ params, … } ;
+ * Lance le calcul `kind` ('fan' ou 'compare') dans un Web Worker à chaque changement de `message()` ({ params, … } ;
  * params null : rien à calculer), un peu après la dernière modification. Seule la réponse à la dernière demande est prise.
  */
 export function useSimulationWorker(kind, message, { first = 0, next = 350 } = {}) {
