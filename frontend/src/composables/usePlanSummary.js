@@ -1,5 +1,6 @@
 // Une ligne par groupe de « Your plan » : les valeurs en vigueur, pour la synthèse sous le menu (PlanSummary.vue) et le
-// PDF du site (PlanPrint.vue). `changed` : le groupe a une valeur d'essai. Montants avec formatAmount (Privacy).
+// PDF du site (PlanPrint.vue). `rows` : une valeur par ligne (`note` : calculée ; `changed` : à l'essai). Montants avec
+// formatAmount (Privacy).
 
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -12,16 +13,6 @@ import { useExpenses } from './useExpenses.js'
 import { usePlan } from './usePlan.js'
 import { sourceName } from './useTestedPortfolio.js'
 
-/** Valeurs du plan de chaque groupe. */
-const PLAN_KEYS = {
-  goal: ['amount', 'date', 'monthly', 'start'],
-  assumptions: ['rate', 'inflation'],
-  portfolio: ['source'],
-  savings: [],
-  lifestyle: ['withdrawalRate'],
-  you: [],
-}
-
 export function usePlanSummary() {
   const { t } = useI18n()
   const { base, current, trial } = usePlan()
@@ -29,31 +20,33 @@ export function usePlanSummary() {
 
   return computed(() => {
     const plan = current.value
-    const solved = (key, text) => (plan.solved === key && !plan.unreachable ? `${text} (${t('planBar.solved')})` : text)
+    const solved = (key) => (plan.solved === key && !plan.unreachable ? t('planBar.solved') : '')
+    const changed = (key) => Boolean(trial.value) && plan[key] !== base.value[key]
+    /** Une ligne : libellé, valeur ; `key` d'une valeur du plan pour la signaler calculée ou à l'essai. */
+    const row = (label, value, key = '') => ({ label: t(`planBar.short.${label}`), value, note: key ? solved(key) : '', changed: key ? changed(key) : false, key: label })
     const withdrawal = modelTarget.value.withdrawal
-    const text = {
+    const { birthYear, pensionAge } = fireSettings.value
+    const rows = {
       goal: [
-        solved('amount', formatAmount(plan.amount)),
-        solved('date', plan.date ? formatMonthYear(plan.date) : t('planBar.unreachable')),
-        solved('monthly', t('planBar.perMonth', { amount: formatAmount(plan.monthly) })),
-        t('planBar.start', { amount: formatAmount(plan.start) }),
+        row('amount', formatAmount(plan.amount), 'amount'),
+        row('date', plan.date ? formatMonthYear(plan.date) : t('planBar.unreachable'), 'date'),
+        row('monthly', formatAmount(plan.monthly), 'monthly'),
+        row('start', formatAmount(plan.start), 'start'),
       ],
-      assumptions: [t('planBar.rate', { rate: formatDecimal(plan.rate) }), t('planBar.inflation', { rate: formatDecimal(plan.inflation) })],
-      portfolio: [sourceName(plan.source)],
-      savings: [withdrawal > 0 ? t('planBar.withdrawing', { amount: formatAmount(withdrawal) }) : t('planBar.noWithdrawal')],
+      assumptions: [row('rate', `${formatDecimal(plan.rate)} %`, 'rate'), row('inflation', `${formatDecimal(plan.inflation)} %`, 'inflation')],
+      portfolio: [row('source', sourceName(plan.source), 'source')],
+      savings: [row('withdrawal', withdrawal > 0 ? formatAmount(withdrawal) : '–')],
       lifestyle: [
-        ...(expenses.value.value > 0 ? [t('planBar.perYear', { amount: formatAmount(expenses.value.value) })] : []),
-        t('planBar.withdrawal', { rate: formatDecimal(plan.withdrawalRate) }),
+        row('expenses', expenses.value.value > 0 ? formatAmount(expenses.value.value) : '–'),
+        row('withdrawalRate', `${formatDecimal(plan.withdrawalRate)} %`, 'withdrawalRate'),
       ],
-      you: fireSettings.value.birthYear
-        ? [t('planBar.born', { year: fireSettings.value.birthYear }), t('planBar.retireAt', { age: fireSettings.value.pensionAge ?? FIRE_DEFAULTS.pensionAge })]
-        : [t('planBar.toComplete')],
+      you: [row('birthYear', birthYear ? String(birthYear) : '–'), row('pensionAge', String(pensionAge ?? FIRE_DEFAULTS.pensionAge))],
     }
     return PLAN_GROUPS.map((key) => ({
       key,
       title: t(`planBar.groups.${key}`),
-      text: text[key].join(' · '),
-      changed: Boolean(trial.value) && PLAN_KEYS[key].some((field) => plan[field] !== base.value[field]),
+      rows: rows[key],
+      text: rows[key].map((item) => `${item.label} ${item.value}`).join(' · '),
     }))
   })
 }
