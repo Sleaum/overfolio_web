@@ -1224,8 +1224,8 @@
     "try": "Try",
     "keep": "Keep in the plan",
     "drop": "Back to the plan",
-    "lead": "Everything Plan asks you, entered once. Leave the amount, date or contribution empty: it is worked out.",
-    "trialLead": "Change a plan value to see what it does here; nothing is saved.",
+    "lead": "Entered once, for the whole section. “Try” shows the effect of another setting without saving anything.",
+    "trialLead": "Trial: every Plan page follows these values, nothing is saved. Greyed fields cannot be tried.",
     "saveError": "Your plan could not be saved: {message}",
     "solved": "calculated",
     "instead": "instead of {value}",
@@ -1287,14 +1287,13 @@
     "retireAt": "retiring at {age}",
     "toComplete": "to fill in",
     "editIn": "Edit in Your plan: {group}",
-    "earlyWithdrawals": "Withdrawals before your date",
     "earlyWithdrawalsHint": "Optional: money taken out before your plan date (Compound and action plan).",
     "groups": {
-      "goal": "Goal",
-      "savings": "Savings",
-      "lifestyle": "Living on it",
+      "goal": "Goal and savings",
+      "savings": "Before your date",
+      "lifestyle": "Living on your capital",
       "assumptions": "Assumptions",
-      "you": "You",
+      "you": "You and retirement",
       "portfolio": "Portfolio"
     },
     "compare": {
@@ -1307,6 +1306,20 @@
       "good": "Good case",
       "reach": "Reached in",
       "note": "Bad and good case: 10% of the draws are below, 10% above. Scenarios: pessimistic, central, optimistic. Compound: a single return, no chance."
+    },
+    "linked": "Linked",
+    "usedBy": "Used by:",
+    "withdrawing": "{amount} / year withdrawn before your date",
+    "noWithdrawal": "no withdrawal before your date",
+    "links": {
+      "goal": "The start and the contribution give the amount at the date. Leave the amount, date or contribution empty: it is worked out from the other three and the assumptions.",
+      "returns": "The plan counts in today’s money: inflation is removed from the return.",
+      "realReturn": "Real return: {rate}% a year",
+      "early": "A withdrawal, its first year and its increase: the last two only matter once an amount is entered.",
+      "fire": "Your spending divided by the withdrawal rate gives the capital you need.",
+      "fireNumber": "FIRE number: {amount}",
+      "retirement": "Year of birth and retirement age set the year you retire, when the pension starts.",
+      "retirementYear": "Retirement in {year}"
     }
   },
   "planPages": {
@@ -1336,6 +1349,11 @@
       "lead": "Your plan with the same return every year ({rate}% a year): the simplest projection. The action plan in Allocation starts from it.",
       "under": "{gap} short of your goal of {goal}.",
       "over": "{gap} above your goal of {goal}."
+    },
+    "inputs": {
+      "title": "Your plan",
+      "question": "What are your figures built on?",
+      "lead": "Everything Plan asks you is here. Linked fields are framed together, and each one says which pages use it."
     }
   },
   "projectionInputs": {

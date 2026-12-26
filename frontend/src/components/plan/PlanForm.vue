@@ -1,70 +1,50 @@
 <!--
-  Formulaire « Ton plan », dans le menu de gauche de Plan (views/PlanLayout.vue) : tout ce que les pages de Plan te
-  demandent, saisi ici une seule fois, rangé en groupes repliables (lib/planForm.js). Groupe replié : ses valeurs.
+  Page « Your plan » : tout ce que Plan demande, saisi ici une seule fois, en cartes (lib/planForm.js). Les champs liés
+  sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
+  (FIELD_PAGES).
   - valeurs du plan (composables/usePlan.js), sur ton compte ; montant, date ou versement laissé vide : calculé ;
   - dépenses, pension, temps partiel, année de naissance, âge de la retraite (lib/fireSettings.js), sur ton compte ;
   - fin des versements et retraits avant la date (lib/modelTarget.js), sur ton compte ;
   - hausse du versement, prêt, frais, durée des retraits (lib/monteCarloSettings.js), dans ce navigateur.
-  « Essayer » : les valeurs du plan changent sur cette page seulement ; les autres sont grisées pendant l'essai.
-  Props : `units` : choix monnaie d'aujourd'hui / courante (pages qui projettent) ; `trials` : propose l'essai.
-  Montants des résumés avec formatAmount (masqués par Privacy). Hors du PDF : le layout y écrit le résumé.
+  « Essayer » : les valeurs du plan changent dans toute la rubrique sans être enregistrées ; les autres sont grisées.
+  Montants des résultats avec formatAmount (masqués par Privacy).
 -->
 <template>
-  <section
-    class="mt-4 rounded-xl border lg:mt-6"
-    :class="trial ? 'border-warning bg-paper' : 'border-line bg-paper'"
-    :aria-label="trial ? t('planBar.trialTitle') : t('planBar.title')"
-    data-testid="plan-form"
-    data-pdf-ignore
-  >
-    <div class="border-line px-3 py-2 lg:rounded-t-xl lg:border-b" :class="[trial ? '' : 'bg-accent-wash', unfolded ? 'rounded-t-xl border-b' : 'rounded-xl lg:rounded-b-none']">
-      <div class="flex items-center justify-between gap-2">
-        <p class="font-semibold" :class="trial ? 'text-warning' : 'text-accent'">{{ trial ? t('planBar.trialTitle') : t('planBar.title') }}</p>
-        <!-- Sur petit écran, replié : la page d'abord -->
-        <button
-          type="button"
-          class="text-sm font-semibold text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
-          :aria-expanded="unfolded"
-          aria-controls="plan-groupes"
-          data-testid="plan-unfold"
-          @click="unfolded = !unfolded"
-        >
-          {{ unfolded ? t('simulationPage.hide') : t('simulationPage.show') }}
-        </button>
-      </div>
-      <p class="text-xs text-ink-3" :class="unfolded ? '' : 'max-lg:hidden'">{{ trying ? t('planBar.trialLead') : t('planBar.lead') }}</p>
-      <div v-if="trials && ready" class="mt-2 flex flex-wrap gap-2">
-        <template v-if="trial">
-          <AppButton size="sm" data-testid="plan-keep" @click="keep">{{ t('planBar.keep') }}</AppButton>
-          <AppButton variant="secondary" size="sm" data-testid="plan-drop" @click="stop">{{ t('planBar.drop') }}</AppButton>
-        </template>
-        <AppButton v-else variant="secondary" size="sm" :aria-pressed="trying" data-testid="plan-try" @click="asked = !asked">
-          {{ trying ? t('planBar.stopTrying') : t('planBar.try') }}
-        </AppButton>
-      </div>
+  <p v-if="!ready" role="status" class="text-ink-2">{{ t('planBar.loading') }}</p>
+  <div v-else data-testid="plan-form">
+    <div class="flex flex-wrap items-center gap-3 rounded-xl border p-3" :class="trying ? 'border-warning bg-paper' : 'border-line bg-accent-wash'">
+      <p class="min-w-0 flex-1 text-sm" :class="trying ? 'text-warning' : 'text-ink-2'">{{ trying ? t('planBar.trialLead') : t('planBar.lead') }}</p>
+      <template v-if="trial">
+        <AppButton size="sm" data-testid="plan-keep" @click="keep">{{ t('planBar.keep') }}</AppButton>
+        <AppButton variant="secondary" size="sm" data-testid="plan-drop" @click="stop">{{ t('planBar.drop') }}</AppButton>
+      </template>
+      <AppButton v-else variant="secondary" size="sm" :aria-pressed="trying" data-testid="plan-try" @click="asked = !asked">
+        {{ trying ? t('planBar.stopTrying') : t('planBar.try') }}
+      </AppButton>
     </div>
+    <p v-if="error || fireError || targetError" role="alert" class="mt-3 text-sm text-danger">{{ t('planBar.saveError', { message: error || fireError || targetError }) }}</p>
 
-    <div id="plan-groupes" :class="unfolded ? '' : 'max-lg:hidden'">
-    <p v-if="!ready" role="status" class="px-3 py-3 text-sm text-ink-2">{{ t('planBar.loading') }}</p>
-    <template v-else>
-      <details
-        v-for="group in groups"
-        :key="group.key"
-        :ref="(el) => (elements[group.key] = el)"
-        class="border-b border-line last:border-b-0"
-        :open="opened[group.key]"
-        :data-testid="`plan-group-${group.key}`"
-        @toggle="opened[group.key] = $event.target.open"
-      >
-        <summary class="cursor-pointer select-none px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-          <span class="text-sm font-semibold text-ink">{{ group.title }}</span>
-          <span class="block text-xs tabular-nums" :class="group.changed ? 'text-warning' : 'text-ink-3'" :data-testid="`plan-summary-${group.key}`">{{ group.text }}</span>
-        </summary>
-        <div class="grid gap-x-4 gap-y-4 px-3 pb-4 pt-1 sm:grid-cols-2 lg:grid-cols-1">
-          <template v-for="field in fields[group.key]" :key="field.id">
-            <p v-if="field.heading" class="border-t border-line pt-3 text-xs font-semibold uppercase tracking-wide text-ink-3 sm:col-span-2 lg:col-span-1">{{ field.heading }}</p>
-            <div v-else>
-              <label :for="field.id" class="block text-sm text-ink-2">{{ field.label }}</label>
+    <section
+      v-for="card in cards"
+      :id="`plan-group-${card.key}`"
+      :key="card.key"
+      :ref="(el) => (elements[card.key] = el)"
+      class="mt-6 scroll-mt-24 rounded-xl border border-line bg-paper shadow-soft"
+      :aria-labelledby="`titre-${card.key}`"
+      :data-testid="`plan-group-${card.key}`"
+    >
+      <h2 :id="`titre-${card.key}`" class="border-b border-line px-4 py-3 text-h3 text-ink sm:px-6">{{ t(`planBar.groups.${card.key}`) }}</h2>
+      <div class="space-y-4 p-4 sm:p-6">
+        <div v-for="block in card.blocks" :key="block.key" :class="block.link ? 'rounded-lg border-l-4 border-accent bg-accent-wash p-3 sm:p-4' : ''" :data-testid="block.link ? `plan-linked-${block.key}` : undefined">
+          <p v-if="block.link" class="mb-3 text-sm text-ink-2">
+            <span class="mr-2 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.linked') }}</span>{{ block.link }}
+          </p>
+          <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div v-for="field in block.fields" :key="field.id" class="flex flex-col">
+              <label :for="field.id" class="text-sm font-medium text-ink">
+                {{ field.label }}
+                <span v-if="field.solved" class="ml-1 rounded-full bg-paper px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.solved') }}</span>
+              </label>
               <AppSelect
                 v-if="field.select"
                 :id="field.id"
@@ -94,47 +74,41 @@
                 :placeholder="field.placeholder"
                 :disabled="trying && !field.trialable"
                 :inputmode="(field.type ?? 'number') === 'number' ? 'decimal' : undefined"
-                class="mt-1 w-full rounded-lg border border-line-strong bg-paper px-2 py-1.5 text-sm tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+                class="mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
                 :aria-describedby="`${field.id}-aide`"
                 @change="field.set($event.target.value)"
               />
               <p :id="`${field.id}-aide`" class="mt-1 text-xs text-ink-3">{{ field.hint }}</p>
               <p v-if="field.instead" class="mt-1 text-xs text-warning">{{ field.instead }}</p>
-              <button
-                v-for="action in field.actions"
-                :key="action.key"
-                type="button"
-                class="mr-3 mt-1 text-xs font-semibold text-accent underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                :data-testid="`${field.id}-${action.key}`"
-                @click="action.run"
-              >
-                {{ action.label }}
-              </button>
+              <div v-if="field.actions?.length">
+                <button
+                  v-for="action in field.actions"
+                  :key="action.key"
+                  type="button"
+                  class="mr-3 mt-1 text-xs font-semibold text-accent underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  :data-testid="`${field.id}-${action.key}`"
+                  @click="action.run"
+                >
+                  {{ action.label }}
+                </button>
+              </div>
+              <p class="mt-auto pt-2 text-xs text-ink-3" :data-testid="`${field.id}-pages`">{{ t('planBar.usedBy') }} <span class="font-semibold text-ink-2">{{ FIELD_PAGES[field.id].join(' · ') }}</span></p>
             </div>
-          </template>
+          </div>
+          <p v-if="block.result" class="mt-3 text-sm font-semibold tabular-nums text-ink" :data-testid="`plan-result-${block.key}`">{{ block.result }}</p>
         </div>
-      </details>
-    </template>
-
-    <p v-if="error || fireError || targetError" role="alert" class="px-3 py-2 text-sm text-danger">{{ t('planBar.saveError', { message: error || fireError || targetError }) }}</p>
-
-    <div v-if="units && ready" class="border-t border-line px-3 py-3">
-      <SegmentedControl :model-value="planUnit" :options="unitOptions" :label="t('planBar.unit')" compact @update:model-value="setPlanUnit" />
-      <p class="mt-1 text-xs text-ink-3">{{ t(`planBar.unitHelp.${planUnit}`, { inflation: formatDecimal(current.inflation) }) }}</p>
-    </div>
-    </div>
-  </section>
+      </div>
+    </section>
+  </div>
 </template>
 
 <script setup>
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '../ui/AppButton.vue'
 import AppSelect from '../ui/AppSelect.vue'
-import SegmentedControl from '../ui/SegmentedControl.vue'
 import { useExpenses } from '../../composables/useExpenses.js'
 import { usePlan } from '../../composables/usePlan.js'
-import { usePlanSummary } from '../../composables/usePlanSummary.js'
 import { MODEL_CHOICES } from '../../lib/backtest.js'
 import { displayCurrency } from '../../lib/displayCurrency.js'
 import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
@@ -144,42 +118,34 @@ import { currencyLabel, currencySymbol, formatAmount, formatDecimal, formatMonth
 import { GOAL_LIMITS } from '../../lib/goal.js'
 import { modelTarget, targetError, updateTarget } from '../../lib/modelTarget.js'
 import { savedSimulation, saveSimulationSetting, simulationVersion } from '../../lib/monteCarloSettings.js'
-import { PLAN_DEFAULTS, PLAN_UNITS, parsePlanNumber, planUnit, setPlanUnit } from '../../lib/plan.js'
-import { requestedGroup } from '../../lib/planForm.js'
+import { PLAN_DEFAULTS, parsePlanNumber } from '../../lib/plan.js'
+import { FIELD_PAGES, PLAN_GROUPS, requestedGroup } from '../../lib/planForm.js'
 import { WITHDRAWAL_DEFAULTS } from '../../lib/withdrawals.js'
 
-const props = defineProps({
-  units: { type: Boolean, default: false },
-  trials: { type: Boolean, default: true },
-})
-
 const { t } = useI18n()
-const { ready, base, current, sheet, page, trial, set, setTrial, followSheet, keepTrial, dropTrial, error } = usePlan()
+const { ready, base, current, sheet, trial, set, setTrial, followSheet, keepTrial, dropTrial, error } = usePlan()
 const { expenses, fromBudget } = useExpenses()
-const groups = usePlanSummary()
 
 const thisYear = Number(new Date().toISOString().slice(0, 4))
-const unitOptions = computed(() => PLAN_UNITS.map((unit) => ({ value: unit, label: t(`planBar.units.${unit}`) })))
 
-/* ---------- Groupes ouverts ; un bouton d'une page en ouvre un (PlanLink.vue) ---------- */
+/* ---------- Groupe demandé depuis une autre page (PlanLink.vue) ---------- */
 
-const unfolded = ref(false)
-const opened = reactive({})
 const elements = {}
-const askedAtStart = requestedGroup.value?.at ?? 0
-watch(requestedGroup, async (request) => {
-  if (!request || request.at === askedAtStart) return
-  unfolded.value = true
-  opened[request.key] = true
+async function reveal() {
+  const key = requestedGroup.value
+  if (!key || !ready.value) return
   await nextTick()
-  elements[request.key]?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
-})
+  // Après le défilement en haut de page du changement d'adresse
+  setTimeout(() => elements[key]?.scrollIntoView?.({ block: 'start' }), 60)
+  requestedGroup.value = null
+}
+onMounted(reveal)
+watch([requestedGroup, ready], reveal)
 
-/* ---------- Essai : sur cette page seulement ---------- */
+/* ---------- Essai : dans toute la rubrique, sans enregistrer ---------- */
 
 const asked = ref(false)
-const trying = computed(() => props.trials && (asked.value || Boolean(trial.value)))
-watch(page, () => (asked.value = false))
+const trying = computed(() => asked.value || Boolean(trial.value))
 
 async function keep() {
   if (await keepTrial()) asked.value = false
@@ -249,6 +215,7 @@ function planField(key, label, { step, round = step } = {}) {
   const common = {
     id: `plan-${key}`,
     label,
+    solved: plan.value.solved === key && !plan.value.unreachable,
     value,
     trialable: true,
     hint: planHint(key),
@@ -298,9 +265,8 @@ const expensesField = computed(() => ({
 const fields = computed(() => {
   const money = currencyLabel()
   const debt = sheet.value.positions?.debt
-  return {
-    goal: [planField('amount', t('planBar.fields.amount', { currency: money }), { step: 1000, round: 1 }), planField('date', t('planBar.fields.date'))],
-    savings: [
+  const byId = [
+    planField('amount', t('planBar.fields.amount', { currency: money }), { step: 1000, round: 1 }), planField('date', t('planBar.fields.date')),
       planField('start', t('planBar.fields.start', { currency: money }), { step: 1000, round: 1 }),
       planField('monthly', t('planBar.fields.monthly', { currency: money }), { step: 50, round: 1 }),
       targetField('monthlyEnd', t('targetPage.settings.monthlyEnd'), {
@@ -312,8 +278,6 @@ const fields = computed(() => {
       simulationField('sim-pret', 'debtPayment', t('planBar.fields.debtPayment', { currency: currencySymbol() }), {
         min: 0, max: 1e9, step: 50, placeholder: '0', hint: debt > 0 ? t('simulationPage.hint.debt', { amount: formatAmount(debt) }) : t('simulationPage.hint.noDebt'),
       }),
-    ],
-    lifestyle: [
       expensesField.value,
       planField('withdrawalRate', t('planBar.fields.withdrawalRate'), { step: 0.1 }),
       simulationField('sim-duree', 'withdrawalYears', t('planBar.fields.withdrawalYears'), {
@@ -321,19 +285,14 @@ const fields = computed(() => {
       }),
       fireField('fire-pension', 'pension', t('firePage.settings.pension.label', { currency: money }), { step: 50, hint: t('firePage.settings.pension.hint') }),
       fireField('fire-temps-partiel', 'partTime', t('firePage.settings.partTime.label', { currency: money }), { step: 50, hint: t('firePage.settings.partTime.hint') }),
-      { id: 'retraits', heading: t('planBar.earlyWithdrawals') },
       targetField('withdrawal', t('targetPage.settings.withdrawal', { currency: money }), {
         min: 0, max: 1e9, step: 500, round: 1, placeholder: '0', hint: t('planBar.earlyWithdrawalsHint'),
       }),
       targetField('withdrawalStart', t('targetPage.settings.withdrawalStart'), { min: thisYear, max: 2200, step: 1, round: 1, placeholder: String(thisYear + 1), hint: '' }),
       targetField('withdrawalGrowth', t('targetPage.settings.withdrawalGrowth'), { min: -10, max: 20, step: 0.5, round: 0.1, placeholder: String(current.value.inflation), hint: '' }),
-    ],
-    assumptions: [
       planField('rate', t('planBar.fields.rate'), { step: 0.1 }),
       planField('inflation', t('planBar.fields.inflation'), { step: 0.1 }),
       simulationField('sim-frais', 'fees', t('planBar.fields.fees'), { min: 0, max: 10, step: 0.05, placeholder: '0.3', hint: t('simulationPage.feesHint') }),
-    ],
-    you: [
       fireField('fire-naissance', 'birthYear', t('firePage.settings.birthYear.label'), {
         min: 1900,
         max: thisYear,
@@ -342,8 +301,6 @@ const fields = computed(() => {
       fireField('fire-retraite', 'pensionAge', t('firePage.settings.pensionAge.label'), {
         min: 40, max: 80, placeholder: String(FIRE_DEFAULTS.pensionAge), hint: t('firePage.settings.pensionAge.hint'),
       }),
-    ],
-    portfolio: [
       {
         id: 'plan-source',
         label: t('testedPortfolio.source.label'),
@@ -351,7 +308,43 @@ const fields = computed(() => {
         set: (value) => put('source', value === 'today' ? null : value),
         hint: t(`testedPortfolio.source.${plan.value.source === 'today' ? 'todayHint' : plan.value.source === 'target' ? 'targetHint' : 'modelHint'}`),
       },
+  ]
+  return Object.fromEntries(byId.map((field) => [field.id, field]))
+})
+
+/* ---------- Cartes : les champs liés ensemble ---------- */
+
+const cards = computed(() => {
+  const pick = (...ids) => ids.map((id) => fields.value[id])
+  const { real, withdrawalRate } = plan.value
+  const spending = expenses.value.value
+  const birth = fireSettings.value.birthYear
+  const age = fireSettings.value.pensionAge ?? FIRE_DEFAULTS.pensionAge
+  const layout = {
+    goal: [{ key: 'goal', link: t('planBar.links.goal'), fields: pick('plan-start', 'plan-monthly', 'plan-date', 'plan-amount') }],
+    assumptions: [
+      { key: 'returns', link: t('planBar.links.returns'), result: t('planBar.links.realReturn', { rate: formatDecimal(real) }), fields: pick('plan-rate', 'plan-inflation') },
+      { key: 'fees', fields: pick('sim-frais') },
+    ],
+    portfolio: [{ key: 'portfolio', fields: pick('plan-source') }],
+    savings: [
+      { key: 'savings', fields: pick('cible-monthlyEnd', 'sim-hausse', 'sim-pret') },
+      { key: 'early', link: t('planBar.links.early'), fields: pick('cible-withdrawal', 'cible-withdrawalStart', 'cible-withdrawalGrowth') },
+    ],
+    lifestyle: [
+      {
+        key: 'fire',
+        link: t('planBar.links.fire'),
+        result: spending > 0 && withdrawalRate > 0 ? t('planBar.links.fireNumber', { amount: formatAmount((spending * 100) / withdrawalRate) }) : '',
+        fields: pick('fire-depenses', 'plan-withdrawalRate'),
+      },
+      { key: 'duration', fields: pick('sim-duree') },
+    ],
+    you: [
+      { key: 'retirement', link: t('planBar.links.retirement'), result: birth ? t('planBar.links.retirementYear', { year: birth + age }) : '', fields: pick('fire-naissance', 'fire-retraite', 'fire-pension') },
+      { key: 'partTime', fields: pick('fire-temps-partiel') },
     ],
   }
+  return PLAN_GROUPS.map((key) => ({ key, blocks: layout[key] }))
 })
 </script>

@@ -1,11 +1,12 @@
-// Une ligne par groupe de « Ton plan » (components/plan/PlanForm.vue) : les valeurs en vigueur, montrées groupe replié et
-// dans le PDF du site. `changed` : le groupe a une valeur d'essai sur cette page. Montants avec formatAmount (Privacy).
+// Une ligne par groupe de « Your plan » : les valeurs en vigueur, pour la synthèse sous le menu (PlanSummary.vue) et le
+// PDF du site (PlanPrint.vue). `changed` : le groupe a une valeur d'essai. Montants avec formatAmount (Privacy).
 
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatAmount, formatDecimal, formatMonthYear } from '../lib/format.js'
 import { FIRE_DEFAULTS } from '../lib/fire.js'
 import { fireSettings } from '../lib/fireSettings.js'
+import { modelTarget } from '../lib/modelTarget.js'
 import { PLAN_GROUPS } from '../lib/planForm.js'
 import { useExpenses } from './useExpenses.js'
 import { usePlan } from './usePlan.js'
@@ -13,12 +14,12 @@ import { sourceName } from './useTestedPortfolio.js'
 
 /** Valeurs du plan de chaque groupe. */
 const PLAN_KEYS = {
-  goal: ['amount', 'date'],
-  savings: ['start', 'monthly'],
-  lifestyle: ['withdrawalRate'],
+  goal: ['amount', 'date', 'monthly', 'start'],
   assumptions: ['rate', 'inflation'],
-  you: [],
   portfolio: ['source'],
+  savings: [],
+  lifestyle: ['withdrawalRate'],
+  you: [],
 }
 
 export function usePlanSummary() {
@@ -28,18 +29,25 @@ export function usePlanSummary() {
 
   return computed(() => {
     const plan = current.value
+    const solved = (key, text) => (plan.solved === key && !plan.unreachable ? `${text} (${t('planBar.solved')})` : text)
+    const withdrawal = modelTarget.value.withdrawal
     const text = {
-      goal: [formatAmount(plan.amount), plan.date ? formatMonthYear(plan.date) : t('planBar.unreachable')],
-      savings: [t('planBar.perMonth', { amount: formatAmount(plan.monthly) }), t('planBar.start', { amount: formatAmount(plan.start) })],
+      goal: [
+        solved('amount', formatAmount(plan.amount)),
+        solved('date', plan.date ? formatMonthYear(plan.date) : t('planBar.unreachable')),
+        solved('monthly', t('planBar.perMonth', { amount: formatAmount(plan.monthly) })),
+        t('planBar.start', { amount: formatAmount(plan.start) }),
+      ],
+      assumptions: [t('planBar.rate', { rate: formatDecimal(plan.rate) }), t('planBar.inflation', { rate: formatDecimal(plan.inflation) })],
+      portfolio: [sourceName(plan.source)],
+      savings: [withdrawal > 0 ? t('planBar.withdrawing', { amount: formatAmount(withdrawal) }) : t('planBar.noWithdrawal')],
       lifestyle: [
         ...(expenses.value.value > 0 ? [t('planBar.perYear', { amount: formatAmount(expenses.value.value) })] : []),
         t('planBar.withdrawal', { rate: formatDecimal(plan.withdrawalRate) }),
       ],
-      assumptions: [t('planBar.rate', { rate: formatDecimal(plan.rate) }), t('planBar.inflation', { rate: formatDecimal(plan.inflation) })],
       you: fireSettings.value.birthYear
         ? [t('planBar.born', { year: fireSettings.value.birthYear }), t('planBar.retireAt', { age: fireSettings.value.pensionAge ?? FIRE_DEFAULTS.pensionAge })]
         : [t('planBar.toComplete')],
-      portfolio: [sourceName(plan.source)],
     }
     return PLAN_GROUPS.map((key) => ({
       key,

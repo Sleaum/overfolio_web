@@ -9,6 +9,8 @@ export const MENU_NAMES = {
   explore: 'Explore',
   charts: 'Charts',
   plan: 'Plan',
+  // Page de saisie de la rubrique Plan, en tête de son menu
+  yourPlan: 'Your plan',
   // Menu de la rubrique GoogleSheet (SheetLayout.vue), dans l'ordre du menu
   connection: 'Connection',
   monthlyCopy: 'Monthly copy',
