@@ -4418,7 +4418,14 @@
       "crypto": "Cryptomonnaies"
     },
     "noteNet": "Places indicatives, pas un conseil en investissement. Ton patrimoine financier net : les actifs de l’onglet portfolio moins leurs dettes, sans ce que tu utilises (résidence, voiture…).",
-    "dropped": "Écartées en net, parce que leurs dettes dépassent leurs actifs : {families}."
+    "dropped": "Écartées en net, parce que leurs dettes dépassent leurs actifs : {families}.",
+    "barycenterLineAll": "Ton patrimoine penche vers : {parts}.",
+    "barycenterLineUsage": "Ton patrimoine d’usage penche vers : {parts}.",
+    "shareAll": "{share} de ton patrimoine",
+    "shareUsage": "{share} de ton patrimoine d’usage",
+    "noteNetAll": "Places indicatives, pas un conseil en investissement. Tout ton patrimoine net : les actifs de l’onglet portfolio moins leurs dettes.",
+    "noteNetUsage": "Places indicatives, pas un conseil en investissement. Ton patrimoine d’usage net : ce que tu utilises (résidence, voiture…) moins les dettes.",
+    "empty": "Rien à placer dans le triangle pour ce patrimoine."
   },
   "usageWealth": {
     "financial": "Patrimoine financier",

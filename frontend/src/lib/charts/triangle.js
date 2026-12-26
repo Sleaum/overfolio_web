@@ -190,7 +190,7 @@ export function barycenterSide(model, name = t('triangle.barycenter')) {
   return ['right', 'bottom', 'left', 'top'].reduce((best, side) => (score(side) > score(best) + 1e-9 ? side : best), 'right')
 }
 
-export function triangleOption(model, ink = chartInk()) {
+export function triangleOption(model, ink = chartInk(), shareKey = 'triangle.share') {
   const corners = [
     { name: t('triangle.return'), value: [0.5, HEIGHT], position: 'top' },
     { name: t('triangle.safety'), value: [0, 0], position: 'bottom' },
@@ -227,7 +227,7 @@ export function triangleOption(model, ink = chartInk()) {
         const point = data.point
         if (!point.held) return tooltipHtml(familyName(point.key), [{ label: t('triangle.notHeld'), value: '' }])
         return tooltipHtml(familyName(point.key), [
-          { color: point.color, label: point.types.join(', '), value: t('triangle.share', { share: percent(point.share) }), strong: true },
+          { color: point.color, label: point.types.join(', '), value: t(shareKey, { share: percent(point.share) }), strong: true },
         ])
       },
     }),

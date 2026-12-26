@@ -29,6 +29,7 @@ export const PREFERENCES = {
   usageMenu: 'overfolio-usage-menu', // 'closed' : « Financier ou usage » replié sous le menu de Charts (components/UsageMenuSettings.vue) ; absente = ouvert sur grand écran
   sheetSteps: 'overfolio-sheet-steps', // 'closed' : « Ta feuille vers Overfolio » replié sous le menu de GoogleSheet (components/ConnectionSteps.vue) ; absente = ouvert sur grand écran
   performanceScope: 'overfolio-performance-scope', // patrimoine suivi par la page Performance : 'financial' | 'usage' (lib/returns.js SCOPES) ; absente = tout
+  triangleScope: 'overfolio-triangle-scope', // triangle de Snapshot : 'all' | 'usage' (components/TriangleCard.vue) ; absente = financier
   riskFree: 'overfolio-risk-free', // taux sans risque de la page Performance, en % par an (« 2.5 ») ; absente = 0
   currencyAxis: 'overfolio-currency-axis', // 'min' : axe de Patrimoine par devise depuis le minimum (lib/currencyAxis.js) ; absente = depuis 0
   demo: 'overfolio-demo', // profil de la feuille de démo affiché dans Charts (lib/demo.js) ; absente = ta feuille

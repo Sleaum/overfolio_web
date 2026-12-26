@@ -4418,7 +4418,14 @@
       "crypto": "Cryptocurrencies"
     },
     "noteNet": "Indicative positions, not investment advice. Your net financial wealth: the assets in the portfolio tab minus their debts, without what you use yourself (home, car…).",
-    "dropped": "Left out in net mode because their debts exceed their assets: {families}."
+    "dropped": "Left out in net mode because their debts exceed their assets: {families}.",
+    "barycenterLineAll": "Your wealth leans towards: {parts}.",
+    "barycenterLineUsage": "Your personal-use assets lean towards: {parts}.",
+    "shareAll": "{share} of your wealth",
+    "shareUsage": "{share} of your personal-use assets",
+    "noteNetAll": "Indicative positions, not investment advice. All your net wealth: the assets in the portfolio tab minus their debts.",
+    "noteNetUsage": "Indicative positions, not investment advice. Your net personal-use assets: the things you use (home, car…) minus their debts.",
+    "empty": "Nothing to place in the triangle for this part of your wealth."
   },
   "usageWealth": {
     "financial": "Financial wealth",
