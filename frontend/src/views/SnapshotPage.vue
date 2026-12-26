@@ -6,7 +6,7 @@
   depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
   la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
   gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis la variation par sous-type sur les périodes choisies
-  (lib/charts/subAssetPerformance.js). Puis le triangle rendement, sécurité, liquidité de ton patrimoine financier (TriangleCard.vue).
+  (lib/charts/subAssetPerformance.js). Puis le triangle rendement, sécurité, liquidité (TriangleCard.vue).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
   Calculs dans lib/snapshot.js. Les deux variations vont du dernier relevé de history avant le 1er janvier / le 1er du mois
   (de la date des positions) jusqu'à portfolio ; si history manque, la page s'affiche quand même. La variation sur 24 h
@@ -159,8 +159,8 @@
       <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
       <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
-      <!-- Triangle rendement, sécurité, liquidité du patrimoine financier : familles détenues et barycentre -->
-      <TriangleCard v-if="invested && isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="invested" />
+      <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre -->
+      <TriangleCard v-if="isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="portfolio.data.value" />
 
       <div class="mt-12 max-w-3xl space-y-1 border-t border-line pt-6 text-sm text-ink-2">
         <i18n-t keypath="snapshotPage.footer" tag="p" scope="global">
@@ -187,7 +187,6 @@ import ChartGroup from '../components/charts/ChartGroup.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import MonthAlerts from '../components/MonthAlerts.vue'
 import TriangleCard from '../components/TriangleCard.vue'
-import { usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 import UsageSplit from '../components/UsageSplit.vue'
 import UsageSummary from '../components/UsageSummary.vue'
 import AssetRing from '../components/AssetRing.vue'
@@ -239,9 +238,6 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
   },
 })
 const { portfolio, history, inout } = tables
-
-// Triangle : sans le patrimoine d'usage (résidence, voiture…), choisi sous le menu de Charts
-const invested = computed(() => (status.value === 'ready' ? withoutUsage(portfolio.data.value, usageSubtypes.value) : null))
 
 // Plus-values latentes : sur les montants de portfolio tels quels (actifs, sans les dettes)
 const unrealized = computed(() => (status.value === 'ready' ? unrealizedGains(portfolio.data.value) : null))
