@@ -37,7 +37,8 @@ describe('réglages de Monte Carlo partagés avec Annual review', () => {
   it('ne gardent que les réglages avancés : le plan ne se copie plus dans le navigateur', () => {
     writePreference('simulation', JSON.stringify({ currency: 'EUR', contribution: 500, goalAmount: 1, inflation: 9, fees: 0.5, assets: { fiat: { mu: 1 } } }))
     const settings = loadMonteCarloSettings(start, 'EUR')
-    expect(settings).toMatchObject({ fees: 0.5 })
+    // Les frais ne se saisissent plus ici : ceux de tes actifs sont dans tes hypothèses de marché
+    expect(settings).toMatchObject({ fees: 0.3 })
     expect(settings.assets.fiat.mu).toBe(1)
     for (const key of ['contribution', 'goalAmount', 'inflation', 'withdrawalRate']) expect(settings).not.toHaveProperty(key)
     expect(monteCarloParams(start, settings, plan)).toMatchObject({ contribution: 1000, inflation: 0.02 })

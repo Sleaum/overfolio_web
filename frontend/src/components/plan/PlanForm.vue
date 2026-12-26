@@ -37,6 +37,7 @@
     >
       <h2 :id="`titre-${card.key}`" class="border-b border-line px-4 py-3 text-h3 text-ink sm:px-6">{{ t(`planBar.groups.${card.key}`) }}</h2>
       <div class="space-y-4 p-4 sm:p-6">
+        <MarketBox v-if="card.key === 'assumptions'" :disabled="trying" />
         <div v-for="block in card.blocks" :key="block.key" :class="block.link ? 'rounded-lg border-l-4 border-accent bg-accent-wash p-3 sm:p-4' : ''" :data-testid="block.link ? `plan-linked-${block.key}` : undefined">
           <p v-if="block.link" class="mb-3 text-sm text-ink-2">
             <span class="mr-2 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.linked') }}</span>{{ block.link }}
@@ -109,6 +110,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import MarketBox from './MarketBox.vue'
 import PlanTarget from './PlanTarget.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppSelect from '../ui/AppSelect.vue'
@@ -186,7 +188,7 @@ function planHint(key) {
     const years = Math.round(plan.value.months / 12)
     return origin === 'default' ? t('planBar.hints.dateDefault', { years }) : t('planBar.hints.date', { years }, years)
   }
-  if (key === 'rate' || key === 'inflation' || key === 'withdrawalRate') return t(`planBar.hints.${key}`, { value: formatDecimal(PLAN_DEFAULTS[key]) })
+  if (key === 'inflation' || key === 'withdrawalRate') return t(`planBar.hints.${key}`, { value: formatDecimal(PLAN_DEFAULTS[key]) })
   if (origin === 'mine') return t(`planBar.hints.${key}`)
   return t(`planBar.hints.${key}${origin === 'sheet' ? 'Sheet' : 'None'}`)
 }
@@ -208,7 +210,6 @@ const TEXT = {
   start: formatAmount,
   monthly: formatAmount,
   date: (value) => (value ? formatMonthYear(value) : t('planBar.unreachable')),
-  rate: (value) => `${formatDecimal(value)} %`,
   inflation: (value) => `${formatDecimal(value)} %`,
   withdrawalRate: (value) => `${formatDecimal(value)} %`,
 }
@@ -295,9 +296,7 @@ const fields = computed(() => {
       }),
       targetField('withdrawalStart', t('targetPage.settings.withdrawalStart'), { min: thisYear, max: 2200, step: 1, round: 1, placeholder: String(thisYear + 1), hint: '' }),
       targetField('withdrawalGrowth', t('targetPage.settings.withdrawalGrowth'), { min: -10, max: 20, step: 0.5, round: 0.1, placeholder: String(current.value.inflation), hint: '' }),
-      planField('rate', t('planBar.fields.rate'), { step: 0.1 }),
       planField('inflation', t('planBar.fields.inflation'), { step: 0.1 }),
-      simulationField('sim-frais', 'fees', t('planBar.fields.fees'), { min: 0, max: 10, step: 0.05, placeholder: '0.3', hint: t('simulationPage.feesHint') }),
       fireField('fire-naissance', 'birthYear', t('firePage.settings.birthYear.label'), {
         min: 1900,
         max: thisYear,
@@ -327,10 +326,7 @@ const cards = computed(() => {
   const age = fireSettings.value.pensionAge ?? FIRE_DEFAULTS.pensionAge
   const layout = {
     goal: [{ key: 'goal', link: t('planBar.links.goal'), fields: pick('plan-start', 'plan-monthly', 'plan-date', 'plan-amount') }],
-    assumptions: [
-      { key: 'returns', link: t('planBar.links.returns'), result: t('planBar.links.realReturn', { rate: formatDecimal(real) }), fields: pick('plan-rate', 'plan-inflation') },
-      { key: 'fees', fields: pick('sim-frais') },
-    ],
+    assumptions: [{ key: 'returns', link: t('planBar.links.returns'), result: t('planBar.links.realReturn', { rate: formatDecimal(real) }), fields: pick('plan-inflation') }],
     portfolio: [{ key: 'portfolio', fields: pick('plan-source') }],
     savings: [
       { key: 'savings', fields: pick('cible-monthlyEnd', 'sim-hausse', 'sim-pret') },

@@ -65,10 +65,10 @@ const finite = (...values) => values.find((value) => typeof value === 'number' &
  * Le plan en vigueur.
  * @param {object} o
  * @param {object} o.goal ce que tu as réglé (profil, plus un éventuel essai : mergeGoal)
- * @param {object} [o.legacy] anciens réglages d'une seule page, lus en secours : { inflation, withdrawalRate, rate, monthly, date }
+ * @param {object} [o.legacy] anciens réglages d'une seule page, lus en secours : { inflation, withdrawalRate, monthly, date }
  * @param {string} o.currency devise d'affichage
  * @param {object} o.sheet ta feuille : { start: patrimoine financier net | null, average: versement moyen de inout | null,
- *   goal: { iso, amount } prochaine ligne d'objectif de history | null }
+ *   goal: { iso, amount } prochaine ligne d'objectif de history | null, rate: rendement moyen net de frais | null }
  * @param {string} o.from date des positions (AAAA-MM-JJ)
  * Renvoie { amount, date, monthly, rate, inflation, withdrawalRate, start, source, real (rendement réel en %), months,
  *   solved ('amount', 'date', 'monthly' ou null), unreachable (date cherchée au-delà de 100 ans : date null), origin :
@@ -88,7 +88,8 @@ export function resolvePlan({ goal = {}, legacy = {}, currency = 'EUR', sheet = 
   }
   const future = (iso) => (iso && iso > from ? iso : null)
 
-  const rate = pick('rate', mine.rate ?? legacy.rate, null, PLAN_DEFAULTS.rate)
+  // Le rendement moyen ne se saisit plus : il vient de tes hypothèses de marché (lib/market.js)
+  const rate = pick('rate', null, sheet.rate, PLAN_DEFAULTS.rate)
   const inflation = pick('inflation', finite(goal.inflation, legacy.inflation), null, PLAN_DEFAULTS.inflation)
   const withdrawalRate = pick('withdrawalRate', finite(goal.withdrawalRate, legacy.withdrawalRate), null, PLAN_DEFAULTS.withdrawalRate)
   const source = pick('source', goal.source, null, PLAN_DEFAULTS.source)

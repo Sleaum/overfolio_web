@@ -213,6 +213,8 @@ import { profileGoal } from '../lib/goal.js'
 import { RUNS, loadMonteCarloSettings, monteCarloParams, monteCarloStart } from '../lib/monteCarloSettings.js'
 import { resolvePlan } from '../lib/plan.js'
 import { legacyPlan } from '../lib/planLegacy.js'
+import { market } from '../lib/market.js'
+import { modelTarget } from '../lib/modelTarget.js'
 import { readPlanSheet } from '../lib/planSheet.js'
 import { MAX_NOTE_LENGTH, annualNotes, annualNotesError, saveNote } from '../lib/annualNotes.js'
 import { readWealth } from '../lib/returns.js'
@@ -365,7 +367,7 @@ const returnFigures = computed(() => {
 // réglages avancés de sa page
 const planSheet = computed(() =>
   status.value === 'ready' && portfolio.data.value
-    ? readPlanSheet({ portfolio: portfolio.data.value, inout: inout.data.value, history: history.data.value, usage: usageSubtypes.value, today })
+    ? readPlanSheet({ portfolio: portfolio.data.value, inout: inout.data.value, history: history.data.value, usage: usageSubtypes.value, market: market.value, target: modelTarget.value, today })
     : null,
 )
 const plan = computed(() =>

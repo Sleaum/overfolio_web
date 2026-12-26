@@ -353,6 +353,19 @@ class FireTests(SignedInTestCase):
     def put(self, body):
         return self.client.put(self.url, json.dumps(body), content_type="application/json")
 
+    def test_market_is_saved_and_cleared(self):
+        self.assertEqual(self.client.get("/api/profile/").json()["market"], {})
+        sent = {"assets": {"fiat": {"mu": 3, "fees": None}, "crypto": {}}, "subs": {"public equity": {"etf": {"fees": 0.2}}}}
+        saved = self.put({"market": sent}).json()["market"]
+        self.assertEqual(saved, {"assets": {"fiat": {"mu": 3}}, "subs": {"public equity": {"etf": {"fees": 0.2}}}})
+        self.assertEqual(self.put({"market": {}}).json()["market"], {})
+
+    def test_invalid_market(self):
+        for market in [[], {"other": {}}, {"assets": {"fiat": {"mu": 90}}}, {"assets": {"fiat": {"fees": -1}}}, {"assets": {"fiat": {"risk": 1}}}, {"subs": {"fiat": []}}]:
+            response = self.put({"market": market})
+            self.assertEqual(response.status_code, 400, market)
+            self.assertEqual(response.json()["code"], "invalid_market")
+
     def test_fire_is_saved_and_cleared(self):
         self.assertEqual(self.client.get(self.url).json()["fire"], {})
         fire = {

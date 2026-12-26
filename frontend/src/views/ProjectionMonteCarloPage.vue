@@ -102,7 +102,8 @@
                   <th scope="row" class="py-2 pr-4 font-medium text-ink">{{ asset.label }}</th>
                   <td class="py-2 pr-4 text-right tabular-nums text-ink">{{ formatAmount(asset.amount) }}</td>
                   <td class="py-2 pr-4">
-                    <input v-model.number="settings.assets[asset.name].mu" type="number" step="0.5" :aria-label="t('simulationPage.a11y.return', { asset: asset.label })" :class="cellInput" />
+                    <span v-if="asset.assumption?.market" class="tabular-nums text-ink" :data-testid="`mc-mu-${asset.name}`">{{ formatDecimal(settings.assets[asset.name].mu) }} %</span>
+                    <input v-else v-model.number="settings.assets[asset.name].mu" type="number" step="0.5" :aria-label="t('simulationPage.a11y.return', { asset: asset.label })" :class="cellInput" />
                   </td>
                   <td class="py-2 pr-4">
                     <input v-model.number="settings.assets[asset.name].sigma" type="number" step="1" min="0" :aria-label="t('simulationPage.a11y.volatility', { asset: asset.label })" :class="cellInput" />
@@ -144,7 +145,7 @@ import PortfolioUnavailable from '../components/plan/PortfolioUnavailable.vue'
 import { useMonteCarlo, useSimulationWorker } from '../composables/useMonteCarlo.js'
 import { usePlan } from '../composables/usePlan.js'
 import { fanOption } from '../lib/charts/simulationFan.js'
-import { capitalize, currencyLabel, formatAmount, formatDateLong, formatMonthYear, formatNumber, percent } from '../lib/format.js'
+import { capitalize, currencyLabel, formatAmount, formatDateLong, formatDecimal, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { CLASS_PREFIX, RUNS } from '../lib/monteCarloSettings.js'
 import PlanLink from '../components/plan/PlanLink.vue'
