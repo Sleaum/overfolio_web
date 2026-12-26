@@ -4,6 +4,7 @@ import { onLocaleChange, t } from '../i18n/index.js'
 // et ECharts n'est téléchargé que lorsqu'on ouvre une page de graphiques).
 import HeroSection from '../views/HeroSection.vue'
 import { PLAN_METHODS, PLAN_PAGES, PLAN_PATH } from '../lib/planMenu.js'
+import { PLAN_INPUTS_PATH } from '../lib/planForm.js'
 import { RESOURCE_ASSETS } from '../lib/resources.js'
 import { LEGACY_PAGES, legacyChartSlug } from './legacyPaths.js'
 import { session, sessionReady } from '../lib/auth.js'
@@ -109,6 +110,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/PlanLayout.vue'),
     children: [
       { path: '', name: 'Plan', redirect: PLAN_PAGES[0].to },
+      // Page de saisie (« Your plan »), en tête du menu de Plan : hors de PLAN_PAGES, elle n'a ni graphique ni page au PDF
+      { path: PLAN_INPUTS_PATH, name: 'PlanInputs', component: () => import('../views/PlanInputsPage.vue'), meta: { titleKey: 'planPages.inputs.title', page: 'inputs' } },
       ...PLAN_METHODS.map((method) => ({
         path: method.to,
         name: `Plan-${method.page.key}-${method.key}`,

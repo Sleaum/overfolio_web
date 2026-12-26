@@ -1224,8 +1224,8 @@
     "try": "Essayer",
     "keep": "Garder dans le plan",
     "drop": "Revenir au plan",
-    "lead": "Tout ce que Plan te demande, saisi une seule fois. Montant, date ou versement vide : calculé.",
-    "trialLead": "Change une valeur du plan pour voir ce que cela donne ici ; rien n’est enregistré.",
+    "lead": "Saisi une seule fois, pour toute la rubrique. « Essayer » montre l’effet d’un autre réglage sans rien enregistrer.",
+    "trialLead": "Essai : toutes les pages de Plan suivent ces valeurs, rien n’est enregistré. Les champs grisés ne s’essaient pas.",
     "saveError": "Ton plan n’a pas pu être enregistré : {message}",
     "solved": "calculé",
     "instead": "au lieu de {value}",
@@ -1287,14 +1287,13 @@
     "retireAt": "retraite à {age} ans",
     "toComplete": "à compléter",
     "editIn": "Modifier dans Ton plan : {group}",
-    "earlyWithdrawals": "Retraits avant ta date",
     "earlyWithdrawalsHint": "Facultatif : de l’argent retiré avant la date de ton plan (Compound et plan d’actions).",
     "groups": {
-      "goal": "Objectif",
-      "savings": "Épargne",
-      "lifestyle": "Vivre dessus",
+      "goal": "Objectif et épargne",
+      "savings": "Avant ta date",
+      "lifestyle": "Vivre de ton capital",
       "assumptions": "Hypothèses",
-      "you": "Toi",
+      "you": "Toi et ta retraite",
       "portfolio": "Portefeuille"
     },
     "compare": {
@@ -1307,6 +1306,20 @@
       "good": "Bon cas",
       "reach": "Atteint en",
       "note": "Mauvais et bon cas : 10 % des tirages sont en dessous, 10 % au-dessus. Scenarios : pessimiste, central, optimiste. Compound : un seul rendement, sans hasard."
+    },
+    "linked": "Liés",
+    "usedBy": "Utilisé par :",
+    "withdrawing": "retrait {amount} / an avant ta date",
+    "noWithdrawal": "aucun retrait avant ta date",
+    "links": {
+      "goal": "Le départ et le versement donnent le montant à la date. Laisse vide le montant, la date ou le versement : il est calculé avec les trois autres et les hypothèses.",
+      "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement.",
+      "realReturn": "Rendement réel : {rate} % par an",
+      "early": "Un retrait, son année de début et sa hausse : les deux derniers ne servent que si un montant est saisi.",
+      "fire": "Tes dépenses divisées par le taux de retrait donnent le capital qu’il te faut.",
+      "fireNumber": "Nombre FIRE : {amount}",
+      "retirement": "L’année de naissance et l’âge de la retraite fixent l’année du départ, à partir de laquelle la pension est touchée.",
+      "retirementYear": "Retraite en {year}"
     }
   },
   "planPages": {
@@ -1336,6 +1349,11 @@
       "lead": "Ton plan avec le même rendement chaque année ({rate} % par an) : la projection la plus simple. Le plan d’actions d’Allocation part d’elle.",
       "under": "Il manque {gap} pour atteindre ton objectif de {goal}.",
       "over": "{gap} de plus que ton objectif de {goal}."
+    },
+    "inputs": {
+      "title": "Ton plan",
+      "question": "Sur quoi reposent tes calculs ?",
+      "lead": "Tout ce que Plan te demande est ici. Les champs liés sont encadrés ensemble, et chacun dit quelles pages l’utilisent."
     }
   },
   "projectionInputs": {

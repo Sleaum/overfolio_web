@@ -12,12 +12,13 @@ const saved = vi.hoisted(() => [])
 vi.mock('../src/lib/api.js', async (original) => ({ ...(await original()), saveProfile: async (patch) => void saved.push(patch) }))
 
 import PlanForm from '../src/components/plan/PlanForm.vue'
-import PlanLink from '../src/components/plan/PlanLink.vue'
+import PlanSummary from '../src/components/plan/PlanSummary.vue'
 import { useExpenses } from '../src/composables/useExpenses.js'
 import { createPlan, usePlan } from '../src/composables/usePlan.js'
 import { i18n } from '../src/i18n/index.js'
 import { estateSettings } from '../src/lib/estateSettings.js'
 import { fireSettings } from '../src/lib/fireSettings.js'
+import { FIELD_PAGES, requestedGroup } from '../src/lib/planForm.js'
 import { profileGoal } from '../src/lib/goal.js'
 import { savedSimulation } from '../src/lib/monteCarloSettings.js'
 import { writePreference } from '../src/lib/preferences.js'
@@ -44,7 +45,7 @@ const Probe = defineComponent({
 const Layout = defineComponent({
   setup() {
     createPlan(() => page.value)
-    return () => h('div', [h(PlanForm, { units: true }), h(PlanLink, { group: 'you' }), h(Probe)])
+    return () => h('div', [h(PlanSummary, { units: true }), h(PlanForm), h(Probe)])
   },
 })
 const render = () => mount(Layout, { global: { plugins: [i18n] } })
@@ -61,6 +62,7 @@ afterEach(() => {
   fireSettings.value = {}
   estateSettings.value = {}
   writePreference('simulation', null)
+  requestedGroup.value = null
 })
 
 async function type(wrapper, id, value) {
@@ -70,11 +72,12 @@ async function type(wrapper, id, value) {
   await flushPromises()
 }
 
-describe('formulaire « Ton plan »', () => {
+describe('page « Your plan » et synthèse', () => {
   it('résume le plan et part du patrimoine financier net, sans la résidence', () => {
     const wrapper = render()
     expect(plan.current.value.start).toBe(100000)
-    expect(button(wrapper, 'plan-summary-savings').text()).toContain('800')
+    expect(button(wrapper, 'plan-summary-goal').text()).toContain('800')
+    expect(wrapper.findAll('[data-testid="plan-summary"] input')).toHaveLength(0)
   })
 
   it('chaque information a un seul champ', () => {
@@ -82,6 +85,17 @@ describe('formulaire « Ton plan »', () => {
     const ids = wrapper.findAll('[data-testid="plan-form"] input, [data-testid="plan-form"] select').map((field) => field.attributes('id'))
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'sim-frais', 'sim-duree', 'cible-withdrawal']) expect(ids).toContain(id)
+  })
+
+  it('encadre ensemble les champs liés et dit quelles pages les utilisent', () => {
+    fireSettings.value = { expenses: 20000 }
+    const wrapper = render()
+    const goal = wrapper.find('[data-testid="plan-linked-goal"]')
+    for (const id of ['plan-start', 'plan-monthly', 'plan-date', 'plan-amount']) expect(goal.find(`#${id}`).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="plan-linked-fire"] #plan-withdrawalRate').exists()).toBe(true)
+    expect(button(wrapper, 'plan-result-fire').text()).toMatch(/500.000/)
+    expect(button(wrapper, 'sim-frais-pages').text()).toContain('Monte Carlo')
+    for (const field of wrapper.findAll('[data-testid="plan-form"] input, [data-testid="plan-form"] select')) expect(FIELD_PAGES[field.attributes('id')]).toBeDefined()
   })
 
   it('une valeur du plan s’enregistre ; une ancienne valeur de FIRE ne revient pas', async () => {
@@ -94,7 +108,7 @@ describe('formulaire « Ton plan »', () => {
     expect(fireSettings.value.inflation).toBeUndefined()
   })
 
-  it('un essai ne vaut que pour sa page, ne s’enregistre que si on le garde, et grise les autres champs', async () => {
+  it('un essai ne s’enregistre que si on le garde, et grise les autres champs', async () => {
     const wrapper = render()
     await button(wrapper, 'plan-try').trigger('click')
     expect(wrapper.find('#fire-naissance').attributes('disabled')).toBeDefined()
@@ -102,10 +116,7 @@ describe('formulaire « Ton plan »', () => {
     expect(plan.current.value.monthly).toBe(1200)
     expect(plan.base.value.monthly).toBe(800)
     expect(saved).toEqual([])
-    page.value = 'fire'
-    expect(plan.current.value.monthly).toBe(800)
-    page.value = 'projection'
-    await flushPromises()
+    expect(button(wrapper, 'plan-summary-goal').classes()).toContain('text-warning')
     await button(wrapper, 'plan-keep').trigger('click')
     await flushPromises()
     expect(plan.base.value.monthly).toBe(1200)
@@ -145,11 +156,12 @@ describe('formulaire « Ton plan »', () => {
     expect(estateSettings.value.lifestyle ?? null).toBeNull()
   })
 
-  it('le bouton d’une page ouvre le groupe à remplir', async () => {
+  it('un titre de la synthèse demande son groupe à la page', async () => {
     const wrapper = render()
-    expect(wrapper.find('[data-testid="plan-group-you"]').element.open).toBe(false)
     await button(wrapper, 'plan-link-you').trigger('click')
+    // La page est là : la demande est servie aussitôt
     await flushPromises()
-    expect(wrapper.find('[data-testid="plan-group-you"]').element.open).toBe(true)
+    expect(requestedGroup.value).toBeNull()
+    expect(wrapper.find('#plan-group-you').exists()).toBe(true)
   })
 })
