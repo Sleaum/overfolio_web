@@ -1,4 +1,4 @@
-// Snapshot : les alertes du mois en cours, en tête de page. Seulement ce qui s'est passé depuis le relevé qui ouvre le
+// Month review, mois le plus récent : les alertes de tes positions du mois en cours. Seulement ce qui s'est passé depuis le relevé qui ouvre le
 // mois (ou sur les 30 derniers jours), chacune avec un lien vers l'endroit où agir. Les alertes sur une année sont sur
 // Annual review (lib/yearAlerts.js). Fonction pure, testée dans tests/monthAlerts.test.js ; recalculée à chaque
 // ouverture de la page, sur les données de la dernière synchronisation.

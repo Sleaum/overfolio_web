@@ -1,5 +1,5 @@
 <!--
-  Snapshot : d'où vient la variation du mois (lib/monthBridge.js), en cascade ; Annual review : celle de l'année
+  D'où vient une variation, en cascade (lib/monthBridge.js). Annual review : celle de l'année
   (lib/annualReview.js, avec les impôts à part) ; Month review : celle d'un mois choisi (lib/monthReview.js). Textes dans
   la rubrique `rubric`. Une ligne par étape : patrimoine au
   départ, versements, retraits et impôts, gain de tes placements, variation du mois, patrimoine d'aujourd'hui. Les
@@ -48,8 +48,8 @@ import { BLUE, NAVY, NEGATIVE, seriesColor } from '../lib/palette.js'
 const { t } = useI18n()
 
 const props = defineProps({
-  bridge: { type: Object, required: true }, // monthBridge de lib/monthBridge.js, ou annualReview de lib/annualReview.js
-  rubric: { type: String, default: 'snapshotPage.bridge' }, // textes : a11y, valueAt, une clé par barre, gainHint
+  bridge: { type: Object, required: true }, // annualReview de lib/annualReview.js, ou monthReview de lib/monthReview.js
+  rubric: { type: String, required: true }, // textes : a11y, valueAt, une clé par barre, gainHint
 })
 
 const bars = computed(() => bridgeBars(props.bridge.steps))

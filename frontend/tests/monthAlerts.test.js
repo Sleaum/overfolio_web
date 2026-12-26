@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import MonthAlerts from '../src/components/MonthAlerts.vue'
+import MonthReviewAlerts from '../src/components/MonthReviewAlerts.vue'
 import { i18n } from '../src/i18n/index.js'
 import { alertsSeen, forgetSeenAlerts, isAlertSeen, markAlertSeen } from '../src/lib/alertsSeen.js'
 import { ALERT_LIMITS, monthAlerts, monthDriver } from '../src/lib/monthAlerts.js'
@@ -74,17 +74,19 @@ describe('alertsSeen', () => {
   })
 })
 
-describe('MonthAlerts.vue', () => {
-  const render = (tables) => mount(MonthAlerts, { props: { tables }, global: { plugins: [i18n], stubs: { RouterLink: { template: '<a><slot /></a>' } } } })
+describe('MonthReviewAlerts.vue : les alertes de tes positions', () => {
+  // Un bilan sans rien à signaler par lui-même : seules les alertes de tes positions s'affichent
+  const review = { key: '1900-01' }
+  const render = (props) => mount(MonthReviewAlerts, { props: { review, today: '2026-12-18', current: true, ...props }, global: { plugins: [i18n], stubs: { RouterLink: { template: '<a><slot /></a>' } } } })
   it('en-tête comme dans un commit git, puis « Vu » la masque', async () => {
     const rows = on('2026-12-18', HOLDINGS.filter((row) => row.Instrument !== 'Alpha'))
     const wrapper = render({ portfolio: portfolio({ rows }), history: history(), inout: inout() })
-    const item = wrapper.get('[data-testid="alert-suspect"]')
+    const item = wrapper.get('[data-testid="review-alert-suspect"]')
     expect(item.get('code').text()).toBe('fix:')
     expect(item.text()).toContain('Alpha')
     await item.get('button').trigger('click')
-    expect(wrapper.find('[data-testid="alert-suspect"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="review-alert-suspect"]').exists()).toBe(false)
     await wrapper.get('[data-testid="month-alerts-forget"]').trigger('click')
-    expect(wrapper.find('[data-testid="alert-suspect"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="review-alert-suspect"]').exists()).toBe(true)
   })
 })

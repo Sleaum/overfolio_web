@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { annualReview, defaultYear, reviewYears } from '../src/lib/annualReview.js'
 import { closingMonth, monthClosings } from '../src/lib/dates.js'
 import { flowSummary } from '../src/lib/flowSummary.js'
-import { monthBridge } from '../src/lib/monthBridge.js'
 import { computeReturns, periodPoints, readWealth } from '../src/lib/returns.js'
 import { periodChanges } from '../src/lib/snapshot.js'
 
@@ -109,8 +108,7 @@ describe('« Cette année » et « Ce mois-ci » partent du même relevé que Pe
     expect(periodChanges(history, '2025-12-03', 12000).month.since).toBe('2025-11-05')
   })
 
-  it('pont du mois et chiffres clés de Flow', () => {
-    expect(monthBridge(history, null, '2025-12-22', 13000).start.iso).toBe('2025-12-05')
+  it('chiffres clés de Flow', () => {
     expect(flowSummary(history, null, { year: '2025' }).start.iso).toBe('2025-01-05')
   })
 })

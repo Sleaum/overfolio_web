@@ -8,7 +8,7 @@
   5. Ce qu'il faut retenir (components/MonthHighlights.vue) : ce qui a aidé, ce qui a pesé, tes achats et tes ventes.
   6. D'où vient la variation : versements, retraits, impôts, gain (components/MonthBridge.vue).
   7. Ta performance du mois : son rang parmi tous tes mois, celle de l'année, l'ETF choisi sur Performance.
-  Le mois est gardé dans l'adresse (?mois=2026-11) ; à l'ouverture, le dernier mois terminé. Toujours en net, comme
+  Le mois est gardé dans l'adresse (?mois=2026-11) ; à l'ouverture, le mois le plus récent. Toujours en net, comme
   Performance. Tables : history (positions actuelles comprises) obligatoire ; inout et portfolio facultatives.
 -->
 <template>
@@ -70,7 +70,7 @@
         </KeyFigures>
 
         <!-- 2. Alertes du mois -->
-        <MonthReviewAlerts class="mt-10" :review="review" :history="history.data.value" :inout="inout.data.value" :today="today" />
+        <MonthReviewAlerts class="mt-10" :review="review" :history="history.data.value" :inout="inout.data.value" :portfolio="portfolio.data.value" :current="month === months[0]" :today="today" />
 
         <!-- 3. Patrimoine d'un mois à l'autre : net, dont financier et dont d'usage, brut -->
         <PeriodWealth
@@ -141,7 +141,7 @@ import { useBenchmarkReturn } from '../composables/useBenchmarkReturn.js'
 import { usePageModel } from '../composables/usePageModel.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatMonthKey } from '../lib/format.js'
-import { defaultMonth, monthReview, reviewMonths } from '../lib/monthReview.js'
+import { monthReview, reviewMonths } from '../lib/monthReview.js'
 import { exportPage, pdfExport } from '../lib/pdfExport.js'
 import { readWealth } from '../lib/returns.js'
 import { usageSubtypes } from '../lib/usageWealth.js'
@@ -166,14 +166,14 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
 })
 const { history, inout, portfolio } = tables
 
-// Mois choisi, gardé dans l'adresse (?mois=2026-11) ; absent ou inconnu : le dernier mois terminé
+// Mois choisi, gardé dans l'adresse (?mois=2026-11) ; absent ou inconnu : le plus récent, celui des alertes en cours
 const today = new Date().toISOString().slice(0, 10)
 const months = computed(() => (status.value === 'ready' ? reviewMonths(model.value.wealth.points) : []))
 const month = computed({
   get: () => {
     const asked = String(route.query.mois ?? '')
     if (months.value.includes(asked)) return asked
-    return status.value === 'ready' ? defaultMonth(model.value.wealth, today) : ''
+    return months.value[0] ?? ''
   },
   set: (value) => router.replace({ query: { ...route.query, mois: value } }),
 })

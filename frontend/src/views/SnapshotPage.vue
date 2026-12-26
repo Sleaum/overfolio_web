@@ -1,11 +1,11 @@
 <!--
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
-  Haut : alertes du mois, puis le triangle rendement, sécurité, liquidité (TriangleCard.vue), puis « Ton patrimoine » : en tête, patrimoine financier et patrimoine d'usage (UsageSummary.vue), anneau des types
+  Haut : le triangle rendement, sécurité, liquidité (TriangleCard.vue), puis « Ton patrimoine » : en tête, patrimoine financier et patrimoine d'usage (UsageSummary.vue), anneau des types
   d'actifs (ou, au choix, des sous-types : colonne Sub Asset, en nuances de la couleur de leur type), puis un anneau pour le financier et un pour l'usage, par type ou par sous-type comme celui du bloc (UsageSplit.vue) ; en sous-type, la dette d'un bien (son prêt) le suit par le compte commun (lib/snapshot.js) ; le choix des sous-types d'usage est sous le menu de Charts (UsageMenuSettings.vue) ;
   puis « Variation du patrimoine » : l'année, le mois, 24 h et
   depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
-  la colonne Invested (le détail dans Envelopes) ; puis d'où vient la variation du mois (versements, retraits et impôts,
-  gain de tes placements : components/MonthBridge.vue, lib/monthBridge.js) ; puis la variation par sous-type sur les périodes choisies
+  la colonne Invested (le détail dans Envelopes) ;
+  puis la variation par sous-type sur les périodes choisies
   (lib/charts/subAssetPerformance.js).
   Bas : pour chaque type d'actif, ses sous-types, instruments, enveloppes, courtiers et zones.
   Calculs dans lib/snapshot.js. Les deux variations vont du dernier relevé de history avant le 1er janvier / le 1er du mois
@@ -32,8 +32,6 @@
       :loading-text="t('snapshotPage.loading')"
     >
       <!-- Alertes du mois : données à corriger, décisions à prendre, bon à savoir (lib/monthAlerts.js) -->
-      <MonthAlerts v-if="isChartVisible('snapshot-alerts')" class="mt-10" :tables="alertTables" />
-
       <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre -->
       <TriangleCard v-if="isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="portfolio.data.value" :history="history.data.value" :as-of="model.asOf" />
 
@@ -143,22 +141,6 @@
         </p>
       </section>
 
-      <!-- D'où vient la variation du mois : toujours en net, comme Performance (history, inout et portfolio) -->
-      <section
-        v-if="bridge && isChartVisible('snapshot-bridge')"
-        aria-labelledby="titre-pont"
-        class="mt-10 rounded-xl border border-line bg-paper shadow-soft"
-      >
-        <div class="border-b border-line px-4 py-4 sm:px-6">
-          <h2 id="titre-pont" class="text-h3 text-ink">{{ t('snapshotPage.bridge.title') }}</h2>
-          <p class="mt-1 text-sm text-ink-2">{{ bridgeLead }}</p>
-        </div>
-        <div class="p-4 sm:p-6">
-          <MonthBridge :bridge="bridge" />
-          <p v-if="bridgeNote" class="mt-3 text-sm text-ink-2">{{ bridgeNote }}</p>
-        </div>
-      </section>
-
       <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
       <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
@@ -185,13 +167,10 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { usePageModel } from '../composables/usePageModel.js'
 import ConversionNote from '../components/ConversionNote.vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
-import MonthBridge from '../components/MonthBridge.vue'
-import MonthAlerts from '../components/MonthAlerts.vue'
 import TriangleCard from '../components/TriangleCard.vue'
 import UsageSplit from '../components/UsageSplit.vue'
 import UsageSummary from '../components/UsageSummary.vue'
 import AssetRing from '../components/AssetRing.vue'
-import { monthBridge } from '../lib/monthBridge.js'
 import { SNAPSHOT_CHARTS } from '../lib/charts/index.js'
 import { collectDropped } from '../lib/aggregate.js'
 import { amountMode, amountNote, droppedNote } from '../lib/amounts.js'
@@ -226,11 +205,10 @@ const wealthTable = computed(() => (status.value === 'ready' ? detailTable(model
 // Dettes : la couleur des baisses du site
 
 // history est facultative (point de départ des variations de l'année et du mois) : la page ne l'attend pas ;
-// inout aussi (versements et retraits du pont du mois), pour les alertes du mois.
 const { status, model, error, missingTable, tables, reload } = usePageModel({
   required: ['portfolio'],
   // history avec tes positions actuelles et les prix gardés chaque jour (projection) : les mouvements des alertes
-  optional: [{ name: 'history', projection: true }, 'inout'],
+  optional: [{ name: 'history', projection: true }],
   build: ({ portfolio, history }) => {
     const [result, dropped] = collectDropped(() =>
       buildSnapshot(portfolio, history, undefined, amountMode.value, snapshotSince.value),
@@ -238,17 +216,10 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
     return { ...result, dropped }
   },
 })
-const { portfolio, history, inout } = tables
+const { portfolio, history } = tables
 
 // Plus-values latentes : sur les montants de portfolio tels quels (actifs, sans les dettes)
 const unrealized = computed(() => (status.value === 'ready' ? unrealizedGains(portfolio.data.value) : null))
-
-// Tables lues par la page, pour les alertes du mois
-const alertTables = computed(() => ({
-  portfolio: portfolio.data.value,
-  history: history.data.value,
-  inout: inout.data.value,
-}))
 
 const subtitle = computed(() =>
   model.value?.asOf
@@ -264,21 +235,6 @@ const amountsLine = computed(() =>
 const changesLead = computed(() =>
   amountMode.value === 'net' ? t('snapshotPage.wealthChangesLead.net') : t('snapshotPage.wealthChangesLead.gross'),
 )
-// D'où vient la variation du mois : en net quel que soit le bouton Brut / Net (lib/monthBridge.js)
-const bridge = computed(() =>
-  status.value === 'ready' && history.data.value
-    ? monthBridge(history.data.value, inout.data.value, model.value.asOf, model.value.net)
-    : null,
-)
-const bridgeLead = computed(() =>
-  [t('snapshotPage.bridge.lead'), amountMode.value === 'net' ? '' : t('snapshotPage.bridge.leadGross')].filter(Boolean).join(' '),
-)
-// Sans inout : pas de versements à mettre à part (ou pas encore lus)
-const bridgeNote = computed(() => {
-  if (!bridge.value || bridge.value.flowsKnown) return ''
-  return inout.loading.value ? t('snapshotPage.loadingShort') : t('snapshotPage.bridge.noInout')
-})
-
 // Variation sur un jour : « Depuis hier », ou « Depuis ta dernière mise à jour » après une synchronisation sautée
 // (sinceYesterday de lib/snapshot.js) ; la date exacte est dessous
 const dayLabel = (m) =>

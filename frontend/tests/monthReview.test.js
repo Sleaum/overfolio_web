@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MENU_NAMES } from '../src/i18n/menu.js'
 import { MENU, PAGE_TABS, menuEntryFor, menuKeyFor } from '../src/lib/charts/index.js'
-import { defaultMonth, monthReview, reviewMonths } from '../src/lib/monthReview.js'
+import { monthReview, reviewMonths } from '../src/lib/monthReview.js'
 import { sitePages } from '../src/lib/pdfExport.js'
 import { readWealth } from '../src/lib/returns.js'
 
@@ -47,13 +47,6 @@ describe('mois du bilan', () => {
     expect(monthReview(null, null, '2026-10')).toBeNull()
   })
 
-  it('propose le dernier mois terminé, pas celui en cours', () => {
-    const current = history({ projection: { date: '2026-10-31', source_date: '2026-10-20', rows: 7 } })
-    expect(defaultMonth(readWealth(current), '2026-10-22')).toBe('2026-09')
-    expect(defaultMonth(readWealth(current), '2026-11-02')).toBe('2026-10')
-    expect(defaultMonth(readWealth(history()), '2026-10-31')).toBe('2026-10')
-    expect(defaultMonth({ points: [] }, '2026-10-22')).toBe('')
-  })
 
   it('dit si le mois est en cours, et combien de mois il couvre', () => {
     expect(review()).toMatchObject({ inProgress: false, months: 1, start: { iso: '2026-09-30' }, end: { iso: '2026-10-31' } })
