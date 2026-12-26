@@ -1,78 +1,55 @@
 <!--
-  Plan > FIRE, « Ta retraite selon l'âge de départ » (views/FirePage.vue, après le pont) : tes estimations
-  d'info-retraite.fr, un montant net par mois pour chaque âge de départ, saisies dans Your plan (profil fire :
-  pensions, pensionStart, pensionYield, pensionHorizon). Le graphique (lib/charts/firePensions.js) : mois par mois, le
-  total touché depuis chaque âge de départ (trait plein) et ce total placé au fur et à mesure au rendement choisi
-  (pointillés) ; le tableau : total à l'âge de fin, placé, et l'âge où chaque départ rattrape le plus jeune
-  (lib/firePensions.js). Au-dessus du graphique, une case à cocher par âge : tous affichés au départ, les âges décochés
-  sont gardés sur ton compte (pensionHidden). Props : `birthYear`, `pensionAge` (premier âge proposé), pour les valeurs
-  par défaut.
+  Your plan, carte Retraite (sous PensionTable.vue) : « Ce que tu toucherais au total, mois après mois », d'après tes
+  estimations d'info-retraite.fr, saisies dans le tableau au-dessus (profil fire : pensions, pensionStart, pensionYield,
+  pensionHorizon). Le graphique (lib/charts/firePensions.js) : mois par mois, le total touché depuis chaque âge de départ
+  (trait plein) et ce total placé au fur et à mesure au rendement choisi (pointillés). Au-dessus, une case à cocher par
+  âge : tous affichés au départ, les âges décochés sont gardés sur ton compte (pensionHidden). Dessous, replié, le
+  tableau : total à l'âge de fin, placé, et l'âge où chaque départ rattrape le plus jeune (lib/firePensions.js).
+  `disabled` : pendant un essai.
 -->
 <template>
-  <section aria-labelledby="titre-ages-depart" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" data-testid="fire-pensions">
-    <div class="border-b border-line px-4 py-4 sm:px-6">
-      <h2 id="titre-ages-depart" class="text-h3 text-ink">{{ t('firePensions.title') }}</h2>
-      <p class="mt-1 max-w-3xl text-sm text-ink-3">
-        {{ t('firePensions.lead') }}
-        <a href="https://www.info-retraite.fr" target="_blank" rel="noopener" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">info-retraite.fr</a>
-      </p>
-    </div>
-
-    <!-- Tes estimations et les réglages du graphique -->
-    <div class="grid gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+  <section v-if="isChartVisible('models-fire-pensions')" aria-labelledby="titre-cumul-pensions" class="border-t border-line pt-4" data-testid="fire-pensions">
+    <h3 id="titre-cumul-pensions" class="text-sm font-semibold text-ink">{{ t('firePensions.chart.title') }}</h3>
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
       <div>
-        <p class="text-sm font-semibold text-ink">{{ t('firePensions.amounts', { currency: currencyLabel() }) }}</p>
-        <ul v-if="filled.length" class="mt-2 space-y-1 text-sm" data-testid="fire-pensions-amounts">
-          <li v-for="age in filled" :key="age" class="flex items-center gap-3">
-            <span class="w-20 shrink-0 text-ink-2">{{ t('firePensions.chart.age', { age }) }}</span>
-            <span class="tabular-nums text-ink">{{ formatAmount(pensions[age]) }}</span>
-          </li>
-        </ul>
-        <p v-else class="mt-2 text-sm text-ink-2">{{ t('firePensions.amountsNone') }}</p>
-        <p class="mt-3 text-sm text-ink-3">{{ t('firePensions.editInPlan') }} <PlanLink group="you" /></p>
+        <label for="fire-depart" class="block text-sm text-ink-2">{{ t('firePensions.start') }}</label>
+        <input id="fire-depart" type="month" :value="start" :class="[INPUT, 'mt-1 w-full']" :disabled="disabled" aria-describedby="fire-depart-aide" @change="setStart($event.target.value)" />
+        <p id="fire-depart-aide" class="mt-1 text-xs text-ink-3">{{ t('firePensions.startHint', { age: firstAge }) }}</p>
       </div>
-      <div class="grid content-start gap-4 sm:grid-cols-3">
-        <div>
-          <label for="fire-depart" class="block text-sm text-ink-2">{{ t('firePensions.start') }}</label>
-          <input id="fire-depart" type="month" :value="start" :class="[INPUT, 'mt-1 w-full']" aria-describedby="fire-depart-aide" @change="setStart($event.target.value)" />
-          <p id="fire-depart-aide" class="mt-1 text-xs text-ink-3">{{ t('firePensions.startHint', { age: firstAge }) }}</p>
-        </div>
-        <div>
-          <label for="fire-rendement-pension" class="block text-sm text-ink-2">{{ t('firePensions.yield') }}</label>
-          <input
-            id="fire-rendement-pension"
-            type="number"
-            step="0.5"
-            :value="fireSettings.pensionYield ?? ''"
-            :placeholder="String(PENSION_DEFAULTS.yield)"
-            :class="[INPUT, 'mt-1 w-full']"
-            aria-describedby="fire-rendement-pension-aide"
-            @change="setNumber('pensionYield', $event.target.value, 0.1)"
-          />
-          <p id="fire-rendement-pension-aide" class="mt-1 text-xs text-ink-3">{{ t('firePensions.yieldHint', { rate: formatDecimal(PENSION_DEFAULTS.yield) }) }}</p>
-        </div>
-        <div>
-          <label for="fire-horizon" class="block text-sm text-ink-2">{{ t('firePensions.horizon') }}</label>
-          <input
-            id="fire-horizon"
-            type="number"
-            step="1"
-            :value="fireSettings.pensionHorizon ?? ''"
-            :placeholder="String(PENSION_DEFAULTS.horizon)"
-            :class="[INPUT, 'mt-1 w-full']"
-            aria-describedby="fire-horizon-aide"
-            @change="setNumber('pensionHorizon', $event.target.value, 1)"
-          />
-          <p id="fire-horizon-aide" class="mt-1 text-xs text-ink-3">{{ t('firePensions.horizonHint', { age: PENSION_DEFAULTS.horizon }) }}</p>
-        </div>
+      <div>
+        <label for="fire-rendement-pension" class="block text-sm text-ink-2">{{ t('firePensions.yield') }}</label>
+        <input
+          id="fire-rendement-pension"
+          type="number"
+          step="0.5"
+          :value="fireSettings.pensionYield ?? ''"
+          :placeholder="String(PENSION_DEFAULTS.yield)"
+          :class="[INPUT, 'mt-1 w-full']" :disabled="disabled"
+          aria-describedby="fire-rendement-pension-aide"
+          @change="setNumber('pensionYield', $event.target.value, 0.1)"
+        />
+        <p id="fire-rendement-pension-aide" class="mt-1 text-xs text-ink-3">{{ t('firePensions.yieldHint', { rate: formatDecimal(PENSION_DEFAULTS.yield) }) }}</p>
+      </div>
+      <div>
+        <label for="fire-horizon" class="block text-sm text-ink-2">{{ t('firePensions.horizon') }}</label>
+        <input
+          id="fire-horizon"
+          type="number"
+          step="1"
+          :value="fireSettings.pensionHorizon ?? ''"
+          :placeholder="String(PENSION_DEFAULTS.horizon)"
+          :class="[INPUT, 'mt-1 w-full']" :disabled="disabled"
+          aria-describedby="fire-horizon-aide"
+          @change="setNumber('pensionHorizon', $event.target.value, 1)"
+        />
+        <p id="fire-horizon-aide" class="mt-1 text-xs text-ink-3">{{ t('firePensions.horizonHint', { age: PENSION_DEFAULTS.horizon }) }}</p>
       </div>
     </div>
 
-    <p v-if="!data" class="border-t border-line px-4 py-4 text-sm text-ink-2 sm:px-6">{{ start ? t('firePensions.needAmounts') : t('firePensions.needStart') }}</p>
+    <p v-if="!data" class="mt-4 rounded-lg bg-wash p-4 text-sm text-ink-2">{{ start ? t('firePensions.needAmounts') : t('firePensions.needStart') }}</p>
     <template v-else>
-      <div v-if="isChartVisible('models-fire-pensions')" class="border-t border-line p-4 sm:p-6">
-        <p class="text-sm font-medium text-ink">{{ t('firePensions.chart.title') }}</p>
-        <p class="mt-1 text-sm text-ink-3">{{ t('firePensions.chart.lead', { rate: formatDecimal(yieldRate) }) }}</p>
+      <div class="mt-4">
+        <p class="text-sm text-ink-3">{{ t('firePensions.chart.lead', { rate: formatDecimal(yieldRate) }) }}</p>
         <!-- Âges affichés : tous cochés au départ, choix gardé sur ton compte (profil fire.pensionHidden) -->
         <fieldset class="mt-3" data-testid="fire-pensions-shown">
           <legend class="sr-only">{{ t('firePensions.chart.show') }}</legend>
@@ -87,7 +64,9 @@
         <p v-if="!shownCount" class="mt-4 rounded-lg bg-wash p-4 text-sm text-ink-2">{{ t('firePensions.chart.noneShown') }}</p>
         <BaseChart v-else class="mt-2" :option="option" :height="380" :min-width="560" :label="summaryText" />
       </div>
-      <div class="overflow-x-auto border-t border-line">
+      <details class="mt-4">
+        <summary class="cursor-pointer text-sm font-semibold text-accent">{{ t('firePensions.table.open') }}</summary>
+      <div class="mt-2 overflow-x-auto">
         <table class="w-full min-w-[46rem] border-collapse text-sm" data-testid="fire-pensions-table">
           <caption class="sr-only">{{ t('firePensions.table.caption') }}</caption>
           <thead>
@@ -112,7 +91,8 @@
           </tbody>
         </table>
       </div>
-      <p class="border-t border-line px-4 py-3 text-xs text-ink-3 sm:px-6">{{ t('firePensions.table.note') }}</p>
+      <p class="mt-2 text-xs text-ink-3">{{ t('firePensions.table.note') }}</p>
+      </details>
     </template>
   </section>
 </template>
@@ -121,29 +101,26 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../charts/BaseChart.vue'
-import PlanLink from '../plan/PlanLink.vue'
 import { useTheme } from '../../composables/useTheme.js'
 import { firePensionsOption, pensionColors } from '../../lib/charts/firePensions.js'
 import { PENSION_DEFAULTS, pensionCurves } from '../../lib/firePensions.js'
 import { fireSettings, updateFire } from '../../lib/fireSettings.js'
-import { currencyLabel, formatAmount, formatDecimal, formatMonthKey } from '../../lib/format.js'
+import { formatAmount, formatDecimal, formatMonthKey } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
+import { retirement } from '../../lib/lifePlan.js'
 import { chartInk, seriesColor } from '../../lib/palette.js'
 
-const props = defineProps({
-  birthYear: { type: Number, default: null },
-  pensionAge: { type: Number, required: true }, // âge de la retraite de Tes hypothèses : premier âge proposé
-})
+defineProps({ disabled: { type: Boolean, default: false } })
 
 const { t } = useI18n()
 const theme = useTheme()
 
-const INPUT = 'rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+const INPUT = 'rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50'
 const pensions = computed(() => fireSettings.value.pensions ?? {})
 const filled = computed(() => Object.keys(pensions.value).map(Number).filter((age) => pensions.value[age] > 0).sort((a, b) => a - b))
-const firstAge = computed(() => (filled.value.length ? Math.min(...filled.value) : props.pensionAge))
+const firstAge = computed(() => (filled.value.length ? Math.min(...filled.value) : retirement(fireSettings.value).age))
 // Premier départ : celui réglé, sinon janvier de l'année où tu as cet âge
-const start = computed(() => fireSettings.value.pensionStart ?? (props.birthYear ? `${props.birthYear + firstAge.value}-01` : ''))
+const start = computed(() => fireSettings.value.pensionStart ?? (fireSettings.value.birthYear ? `${fireSettings.value.birthYear + firstAge.value}-01` : ''))
 const yieldRate = computed(() => fireSettings.value.pensionYield ?? PENSION_DEFAULTS.yield)
 const horizon = computed(() => Math.max(firstAge.value + 1, fireSettings.value.pensionHorizon ?? PENSION_DEFAULTS.horizon))
 

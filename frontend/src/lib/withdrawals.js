@@ -1,4 +1,4 @@
-// Plan > FIRE, « Après ton objectif : vivre de ton capital » : la phase de retrait (décumulation).
+// Vivre de son capital : la phase de retrait (décumulation), pour lib/estateDurability.js.
 // Chaque trajectoire va jusqu'à la date de ton objectif comme la simulation du patrimoine (mêmes hypothèses, versements,
 // frais, dette), puis tu vis de tes placements (les types d'actifs où vont tes versements, colonne « Placer » :
 // pas ta résidence) pendant `years` ans, sans plus rien verser. Trois façons de retirer, sur les mêmes tirages :

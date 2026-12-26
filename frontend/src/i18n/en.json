@@ -1115,43 +1115,6 @@
       "debt": "Current debt: {amount}. Enter the principal part of your monthly payments.",
       "noDebt": "No debt in the portfolio table."
     },
-    "withdrawals": {
-      "title": "After your goal: living off your capital",
-      "lead": "On your goal date ({date}), you stop contributing and live off your investments (the asset types your contributions go to, not your home) for {years} years. Amounts in today’s value.",
-      "yearsHint": "How long your capital must last: 30 years for a classic retirement, 50 for an early FIRE.",
-      "strategy": "Strategy shown",
-      "strategies": {
-        "fixed": {
-          "name": "Fixed amount",
-          "hint": "The same withdrawal each year, raised with inflation: a stable income, but the capital can run out."
-        },
-        "percent": {
-          "name": "Share of capital",
-          "hint": "Each year, the same percentage of the capital: it never runs out, but your income follows the markets."
-        },
-        "guardrails": {
-          "name": "Guardrails",
-          "hint": "An amount raised with inflation, cut by 10% when it weighs too much on the capital, raised by 10% when it weighs little."
-        }
-      },
-      "start": "Invested capital on your goal date ({date}): {median} median, {low} in the worst 10% of cases. At {rate}, your median first withdrawal is {income} a year.",
-      "safe": "With your assumptions, a fixed withdrawal lasts {years} years in 95% of cases up to {rate} of your capital the first year, i.e. {income} a year at the median capital.",
-      "safeNone": "With your assumptions, even a 0.5% fixed withdrawal doesn’t last {years} years in 95% of cases.",
-      "sequence": "Sequence risk: when your first {years} years of retirement are among the worst 20%, your fixed withdrawal lasts in {worst} of cases, versus {rest} otherwise. A crash at the start weighs far more than one ten years later.",
-      "tableCaption": "The three withdrawal strategies over {years} years, on the same paths",
-      "cols": {
-        "strategy": "Strategy",
-        "success": "Lasts {years} years",
-        "income": "Average income per year (median)",
-        "low": "Leanest year (worst 10%)",
-        "final": "Final capital (median)"
-      },
-      "tableHelp": "Income and capital in today’s {currency}. “Lasts”: the invested capital never hits zero. The share of capital always lasts: look at its leanest year instead.",
-      "fanTitle": "Your invested capital during retirement: {strategy}",
-      "chartName": "Capital during retirement",
-      "summary": "{strategy}: your capital lasts {years} years in {success} of cases; median final capital {median}, in today’s value.",
-      "durationInPlan": "Withdrawal period: {years} years."
-    },
     "advanced": "Advanced settings",
     "show": "Show",
     "hide": "Hide",
@@ -1250,8 +1213,7 @@
       "inflation": "Inflation",
       "withdrawalRate": "Withdrawal rate",
       "start": "Start ({currency})",
-      "debtPayment": "Loan principal repaid ({currency} / month)",
-      "withdrawalYears": "Withdrawal period (years)"
+      "debtPayment": "Loan principal repaid ({currency} / month)"
     },
     "hints": {
       "amount": "What this amount buys today.",
@@ -1267,7 +1229,7 @@
       "monthlyNone": "No readable inout tab: set your contribution.",
       "monthlySolved": "Calculated: what to invest each month to reach this amount by that date.",
       "inflation": "Empty: {value}%, the ECB’s goal.",
-      "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn each year, for FIRE and after your goal.",
+      "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn per year; it gives your FIRE number.",
       "start": "Set by hand, instead of your sheet.",
       "startSheet": "Your net financial wealth, read from your sheet: without your home or car.",
       "startNone": "Your sheet can’t be read: set the starting amount."
@@ -1331,12 +1293,10 @@
       "lead": "The great crises, the last hundred years of markets and the risk measures, applied to your plan’s tested portfolio."
     },
     "fire": {
-      "question": "When can you stop working?",
-      "lead": "The day your investments pay for your expenses: your FIRE number, where you stand, when you get there and what brings it closer. On your financial wealth only: your home and car pay you nothing."
+      "question": "What is financial independence?"
     },
     "estate": {
-      "question": "What will you pass on?",
-      "lead": "What your family would receive if you died today, how much inheritance tax they would pay, and how to reduce it."
+      "question": "What will you pass on?"
     },
     "inputs": {
       "title": "Your plan",
@@ -2214,47 +2174,6 @@
       ]
     }
   },
-  "fireOrder": {
-    "title": "In which order to withdraw",
-    "lead": "When the day comes, draw first where your gains are taxed least. Your envelopes, as they will be on your FIRE date ({date}), under French rules for 2026, in short: information, not tax advice.",
-    "none": "No envelope in portfolio (Account column): nothing to order.",
-    "keyPassed": "Key date passed on {date}.",
-    "keyAhead": "Key date on {date}.",
-    "steps": {
-      "allowance": {
-        "title": "Life insurance over 8 years old, up to the allowance",
-        "text": "Each year, withdrawn gains get an allowance (€4,600 single, €9,200 as a couple, in 2026): on that part, only social contributions are due. Beyond it, move to the PEA."
-      },
-      "pea": {
-        "title": "PEA over 5 years old",
-        "text": "Gains are exempt from income tax, only social contributions are due, and a withdrawal no longer closes the plan."
-      },
-      "taxed": {
-        "title": "Securities account, and life insurance beyond the allowance",
-        "text": "Gains there are taxed: keep them for last, or withdraw them in years when you have room."
-      },
-      "cushion": {
-        "title": "Your cushion",
-        "text": "Regulated savings accounts: tax-free interest, available any time. Keep one to three years of expenses there to get through a bad year without selling at the bottom."
-      },
-      "unknownAge": {
-        "title": "Opening date unknown",
-        "text": "Enter its opening date in the envelopes tab (Opened column): a PEA under 5 years closes on the first withdrawal, a life insurance under 8 years taxes its gains more."
-      },
-      "wait": {
-        "title": "Not yet",
-        "text": "On your FIRE date, this envelope hasn’t passed its key date yet: a PEA under 5 years closes on the first withdrawal, a life insurance under 8 years taxes its gains more. Wait for it if you can."
-      },
-      "locked": {
-        "title": "Locked",
-        "text": "PER: until retirement, except for early release cases. PEE: 5 years after each contribution, except for release cases."
-      },
-      "other": {
-        "title": "Other envelopes",
-        "text": "Type not recognised: enter it in the Type column of the envelopes tab (PEA, life insurance, CTO, savings account…)."
-      }
-    }
-  },
   "targetPage": {
     "today": "Today",
     "other": "Others (crypto, collectibles…)",
@@ -2332,24 +2251,7 @@
       "left": "Capital left"
     }
   },
-  "fireIncome": {
-    "title": "What your income already covers",
-    "lead": "The income from your investments (income tab: dividends, rents, interest…) compared with your expenses: the share of your life it already pays for.",
-    "none": "No income over the last 12 months: add an income tab to your sheet (one row per payment received: Date, Type, Amount) to see what it covers.",
-    "barLabel": "Share of your expenses covered by your income",
-    "sentence": "Your income from {from} to {to} ({total}) covers this share of your expenses ({expenses} a year).",
-    "before": "A year earlier: {share} ({total}).",
-    "chart": {
-      "title": "Your income month by month",
-      "income": "Income",
-      "expenses": "Your expenses for a month",
-      "summary": "Income over the last 12 months, month by month, against your expenses for a month: it covers {share}."
-    }
-  },
   "firePage": {
-    "disclaimer": "Simple projections, not investment advice: your actual returns, inflation and expenses will vary.",
-    "saveError": "Saving failed: {message}",
-    "noExpenses": "Enter your yearly spending: the budget tab gives none.",
     "settings": {
       "expenses": {
         "label": "Expenses per year ({currency})",
@@ -2358,134 +2260,20 @@
       },
       "birthYear": {
         "label": "Year of birth",
-        "hint": "For your age at each date and Coast FIRE.",
+        "hint": "For your age at each date and the year you retire.",
         "age": "You are {age} this year."
-      },
-      "partTime": {
-        "label": "Part-time income ({currency}/month)",
-        "hint": "For Barista FIRE: what a part-time job would pay you each month."
       }
-    },
-    "number": {
-      "title": "Your FIRE number",
-      "lead": "Your expenses ({expenses} a year) divided by your withdrawal rate ({rate}%): {multiple} times your expenses.",
-      "label": "Your FIRE number",
-      "financial": "Your financial wealth today",
-      "financialHint": "Net, without your personal-use assets (home, car…), set below the Charts menu.",
-      "progress": "{share} of your independence",
-      "progressLabel": "Share of your FIRE number already reached"
-    },
-    "levels": {
-      "lean": {
-        "name": "Lean FIRE",
-        "hint": "The essentials: 75% of your expenses."
-      },
-      "fire": {
-        "name": "FIRE",
-        "hint": "Your current expenses."
-      },
-      "fat": {
-        "name": "Fat FIRE",
-        "hint": "A comfortable lifestyle: 150% of your expenses."
-      }
-    },
-    "date": {
-      "title": "Your independence date",
-      "sentence": "At the current pace, you reach your FIRE number in {date}, in {duration}.",
-      "age": "You will be {age}.",
-      "reached": "You have reached your FIRE number: your investments can pay for your expenses.",
-      "never": "At the current pace, you don’t reach your FIRE number within 100 years: save more, or aim for a higher return.",
-      "assumption": "With {monthly} invested each month, an amount that rises with inflation (otherwise you'll get there later), {rate}% return and {inflation}% inflation a year, i.e. a {real}% real return. Amounts in today’s value."
-    },
-    "levers": {
-      "more": {
-        "title": "Save {amount} more a month"
-      },
-      "less": {
-        "title": "Spend {share} less",
-        "detail": "{saved} more saved each month, and a FIRE number of {number}."
-      },
-      "gain": "Your independence comes {duration} earlier.",
-      "reachable": "You would reach it in {duration}."
-    },
-    "path": {
-      "title": "Your financial wealth year by year",
-      "wealth": "Financial wealth (today’s value)",
-      "summary": "Financial wealth projected over {years} years in today’s value, with the Lean, FIRE ({number}) and Fat levels."
-    },
-    "savings": {
-      "title": "Your savings rate and your independence",
-      "lead": "With your income from the budget tab ({income} a month): the years until independence depending on the share you save. Spending less also lowers your FIRE number.",
-      "leadMine": "With your income from the budget tab ({income} a month): the years until independence depending on the share you save. You: {rate}, i.e. {years} years.",
-      "years": "Years until independence",
-      "you": "You",
-      "axis": "Savings rate",
-      "rateLabel": "Savings rate {rate}",
-      "summary": "Years until financial independence depending on the savings rate, from 5% to 80% of your income."
-    },
-    "steps": {
-      "title": "Coast FIRE and Barista FIRE"
-    },
-    "coast": {
-      "name": "Coast FIRE",
-      "lead": "The capital from which you can stop saving: invested, it reaches your FIRE number on its own by age {age}. It falls with each year that passes.",
-      "needBirth": "Your year of birth is needed.",
-      "retired": "You are already past the retirement age entered.",
-      "notBefore": "Not before age {age} at the current pace."
-    },
-    "barista": {
-      "name": "Barista FIRE",
-      "lead": "The capital that is enough when a part-time job pays part of your expenses.",
-      "detail": "With {partTime} a month from a part-time job.",
-      "needPartTime": "A part-time income is needed."
-    },
-    "reached": "Reached",
-    "never": "Not within 100 years",
-    "in": "in {duration}",
-    "atAge": "at {age}",
-    "durationYears": "{n} year | {n} years",
-    "durationMonths": "{n} month | {n} months",
-    "durationJoin": "{years} and {months}",
-    "years": "{years} years",
-    "yearsShort": "{years} y"
-  },
-  "fireBridge": {
-    "title": "The bridge to retirement",
-    "lead": "Your pension only arrives at retirement age. Before that, your capital pays all your expenses: that’s the bridge. After, it only tops up what your pension doesn’t cover. Your estimated pension:",
-    "link": "info-retraite.fr",
-    "needBoth": "Enter your birth year and estimated pension in Your plan.",
-    "needPension": "Enter your estimated pension in Your plan.",
-    "stopLabel": "With your pension, you can stop",
-    "stop": "in {date}, at {age}",
-    "gain": "{duration} earlier than with your FIRE number alone.",
-    "noGain": "No earlier than with your FIRE number alone.",
-    "after": {
-      "title": "After {age}",
-      "text": "Your pension ({pension} a month) covers {share} of your expenses. {rest} a year remains to fund: {after} of capital at the withdrawal rate."
-    },
-    "bridge": {
-      "title": "The bridge",
-      "text": "{years} years living entirely off your capital: {cost} on the date you stop, on top of the after-retirement capital.",
-      "none": "You stop at {age} or later: no bridge."
-    },
-    "now": {
-      "title": "If you had to stop today",
-      "text": "You would need {need}, versus {number} for your FIRE number without a pension.",
-      "already": "From today"
     }
   },
   "firePensions": {
-    "title": "Your pension by retirement age",
-    "lead": "Copy your estimates: a net amount per month for each retirement age, as given by",
-    "amounts": "Net amount per month ({currency})",
     "start": "Earliest retirement date",
     "startHint": "The month you can retire at {age}. Empty: January of that year.",
     "yield": "Return on the amounts invested (% a year)",
     "yieldHint": "Empty: {rate}%. Above inflation: amounts are in today’s value.",
     "horizon": "Up to what age",
     "horizonHint": "Empty: {age}.",
-    "needStart": "Enter your first possible retirement date, or your birth year in Your plan.",
-    "needAmounts": "Enter at least one amount to see the curves.",
+    "needStart": "Enter your birth year, or your first possible retirement date, to see the curves.",
+    "needAmounts": "Enter at least one pension in the table above to see the curves.",
     "chart": {
       "title": "What you would receive in total, month after month",
       "lead": "Solid line: the total received from each ticked retirement age. Dashed: those amounts invested as they come, at {rate}% a year.",
@@ -2509,10 +2297,9 @@
       "atAge": "at {age}",
       "atAgeMonths": "at {age} and {months} months",
       "never": "not before {age}",
-      "note": "Retiring later pays more each month but starts later: the catch-up age says from when the later retirement has received more. Invested, the first pensions of an earlier retirement have more time to grow: catching up comes later. Estimates in today’s value, without tax or indexation."
-    },
-    "editInPlan": "Amounts are entered in Your plan.",
-    "amountsNone": "No amount entered."
+      "note": "Retiring later pays more each month but starts later: the catch-up age says from when the later retirement has received more. Invested, the first pensions of an earlier retirement have more time to grow: catching up comes later. Estimates in today’s value, without tax or indexation.",
+      "open": "See the details and the catch-up age"
+    }
   },
   "performancePage": {
     "lead": "What your investments really earned: your contributions and withdrawals (inout tab) are set aside, so only the gain counts. Always on your net worth, in {currency}.",
@@ -2599,451 +2386,6 @@
       "The period starts at the record that closes the month before. A record dated the 1st to the 15th closes the previous month: 2026 starts from the one of December 31, 2025 or January 5, 2026. Over less than a year, no annual rate: no annualized performance, annual return (IRR) or Sharpe ratio."
     ],
     "footer": "The figures come from the history and inout tabs of your sheet. To update them, use the Refresh all button on the {sheet} page."
-  },
-  "fireSpending": {
-    "title": "What a purchase costs",
-    "amount": "Amount ({currency})",
-    "when": "When",
-    "once": "Once",
-    "monthly": "Every month",
-    "days": "{n} day | {n} days",
-    "resultOnce": "Spending {amount} once pushes back your independence by {delay}.",
-    "resultMonthly": "Spending {amount} more every month raises your FIRE number to {number} and pushes back your independence by {delay}.",
-    "empty": "Enter an amount to see what it costs in time.",
-    "never": "With this spending, you no longer reach your FIRE number within 100 years."
-  },
-  "estatePage": {
-    "disclaimer": "Figures based on French rules checked on {date}, not advice: a notary is the one to confirm your situation.",
-    "saveError": "Saving failed: {message}",
-    "noData": "The portfolio table isn't in the database yet: the page will appear after a sync (Sheet page).",
-    "noRate": "No exchange rate for {currency}: the rules are in euros, so the page can't calculate. Choose the euro in the account menu, or try again later.",
-    "status": {
-      "single": "Single",
-      "married": "Married",
-      "pacs": "PACS"
-    },
-    "family": {
-      "title": "Your family",
-      "lead": "Kept on your account. It decides who inherits, and what.",
-      "status": "Your situation",
-      "share": "Share of the wealth that is yours",
-      "shareHint": "Empty: 100%. Enter 50 if everything in your sheet is shared with your spouse.",
-      "spouseBirthYear": {
-        "married": "Your spouse's year of birth",
-        "pacs": "Your partner's year of birth"
-      },
-      "spouseBirthYearHint": "To value a usufruct by age.",
-      "children": "Your children",
-      "noChildren": "No children entered.",
-      "child": "Child {n}",
-      "birthYear": "Year",
-      "childBirthYear": "Year of birth of child {n}",
-      "common": "Child of the couple",
-      "disabled": "Has a disability",
-      "remove": "Remove",
-      "removeChild": "Remove child {n}",
-      "addChild": "Add a child",
-      "lastSurvivor": "Gift to the surviving spouse",
-      "lastSurvivorHint": "A deed signed at a notary's that gives your spouse more choices.",
-      "option": "What your spouse chooses",
-      "optionHint": "Your spouse chooses at the time of death: compare the options here.",
-      "optionOnlyQuarter": "One of your children is not from the couple: without a gift to the surviving spouse, your spouse receives 1/4 in full ownership.",
-      "will": "Will in favour of your partner",
-      "willHint": "Without a will, your PACS partner inherits nothing. With one, they can receive the share the law leaves free, tax-free.",
-      "grandchildren": "Your grandchildren",
-      "grandchildrenHint": "For gifts: they don't inherit from you directly.",
-      "grandchild": "Grandchild {n}",
-      "removeGrandchild": "Remove grandchild {n}",
-      "addGrandchild": "Add a grandchild"
-    },
-    "options": {
-      "quarter": "1/4 in full ownership",
-      "usufruct": "Usufruct of everything",
-      "available": "The disposable portion in full ownership",
-      "mixed": "1/4 in full ownership and 3/4 in usufruct"
-    },
-    "succession": {
-      "title": "Your estate today",
-      "lead": "On your net worth today, {wealth}, assets minus debts.",
-      "leadShare": "On your share, {share}% of your net worth of {wealth}, that is {estate}.",
-      "estate": "Passed on",
-      "tax": "Inheritance tax",
-      "rate": "That is {rate} of what is passed on",
-      "net": "Left to your heirs",
-      "caption": "What each heir receives and the tax they pay",
-      "heir": "Heir",
-      "what": "Receives",
-      "received": "Value",
-      "allowance": "Allowance",
-      "heirTax": "Tax",
-      "heirRate": "Effective rate",
-      "heirNet": "Net",
-      "exempt": "Exempt",
-      "split": "of which {estate} through the estate and {insurance} of life insurance",
-      "insurance": "Life insurance"
-    },
-    "heirs": {
-      "spouse": "Your spouse",
-      "partner": "Your partner"
-    },
-    "what": {
-      "full": "Full ownership",
-      "bare": "Bare ownership",
-      "usufruct": "Usufruct of everything",
-      "mixed": "1/4 in full ownership, 3/4 in usufruct",
-      "share": "{share} in full ownership",
-      "insuranceOnly": "Life insurance only"
-    },
-    "reasons": {
-      "noEstate": "Your net worth is zero or negative: there is nothing to pass on.",
-      "outOfScope": "Without a spouse, a partner with a will or children, your parents, brothers, sisters or nephews inherit, under other rules the page doesn't calculate. Enter your family above.",
-      "spouseAge": "Your spouse receives a usufruct: enter their year of birth to value it."
-    },
-    "notes": {
-      "residence": "Your main home ({residence}, before your loan) counts for {rate} less, that is {cut}: it is assumed to be lived in by your spouse, your partner or a minor child or a child with a disability.",
-      "noResidenceCut": "Your main home counts at full value: according to your settings, no family member lives there with you.",
-      "usufruct": "Your spouse's usufruct is worth {share} of full ownership at age {age} (article 669 of the French tax code). When your spouse dies, it ends tax-free: your children become full owners.",
-      "noParents": "Without children, your parents are assumed to have died: if they are alive, each receives 1/4 and your spouse the rest.",
-      "noWill": "Without a will, your PACS partner receives nothing: your children inherit everything.",
-      "disabled": "A child with a disability has an extra allowance of {amount}.",
-      "furniture": "Your furniture isn’t counted: without an inventory, the French tax office adds 5% of your estate before debts, excluding life insurance (article 764 of the CGI), and the tax is slightly higher.",
-      "declared": "Today's values, before notary fees. Your gifts of less than 15 years using the allowance reduce each child's allowance.",
-      "dutreil": "Your shares under a Dutreil pact ({value}) count for {rate} less, that is {cut}.",
-      "insurance": "Each heir's tax includes the tax on their life insurance, including {tax} under article 990 I; premiums paid after age 70 are added to their taxed share.",
-      "insuranceFree": "Your life insurance pays nothing under article 990 I: each beneficiary stays under their allowance, or is exempt. Premiums paid after age 70 are added to their taxed share."
-    },
-    "children": {
-      "title": "Inheritance tax by number of children",
-      "lead": "The same estate with 1 to 5 children: each child has their own allowance, so each one's taxed share goes down. Your number of children is in another shade of blue.",
-      "tax": "Tax",
-      "rate": "Effective rate",
-      "count": "{count} child | {count} children",
-      "perChild": "Net per child",
-      "summary": "Tax of {one} with one child, {five} with five."
-    },
-    "regimes": {
-      "estate": "In the estate",
-      "residence": "Main home",
-      "lifeInsurance": "Life insurance",
-      "dutreil": "Dutreil pact",
-      "notMine": "Not yours"
-    },
-    "groups": {
-      "inside": "In the estate",
-      "outside": "Outside the estate",
-      "special": "Special rules"
-    },
-    "assets": {
-      "title": "By asset",
-      "lead": "Each line of your sheet follows a set of rules: in the estate, outside it (life insurance) or special rules (Dutreil pact). It is worked out from its envelope and its type; change it if needed, your choice is kept on your account.",
-      "empty": "No lines in the portfolio table.",
-      "caption": "Each line of your sheet, how it is passed on and the tax it brings",
-      "line": "Line",
-      "asset": "Asset type",
-      "value": "Value",
-      "regime": "Rules",
-      "tax": "Tax it brings",
-      "regimeOf": "Rules for {name}",
-      "byDefault": "{regime} (default)",
-      "taxHint": "Inheritance tax is shared between the lines in proportion to what they add to the declared value; a debt takes some off. Your share ({share}) applies to everything except life insurance, on which you are the insured person.",
-      "chartTotal": "Total",
-      "chartSummaryItem": "{group}: {amount}"
-    },
-    "insurance": {
-      "title": "Your life insurance contracts",
-      "lead": "Premiums paid before age 70: {allowance} tax-free per beneficiary, across all contracts, then {rate} up to {threshold} taxable and {top} above. Premiums paid after age 70: {after70} tax-free for all beneficiaries together, then they are added to each one's taxed share; their gains stay exempt. Your spouse or PACS partner pays nothing.",
-      "after70": "Premiums paid after age 70 (in euros)",
-      "after70Value": "Value of these premiums today, gains included (in euros)",
-      "after70ValueHint": "Their gains are not taxed. Empty: no gains, and the rest of the contract counts as paid before age 70.",
-      "beneficiaries": "Beneficiaries",
-      "choices": {
-        "children": "Your children, in equal shares",
-        "spouse": "Your spouse or partner",
-        "half": "Half spouse, half children"
-      },
-      "ageUnknown": "Enter your year of birth in Your plan (You group) to know from when your payments count as made after 70.",
-      "ageBefore": "You are {age}: your payments will count as made after age 70 from {year}.",
-      "ageAfter": "You are {age}: your payments today count as made after age 70."
-    },
-    "dutreil": {
-      "title": "Dutreil pact",
-      "text": "{share} of the value of your shares is exempt if you commit to keep them: {collective} years together (collective commitment), then {individual} years each (individual commitment). Since the 2026 budget law, the company's luxury assets (pleasure boats, luxury cars, hunting…) no longer benefit from the exemption. The rules only apply to a company with a real business: check with your notary."
-    },
-    "gifts": {
-      "title": "Gift calendar",
-      "lead": "Giving during your lifetime means using allowances that renew: {allowance} to each child and {grandchild} to each grandchild every {years} years, plus {cash} as a family cash gift. A gift of less than {years} years using the allowance reduces the one available at death.",
-      "age": "You are {age}.",
-      "horizon": "Up to what age",
-      "horizonHint": "Empty: {age}. The calendar stops there, and the comparison assumes death at that age.",
-      "past": "Gifts you have already made",
-      "pastHint": "Kept on your account. They decide what is still available, and when it renews.",
-      "noPeople": "Add your children or grandchildren in Your family to record a gift.",
-      "date": "Date",
-      "to": "To whom",
-      "kind": "Scheme",
-      "amount": "Amount (in euros)",
-      "removeGift": "Remove gift {n}",
-      "addGift": "Add a gift",
-      "kinds": {
-        "allowance": "Allowance",
-        "familyCash": "Family cash gift",
-        "housing": "New home"
-      },
-      "needAge": "Enter your year of birth to see the calendar: a family cash gift requires being under 80.",
-      "needPeople": "Add your children or grandchildren in Your family to see the calendar.",
-      "today": "What you can give tax-free today",
-      "person": "Beneficiary",
-      "next": "Next date in the calendar",
-      "nextAt": "{date}: {amount}",
-      "housing": "Until {end}: {amount} more, tax-free, to each child or grandchild who buys a new home or carries out an energy renovation of their main home within 6 months, up to {cap} received per beneficiary. Not in the calendar: it needs a housing project.",
-      "bare": "By keeping the usufruct, you only give the bare ownership: at {age}, the usufruct is worth {usufruct}, so the {allowance} allowance covers assets worth {value} per child. When you die, the usufruct joins it tax-free.",
-      "chartTitle": "What you can give tax-free until age {age}",
-      "chartLead": "Giving everything the allowance and the family cash gift allow, as soon as possible and at each renewal, up to what you own outside your home: {total} in total.",
-      "chartSummary": "{total} given tax-free by age {age}.",
-      "chartTotal": "Total",
-      "compareTitle": "Giving on the calendar, or passing everything on at death (at {age})",
-      "compareLead": "On your wealth today, without returns: what your heirs would pay in each case, and what your family receives in total.",
-      "atDeath": "Pass everything on at death",
-      "planned": "Give on the calendar",
-      "given": "Given tax-free",
-      "family": "Received by your family",
-      "saving": "The calendar saves {amount} in tax.",
-      "noSaving": "The calendar changes nothing to the tax: your wealth stays under the allowances."
-    },
-    "proposedBanner": "Calculated with the rules under discussion, not those in force: untick the box in Risks to go back to today's rules.",
-    "risks": {
-      "title": "Risks",
-      "lead": "The weak points of your estate plan: what could cost more, block your family, or change with the law.",
-      "none": "Risks appear once your estate can be calculated.",
-      "levels": {
-        "ok": "Good",
-        "watch": "Keep an eye on",
-        "alert": "To deal with"
-      },
-      "liquidity": {
-        "title": "Paying the tax",
-        "noTax": "No inheritance tax to pay.",
-        "ok": "{liquid} in your estate can be sold quickly, for {tax} of tax: enough to pay it without selling a property.",
-        "watch": "{liquid} in your estate can be sold quickly, for {tax} of tax: it's tight, the tax is due within 6 months.",
-        "alert": "Only {liquid} in your estate can be sold quickly, for {tax} of tax: your heirs will have to sell a property, or borrow, within 6 months."
-      },
-      "indivision": {
-        "title": "Joint ownership",
-        "none": "No real estate in your estate.",
-        "ok": "A single heir for your real estate: no joint ownership.",
-        "watch": "{realEstate} of real estate to share between {count} children: without an agreement, they own it together, and each can ask to sell.",
-        "alert": "{realEstate} of real estate, {share} of your estate, to share between {count} children: a will or gift that divides it avoids joint ownership."
-      },
-      "concentration": {
-        "title": "Concentration",
-        "ok": "Your largest line, {name}, is {share} of what you pass on.",
-        "watch": "{name} is {share} of what you pass on: your estate depends a lot on it.",
-        "alert": "{name} is {share} of what you pass on: a fall in its value, or an asset that is hard to sell, changes everything."
-      },
-      "crypto": {
-        "title": "Crypto",
-        "none": "No crypto.",
-        "ok": "Your family knows how to access your crypto ({crypto}).",
-        "watch": "{crypto} of crypto: check that your family could access it (step below).",
-        "alert": "{crypto} of crypto: without access instructions, it is lost to your family. Tick the step once done."
-      },
-      "steps": {
-        "title": "Steps",
-        "done": "Done",
-        "reviewed": "Last reviewed",
-        "stale": "To review: more than {years} years",
-        "note": "Kept on your account. Review a step every 3 years, or whenever your family changes.",
-        "lastSurvivor": {
-          "done": "Done (Your family)",
-          "missing": "Not done (Your family)"
-        },
-        "items": {
-          "will": {
-            "name": "Will",
-            "hint": "Essential for a PACS partner, useful to share out or protect."
-          },
-          "clause": {
-            "name": "Life insurance beneficiary clause",
-            "hint": "It names who receives each contract: reread it after a birth, a marriage, a divorce."
-          },
-          "protection": {
-            "name": "Lasting power of attorney",
-            "hint": "Who manages your assets if you can no longer do so."
-          },
-          "cryptoAccess": {
-            "name": "Access to your crypto",
-            "hint": "Where the access instructions are, never the keys themselves."
-          },
-          "lastSurvivor": {
-            "name": "Gift to the surviving spouse",
-            "hint": "It gives your spouse more choices."
-          }
-        }
-      },
-      "law": {
-        "title": "Legislative risk",
-        "none": "No rule under discussion known to the site.",
-        "lead": "Rules under discussion could change your figures:",
-        "rules": {
-          "insuranceAllowance": "Life insurance: {amount} tax-free per beneficiary instead of {current}, voted by the Senate on 25 November 2026 (2027 budget bill).",
-          "familyCash": "Family cash gift: {amount} instead of {current}, proposed by the government in the 2027 budget bill."
-        },
-        "effect": "With them, your tax today would go from {now} to {then}.",
-        "toggle": "Calculate the whole page with the rules under discussion",
-        "toggleHint": "Kept on your account. A banner at the top of the page reminds you.",
-        "noEffect": "They wouldn't change your tax today ({now}), but they might change your gifts."
-      }
-    },
-    "dossier": {
-      "title": "Estate file",
-      "lead": "What your family needs to find when the time comes: your accounts, your contacts, where your documents are. Print it or save it as a PDF; it updates with your sheet.",
-      "print": "Print or save as PDF",
-      "noSecrets": "Never a key, recovery phrase or password here: only where to find them. Text that looks like one isn't saved.",
-      "refused": "Not saved: this text looks like a key, a token or a recovery phrase. Only write where to find the instructions.",
-      "contacts": "Your contacts",
-      "role": "Who",
-      "name": "Name",
-      "contact": "Contact details",
-      "removeContact": "Remove contact {n}",
-      "addContact": "Add a contact",
-      "roles": {
-        "notary": "Notary",
-        "bank": "Bank",
-        "insurer": "Insurer",
-        "advisor": "Adviser",
-        "accountant": "Accountant",
-        "other": "Other"
-      },
-      "documents": "Where your documents are",
-      "documentsHint": "Will, contracts, title deeds, statements: which drawer, which safe, which online folder.",
-      "crypto": "Access to your crypto",
-      "cryptoHint": "Where the access instructions are (envelope at the notary's, safe…), never the keys themselves.",
-      "preview": "Preview of the file",
-      "sheet": {
-        "title": "Estate file",
-        "made": "Prepared on {date} with Overfolio. Today's amounts, for guidance.",
-        "family": "{status}. Children: {children}.",
-        "assets": "What you own",
-        "envelope": "Envelope",
-        "noEnvelope": "No envelope",
-        "lines": "{count} line | {count} lines",
-        "contract": "{name}: {value}, beneficiaries: {beneficiaries}.",
-        "estimate": "Estimate",
-        "estimateText": "Passed on: {transmitted}. Estimated tax: {tax}. Left to the heirs: {net}.",
-        "stepMissing": "{name}: not done.",
-        "stepDone": "{name}: done, reviewed on {date}.",
-        "stepDoneNoDate": "{name}: done.",
-        "empty": "Nothing noted.",
-        "footer": "This file contains no key, recovery phrase or password. Estimates based on French rules checked on {date}: a notary is the one to confirm."
-      }
-    },
-    "countries": {
-      "title": "By country",
-      "lead": "The same estate, taxed in France and in Thailand, depending on where each person lives. Kept on your account.",
-      "noRate": "No baht exchange rate yet: the comparison will appear with the next ECB rate.",
-      "me": "Where you live",
-      "caption": "What each heir receives and the tax they would pay in each country",
-      "received": "Receives",
-      "taxIn": "Tax in {country}",
-      "who": "Who taxes",
-      "both": "Both",
-      "total": "Total",
-      "names": {
-        "FR": "France",
-        "TH": "Thailand"
-      },
-      "notes": {
-        "france": "France: if you live in France, it taxes everything you leave, wherever it is. Otherwise, it taxes your assets located in France, and everything received by an heir who has lived there at least {years} of the last {outOf} years.",
-        "thailand": "Thailand: each heir pays only on what they receive above {threshold}, at {family} for a child, {others} for others; a married spouse pays nothing (a PACS partner is not a spouse). An heir who lives in Thailand pays on everything; others only on assets located in Thailand.",
-        "double": "An heir is taxed in both countries: the same estate can be taxed twice.",
-        "treaty": "France and Thailand have no treaty for inheritances (theirs only covers income taxes): France only deducts the tax paid abroad on assets located outside France.",
-        "gifts": "Gifts in Thailand: {family} a year tax-free from your parents, children or spouse, then {rate}."
-      }
-    },
-    "structures": {
-      "title": "Structures",
-      "lead": "A company or a trust to pass on your wealth: what each brings, what it costs, and, for a company, whether the tax saved pays for it.",
-      "parts": {
-        "brings": "What it brings",
-        "costs": "What it costs",
-        "limits": "Constraints"
-      },
-      "sci": {
-        "name": "Property company (SCI) with split ownership",
-        "brings": "Your real estate in a non-trading company: you stay its manager and keep the income (the usufruct), your children receive the bare ownership of the shares, taxed according to your age. When you die, they become full owners tax-free. Shares can be given little by little and avoid joint ownership.",
-        "costs": "Articles of association, registration, accounts and filings every year, possible fees: get a quote from a notary or an accountant.",
-        "limits": "Your main home held through an SCI loses the 20% allowance. A structure whose only purpose is tax can be challenged (abuse of law). Decisions follow the articles of association."
-      },
-      "holding": {
-        "name": "Investment holding company (family office)",
-        "brings": "Your investments grouped in a company: you stay its manager, you give the bare ownership of the shares to your children little by little, and management stays in one place, without joint ownership. The same principle as the SCI, for financial investments.",
-        "costs": "Setup, accounts and filings every year, and income taxed under the company's own regime: get a quote from an accountant.",
-        "limits": "A life insurance contract can't be put into it. A family office in the strict sense, a team managing for the family, only makes sense for very large wealth. Abuse of law if the only purpose is tax."
-      },
-      "trust": {
-        "name": "Trust",
-        "brings": "Assets entrusted to a trustee who manages them for beneficiaries, following your instructions: useful for a family in several countries, or beneficiaries who need protecting.",
-        "costs": "A professional trustee and lawyers, every year, in a country that recognises trusts: French law doesn't provide for them.",
-        "limits": "Seen from France, it doesn't save tax: an identified beneficiary pays the rate for their family tie, otherwise {rate}. Each setup, change or end must be declared within a month, and the value every year, or fines apply."
-      },
-      "amount": "Amount placed (in euros)",
-      "cost": "Cost per year (in euros)",
-      "amountHint": {
-        "sci": "Empty: your real estate in the estate, excluding your main home (your share).",
-        "holding": "Empty: your financial investments in the estate (your share), excluding life insurance."
-      },
-      "needData": "You need children in Your family and an amount to place.",
-      "bare": "Bare ownership given (usufruct at {usufruct})",
-      "giftTax": "Gift tax today",
-      "saving": "Tax saved",
-      "years": "The structure costs {cost} a year: the tax saved pays for it for {years} years.",
-      "noSaving": "No tax saved: your allowances already cover this share.",
-      "noCost": "Enter its cost per year to see how many years the saving pays for it.",
-      "note": "On your wealth today, assuming death within 15 years (the allowance used by the gift is then missing from the estate), with no discount on the shares' value and no returns. Check with a notary."
-    },
-    "durability": {
-      "title": "Durability",
-      "lead": "What your wealth becomes over two generations, how long each child can live like you with what they receive, and what helps a family keep what it has.",
-      "generations": "Today, you pass on {today}. After your estate, your family keeps {first}; after your children's, {second}, that is {share} of the start.",
-      "generationsHint": "In today's money, with no returns or spending in between, under today's rules; each child passes on to {count} child of their own. What your spouse receives is counted as is. | In today's money, with no returns or spending in between, under today's rules; each child passes on to {count} children of their own. What your spouse receives is counted as is.",
-      "chartNet": "Left to the family",
-      "chartTax": "Tax paid (cumulative)",
-      "labels": {
-        "today": "Today",
-        "children": "Your children",
-        "grandchildren": "Your grandchildren"
-      },
-      "needExpenses": "Enter your yearly spending in Your plan to see how long each child can live like you.",
-      "caption": "How long each child can live like you with what they receive",
-      "cover": "Years of your standard of living",
-      "required": "Real return needed until age {age}",
-      "perpetual": "To live on the income alone",
-      "success": "The capital lasts until age {age}",
-      "yearsValue": "{years} years",
-      "tooMuch": "Out of reach",
-      "lifestyleHint": "Without returns, then with the real return needed; the last column: share of Monte Carlo paths where the capital lasts, with a balanced portfolio ({mu} a year, volatility {sigma}) and your spending raised with inflation ({inflation}).",
-      "governance": "Family governance",
-      "governanceLead": "What helps a family keep what it has, beyond the figures. Kept on your account.",
-      "items": {
-        "charter": {
-          "name": "Family charter",
-          "hint": "Shared values and rules, written together."
-        },
-        "decisions": {
-          "name": "Who decides, and how to sell",
-          "hint": "For a shared asset: who manages, how to vote, how to get out."
-        },
-        "education": {
-          "name": "Financial education of your heirs",
-          "hint": "So they know how to manage what they receive, at their own pace."
-        },
-        "meeting": {
-          "name": "A family meeting every year",
-          "hint": "Review the wealth and the plans together."
-        }
-      },
-      "expensesUsed": "Yearly spending to sustain for each child: {amount}."
-    }
   },
   "macroBoard": {
     "quarter": "Q{quarter} {year}",
@@ -4279,14 +3621,7 @@
       "targetPies": "Today and target rings",
       "targetGrowth": "Wealth year by year",
       "classicPies": "Portfolio pie charts",
-      "firePath": "Path to your FIRE number",
-      "fireSavings": "Savings rate and years to independence",
-      "fireIncome": "Income against your expenses (FIRE)",
-      "firePensions": "Pension by retirement age (FIRE)",
-      "estateChildren": "Inheritance tax by number of children (Estate)",
-      "estateAssets": "By asset: in the estate, outside it, special rules (Estate)",
-      "estateGifts": "Gift calendar (Estate)",
-      "estateGenerations": "Your wealth over two generations (Estate)",
+      "firePensions": "Total pensions by retirement age",
       "lifeWealth": "Lifetime wealth"
     },
     "intro_macro": "Choose which charts the Macro pages show. A hidden chart disappears for every account, yours included; the rest of the page stays the same. Each change is saved right away.",
@@ -4576,5 +3911,52 @@
       "monthly": "Pension / month ({currency})",
       "a11y": "Monthly pension when retiring at {age}"
     }
+  },
+  "fireGuide": {
+    "what": {
+      "title": "What is FIRE?",
+      "text": "FIRE stands for “Financial Independence, Retire Early”. The idea: save and invest enough for your investments to pay for your spending. Working then becomes a choice. In fact, many financially independent people keep working, less or differently."
+    },
+    "number": {
+      "title": "The FIRE number and the 4% rule",
+      "text": "Your FIRE number is the capital you need. It depends on your spending, not on your salary. The 4% rule comes from the history of US markets: withdrawing 4% of the capital in the first year, then the same amount raised with inflation, lasted 30 years in almost every case. For a longer retirement, a more cautious rate is often used, between 3 and 3.5%.",
+      "formula": "FIRE number = yearly spending ÷ withdrawal rate. At 4%, that is 25 times your spending for a year."
+    },
+    "kinds": {
+      "title": "The kinds of FIRE",
+      "lean": {
+        "name": "Lean FIRE",
+        "text": "Only the essentials: a reduced lifestyle, so a smaller capital and an earlier date, but little room for the unexpected."
+      },
+      "classic": {
+        "name": "FIRE",
+        "text": "Your current lifestyle, fully paid for by your investments."
+      },
+      "fat": {
+        "name": "Fat FIRE",
+        "text": "A comfortable lifestyle, with room to spare: it takes a much larger capital."
+      },
+      "coast": {
+        "name": "Coast FIRE",
+        "text": "You have already invested enough for your capital to reach your FIRE number by itself at retirement age. You no longer need to save: your job only pays for your current spending."
+      },
+      "barista": {
+        "name": "Barista FIRE",
+        "text": "Your investments pay for part of your spending, a part-time job pays for the rest."
+      }
+    },
+    "levers": {
+      "title": "What brings the date closer",
+      "text": "What matters most is your savings rate, the share of your income you invest. Spending less counts twice: you save more, and your FIRE number goes down. Starting from zero, with a 5% yearly return after inflation and a 4% withdrawal, it takes about 50 years when saving 10% of your income, and about 17 years when saving half of it. Low fees help too."
+    },
+    "limits": {
+      "title": "The limits",
+      "text": "The past guarantees nothing, and a sharp market fall just after you stop working weighs far more than a later one. Also think about taxes on withdrawals, health, housing and your pension: stopping early reduces it, but one day it will ease your withdrawals. Your home and your car do not count in the capital: they pay you nothing. This page explains an idea, it is not advice."
+    },
+    "yours": "Your figures (spending, withdrawal rate, FIRE number, year your money runs out) are in Your plan."
+  },
+  "estateSoon": {
+    "badge": "Coming soon",
+    "text": "This page will help you prepare the transfer of your wealth. From your sheet and your family, it will tell what your loved ones would receive and the inheritance tax they would pay, then show how to reduce it: gifts spread over time, life insurance, split ownership. It will count all your wealth, home included, and help you gather what your loved ones will need to find when the day comes. It will give reference points, not advice: a notary will still be needed."
   }
 }

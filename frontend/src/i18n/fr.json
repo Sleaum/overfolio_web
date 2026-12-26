@@ -1115,43 +1115,6 @@
       "debt": "Dette actuelle : {amount}. Indique la part capital de tes mensualités.",
       "noDebt": "Aucune dette dans la table portfolio."
     },
-    "withdrawals": {
-      "title": "Après ton objectif : vivre de ton capital",
-      "lead": "À la date de ton objectif ({date}), tu arrêtes de verser et tu vis de tes placements (les types d’actifs où vont tes versements, pas ta résidence) pendant {years} ans. Montants en valeur d’aujourd’hui.",
-      "yearsHint": "Combien de temps ton capital doit tenir : 30 ans pour une retraite classique, 50 pour un FIRE jeune.",
-      "strategy": "Stratégie montrée",
-      "strategies": {
-        "fixed": {
-          "name": "Montant fixe",
-          "hint": "Le même retrait chaque année, relevé de l’inflation : un revenu stable, mais le capital peut s’épuiser."
-        },
-        "percent": {
-          "name": "Part du capital",
-          "hint": "Chaque année, le même pourcentage du capital : il ne s’épuise jamais, mais ton revenu suit les marchés."
-        },
-        "guardrails": {
-          "name": "Garde-fous",
-          "hint": "Un montant relevé de l’inflation, baissé de 10 % quand il pèse trop sur le capital, monté de 10 % quand il pèse peu."
-        }
-      },
-      "start": "Capital placé à la date de ton objectif ({date}) : {median} en médiane, {low} dans les 10 % de cas les moins bons. À {rate}, ton premier retrait médian est de {income} par an.",
-      "safe": "Avec tes hypothèses, un retrait fixe tient {years} ans dans 95 % des cas jusqu’à {rate} de ton capital la première année, soit {income} par an au capital médian.",
-      "safeNone": "Avec tes hypothèses, même un retrait fixe de 0,5 % ne tient pas {years} ans dans 95 % des cas.",
-      "sequence": "Le risque de séquence : quand tes {years} premières années de retraite sont parmi les 20 % pires, ton retrait fixe tient dans {worst} des cas, contre {rest} sinon. Une crise au début pèse bien plus qu’une crise dix ans plus tard.",
-      "tableCaption": "Les trois stratégies de retrait sur {years} ans, sur les mêmes trajectoires",
-      "cols": {
-        "strategy": "Stratégie",
-        "success": "Tient {years} ans",
-        "income": "Revenu moyen par an (médiane)",
-        "low": "Année la plus maigre (10 % pires cas)",
-        "final": "Capital final (médiane)"
-      },
-      "tableHelp": "Revenus et capital en {currency} d’aujourd’hui. « Tient » : le capital placé ne tombe jamais à zéro. La part du capital tient toujours : regarde plutôt son année la plus maigre.",
-      "fanTitle": "Ton capital placé pendant la retraite : {strategy}",
-      "chartName": "Capital pendant la retraite",
-      "summary": "{strategy} : ton capital tient {years} ans dans {success} des cas ; capital final médian {median}, en valeur d’aujourd’hui.",
-      "durationInPlan": "Durée des retraits : {years} ans."
-    },
     "advanced": "Réglages avancés",
     "show": "Afficher",
     "hide": "Masquer",
@@ -1250,8 +1213,7 @@
       "inflation": "Inflation",
       "withdrawalRate": "Taux de retrait",
       "start": "Départ ({currency})",
-      "debtPayment": "Capital de prêt remboursé ({currency} / mois)",
-      "withdrawalYears": "Durée des retraits (ans)"
+      "debtPayment": "Capital de prêt remboursé ({currency} / mois)"
     },
     "hints": {
       "amount": "Ce que ce montant achète aujourd’hui.",
@@ -1267,7 +1229,7 @@
       "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
       "monthlySolved": "Calculé : ce qu’il faut verser pour atteindre ce montant à cette date.",
       "inflation": "Vide : {value} %, ce que vise la BCE.",
-      "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an, pour FIRE et après ton objectif.",
+      "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an ; elle donne ton nombre FIRE.",
       "start": "Réglé à la main, à la place de ta feuille.",
       "startSheet": "Ton patrimoine financier net, lu dans ta feuille : sans ta résidence ni ta voiture.",
       "startNone": "Ta feuille n’est pas lisible : règle le montant de départ."
@@ -1331,12 +1293,10 @@
       "lead": "Les grandes crises, les cent dernières années de marché et les mesures de risque, appliquées au portefeuille testé de ton plan."
     },
     "fire": {
-      "question": "Quand peux-tu arrêter de travailler ?",
-      "lead": "Le jour où tes placements paient tes dépenses : ton nombre FIRE, où tu en es, quand tu y arrives et ce qui t’en rapproche. Sur ton seul patrimoine financier : ta résidence et ta voiture ne te versent rien."
+      "question": "Qu’est-ce que l’indépendance financière ?"
     },
     "estate": {
-      "question": "Que vas-tu transmettre ?",
-      "lead": "Ce que recevraient tes proches si tu décédais aujourd’hui, combien de droits ils paieraient, et comment les réduire."
+      "question": "Que vas-tu transmettre ?"
     },
     "inputs": {
       "title": "Ton plan",
@@ -2214,47 +2174,6 @@
       ]
     }
   },
-  "fireOrder": {
-    "title": "Dans quel ordre retirer",
-    "lead": "Le jour venu, puise d’abord là où tes gains sont le moins imposés. Tes enveloppes, regardées à ta date FIRE ({date}) d’après les règles françaises de 2026, en résumé : une information, pas un conseil fiscal.",
-    "none": "Aucune enveloppe dans portfolio (colonne Account) : rien à ranger.",
-    "keyPassed": "Date clé passée le {date}.",
-    "keyAhead": "Date clé le {date}.",
-    "steps": {
-      "allowance": {
-        "title": "Assurance vie de plus de 8 ans, jusqu’à l’abattement",
-        "text": "Chaque année, les gains retirés profitent d’un abattement (4 600 € seul, 9 200 € en couple, en 2026) : sur cette part, seuls les prélèvements sociaux sont dus. Au-delà, passe au PEA."
-      },
-      "pea": {
-        "title": "PEA de plus de 5 ans",
-        "text": "Les gains sont exonérés d’impôt sur le revenu, seuls les prélèvements sociaux sont dus, et un retrait ne ferme plus le plan."
-      },
-      "taxed": {
-        "title": "Compte-titres, et l’assurance vie au-delà de l’abattement",
-        "text": "Les gains y sont imposés : garde-les pour la fin, ou retire-les les années où tu as de la marge."
-      },
-      "cushion": {
-        "title": "Ton matelas",
-        "text": "Livrets réglementés : intérêts exonérés, disponibles à tout moment. Garde-y une à trois années de dépenses pour traverser une mauvaise année sans vendre au plus bas."
-      },
-      "unknownAge": {
-        "title": "Date d’ouverture inconnue",
-        "text": "Indique sa date d’ouverture dans l’onglet envelopes (colonne Opened) : un PEA de moins de 5 ans se ferme au premier retrait, une assurance vie de moins de 8 ans impose plus ses gains."
-      },
-      "wait": {
-        "title": "Pas encore",
-        "text": "À ta date FIRE, cette enveloppe n’a pas encore passé sa date clé : un PEA de moins de 5 ans se ferme au premier retrait, une assurance vie de moins de 8 ans impose plus ses gains. Attends-la si tu peux."
-      },
-      "locked": {
-        "title": "Bloqués",
-        "text": "PER : jusqu’à la retraite, sauf cas de déblocage anticipé. PEE : 5 ans après chaque versement, sauf cas de déblocage."
-      },
-      "other": {
-        "title": "Autres enveloppes",
-        "text": "Type non reconnu : indique-le dans la colonne Type de l’onglet envelopes (PEA, assurance vie, CTO, livret…)."
-      }
-    }
-  },
   "targetPage": {
     "today": "Aujourd'hui",
     "other": "Autres (crypto, objets…)",
@@ -2332,24 +2251,7 @@
       "left": "Capital restant"
     }
   },
-  "fireIncome": {
-    "title": "Ce que tes revenus couvrent déjà",
-    "lead": "Les revenus de tes placements (onglet income : dividendes, loyers, intérêts…) rapportés à tes dépenses : la part de ta vie qu’ils paient déjà.",
-    "none": "Pas de revenus sur les 12 derniers mois : ajoute à ta feuille un onglet income (une ligne par revenu reçu : Date, Type, Amount) pour voir ce qu’ils couvrent.",
-    "barLabel": "Part de tes dépenses couverte par tes revenus",
-    "sentence": "Tes revenus de {from} à {to} ({total}) couvrent cette part de tes dépenses ({expenses} par an).",
-    "before": "Un an plus tôt : {share} ({total}).",
-    "chart": {
-      "title": "Tes revenus mois par mois",
-      "income": "Revenus",
-      "expenses": "Tes dépenses d’un mois",
-      "summary": "Revenus des 12 derniers mois, mois par mois, face à tes dépenses d’un mois : ils en couvrent {share}."
-    }
-  },
   "firePage": {
-    "disclaimer": "Des projections simples, pas un conseil en investissement : tes rendements, l’inflation et tes dépenses réels varieront.",
-    "saveError": "L’enregistrement a échoué : {message}",
-    "noExpenses": "Indique tes dépenses annuelles : l’onglet budget n’en donne pas.",
     "settings": {
       "expenses": {
         "label": "Dépenses par an ({currency})",
@@ -2358,134 +2260,20 @@
       },
       "birthYear": {
         "label": "Année de naissance",
-        "hint": "Pour ton âge à chaque date et le Coast FIRE.",
+        "hint": "Pour ton âge à chaque date et l’année de ta retraite.",
         "age": "Tu as {age} ans cette année."
-      },
-      "partTime": {
-        "label": "Revenu d’un temps partiel ({currency}/mois)",
-        "hint": "Pour le Barista FIRE : ce qu’un travail à temps partiel te paierait chaque mois."
       }
-    },
-    "number": {
-      "title": "Ton nombre FIRE",
-      "lead": "Tes dépenses ({expenses} par an) divisées par ton taux de retrait ({rate} %) : {multiple} fois tes dépenses.",
-      "label": "Ton nombre FIRE",
-      "financial": "Ton patrimoine financier aujourd’hui",
-      "financialHint": "En net, sans ton patrimoine d’usage (résidence, voiture…), réglable sous le menu de Charts.",
-      "progress": "{share} de ton indépendance",
-      "progressLabel": "Part de ton nombre FIRE déjà atteinte"
-    },
-    "levels": {
-      "lean": {
-        "name": "Lean FIRE",
-        "hint": "L’essentiel : 75 % de tes dépenses."
-      },
-      "fire": {
-        "name": "FIRE",
-        "hint": "Tes dépenses d’aujourd’hui."
-      },
-      "fat": {
-        "name": "Fat FIRE",
-        "hint": "Un train de vie confortable : 150 % de tes dépenses."
-      }
-    },
-    "date": {
-      "title": "Ta date d’indépendance",
-      "sentence": "Au rythme actuel, tu atteins ton nombre FIRE en {date}, dans {duration}.",
-      "age": "Tu auras {age} ans.",
-      "reached": "Tu as atteint ton nombre FIRE : tes placements peuvent payer tes dépenses.",
-      "never": "Au rythme actuel, tu n’atteins pas ton nombre FIRE avant 100 ans : épargne plus, ou vise un rendement plus haut.",
-      "assumption": "Avec {monthly} placés chaque mois, une somme qui augmente avec l’inflation (sinon tu y arriveras plus tard), {rate} % de rendement et {inflation} % d’inflation par an, soit {real} % de rendement réel. Montants en valeur d’aujourd’hui."
-    },
-    "levers": {
-      "more": {
-        "title": "Épargner {amount} de plus par mois"
-      },
-      "less": {
-        "title": "Dépenser {share} de moins",
-        "detail": "{saved} de plus épargnés chaque mois, et un nombre FIRE de {number}."
-      },
-      "gain": "Ton indépendance arrive {duration} plus tôt.",
-      "reachable": "Tu l’atteindrais dans {duration}."
-    },
-    "path": {
-      "title": "Ton patrimoine financier année par année",
-      "wealth": "Patrimoine financier (valeur d’aujourd’hui)",
-      "summary": "Patrimoine financier projeté sur {years} ans en valeur d’aujourd’hui, avec les paliers Lean, FIRE ({number}) et Fat."
-    },
-    "savings": {
-      "title": "Ton taux d’épargne et ton indépendance",
-      "lead": "Avec tes revenus de l’onglet budget ({income} par mois) : les années jusqu’à ton indépendance selon la part que tu épargnes. Dépenser moins baisse aussi ton nombre FIRE.",
-      "leadMine": "Avec tes revenus de l’onglet budget ({income} par mois) : les années jusqu’à ton indépendance selon la part que tu épargnes. Toi : {rate}, soit {years} ans.",
-      "years": "Années jusqu’à l’indépendance",
-      "you": "Toi",
-      "axis": "Taux d’épargne",
-      "rateLabel": "Taux d’épargne {rate}",
-      "summary": "Années jusqu’à l’indépendance financière selon le taux d’épargne, de 5 % à 80 % de tes revenus."
-    },
-    "steps": {
-      "title": "Coast FIRE et Barista FIRE"
-    },
-    "coast": {
-      "name": "Coast FIRE",
-      "lead": "Le capital à partir duquel tu peux arrêter d’épargner : placé, il atteint seul ton nombre FIRE à {age} ans. Il baisse chaque année qui passe.",
-      "needBirth": "Il faut ton année de naissance.",
-      "retired": "Tu as déjà l’âge de la retraite indiqué.",
-      "notBefore": "Pas avant {age} ans au rythme actuel."
-    },
-    "barista": {
-      "name": "Barista FIRE",
-      "lead": "Le capital qui suffit quand un temps partiel paie une partie de tes dépenses.",
-      "detail": "Avec {partTime} par mois d’un temps partiel.",
-      "needPartTime": "Il faut le revenu d’un temps partiel."
-    },
-    "reached": "Atteint",
-    "never": "Pas avant 100 ans",
-    "in": "dans {duration}",
-    "atAge": "à {age} ans",
-    "durationYears": "{n} an | {n} ans",
-    "durationMonths": "{n} mois | {n} mois",
-    "durationJoin": "{years} et {months}",
-    "years": "{years} ans",
-    "yearsShort": "{years} ans"
-  },
-  "fireBridge": {
-    "title": "Le pont jusqu’à la retraite",
-    "lead": "Ta pension n’arrive qu’à l’âge de la retraite. Avant, ton capital paie toutes tes dépenses : c’est le pont. Après, il ne complète que ce que ta pension ne couvre pas. Ta pension estimée :",
-    "link": "info-retraite.fr",
-    "needBoth": "Indique ton année de naissance et ta pension estimée dans Your plan.",
-    "needPension": "Indique ta pension estimée dans Your plan.",
-    "stopLabel": "Avec ta pension, tu peux arrêter",
-    "stop": "en {date}, à {age} ans",
-    "gain": "{duration} plus tôt qu’avec ton seul nombre FIRE.",
-    "noGain": "Pas plus tôt qu’avec ton seul nombre FIRE.",
-    "after": {
-      "title": "Après {age} ans",
-      "text": "Ta pension ({pension} par mois) couvre {share} de tes dépenses. Il reste {rest} par an à financer : {after} de capital au taux de retrait."
-    },
-    "bridge": {
-      "title": "Le pont",
-      "text": "{years} ans à vivre entièrement de ton capital : {cost} à la date où tu arrêtes, en plus du capital de l’après-retraite.",
-      "none": "Tu arrêtes à {age} ans ou après : pas de pont."
-    },
-    "now": {
-      "title": "S’il fallait arrêter aujourd’hui",
-      "text": "Il te faudrait {need}, contre {number} pour ton nombre FIRE sans pension.",
-      "already": "Dès aujourd’hui"
     }
   },
   "firePensions": {
-    "title": "Ta retraite selon l’âge de départ",
-    "lead": "Recopie tes estimations : un montant net par mois pour chaque âge de départ, comme les donne",
-    "amounts": "Montant net par mois ({currency})",
     "start": "Premier départ possible",
     "startHint": "Le mois de ton départ à {age} ans (« Votre 1er âge de départ est… »). Vide : janvier de cette année-là.",
     "yield": "Rendement des sommes placées (% par an)",
     "yieldHint": "Vide : {rate} %. Au-delà de l’inflation : les montants sont en valeur d’aujourd’hui.",
     "horizon": "Jusqu’à quel âge",
     "horizonHint": "Vide : {age} ans.",
-    "needStart": "Indique ton premier départ possible, ou ton année de naissance dans Your plan.",
-    "needAmounts": "Indique au moins un montant pour voir les courbes.",
+    "needStart": "Indique ton année de naissance, ou ton premier départ possible, pour voir les courbes.",
+    "needAmounts": "Indique au moins une pension dans le tableau ci-dessus pour voir les courbes.",
     "chart": {
       "title": "Ce que tu toucherais au total, mois après mois",
       "lead": "Trait plein : le total touché depuis chaque âge de départ coché. Pointillés : ces sommes placées au fur et à mesure, à {rate} % par an.",
@@ -2509,10 +2297,9 @@
       "atAge": "à {age} ans",
       "atAgeMonths": "à {age} ans et {months} mois",
       "never": "pas avant {age} ans",
-      "note": "Partir plus tard paie plus chaque mois, mais commence plus tard : l’âge de rattrapage dit à partir de quand le départ tardif a touché davantage. Placées, les premières pensions d’un départ plus jeune ont plus de temps pour fructifier : le rattrapage arrive plus tard. Estimations en valeur d’aujourd’hui, sans impôt ni revalorisation."
-    },
-    "editInPlan": "Les montants se saisissent dans Your plan.",
-    "amountsNone": "Aucun montant saisi."
+      "note": "Partir plus tard paie plus chaque mois, mais commence plus tard : l’âge de rattrapage dit à partir de quand le départ tardif a touché davantage. Placées, les premières pensions d’un départ plus jeune ont plus de temps pour fructifier : le rattrapage arrive plus tard. Estimations en valeur d’aujourd’hui, sans impôt ni revalorisation.",
+      "open": "Voir le détail et l’âge de rattrapage"
+    }
   },
   "performancePage": {
     "lead": "Ce que tes placements ont vraiment rapporté : tes versements et retraits (onglet inout) sont mis à part, pour ne compter que le gain. Toujours sur ton patrimoine net, en {currency}.",
@@ -2599,451 +2386,6 @@
       "La période commence au relevé qui clôt le mois d’avant. Un relevé daté du 1er au 15 clôt le mois précédent : 2026 part de celui du 31 décembre 2025 ou du 5 janvier 2026. Sur moins d’un an, aucun taux annuel : ni performance annuelle, ni rendement annuel (IRR), ni ratio de Sharpe."
     ],
     "footer": "Les chiffres viennent des onglets history et inout de ta feuille. Pour les mettre à jour, utilise le bouton Tout actualiser de la page {sheet}."
-  },
-  "fireSpending": {
-    "title": "Ce que coûte une dépense",
-    "amount": "Montant ({currency})",
-    "when": "Quand",
-    "once": "Une fois",
-    "monthly": "Chaque mois",
-    "days": "{n} jour | {n} jours",
-    "resultOnce": "Dépenser {amount} une fois repousse ton indépendance de {delay}.",
-    "resultMonthly": "Dépenser {amount} de plus chaque mois porte ton nombre FIRE à {number} et repousse ton indépendance de {delay}.",
-    "empty": "Indique un montant pour voir ce qu’il coûte en temps.",
-    "never": "Avec cette dépense, tu n’atteins plus ton nombre FIRE avant 100 ans."
-  },
-  "estatePage": {
-    "disclaimer": "Des chiffres d’après les règles françaises vérifiées le {date}, pas un conseil : un notaire reste celui qui valide ta situation.",
-    "saveError": "L’enregistrement a échoué : {message}",
-    "noData": "La table portfolio n’est pas encore dans la base : la page s’affichera après une synchronisation (page Sheet).",
-    "noRate": "Pas de taux de change pour {currency} : les règles sont en euros, la page ne peut pas calculer. Choisis l’euro dans le menu du compte, ou réessaie plus tard.",
-    "status": {
-      "single": "Célibataire",
-      "married": "Mariage",
-      "pacs": "PACS"
-    },
-    "family": {
-      "title": "Ta famille",
-      "lead": "Gardée sur ton compte. C’est elle qui décide qui hérite, et de quoi.",
-      "status": "Ta situation",
-      "share": "Part du patrimoine qui t’appartient",
-      "shareHint": "Vide : 100 %. Mets 50 si tout ce que montre ta feuille est commun avec ton conjoint.",
-      "spouseBirthYear": {
-        "married": "Année de naissance de ton conjoint",
-        "pacs": "Année de naissance de ton partenaire"
-      },
-      "spouseBirthYearHint": "Pour évaluer un usufruit selon son âge.",
-      "children": "Tes enfants",
-      "noChildren": "Aucun enfant indiqué.",
-      "child": "Enfant {n}",
-      "birthYear": "Année",
-      "childBirthYear": "Année de naissance de l’enfant {n}",
-      "common": "Enfant du couple",
-      "disabled": "En situation de handicap",
-      "remove": "Retirer",
-      "removeChild": "Retirer l’enfant {n}",
-      "addChild": "Ajouter un enfant",
-      "lastSurvivor": "Donation au dernier vivant",
-      "lastSurvivorHint": "Un acte chez le notaire qui donne plus de choix à ton conjoint.",
-      "option": "Ce que choisit ton conjoint",
-      "optionHint": "Ton conjoint choisit au moment du décès : compare les options ici.",
-      "optionOnlyQuarter": "Un de tes enfants n’est pas du couple : sans donation au dernier vivant, ton conjoint reçoit 1/4 en pleine propriété.",
-      "will": "Testament en faveur de ton partenaire",
-      "willHint": "Sans testament, ton partenaire de PACS n’hérite de rien. Avec, il peut recevoir la part que la loi laisse libre, sans droits.",
-      "grandchildren": "Tes petits-enfants",
-      "grandchildrenHint": "Pour les donations : ils n’héritent pas directement de toi.",
-      "grandchild": "Petit-enfant {n}",
-      "removeGrandchild": "Retirer le petit-enfant {n}",
-      "addGrandchild": "Ajouter un petit-enfant"
-    },
-    "options": {
-      "quarter": "1/4 en pleine propriété",
-      "usufruct": "Tout en usufruit",
-      "available": "La quotité disponible en pleine propriété",
-      "mixed": "1/4 en pleine propriété et 3/4 en usufruit"
-    },
-    "succession": {
-      "title": "Ta succession aujourd’hui",
-      "lead": "Sur ton patrimoine net d’aujourd’hui, {wealth}, actifs moins dettes.",
-      "leadShare": "Sur ta part, {share} % de ton patrimoine net de {wealth}, soit {estate}.",
-      "estate": "Transmis",
-      "tax": "Droits de succession",
-      "rate": "Soit {rate} de ce qui est transmis",
-      "net": "Reste à tes héritiers",
-      "caption": "Ce que reçoit chaque héritier et les droits qu’il paie",
-      "heir": "Héritier",
-      "what": "Reçoit",
-      "received": "Valeur",
-      "allowance": "Abattement",
-      "heirTax": "Droits",
-      "heirRate": "Taux réel",
-      "heirNet": "Net",
-      "exempt": "Exonéré",
-      "split": "dont {estate} par succession et {insurance} d’assurance vie",
-      "insurance": "Assurance vie"
-    },
-    "heirs": {
-      "spouse": "Ton conjoint",
-      "partner": "Ton partenaire"
-    },
-    "what": {
-      "full": "Pleine propriété",
-      "bare": "Nue-propriété",
-      "usufruct": "Usufruit de tout",
-      "mixed": "1/4 en pleine propriété, 3/4 en usufruit",
-      "share": "{share} en pleine propriété",
-      "insuranceOnly": "Assurance vie seulement"
-    },
-    "reasons": {
-      "noEstate": "Ton patrimoine net est nul ou négatif : il n’y a rien à transmettre.",
-      "outOfScope": "Sans conjoint, partenaire avec testament ni enfant, ce sont tes parents, frères, sœurs ou neveux qui héritent, avec d’autres règles que la page ne calcule pas. Indique ta famille ci-dessus.",
-      "spouseAge": "Ton conjoint reçoit de l’usufruit : indique son année de naissance pour l’évaluer."
-    },
-    "notes": {
-      "residence": "Ta résidence principale ({residence}, avant ton prêt) compte {rate} de moins, soit {cut} : on suppose qu’elle est occupée par ton conjoint, ton partenaire ou un enfant mineur ou handicapé.",
-      "noResidenceCut": "Ta résidence principale compte pour sa pleine valeur : d’après tes réglages, personne de ta famille ne l’occupe avec toi.",
-      "usufruct": "L’usufruit de ton conjoint vaut {share} de la pleine propriété à {age} ans (article 669 du CGI). À son décès, il s’éteint sans droits : tes enfants deviennent pleins propriétaires.",
-      "noParents": "Sans enfant, on suppose que tes parents ne sont plus là : s’ils le sont, chacun reçoit 1/4 et ton conjoint le reste.",
-      "noWill": "Sans testament, ton partenaire de PACS ne reçoit rien : tes enfants héritent de tout.",
-      "disabled": "Un enfant en situation de handicap a {amount} d’abattement en plus.",
-      "furniture": "Tes meubles ne sont pas comptés : sans inventaire, le fisc ajoute 5 % de ta succession avant dettes, hors assurance vie (article 764 du CGI), et les droits sont un peu plus élevés.",
-      "declared": "Valeurs du jour, sans frais de notaire. Tes donations de moins de 15 ans, au titre de l’abattement, réduisent celui de chaque enfant.",
-      "dutreil": "Tes parts sous pacte Dutreil ({value}) comptent {rate} de moins, soit {cut}.",
-      "insurance": "Les droits de chaque héritier comprennent ceux de son assurance vie, dont {tax} au titre de l’article 990 I ; les primes versées après 70 ans s’ajoutent à sa part taxée.",
-      "insuranceFree": "Ton assurance vie ne paie rien au titre de l’article 990 I : chaque bénéficiaire reste sous son abattement, ou il est exonéré. Les primes versées après 70 ans s’ajoutent à sa part taxée."
-    },
-    "children": {
-      "title": "Droits selon le nombre d’enfants",
-      "lead": "La même succession avec 1 à 5 enfants : chacun a son abattement, donc la part taxée de chacun baisse. Ton nombre d’enfants est dans une autre nuance de bleu.",
-      "tax": "Droits",
-      "rate": "Taux réel",
-      "count": "{count} enfant | {count} enfants",
-      "perChild": "Net par enfant",
-      "summary": "Droits de {one} avec un enfant, de {five} avec cinq."
-    },
-    "regimes": {
-      "estate": "Dans la succession",
-      "residence": "Résidence principale",
-      "lifeInsurance": "Assurance vie",
-      "dutreil": "Pacte Dutreil",
-      "notMine": "Pas à toi"
-    },
-    "groups": {
-      "inside": "Dans la succession",
-      "outside": "Hors succession",
-      "special": "Régime à part"
-    },
-    "assets": {
-      "title": "Par actif",
-      "lead": "Chaque ligne de ta feuille suit un régime : dans la succession, hors succession (assurance vie) ou à part (pacte Dutreil). Il est déduit de son enveloppe et de son type ; change-le si besoin, ton choix est gardé sur ton compte.",
-      "empty": "Aucune ligne dans la table portfolio.",
-      "caption": "Chaque ligne de ta feuille, son régime de transmission et les droits qu’elle entraîne",
-      "line": "Ligne",
-      "asset": "Type d’actif",
-      "value": "Valeur",
-      "regime": "Régime",
-      "tax": "Droits qu’elle entraîne",
-      "regimeOf": "Régime de {name}",
-      "byDefault": "{regime} (par défaut)",
-      "taxHint": "Les droits de succession sont répartis entre les lignes au prorata de ce qu’elles ajoutent à la valeur déclarée ; une dette en retire. Ta part ({share}) s’applique à tout sauf à l’assurance vie, dont tu es l’assuré.",
-      "chartTotal": "Total",
-      "chartSummaryItem": "{group} : {amount}"
-    },
-    "insurance": {
-      "title": "Tes contrats d’assurance vie",
-      "lead": "Primes versées avant 70 ans : {allowance} sans droits par bénéficiaire, tous contrats confondus, puis {rate} jusqu’à {threshold} taxables et {top} au-delà. Primes versées après 70 ans : {after70} sans droits pour tous les bénéficiaires ensemble, puis elles entrent dans la part taxée de chacun ; leurs gains restent exonérés. Ton conjoint ou ton partenaire de PACS ne paie rien.",
-      "after70": "Primes versées après 70 ans (en euros)",
-      "after70Value": "Valeur de ces primes aujourd’hui, gains compris (en euros)",
-      "after70ValueHint": "Leurs gains ne paient aucun droit. Vide : pas de gains, tout le reste du contrat compte comme versé avant 70 ans.",
-      "beneficiaries": "Bénéficiaires",
-      "choices": {
-        "children": "Tes enfants, à parts égales",
-        "spouse": "Ton conjoint ou ton partenaire",
-        "half": "Moitié conjoint, moitié enfants"
-      },
-      "ageUnknown": "Indique ton année de naissance dans Ton plan (groupe Toi) pour savoir à partir de quand tes versements comptent comme faits après 70 ans.",
-      "ageBefore": "Tu as {age} ans : tes versements compteront comme faits après 70 ans à partir de {year}.",
-      "ageAfter": "Tu as {age} ans : tes versements d’aujourd’hui comptent comme faits après 70 ans."
-    },
-    "dutreil": {
-      "title": "Pacte Dutreil",
-      "text": "{share} de la valeur de tes parts sont exonérés si vous vous engagez à les garder : {collective} ans ensemble (engagement collectif), puis {individual} ans chacun (engagement individuel). Depuis la loi de finances pour 2026, les biens somptuaires de la société (bateaux de plaisance, voitures de luxe, chasse…) ne profitent plus de l’exonération. Le régime ne vaut que pour une entreprise qui a une vraie activité : à voir avec ton notaire."
-    },
-    "gifts": {
-      "title": "Calendrier de donations",
-      "lead": "Donner de ton vivant, c’est profiter d’abattements qui se rechargent : {allowance} à chaque enfant et {grandchild} à chaque petit-enfant tous les {years} ans, plus {cash} en don familial d’argent. Une donation de moins de {years} ans au titre de l’abattement réduit celui de la succession.",
-      "age": "Tu as {age} ans.",
-      "horizon": "Jusqu’à quel âge",
-      "horizonHint": "Vide : {age} ans. Le calendrier s’arrête là, et la comparaison suppose un décès à cet âge.",
-      "past": "Tes donations déjà faites",
-      "pastHint": "Gardées sur ton compte. Elles décident de ce qui reste disponible, et de quand ça se recharge.",
-      "noPeople": "Ajoute tes enfants ou petits-enfants dans Ta famille pour noter une donation.",
-      "date": "Date",
-      "to": "À qui",
-      "kind": "Dispositif",
-      "amount": "Montant (en euros)",
-      "removeGift": "Retirer la donation {n}",
-      "addGift": "Ajouter une donation",
-      "kinds": {
-        "allowance": "Abattement",
-        "familyCash": "Don familial d’argent",
-        "housing": "Logement neuf"
-      },
-      "needAge": "Indique ton année de naissance pour voir le calendrier : le don familial d’argent demande d’avoir moins de 80 ans.",
-      "needPeople": "Ajoute tes enfants ou petits-enfants dans Ta famille pour voir le calendrier.",
-      "today": "Ce que tu peux donner sans droits aujourd’hui",
-      "person": "Bénéficiaire",
-      "next": "Prochaine date du calendrier",
-      "nextAt": "{date} : {amount}",
-      "housing": "Jusqu’au {end} : {amount} de plus, sans droits, à chaque enfant ou petit-enfant qui achète un logement neuf ou fait une rénovation énergétique de sa résidence principale dans les 6 mois, dans la limite de {cap} reçus par bénéficiaire. Hors du calendrier : il faut un projet de logement.",
-      "bare": "En gardant l’usufruit, tu ne donnes que la nue-propriété : à {age} ans, l’usufruit vaut {usufruct}, donc l’abattement de {allowance} couvre des biens d’une valeur de {value} par enfant. À ton décès, l’usufruit le rejoint sans droits.",
-      "chartTitle": "Ce que tu peux donner sans droits jusqu’à tes {age} ans",
-      "chartLead": "En donnant tout ce que permettent l’abattement et le don familial, dès que possible et à chaque recharge, dans la limite de ce que tu possèdes hors résidence : {total} au total.",
-      "chartSummary": "{total} donnés sans droits d’ici tes {age} ans.",
-      "chartTotal": "Total",
-      "compareTitle": "Donner selon le calendrier, ou tout transmettre au décès (à {age} ans)",
-      "compareLead": "Sur ton patrimoine d’aujourd’hui, sans rendement : ce que paieraient tes héritiers dans chaque cas, et ce que reçoit ta famille au total.",
-      "atDeath": "Tout transmettre au décès",
-      "planned": "Donner selon le calendrier",
-      "given": "Donné sans droits",
-      "family": "Reçu par ta famille",
-      "saving": "Le calendrier fait économiser {amount} de droits.",
-      "noSaving": "Le calendrier ne change rien aux droits : ton patrimoine reste sous les abattements."
-    },
-    "proposedBanner": "Calculs avec les règles en discussion, pas celles en vigueur : décoche la case dans Risques pour revenir aux règles d’aujourd’hui.",
-    "risks": {
-      "title": "Risques",
-      "lead": "Les points faibles de ta transmission : ce qui pourrait coûter plus cher, bloquer tes proches, ou changer avec la loi.",
-      "none": "Les risques s’affichent quand ta succession peut se calculer.",
-      "levels": {
-        "ok": "Bon",
-        "watch": "À surveiller",
-        "alert": "À traiter"
-      },
-      "liquidity": {
-        "title": "Payer les droits",
-        "noTax": "Pas de droits de succession à payer.",
-        "ok": "{liquid} se vendent vite dans ta succession, pour {tax} de droits : de quoi les payer sans vendre un bien.",
-        "watch": "{liquid} se vendent vite dans ta succession, pour {tax} de droits : c’est juste, les droits sont dus dans les 6 mois.",
-        "alert": "Seulement {liquid} se vendent vite dans ta succession, pour {tax} de droits : tes héritiers devront vendre un bien, ou emprunter, dans les 6 mois."
-      },
-      "indivision": {
-        "title": "Indivision",
-        "none": "Pas d’immobilier dans ta succession.",
-        "ok": "Un seul héritier pour ton immobilier : pas d’indivision.",
-        "watch": "{realEstate} d’immobilier à partager entre {count} enfants : sans accord, ils le possèdent ensemble, et chacun peut demander à vendre.",
-        "alert": "{realEstate} d’immobilier, {share} de ta succession, à partager entre {count} enfants : un testament-partage ou une donation-partage évite l’indivision."
-      },
-      "concentration": {
-        "title": "Concentration",
-        "ok": "Ta plus grosse ligne, {name}, pèse {share} de ce que tu transmets.",
-        "watch": "{name} pèse {share} de ce que tu transmets : ta transmission dépend beaucoup d’elle.",
-        "alert": "{name} pèse {share} de ce que tu transmets : une baisse de sa valeur, ou un bien difficile à vendre, change tout."
-      },
-      "crypto": {
-        "title": "Cryptos",
-        "none": "Pas de cryptos.",
-        "ok": "Tes proches savent comment accéder à tes cryptos ({crypto}).",
-        "watch": "{crypto} de cryptos : vérifie que tes proches sauraient y accéder (démarche ci-dessous).",
-        "alert": "{crypto} de cryptos : sans instructions d’accès, elles sont perdues pour tes proches. Coche la démarche quand c’est fait."
-      },
-      "steps": {
-        "title": "Démarches",
-        "done": "Faite",
-        "reviewed": "Dernière revue",
-        "stale": "À revoir : plus de {years} ans",
-        "note": "Gardées sur ton compte. Une démarche se revoit tous les 3 ans, ou à chaque changement de famille.",
-        "lastSurvivor": {
-          "done": "Faite (Ta famille)",
-          "missing": "Pas faite (Ta famille)"
-        },
-        "items": {
-          "will": {
-            "name": "Testament",
-            "hint": "Indispensable pour un partenaire de PACS, utile pour répartir ou protéger."
-          },
-          "clause": {
-            "name": "Clause bénéficiaire de l’assurance vie",
-            "hint": "Elle désigne qui reçoit chaque contrat : à relire après une naissance, un mariage, un divorce."
-          },
-          "protection": {
-            "name": "Mandat de protection future",
-            "hint": "Qui gère tes biens si tu ne peux plus le faire."
-          },
-          "cryptoAccess": {
-            "name": "Accès à tes cryptos",
-            "hint": "Où sont les instructions d’accès, jamais les clés elles-mêmes."
-          },
-          "lastSurvivor": {
-            "name": "Donation au dernier vivant",
-            "hint": "Elle donne plus de choix à ton conjoint."
-          }
-        }
-      },
-      "law": {
-        "title": "Risque législatif",
-        "none": "Aucune règle en discussion connue du site.",
-        "lead": "Des règles en discussion pourraient changer tes chiffres :",
-        "rules": {
-          "insuranceAllowance": "Assurance vie : {amount} sans droits par bénéficiaire au lieu de {current}, voté par le Sénat le 25 novembre 2026 (projet de loi de finances pour 2027).",
-          "familyCash": "Don familial d’argent : {amount} au lieu de {current}, proposé par le gouvernement dans le projet de loi de finances pour 2027."
-        },
-        "effect": "Avec elles, tes droits d’aujourd’hui passeraient de {now} à {then}.",
-        "toggle": "Calculer toute la page avec les règles en discussion",
-        "toggleHint": "Gardé sur ton compte. Un bandeau en haut de la page le rappelle.",
-        "noEffect": "Elles ne changeraient pas tes droits d’aujourd’hui ({now}), mais peut-être tes donations."
-      }
-    },
-    "dossier": {
-      "title": "Dossier de transmission",
-      "lead": "Ce que tes proches doivent trouver le jour venu : tes comptes, tes interlocuteurs, où sont tes documents. À imprimer ou enregistrer en PDF ; il se met à jour avec ta feuille.",
-      "print": "Imprimer ou enregistrer en PDF",
-      "noSecrets": "Jamais de clé, de phrase de récupération ni de mot de passe ici : seulement où les trouver. Un texte qui y ressemble n’est pas enregistré.",
-      "refused": "Pas enregistré : ce texte ressemble à une clé, un jeton ou une phrase de récupération. Écris seulement où trouver les instructions.",
-      "contacts": "Tes interlocuteurs",
-      "role": "Qui",
-      "name": "Nom",
-      "contact": "Coordonnées",
-      "removeContact": "Retirer l’interlocuteur {n}",
-      "addContact": "Ajouter un interlocuteur",
-      "roles": {
-        "notary": "Notaire",
-        "bank": "Banque",
-        "insurer": "Assureur",
-        "advisor": "Conseiller",
-        "accountant": "Expert-comptable",
-        "other": "Autre"
-      },
-      "documents": "Où sont tes documents",
-      "documentsHint": "Testament, contrats, titres de propriété, relevés : dans quel tiroir, quel coffre, quel dossier en ligne.",
-      "crypto": "Accès à tes cryptos",
-      "cryptoHint": "Où sont les instructions d’accès (enveloppe chez le notaire, coffre…), jamais les clés elles-mêmes.",
-      "preview": "Aperçu de la feuille",
-      "sheet": {
-        "title": "Dossier de transmission",
-        "made": "Établi le {date} avec Overfolio. Montants du jour, à titre indicatif.",
-        "family": "{status}. Enfants : {children}.",
-        "assets": "Ce que tu possèdes",
-        "envelope": "Enveloppe",
-        "noEnvelope": "Sans enveloppe",
-        "lines": "{count} ligne | {count} lignes",
-        "contract": "{name} : {value}, bénéficiaires : {beneficiaries}.",
-        "estimate": "Estimation",
-        "estimateText": "Transmis : {transmitted}. Droits estimés : {tax}. Reste aux héritiers : {net}.",
-        "stepMissing": "{name} : pas faite.",
-        "stepDone": "{name} : faite, revue le {date}.",
-        "stepDoneNoDate": "{name} : faite.",
-        "empty": "Rien de noté.",
-        "footer": "Ce dossier ne contient ni clé, ni phrase de récupération, ni mot de passe. Estimations d’après les règles françaises vérifiées le {date} : un notaire reste celui qui valide."
-      }
-    },
-    "countries": {
-      "title": "Selon le pays",
-      "lead": "La même succession, taxée en France et en Thaïlande, selon l’endroit où vit chacun. Gardé sur ton compte.",
-      "noRate": "Pas de taux de change du baht pour l’instant : la comparaison s’affichera au prochain taux de la BCE.",
-      "me": "Où tu vis",
-      "caption": "Ce que chaque héritier reçoit et l’impôt qu’il paierait dans chaque pays",
-      "received": "Reçoit",
-      "taxIn": "Impôt en {country}",
-      "who": "Qui taxe",
-      "both": "Les deux",
-      "total": "Total",
-      "names": {
-        "FR": "France",
-        "TH": "Thaïlande"
-      },
-      "notes": {
-        "france": "France : si tu vis en France, elle taxe tout ce que tu laisses, où que ce soit. Sinon, elle taxe tes biens situés en France, et tout ce que reçoit un héritier qui y a vécu au moins {years} ans sur les {outOf} dernières années.",
-        "thailand": "Thaïlande : chaque héritier paie seulement sur ce qu’il reçoit au-delà de {threshold}, à {family} pour un enfant, {others} pour les autres ; le conjoint marié ne paie rien (un partenaire de PACS n’est pas un conjoint). Un héritier qui vit en Thaïlande paie sur tout ; les autres, seulement sur les biens situés en Thaïlande.",
-        "double": "Un héritier est taxé dans les deux pays : la même succession peut être imposée deux fois.",
-        "treaty": "La France et la Thaïlande n’ont pas de convention pour les successions (la leur ne vise que les impôts sur le revenu) : la France déduit seulement l’impôt payé à l’étranger sur les biens situés hors de France.",
-        "gifts": "Donations en Thaïlande : {family} par an sans impôt de tes parents, enfants ou conjoint, puis {rate}."
-      }
-    },
-    "structures": {
-      "title": "Montages",
-      "lead": "Une société ou un trust pour transmettre : ce que chacun apporte, ce qu’il coûte, et, pour une société, si l’économie de droits le paie.",
-      "parts": {
-        "brings": "Ce que ça apporte",
-        "costs": "Ce que ça coûte",
-        "limits": "Contraintes"
-      },
-      "sci": {
-        "name": "SCI avec démembrement",
-        "brings": "Ton immobilier dans une société civile : tu en restes le gérant et gardes les revenus (l’usufruit), tes enfants reçoivent la nue-propriété des parts, taxée selon ton âge. À ton décès, ils deviennent pleins propriétaires sans droits. Les parts se donnent petit à petit et évitent l’indivision.",
-        "costs": "Statuts, immatriculation, comptabilité et déclarations chaque année, honoraires éventuels : à chiffrer avec un notaire ou un expert-comptable.",
-        "limits": "Ta résidence principale détenue par une SCI perd l’abattement de 20 %. Un montage qui n’aurait qu’un but fiscal peut être remis en cause (abus de droit). Les décisions suivent les statuts."
-      },
-      "holding": {
-        "name": "Société civile de portefeuille (family office)",
-        "brings": "Tes placements regroupés dans une société : tu en restes le gérant, tu donnes la nue-propriété des parts à tes enfants petit à petit, et la gestion reste unique, sans indivision. Le même principe que la SCI, pour des placements financiers.",
-        "costs": "Création, comptabilité et déclarations chaque année, et des revenus imposés selon le régime de la société : à chiffrer avec un expert-comptable.",
-        "limits": "Un contrat d’assurance vie ne s’y apporte pas. Un family office au sens strict, une équipe qui gère pour la famille, ne se justifie que pour un très gros patrimoine. Abus de droit si le seul but est fiscal."
-      },
-      "trust": {
-        "name": "Trust",
-        "brings": "Des biens confiés à un administrateur (trustee) qui les gère pour des bénéficiaires, selon tes instructions : utile pour une famille dans plusieurs pays, ou des bénéficiaires à protéger.",
-        "costs": "Un administrateur professionnel et des juristes, chaque année, dans un pays qui connaît le trust : le droit français ne le prévoit pas.",
-        "limits": "Vu de France, il ne fait pas économiser de droits : un bénéficiaire identifié paie au barème de son lien de parenté, sinon {rate}. Déclaration dans le mois de chaque constitution, modification ou extinction, et valeur déclarée chaque année, sous peine d’amende."
-      },
-      "amount": "Montant placé (en euros)",
-      "cost": "Coût par an (en euros)",
-      "amountHint": {
-        "sci": "Vide : ton immobilier dans la succession, hors résidence principale (ta part).",
-        "holding": "Vide : tes placements financiers dans la succession (ta part), hors assurance vie."
-      },
-      "needData": "Il faut des enfants dans Ta famille et un montant à placer.",
-      "bare": "Nue-propriété donnée (usufruit à {usufruct})",
-      "giftTax": "Droits de donation aujourd’hui",
-      "saving": "Droits économisés",
-      "years": "Le montage coûte {cost} par an : les droits économisés le paient pendant {years} ans.",
-      "noSaving": "Pas d’économie de droits : tes abattements couvrent déjà cette part.",
-      "noCost": "Indique son coût par an pour savoir combien d’années l’économie le paie.",
-      "note": "Sur ton patrimoine d’aujourd’hui, en supposant un décès dans les 15 ans (l’abattement pris par la donation manque alors à la succession), sans décote sur la valeur des parts ni rendement. À valider avec un notaire."
-    },
-    "durability": {
-      "title": "Durabilité",
-      "lead": "Ce que devient ton patrimoine sur deux générations, combien de temps chaque enfant peut vivre comme toi avec ce qu’il reçoit, et ce qui aide une famille à garder ce qu’elle a.",
-      "generations": "Aujourd’hui, tu transmets {today}. Après ta succession, ta famille garde {first} ; après celle de tes enfants, {second}, soit {share} du départ.",
-      "generationsHint": "En monnaie d’aujourd’hui, sans rendement ni dépense entre les deux, aux règles d’aujourd’hui ; chaque enfant transmet à {count} enfant à lui. Ce que reçoit ton conjoint est compté tel quel. | En monnaie d’aujourd’hui, sans rendement ni dépense entre les deux, aux règles d’aujourd’hui ; chaque enfant transmet à {count} enfants à lui. Ce que reçoit ton conjoint est compté tel quel.",
-      "chartNet": "Reste à la famille",
-      "chartTax": "Droits payés (cumul)",
-      "labels": {
-        "today": "Aujourd’hui",
-        "children": "Tes enfants",
-        "grandchildren": "Tes petits-enfants"
-      },
-      "needExpenses": "Indique tes dépenses par an dans Ton plan pour voir combien de temps chaque enfant peut vivre comme toi.",
-      "caption": "Combien de temps chaque enfant peut vivre comme toi avec ce qu’il reçoit",
-      "cover": "Années de ton niveau de vie",
-      "required": "Rendement réel nécessaire jusqu’à {age} ans",
-      "perpetual": "Pour vivre des seuls revenus",
-      "success": "Le capital tient jusqu’à {age} ans",
-      "yearsValue": "{years} ans",
-      "tooMuch": "Hors d’atteinte",
-      "lifestyleHint": "Sans rendement, puis avec le rendement réel qu’il faudrait ; la dernière colonne : part des trajectoires de Monte-Carlo où le capital tient, avec un portefeuille équilibré ({mu} par an, volatilité {sigma}) et tes dépenses relevées de l’inflation ({inflation}).",
-      "governance": "Gouvernance familiale",
-      "governanceLead": "Ce qui aide une famille à garder ce qu’elle a, au-delà des chiffres. Gardé sur ton compte.",
-      "items": {
-        "charter": {
-          "name": "Charte familiale",
-          "hint": "Les valeurs et les règles communes, écrites ensemble."
-        },
-        "decisions": {
-          "name": "Qui décide, et comment on vend",
-          "hint": "Pour un bien commun : qui gère, comment on vote, comment on sort."
-        },
-        "education": {
-          "name": "Éducation financière de tes héritiers",
-          "hint": "Qu’ils sachent gérer ce qu’ils recevront, à leur rythme."
-        },
-        "meeting": {
-          "name": "Réunion de famille chaque année",
-          "hint": "Faire le point ensemble sur le patrimoine et les projets."
-        }
-      },
-      "expensesUsed": "Dépenses par an à faire durer pour chaque enfant : {amount}."
-    }
   },
   "macroBoard": {
     "quarter": "T{quarter} {year}",
@@ -4279,14 +3621,7 @@
       "targetPies": "Anneaux aujourd’hui et cible",
       "targetGrowth": "Patrimoine année par année",
       "classicPies": "Camemberts des portefeuilles",
-      "firePath": "Trajectoire vers ton nombre FIRE",
-      "fireSavings": "Taux d’épargne et années jusqu’à l’indépendance",
-      "fireIncome": "Revenus face à tes dépenses (FIRE)",
-      "firePensions": "Retraite selon l’âge de départ (FIRE)",
-      "estateChildren": "Droits selon le nombre d’enfants (Estate)",
-      "estateAssets": "Par actif : dans la succession, hors succession, à part (Estate)",
-      "estateGifts": "Calendrier de donations (Estate)",
-      "estateGenerations": "Ton patrimoine sur deux générations (Estate)",
+      "firePensions": "Total des pensions selon l’âge de départ",
       "lifeWealth": "Patrimoine sur toute la vie"
     },
     "intro_macro": "Choisis les graphiques des pages de Macro que le site affiche. Un graphique masqué disparaît pour tous les comptes, toi compris ; le reste de la page ne change pas. Chaque changement est enregistré tout de suite.",
@@ -4576,5 +3911,52 @@
       "monthly": "Pension / mois ({currency})",
       "a11y": "Pension par mois au départ à {age} ans"
     }
+  },
+  "fireGuide": {
+    "what": {
+      "title": "Qu’est-ce que FIRE ?",
+      "text": "FIRE veut dire « Financial Independence, Retire Early » : indépendance financière, retraite anticipée. L’idée : épargner et placer assez pour que tes placements paient tes dépenses. Travailler devient alors un choix. Beaucoup de personnes indépendantes financièrement continuent d’ailleurs de travailler, moins ou autrement."
+    },
+    "number": {
+      "title": "Le nombre FIRE et la règle des 4 %",
+      "text": "Ton nombre FIRE est le capital qu’il te faut. Il dépend de tes dépenses, pas de ton salaire. La règle des 4 % vient de l’histoire des marchés américains : retirer 4 % du capital la première année, puis ce même montant augmenté de l’inflation, a tenu 30 ans dans presque tous les cas. Pour une retraite plus longue, on prend souvent un taux plus prudent, entre 3 et 3,5 %.",
+      "formula": "Nombre FIRE = dépenses par an ÷ taux de retrait. À 4 %, c’est 25 fois tes dépenses d’une année."
+    },
+    "kinds": {
+      "title": "Les formes de FIRE",
+      "lean": {
+        "name": "Lean FIRE",
+        "text": "L’essentiel seulement : un train de vie réduit, donc un capital plus petit et une date plus proche, mais peu de marge en cas d’imprévu."
+      },
+      "classic": {
+        "name": "FIRE",
+        "text": "Ton train de vie d’aujourd’hui, entièrement payé par tes placements."
+      },
+      "fat": {
+        "name": "Fat FIRE",
+        "text": "Un train de vie confortable, avec de la marge : il faut un capital nettement plus gros."
+      },
+      "coast": {
+        "name": "Coast FIRE",
+        "text": "Tu as déjà placé assez pour que ton capital atteigne seul ton nombre FIRE à l’âge de la retraite. Tu n’as plus besoin d’épargner : ton travail ne paie que tes dépenses du moment."
+      },
+      "barista": {
+        "name": "Barista FIRE",
+        "text": "Tes placements paient une partie de tes dépenses, un travail à temps partiel paie le reste."
+      }
+    },
+    "levers": {
+      "title": "Ce qui rapproche la date",
+      "text": "Le plus important est ton taux d’épargne, la part de tes revenus que tu places. Dépenser moins compte deux fois : tu épargnes plus, et ton nombre FIRE baisse. En partant de zéro, avec un rendement de 5 % par an après inflation et un retrait de 4 %, il faut environ 50 ans en épargnant 10 % de ses revenus, et environ 17 ans en épargnant la moitié. Des frais bas aident aussi."
+    },
+    "limits": {
+      "title": "Les limites",
+      "text": "Le passé ne garantit rien, et une forte baisse des marchés juste après l’arrêt du travail pèse beaucoup plus qu’une baisse plus tardive. Pense aussi aux impôts sur les retraits, à la santé, au logement, et à la pension : arrêter tôt la réduit, mais elle allégera un jour tes retraits. Ta résidence et ta voiture ne comptent pas dans le capital : elles ne te versent rien. Cette page explique une idée, ce n’est pas un conseil."
+    },
+    "yours": "Tes chiffres (dépenses, taux de retrait, nombre FIRE, année où ton argent s’épuise) sont dans Your plan."
+  },
+  "estateSoon": {
+    "badge": "À venir",
+    "text": "Cette page t’aidera à préparer la transmission de ton patrimoine. À partir de ta feuille et de ta famille, elle dira ce que recevraient tes proches et les droits qu’ils auraient à payer, puis montrera comment les réduire : donations étalées dans le temps, assurance vie, démembrement. Elle comptera tout ton patrimoine, résidence comprise, et t’aidera à réunir ce que tes proches devront trouver le jour venu. Elle donnera des repères, pas un conseil : un notaire restera nécessaire."
   }
 }

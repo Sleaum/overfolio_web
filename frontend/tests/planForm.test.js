@@ -94,8 +94,8 @@ describe('page « Your plan » et synthèse', () => {
     const wrapper = render()
     const ids = wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select').map((field) => field.attributes('id'))
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'sim-duree', 'plan-monthly', 'cible-monthlyEnd', 'cible-withdrawalStart', 'cible-lastAge']) expect(ids).toContain(id)
-    for (const id of ['plan-rate', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension']) expect(ids).not.toContain(id)
+    for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'plan-monthly', 'cible-monthlyEnd', 'cible-withdrawalStart', 'cible-lastAge']) expect(ids).toContain(id)
+    for (const id of ['plan-rate', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension', 'sim-duree', 'fire-temps-partiel']) expect(ids).not.toContain(id)
   })
 
   it('finit par ta cible puis la comparaison avec aujourd’hui ; la synthèse reprend la cible', () => {
@@ -116,7 +116,9 @@ describe('page « Your plan » et synthèse', () => {
     expect(button(wrapper, 'sim-hausse-pages').text()).toContain('Monte Carlo')
     // Le tableau des hypothèses dit lui-même quelles pages l'utilisent
     expect(wrapper.find('[data-testid="plan-market"]').text()).toContain('Projection')
-    for (const field of wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select')) expect(FIELD_PAGES[field.attributes('id')]).toBeDefined()
+    for (const field of wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select')) {
+      if (!field.element.closest('[data-testid="fire-pensions"]')) expect(FIELD_PAGES[field.attributes('id')]).toBeDefined() // réglages du graphique des pensions : à lui seul
+    }
   })
 
   it('une valeur du plan s’enregistre ; une ancienne valeur de FIRE ne revient pas', async () => {
@@ -161,10 +163,10 @@ describe('page « Your plan » et synthèse', () => {
     expect(plan.base.value.solved).toBe('monthly')
   })
 
-  it('la durée des retraits est gardée dans le navigateur', async () => {
+  it('la hausse du versement est gardée dans le navigateur', async () => {
     const wrapper = render()
-    await type(wrapper, 'sim-duree', '40')
-    expect(savedSimulation('EUR')).toMatchObject({ withdrawalYears: 40 })
+    await type(wrapper, 'sim-hausse', '2')
+    expect(savedSimulation('EUR')).toMatchObject({ extraGrowth: 2 })
   })
 
   it('les hypothèses de marché changent le rendement du plan et s’enregistrent sur le compte', async () => {
@@ -220,6 +222,19 @@ describe('page « Your plan » et synthèse', () => {
     await wrapper.find('[data-testid="pension-age-66"]').setValue(true)
     await wrapper.find('[data-testid="pension-amount-66"]').setValue('1500')
     expect(fireSettings.value).toMatchObject({ pensionAge: 66, pensions: { 66: 1500 } })
+  })
+
+  it('montre dans la carte Retraite le total touché mois après mois, dès qu’une pension est saisie', async () => {
+    fireSettings.value = { birthYear: thisYear - 40 }
+    const wrapper = render()
+    const box = wrapper.find('[data-testid="plan-group-you"] [data-testid="fire-pensions"]')
+    expect(box.find('.chart').exists()).toBe(false)
+    await wrapper.find('[data-testid="pension-amount-64"]').setValue('1000')
+    await wrapper.find('[data-testid="pension-amount-66"]').setValue('1200')
+    expect(box.find('.chart').exists()).toBe(true)
+    expect(box.findAll('[data-testid="fire-pensions-table"] tbody tr')).toHaveLength(2)
+    await box.find('[data-testid="fire-pensions-shown"] input').setValue(false)
+    expect(fireSettings.value.pensionHidden).toEqual([64])
   })
 
   it('un titre de la synthèse demande son groupe à la page', async () => {

@@ -23,15 +23,13 @@ describe('catalogues des éléments masquables (Charts, Plan, Macro et Resources
       'Risk · Stress testing',
       'Risk · Backtesting',
       'Risk · Parametric',
-      'FIRE',
-      'Estate',
     ])
     expect(PLAN_CATALOG.every((page) => page.charts.length)).toBe(true)
   })
 
   it('Plan : les identifiants d’avant la réunion de Simulation et de Models sont gardés', () => {
     const plan = ids(PLAN_CATALOG)
-    for (const id of ['simulation-monteCarlo-fan', 'simulation-monteCarlo-withdrawals', 'models-target-growth', 'models-fire-path']) {
+    for (const id of ['simulation-monteCarlo-fan', 'models-target-growth', 'models-fire-pensions']) {
       expect(plan).toContain(id)
     }
     expect(ids(MACRO_CATALOG)).toContain('models-classic-pies') // Classic est passé dans Explore

@@ -10,7 +10,7 @@ describe('anciennes adresses', () => {
   it('chaque page mène à une page du site', () => {
     // + les pages de la rubrique Visibility (propriétaire seulement : pas dans le PDF du site)
     const visibility = VISIBILITY_KINDS.map((kind) => `${VISIBILITY_PATH}/${kind}`)
-    const pages = new Set([...sitePages(), '/charts', ...visibility])
+    const pages = new Set([...sitePages(), '/plan/fire', '/plan/estate', '/charts', ...visibility])
     for (const [from, to] of Object.entries(LEGACY_PAGES)) expect(pages, from).toContain(to)
   })
 

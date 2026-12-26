@@ -15,7 +15,6 @@ import { PARAM_SERIES, seriesStats } from './parametric.js'
 import { PLAN_DEFAULTS, priceLevel } from './plan.js'
 import { readPreference, writePreference } from './preferences.js'
 import { assumptionFor } from './simulation.js'
-import { WITHDRAWAL_DEFAULTS } from './withdrawals.js'
 
 /** Nombre de trajectoires tirées (Monte Carlo et Annual review). */
 export const RUNS = 5000
@@ -58,7 +57,7 @@ export function monteCarloStart({ plan, positions, tested = null, from }) {
 }
 
 /** Réglages de la simulation saisis dans « Ton plan » (components/plan/PlanForm.vue), et non sur la page Monte Carlo. */
-export const COMMON_SETTINGS = ['extraGrowth', 'debtPayment', 'withdrawalYears']
+export const COMMON_SETTINGS = ['extraGrowth', 'debtPayment']
 
 /** Change à chaque saisie depuis le formulaire : les pages ouvertes relisent leurs réglages (useMonteCarlo). */
 export const simulationVersion = ref(0)
@@ -98,9 +97,6 @@ export function monteCarloDefaults(start, currency) {
     fees: 0.3,
     fatTails: true,
     currency, // devise de debtPayment
-    // Après l'objectif (lib/withdrawals.js) : durée (années), stratégie montrée ; le taux de retrait est dans le plan
-    withdrawalYears: WITHDRAWAL_DEFAULTS.years,
-    withdrawalStrategy: WITHDRAWAL_DEFAULTS.strategy,
     assets: Object.fromEntries(
       start.assets.map((asset) => {
         const a = asset.assumption ?? assumptionFor(asset.name)

@@ -4,9 +4,9 @@
   champs liés sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
   (FIELD_PAGES).
   - valeurs du plan (composables/usePlan.js), sur ton compte ; montant, date ou versement laissé vide : calculé ;
-  - dépenses, temps partiel, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
+  - dépenses, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
   - fin des versements, parts par actif, début des retraits, âge à tenir (lib/modelTarget.js), sur ton compte ;
-  - hausse du versement, prêt, durée des retraits (lib/monteCarloSettings.js), dans ce navigateur.
+  - hausse du versement, prêt (lib/monteCarloSettings.js), dans ce navigateur.
   « Essayer » : les valeurs du plan changent dans toute la rubrique sans être enregistrées ; les autres sont grisées.
   Montants des résultats avec formatAmount (masqués par Privacy).
 -->
@@ -119,6 +119,7 @@ import ContributionSplit from './ContributionSplit.vue'
 import LifePlan from './LifePlan.vue'
 import MarketBox from './MarketBox.vue'
 import NeedTable from './NeedTable.vue'
+import PensionCurves from './PensionCurves.vue'
 import PensionTable from './PensionTable.vue'
 import PlanTarget from './PlanTarget.vue'
 import AppButton from '../ui/AppButton.vue'
@@ -129,7 +130,6 @@ import { usePlan } from '../../composables/usePlan.js'
 import { MODEL_CHOICES } from '../../lib/backtest.js'
 import { displayCurrency } from '../../lib/displayCurrency.js'
 import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
-import { FIRE_DEFAULTS } from '../../lib/fire.js'
 import { FIRE_LIMITS, fireError, fireSettings, updateFire } from '../../lib/fireSettings.js'
 import { currencyLabel, currencySymbol, formatAmount, formatDecimal, formatMonthYear } from '../../lib/format.js'
 import { GOAL_LIMITS } from '../../lib/goal.js'
@@ -137,7 +137,6 @@ import { modelTarget, targetError, updateTarget } from '../../lib/modelTarget.js
 import { savedSimulation, saveSimulationSetting, simulationVersion } from '../../lib/monteCarloSettings.js'
 import { PLAN_DEFAULTS, parsePlanNumber } from '../../lib/plan.js'
 import { FIELD_PAGES, PLAN_GROUPS, requestedGroup } from '../../lib/planForm.js'
-import { WITHDRAWAL_DEFAULTS } from '../../lib/withdrawals.js'
 
 const { t } = useI18n()
 const { ready, base, current, sheet, trial, set, setTrial, followSheet, keepTrial, dropTrial, error } = usePlan()
@@ -145,7 +144,7 @@ const { expenses, fromBudget } = useExpenses()
 const { dates } = usePlanFlows()
 
 /** Les tableaux d'une carte, entre ses champs. */
-const BOXES = { market: MarketBox, split: ContributionSplit, need: NeedTable, pensions: PensionTable }
+const BOXES = { market: MarketBox, split: ContributionSplit, need: NeedTable, pensions: PensionTable, pensionCurves: PensionCurves }
 
 const thisYear = Number(new Date().toISOString().slice(0, 4))
 
@@ -300,10 +299,6 @@ const fields = computed(() => {
       }),
       expensesField.value,
       planField('withdrawalRate', t('planBar.fields.withdrawalRate'), { step: 0.1 }),
-      simulationField('sim-duree', 'withdrawalYears', t('planBar.fields.withdrawalYears'), {
-        min: 1, max: 60, step: 5, placeholder: String(WITHDRAWAL_DEFAULTS.years), hint: t('simulationPage.withdrawals.yearsHint'),
-      }),
-      fireField('fire-temps-partiel', 'partTime', t('firePage.settings.partTime.label', { currency: money }), { step: 50, hint: t('firePage.settings.partTime.hint') }),
       targetField('withdrawalStart', t('lifePlan.fields.withdrawalStart'), {
         min: thisYear + 1, max: 2200, step: 1, round: 1, placeholder: String(dates.value.withdrawalStart), hint: t('lifePlan.fields.withdrawalStartHint'),
       }),
@@ -350,12 +345,13 @@ const cards = computed(() => {
         key: 'fire',
         link: t('planBar.links.fire'),
         result: spending > 0 && withdrawalRate > 0 ? t('planBar.links.fireNumber', { amount: formatAmount((spending * 100) / withdrawalRate) }) : '',
-        fields: pick('plan-withdrawalRate', 'sim-duree'),
+        fields: pick('plan-withdrawalRate'),
       },
     ],
     you: [
-      { key: 'retirement', fields: pick('fire-naissance', 'fire-temps-partiel') },
+      { key: 'retirement', fields: pick('fire-naissance') },
       { key: 'pensions', box: 'pensions' },
+      { key: 'pensionCurves', box: 'pensionCurves' },
     ],
   }
   return PLAN_GROUPS.map((key) => ({ key, blocks: layout[key] }))

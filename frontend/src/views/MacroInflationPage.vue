@@ -163,7 +163,7 @@ const forYou = computed(() => {
   const mine = planInflation()
   if (average !== null) {
     const key = mine < average - 0.5 ? 'fireLow' : mine > average + 0.5 ? 'fireHigh' : 'fireClose'
-    out.push(t(`macroBoard.inflation.forYou.${key}`, { mine: formatRate(mine), average: formatRate(average), zone: zoneName(zone), fire: MENU_NAMES.fire }))
+    out.push(t(`macroBoard.inflation.forYou.${key}`, { mine: formatRate(mine), average: formatRate(average), zone: zoneName(zone), fire: MENU_NAMES.yourPlan }))
   }
   const years = doublingYears(rate)
   if (years !== null) out.push(t('macroBoard.inflation.forYou.doubling', { rate: formatRate(rate), years: formatNumber(Math.round(years)) }))

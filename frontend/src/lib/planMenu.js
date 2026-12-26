@@ -5,6 +5,7 @@
 //
 // - `titleKey` : titre de la page dans l'onglet du navigateur ;
 // - `units` : la page projette des montants, le bandeau « Ton plan » propose la monnaie d'aujourd'hui ou courante ;
+// - `guide` : page de texte seule (FIRE : explication ; Estate : à venir), sans synthèse du plan ni page au PDF ;
 // - `trials: false` : pas d'essai sur cette page (Estate ne dépend pas du plan).
 // Ajouter une méthode : une ligne ici, sa vue dans router/index.ts, ses graphiques dans lib/chartCatalog.js.
 
@@ -12,7 +13,7 @@ import { MENU_NAMES } from '../i18n/menu.js'
 
 export const PLAN_PATH = '/plan'
 
-/** @type {{ key: string, trials?: boolean, methods: { key: string, slug?: string, titleKey: string, units?: boolean }[] }[]} */
+/** @type {{ key: string, guide?: boolean, trials?: boolean, methods: { key: string, slug?: string, titleKey: string, units?: boolean }[] }[]} */
 const PAGES = [
   {
     key: 'projection',
@@ -32,8 +33,8 @@ const PAGES = [
       { key: 'parametric', slug: 'parametric', titleKey: 'simMethods.parametric.title' },
     ],
   },
-  { key: 'fire', methods: [{ key: 'fire', titleKey: 'pages.fire' }] },
-  { key: 'estate', trials: false, methods: [{ key: 'estate', titleKey: 'pages.estate' }] },
+  { key: 'fire', guide: true, methods: [{ key: 'fire', titleKey: 'pages.fire' }] },
+  { key: 'estate', guide: true, trials: false, methods: [{ key: 'estate', titleKey: 'pages.estate' }] },
 ]
 
 /** Les quatre pages : [{ key, to, title, trials, methods: [{ key, to, title, titleKey, units }] }], dans l'ordre du menu. */
@@ -44,6 +45,7 @@ export const PLAN_PAGES = PAGES.map((page) => {
     to,
     title: MENU_NAMES[page.key],
     trials: page.trials !== false,
+    guide: page.guide === true,
     methods: page.methods.map(({ key, slug, titleKey, units = false }) => ({
       key,
       to: slug ? `${to}/${slug}` : to,

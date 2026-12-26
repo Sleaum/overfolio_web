@@ -15,7 +15,8 @@ describe('Charts s’ouvre sur Snapshot', () => {
   })
 
   it('PDF pendant la démo : sans Plan, Macro ni Resources', () => {
-    expect(sitePages('')).toEqual(expect.arrayContaining(['/plan/your-plan', '/plan/projection', '/plan/risk', '/plan/fire', '/plan/estate']))
+    expect(sitePages('')).toEqual(expect.arrayContaining(['/plan/your-plan', '/plan/projection', '/plan/risk']))
+    expect(sitePages('')).not.toContain('/plan/fire') // du texte seul, comme Estate
     const demo = sitePages('young')
     expect(demo).toContain('/charts/snapshot')
     expect(demo.filter((path) => /^\/(plan|macro|resources|explore)(\/|$)/.test(path))).toEqual([])
