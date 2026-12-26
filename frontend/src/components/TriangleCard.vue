@@ -1,15 +1,15 @@
 <!--
-  Plan > Allocation : triangle rendement, sécurité, liquidité de ce que tu détiens (lib/charts/triangle.js). Chaque famille
+  Snapshot, en bas : triangle rendement, sécurité, liquidité de ce que tu détiens (lib/charts/triangle.js). Chaque famille
   de placements à sa place, les familles détenues en points pleins (taille selon le poids), ton barycentre en losange ;
   aucun montant affiché. Sur le patrimoine financier net donné par la page. Masquable pour tous
-  (Visibility, identifiant d'origine `snapshot-triangle` gardé : le bloc était sur Snapshot, un choix déjà fait reste).
+  (Visibility, identifiant `snapshot-triangle`).
 -->
 <template>
   <section
     v-if="triangle"
     aria-labelledby="titre-triangle"
     class="rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6"
-    data-testid="target-triangle"
+    data-testid="snapshot-triangle"
   >
     <h2 id="titre-triangle" class="text-h3 text-ink">{{ t('triangle.title') }}</h2>
     <p class="mt-1 max-w-3xl text-sm text-ink-2">{{ t('triangle.lead') }}</p>

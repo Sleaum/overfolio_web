@@ -34,6 +34,7 @@ export const CHART_CATALOG = [
       own('snapshot-donut', 'chartVisibility.snapshotDonut'),
       own('snapshot-bridge', 'snapshotPage.bridge.title'),
       ...SNAPSHOT_CHARTS.map(fromSpec),
+      own('snapshot-triangle', 'triangle.title'),
     ],
   },
   { key: 'flow', title: MENU_NAMES.flow, charts: FLOW_CHARTS.map(fromSpec) },
@@ -80,7 +81,7 @@ export const ALL_CHART_IDS = CHART_CATALOG.flatMap((page) => page.charts.map((ch
 // Graphiques de chaque méthode de la rubrique Plan (clés de lib/planMenu.js). Les identifiants gardent leur nom d'origine
 // (`simulation-…`, `models-…`, du temps de Simulation et de Models) : un choix de Visibility déjà fait reste.
 const PLAN_CHARTS = {
-  target: [own('models-target-pies', 'chartVisibility.items.targetPies'), own('snapshot-triangle', 'triangle.title')],
+  target: [own('models-target-pies', 'chartVisibility.items.targetPies')],
   classic: [own('models-classic-pies', 'chartVisibility.items.classicPies')],
   monteCarlo: [own('simulation-monteCarlo-fan', 'simulationPage.fanTitle')],
   compound: [own('models-target-growth', 'chartVisibility.items.targetGrowth')],

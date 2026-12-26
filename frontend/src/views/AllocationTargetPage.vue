@@ -3,8 +3,7 @@
   inflation et départ : ton plan (bandeau du haut, composables/usePlan.js), en monnaie d'aujourd'hui ou courante.
   1. Aujourd'hui et ta cible : deux anneaux (celui de Snapshot, components/AssetRing.vue) de ton patrimoine financier net,
      ce que la cible répartit ; sous chacun, avec du patrimoine d'usage, financier, usage (hors cible) et total
-     (components/WealthSides.vue) ; puis le tableau des écarts. Puis le triangle rendement, sécurité, liquidité de ce que
-     tu détiens (components/TriangleCard.vue, lib/charts/triangle.js).
+     (components/WealthSides.vue) ; puis le tableau des écarts.
   2. Ta cible : base (tes types d'actifs ou les classes des modèles), points de départ, un pourcentage par
      catégorie (curseur et champ), total à 100 %. Gardée sur le profil (lib/modelTarget.js, PUT /api/profile/
      {"model_target"}), retrouvée sur tous tes appareils. Avec du patrimoine d'usage, la répartition visée est en deux :
@@ -152,9 +151,6 @@
         </div>
       </template>
     </section>
-
-    <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre (aucun montant affiché) -->
-    <TriangleCard v-if="invested && isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="invested" />
 
     <!-- 2. Ta cible (curseurs) -->
     <section aria-labelledby="titre-cible" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
@@ -346,7 +342,6 @@ import AppSelect from '../components/ui/AppSelect.vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '../components/ui/AppButton.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
-import TriangleCard from '../components/TriangleCard.vue'
 import AssetRing from '../components/AssetRing.vue'
 import WealthSides from '../components/WealthSides.vue'
 import { useCompound } from '../composables/useCompound.js'
