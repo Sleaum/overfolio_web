@@ -4,7 +4,7 @@
 
 import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, formatAmount } from '../format.js'
-import { BLUE, NAVY, NEGATIVE, chartInk } from '../palette.js'
+import { BLUE, NAVY, NEGATIVE, GOAL } from '../palette.js'
 
 export const SCENARIO_STYLE = {
   pessimistic: { color: NEGATIVE, width: 2 },
@@ -31,7 +31,7 @@ export function scenariosOption(labels, titles, runs, goal) {
         const rows = [...runs]
           .reverse()
           .map((run) => ({ color: SCENARIO_STYLE[run.key].color, label: run.name, value: formatAmount(run.values[index]), strong: run.key === 'central' }))
-        if (goal && goal.index === index) rows.push({ color: chartInk().ink, label: goal.name, value: formatAmount(goal.amount), strong: false })
+        if (goal && goal.index === index) rows.push({ color: GOAL, label: goal.name, value: formatAmount(goal.amount), strong: false })
         return tooltipHtml(titles[index], rows)
       },
     }),
@@ -63,7 +63,7 @@ export function scenariosOption(labels, titles, runs, goal) {
               data: labels.map((_, i) => (i === goal.index ? goal.amount : null)),
               symbol: 'diamond',
               symbolSize: 14,
-              itemStyle: { color: chartInk().ink },
+              itemStyle: { color: GOAL },
               z: 6,
             },
           ]

@@ -160,7 +160,7 @@
       <ChartGroup class="mt-10" :charts="SNAPSHOT_CHARTS" />
 
       <!-- Triangle rendement, sécurité, liquidité : familles détenues et barycentre -->
-      <TriangleCard v-if="isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="portfolio.data.value" />
+      <TriangleCard v-if="isChartVisible('snapshot-triangle')" class="mt-10" :portfolio="portfolio.data.value" :history="history.data.value" :as-of="model.asOf" />
 
       <div class="mt-12 max-w-3xl space-y-1 border-t border-line pt-6 text-sm text-ink-2">
         <i18n-t keypath="snapshotPage.footer" tag="p" scope="global">

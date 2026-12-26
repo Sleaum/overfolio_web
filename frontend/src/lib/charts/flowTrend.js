@@ -10,7 +10,7 @@ import { DataError, columnNames, findColumn, requireColumns, rowsOf, toLabel, to
 import { displayCurrency } from '../displayCurrency.js'
 import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAxis, zoomSlider } from '../chartTheme.js'
 import { axisAmountFormatter, currencyLabel, formatAmount, formatDateLong, formatDateNumeric, formatMonthYear } from '../format.js'
-import { BLUE, NAVY, PALE_BLUE } from '../palette.js'
+import { NAVY, PALE_BLUE, GOAL } from '../palette.js'
 import { isoToTimestamp, monthsBetween } from '../dates.js'
 import { currencyColumn, linearTrend, monthlyRows, recordsUntil } from './flowData.js'
 import { goalFor, profileGoal } from '../goal.js'
@@ -114,7 +114,7 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
         if (byTimestamp.has(ts)) rows.push({ color: PALE_BLUE, label: BARS(), value: formatAmount(byTimestamp.get(ts)), strong: true })
         rows.push({ color: NAVY, label: TREND(), value: formatAmount(trend.at(ts)) })
         const goal = line.length ? goalAt(line, ts) : null
-        if (goal !== null) rows.push({ color: BLUE, label: plan?.[0] === ts ? PLAN() : GOALS(), value: formatAmount(goal), strong: !byTimestamp.has(ts) })
+        if (goal !== null) rows.push({ color: GOAL, label: plan?.[0] === ts ? PLAN() : GOALS(), value: formatAmount(goal), strong: !byTimestamp.has(ts) })
         return tooltipHtml(formatDateLong(ts), rows)
       },
     }),
@@ -176,8 +176,8 @@ export function trendOption(points, trend, goals = [], { plan = null, from = poi
               data: monthlyLine(line).map((item) => (item[0] === plan?.[0] ? { value: item, symbol: 'triangle', symbolSize: 13 } : item)),
               symbol: 'diamond',
               symbolSize: 11,
-              lineStyle: { width: 2, color: BLUE, type: 'dotted' },
-              itemStyle: { color: BLUE },
+              lineStyle: { width: 2, color: GOAL, type: 'dotted' },
+              itemStyle: { color: GOAL },
               z: 4,
             },
           ]

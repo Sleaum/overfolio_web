@@ -4390,7 +4390,7 @@
   },
   "triangle": {
     "title": "Return, safety, liquidity",
-    "lead": "Each family of investments sits where its trade-off between the three puts it: the closer a point is to a corner, the more it favours that criterion. Filled points are what you hold (the bigger the point, the more it weighs), dashed circles are what you don’t. The diamond is your center of gravity: the average position, weighted by amounts.",
+    "lead": "Each family of investments sits where its trade-off between the three puts it: the closer a point is to a corner, the more it favours that criterion. The bigger the point, the more it weighs. The filled diamond is your average today, weighted by amounts; the hollow one, your target’s (Plan > Allocation); the small dots, how you evolved.",
     "return": "Return",
     "safety": "Safety",
     "liquidity": "Liquidity",
@@ -4425,7 +4425,20 @@
     "shareUsage": "{share} of your personal-use assets",
     "noteNetAll": "Indicative positions, not investment advice. All your net wealth: the assets in the portfolio tab minus their debts.",
     "noteNetUsage": "Indicative positions, not investment advice. Your net personal-use assets: the things you use (home, car…) minus their debts.",
-    "empty": "Nothing to place in the triangle for this part of your wealth."
+    "empty": "Nothing to place in the triangle for this part of your wealth.",
+    "now": "Now",
+    "target": "Target",
+    "showPath": "Show how it evolved",
+    "showAll": "Show all families",
+    "toTarget": "To reach your target: {moves}.",
+    "onTarget": "You are on target.",
+    "more": "more {axis}",
+    "less": "less {axis}",
+    "axes": {
+      "return": "return",
+      "safety": "safety",
+      "liquidity": "liquidity"
+    }
   },
   "usageWealth": {
     "financial": "Financial wealth",

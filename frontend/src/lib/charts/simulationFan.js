@@ -3,7 +3,7 @@
 
 import { axisLabelStyle, baseOption, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, formatAmount } from '../format.js'
-import { BLUE, NAVY, withAlpha } from '../palette.js'
+import { BLUE, withAlpha, GOAL } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
 const OUTER = withAlpha(BLUE, 0.14)
@@ -48,7 +48,7 @@ export function fanOption(points, goal) {
           { label: t('simulation.p25'), value: formatAmount(p25) },
           { label: t('simulation.p10'), value: formatAmount(p10) },
         ]
-        if (goal && goal.label === point.label) rows.push({ color: NAVY, label: t('simulation.goal'), value: formatAmount(goal.amount), strong: true })
+        if (goal && goal.label === point.label) rows.push({ color: GOAL, label: t('simulation.goal'), value: formatAmount(goal.amount), strong: true })
         return tooltipHtml(point.label, rows)
       },
     }),
@@ -85,7 +85,7 @@ export function fanOption(points, goal) {
               data: labels.map((label) => (label === goal.label ? goal.amount : null)),
               symbol: 'diamond',
               symbolSize: 14,
-              itemStyle: { color: NAVY },
+              itemStyle: { color: GOAL },
               z: 6,
             },
           ]

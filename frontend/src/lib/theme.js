@@ -37,6 +37,8 @@ export const COLORS = {
   usage: { light: '#c28a00', dark: '#f2c14e' }, // 3,0:1 / 10,5:1
   'usage-ink': { light: '#855d00', dark: '#f2c14e' }, // sur usage-wash : 5,3:1 / 8,5:1
   'usage-wash': { light: '#fdf3d0', dark: '#33290f' },
+  // Objectif ou cible, à côté de « maintenant » (accent) : trait en pointillés ou forme évidée. 5,3:1 / 7,3:1
+  goal: { light: '#7451d6', dark: '#a896f7' },
   // États (toujours accompagnés d'un texte)
   danger: { light: '#b42318', dark: '#f97066' },
   'danger-wash': { light: '#fef3f2', dark: '#2b1614' },
@@ -63,6 +65,9 @@ export const SERIES_COLORS = {
     light: ['#671711', '#891e16', '#a50e0e', '#b31412', '#c5221f', '#d93025', '#df4539', '#e5675d'], // 12,3 → 3,3:1
     dark: ['#fbc0bc', '#f9a9a4', '#f8938b', '#f67c73', '#f4655a', '#f3483c', '#e83a2e', '#d9362b'], // 11,2 → 3,8:1
   },
+  // Maintenant et objectif (ou cible), comme les classes `accent` et `goal` : bleu plein, violet évidé ou en pointillés
+  now: { light: ['#1c5cab'], dark: ['#6aa6ee'] },
+  goal: { light: ['#7451d6'], dark: ['#a896f7'] },
   // Second montant négatif (impôts) : 3,1:1 / 8,0:1
   orange: { light: ['#e8710a'], dark: ['#f29a4c'] },
   // Actifs de « Patrimoine par devise », en courbes : bitcoin, or, maïs, Big Mac, Brent (3,8 à 5,4:1 / 6,5 à 9,1:1)

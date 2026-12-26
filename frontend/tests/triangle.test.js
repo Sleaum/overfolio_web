@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FAMILIES, buildTriangle, familyOf, toPoint } from '../src/lib/charts/triangle.js'
+import { FAMILIES, buildTriangle, familyOf, targetBarycenter, toPoint, trianglePath } from '../src/lib/charts/triangle.js'
 
 const table = (rows) => ({
   name: 'portfolio',
@@ -89,5 +89,28 @@ describe('triangle en brut et en net', () => {
     expect(model.points.find((point) => point.key === 'cash').held).toBe(false)
     expect(model.dropped).toHaveLength(1)
     expect(model.barycenter.r + model.barycenter.s + model.barycenter.l).toBeCloseTo(1)
+  })
+})
+
+describe('triangle : cible et évolution', () => {
+  it('la cible suit les familles détenues ; incomplète, elle n’a pas de place', () => {
+    const portfolio = table([['commodity', 'gold', '', '', 100]])
+    const gold = FAMILIES.find((family) => family.key === 'gold')
+    const place = targetBarycenter(portfolio, { basis: 'types', types: { commodity: 100 } })
+    expect(place.s).toBeCloseTo(gold.s)
+    expect(targetBarycenter(portfolio, { basis: 'types', types: { commodity: 60 } })).toBeNull()
+  })
+
+  it('un point par fin d’année passée, sans les lignes d’objectif', () => {
+    const history = table([
+      ['fiat', '', '', '', 100],
+      ['crypto', '', '', '', 100],
+      ['', '', '', '', 999],
+    ])
+    history.columns = ['Date', ...history.columns]
+    history.rows = history.rows.map((row, i) => ({ Date: ['2024-12-31', '2025-12-31', '2030-12-31'][i], ...row }))
+    const path = trianglePath(history, '2026-06-30')
+    expect(path.map((point) => point.iso)).toEqual(['2024-12-31', '2025-12-31'])
+    expect(path[0].s).toBeGreaterThan(path[1].s)
   })
 })

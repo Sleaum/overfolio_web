@@ -4390,7 +4390,7 @@
   },
   "triangle": {
     "title": "Rendement, sécurité, liquidité",
-    "lead": "Chaque famille de placements est placée selon le compromis qu’elle fait entre les trois : plus un point est proche d’un sommet, plus il privilégie ce critère. Les points pleins sont ce que tu détiens (plus le point est gros, plus il pèse), les cercles en pointillés ce que tu n’as pas. Le losange est ton barycentre : la moyenne des places, pondérée par les montants.",
+    "lead": "Chaque famille de placements est placée selon le compromis qu’elle fait entre les trois : plus un point est proche d’un sommet, plus il privilégie ce critère. Plus un point est gros, plus il pèse. Le losange plein est ta moyenne aujourd’hui, pondérée par les montants ; le losange évidé, celle de ta cible (Plan > Allocation) ; les petits points, ton évolution.",
     "return": "Rendement",
     "safety": "Sécurité",
     "liquidity": "Liquidité",
@@ -4425,7 +4425,20 @@
     "shareUsage": "{share} de ton patrimoine d’usage",
     "noteNetAll": "Places indicatives, pas un conseil en investissement. Tout ton patrimoine net : les actifs de l’onglet portfolio moins leurs dettes.",
     "noteNetUsage": "Places indicatives, pas un conseil en investissement. Ton patrimoine d’usage net : ce que tu utilises (résidence, voiture…) moins les dettes.",
-    "empty": "Rien à placer dans le triangle pour ce patrimoine."
+    "empty": "Rien à placer dans le triangle pour ce patrimoine.",
+    "now": "Maintenant",
+    "target": "Cible",
+    "showPath": "Montrer l’évolution",
+    "showAll": "Montrer toutes les familles",
+    "toTarget": "Pour atteindre ta cible : {moves}.",
+    "onTarget": "Tu es sur ta cible.",
+    "more": "plus de {axis}",
+    "less": "moins de {axis}",
+    "axes": {
+      "return": "rendement",
+      "safety": "sécurité",
+      "liquidity": "liquidité"
+    }
   },
   "usageWealth": {
     "financial": "Patrimoine financier",
