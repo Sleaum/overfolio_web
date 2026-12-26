@@ -1,5 +1,5 @@
 <!--
-  Snapshot, en bas : triangle rendement, sécurité, liquidité de ce que tu détiens (lib/charts/triangle.js). Chaque famille
+  Snapshot, sous les alertes du mois : triangle rendement, sécurité, liquidité de ce que tu détiens (lib/charts/triangle.js). Chaque famille
   de placements à sa place, les familles détenues en points pleins (taille selon le poids), ton barycentre en losange ;
   aucun montant affiché. En net, sur le patrimoine au choix : financier (par défaut), d'usage (lib/usageWealth.js) ou
   total ; choix proposé avec du patrimoine d'usage, gardé par le navigateur. Masquable pour tous
