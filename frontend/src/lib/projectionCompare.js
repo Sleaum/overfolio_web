@@ -1,6 +1,6 @@
 // Comparaison des méthodes de Projection (components/plan/ProjectionCompare.vue) : les mêmes calculs que chaque page, avec
 // les mêmes réglages et les mêmes graines, réduits à une ligne. Fonction pure, lancée dans le Web Worker.
-// Montants en monnaie d'aujourd'hui. Compound, calculé d'un trait, n'y est pas.
+// Montants en monnaie d'aujourd'hui.
 
 import { DEFAULT_BLOCK, runBootstrap } from './bootstrap.js'
 import { runMacro } from './macro.js'

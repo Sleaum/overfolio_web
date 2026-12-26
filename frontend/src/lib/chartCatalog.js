@@ -110,7 +110,7 @@ export const PLAN_CATALOG = [
   key: method.key,
   title: method.page.methods.length > 1 ? `${method.page.title} · ${method.title}` : method.page.title,
   charts: PLAN_CHARTS[method.key] ?? [],
-  })).filter((page) => page.charts.length), // Compound n'a plus de graphique à lui
+  })),
 ]
 
 /** Graphiques des pages de Macro (titre : entrée du menu, préfixe mac_), puis de Classic (Explore). */

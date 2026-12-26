@@ -18,7 +18,6 @@ const PAGES = [
     key: 'projection',
     methods: [
       { key: 'monteCarlo', titleKey: 'pages.monteCarlo', units: true },
-      { key: 'compound', slug: 'compound', titleKey: 'planPages.compound.title', units: true },
       { key: 'scenarios', slug: 'scenarios', titleKey: 'simMethods.scenarios.title', units: true },
       { key: 'bootstrap', slug: 'bootstrap', titleKey: 'simMethods.bootstrap.title', units: true },
       { key: 'regimes', slug: 'regimes', titleKey: 'simMethods.regimes.title', units: true },

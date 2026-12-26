@@ -1,8 +1,8 @@
 <!--
-  Projection (views/PlanLayout.vue) : les six méthodes sur une ligne chacune (chance d'atteindre l'objectif, mauvais cas,
+  Projection (views/PlanLayout.vue) : les cinq méthodes sur une ligne chacune (chance d'atteindre l'objectif, mauvais cas,
   médiane, bon cas, date atteinte). Les pages de méthode ne répètent pas ces chiffres : elles donnent le détail.
   Mêmes réglages que chaque page (« Ton plan », préférences des méthodes), calculés dans un Web Worker
-  (lib/projectionCompare.js) ; Compound : un seul rendement, sans hasard. Montants avec formatAmount (masqués par Privacy).
+  (lib/projectionCompare.js). Montants avec formatAmount (masqués par Privacy).
 -->
 <template>
   <section class="rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-methodes" data-testid="projection-compare">
@@ -40,7 +40,6 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { useCompound } from '../../composables/useCompound.js'
 import { useSimulationWorker } from '../../composables/useMonteCarlo.js'
 import { usePlan } from '../../composables/usePlan.js'
 import { useProjection } from '../../composables/useProjection.js'
@@ -52,14 +51,12 @@ import { planUnit } from '../../lib/plan.js'
 import { PLAN_PAGES } from '../../lib/planMenu.js'
 import { readPreference, writeListeners } from '../../lib/preferences.js'
 import { addMonths } from '../../lib/projection.js'
-import { projectTotals } from '../../lib/target.js'
 
 const { t } = useI18n()
 const route = useRoute()
 const { ready, sheet, current } = usePlan()
 const { state: tested } = useTestedPortfolio()
 const projection = useProjection()
-const compound = useCompound()
 
 const COLUMNS = ['chance', 'bad', 'median', 'good', 'reach']
 const METHODS = PLAN_PAGES.find((page) => page.key === 'projection').methods
@@ -94,16 +91,9 @@ const input = computed(() => {
 })
 const { result, computing } = useSimulationWorker('compare', () => ({ params: input.value }), { first: 50 })
 
-const compoundRow = computed(() => {
-  if (!ready.value) return null
-  const path = projectTotals({ today: current.value.start ?? 0, ...compound.flows.value, ...compound.span.value })
-  return { median: formatAmount(path[path.length - 1].total) }
-})
-
 const rows = computed(() =>
   METHODS.map((method) => {
     const row = { key: method.key, title: method.title, to: method.to, current: route.path === method.to, chance: '–', bad: '–', median: '–', good: '–', reach: '–' }
-    if (method.key === 'compound') return { ...row, ...compoundRow.value }
     const run = result.value?.[method.key]
     if (!run) return row
     const month = run.month ?? projection.months.value

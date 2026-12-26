@@ -25,7 +25,6 @@ export const MENU_NAMES = {
   target: 'Target',
   classic: 'Classic',
   monteCarlo: 'Monte Carlo',
-  compound: 'Compound',
   backtest: 'Backtesting',
   stress: 'Stress testing',
   scenarios: 'Scenarios',

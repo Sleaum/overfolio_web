@@ -1283,7 +1283,7 @@
       "portfolio": "Portefeuille"
     },
     "compare": {
-      "title": "Les six méthodes côte à côte",
+      "title": "Les cinq méthodes côte à côte",
       "goal": "Objectif : {amount} en {date}.",
       "noGoal": "Règle un montant et une date dans Ton plan pour voir la chance.",
       "chance": "Chance",
@@ -1291,7 +1291,7 @@
       "median": "Médiane",
       "good": "Bon cas",
       "reach": "Atteint en",
-      "note": "Mauvais et bon cas : 10 % des tirages sont en dessous, 10 % au-dessus. Scenarios : pessimiste, central, optimiste. Compound : un seul rendement, sans hasard."
+      "note": "Mauvais et bon cas : 10 % des tirages sont en dessous, 10 % au-dessus. Scenarios : pessimiste, central, optimiste."
     },
     "linked": "Liés",
     "usedBy": "Utilisé par :",
@@ -1324,7 +1324,7 @@
     "methods": "Méthodes",
     "projection": {
       "question": "Où vas-tu arriver ?",
-      "lead": "Ton patrimoine jusqu’à la date de ton plan, par six méthodes : elles lisent toutes le même plan, seule la façon d’imaginer l’avenir change."
+      "lead": "Ton patrimoine jusqu’à la date de ton plan, par cinq méthodes : elles lisent toutes le même plan, seule la façon d’imaginer l’avenir change."
     },
     "risk": {
       "question": "Combien peux-tu perdre ?",
@@ -1337,14 +1337,6 @@
     "estate": {
       "question": "Que vas-tu transmettre ?",
       "lead": "Ce que recevraient tes proches si tu décédais aujourd’hui, combien de droits ils paieraient, et comment les réduire."
-    },
-    "compound": {
-      "title": "Intérêts composés",
-      "lead": "Ton plan avec le même rendement chaque année ({rate} % par an) : la projection la plus simple. Les montants de ta cible partent d’elle.",
-      "under": "Il manque {gap} pour atteindre ton objectif de {goal}.",
-      "over": "{gap} de plus que ton objectif de {goal}.",
-      "flows": "Versements jusqu’en {end} inclus ; retraits dès {start} : tes dépenses, moins ta pension à la retraite.",
-      "chart": "Voir le graphique année par année dans Your plan"
     },
     "inputs": {
       "title": "Ton plan",
@@ -2285,15 +2277,8 @@
       "clear": "Tout effacer",
       "sliderA11y": "Part visée pour {name}",
       "inputA11y": "Part visée pour {name}, en pourcentage",
-      "finalAmount": "Montant projeté en {year}",
       "ratePerYear": "% par an",
       "allocation": "Répartition visée",
-      "breakdown": {
-        "today": "Patrimoine d'aujourd'hui",
-        "contributions": "Versements",
-        "interest": "Intérêts composés",
-        "withdrawals": "Retraits"
-      },
       "financialPart": "{name} · financier",
       "usagePart": "{name} · usage",
       "financialLead": "Ce que ta cible répartit, à 100 % : tes placements et tes liquidités.",
@@ -2302,11 +2287,7 @@
       "usageReset": "Revenir aux montants d’aujourd’hui",
       "usageInputA11y": "{name} : montant visé en {currency} d’aujourd’hui",
       "usageInflatedRow": "{amount} en {year}",
-      "usageTotal": "Total : {today} aujourd’hui · {wanted} visés en valeur d’aujourd’hui · {inflated} en {year}",
-      "unit": {
-        "real": "Rendement {rate} % et inflation {inflation} % par an, versement chaque mois. En valeur d’aujourd’hui.",
-        "nominal": "Rendement {rate} % par an, versement chaque mois, qui suit l’inflation ({inflation} %). En valeur courante."
-      }
+      "usageTotal": "Total : {today} aujourd’hui · {wanted} visés en valeur d’aujourd’hui · {inflated} en {year}"
     },
     "compare": {
       "title": "Aujourd'hui et ta cible",

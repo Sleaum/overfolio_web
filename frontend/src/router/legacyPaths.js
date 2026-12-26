@@ -38,6 +38,7 @@ export const LEGACY_PAGES = {
   '/plan/allocation': '/plan/your-plan',
   // Classic déplacé de Plan > Allocation vers Explore
   '/plan/allocation/classic': '/explore/classic',
+  '/plan/projection/compound': '/plan/your-plan', // méthode Compound retirée : la même projection, année par année, est dans Your plan
   '/models/fire': '/plan/fire',
   '/models/estate': '/plan/estate',
   '/models/diversifier': '/plan/risk/parametric', // menu Diversifier retiré : sa frontière est sur la page Parametric

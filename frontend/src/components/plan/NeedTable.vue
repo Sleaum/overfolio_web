@@ -31,14 +31,14 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useCompound } from '../../composables/useCompound.js'
+import { usePlanFlows } from '../../composables/usePlanFlows.js'
 import { usePlan } from '../../composables/usePlan.js'
 import { formatAmount } from '../../lib/format.js'
 import { needTable } from '../../lib/lifePlan.js'
 
 const { t } = useI18n()
 const { current } = usePlan()
-const { thisYear, dates, retired, need } = useCompound()
+const { thisYear, dates, retired, need } = usePlanFlows()
 
 const rows = computed(() =>
   need.value > 0
