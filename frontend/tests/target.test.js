@@ -1,94 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { CLASSES } from '../src/lib/models.js'
 import { monthsBetween, projectPath } from '../src/lib/projection.js'
-import { OTHER, TOLERANCE, buildPlan, categories, categoryLabel, classOfRow, currentAmounts, formatPoints, maxGap, projectTotals, targetAmounts, targetSum, usageGoal, wealthSides, yearFlows } from '../src/lib/target.js'
+import { OTHER, TOLERANCE, categories, categoryLabel, classOfRow, currentAmounts, financialShares, formatPoints, projectTotals, targetAmounts, targetSum, usageGoal, wealthSides, yearFlows } from '../src/lib/target.js'
 import { portfolioCleanTable } from './fixtures/index.js'
 
-describe('buildPlan : versements puis ventes', () => {
-  it('cible déjà atteinte : atteinte dès l’année de départ, rien à acheter ni à vendre', () => {
-    const plan = buildPlan({ amounts: { a: 600, b: 400 }, target: { a: 60, b: 40 }, monthly: 0, fromYear: 2026, toYear: 2028 })
-    expect(plan.reachedYear).toBe(2026)
-    expect(plan.steps.map((step) => step.year)).toEqual([2027, 2028])
-    for (const step of plan.steps) {
-      expect(step.buys).toEqual({})
-      expect(step.sells).toEqual({})
-      expect(step.gap).toBe(0)
-    }
-    expect(plan.final).toEqual({ a: 600, b: 400 })
-  })
-
-  it('versements suffisants : ils vont d’abord à ce qui manque, la cible est atteinte sans rien vendre', () => {
-    // 50 / 50 vers 80 / 20, 10 par mois (120 par an)
-    const plan = buildPlan({ amounts: { equity: 50, cash: 50 }, target: { equity: 80, cash: 20 }, monthly: 10, fromYear: 2026, toYear: 2030 })
-    const [y1, y2, y3, y4] = plan.steps
-
-    // 2027 : il manque 126 en actions, plus que les 120 versés : tout va aux actions
-    expect(y1.buys).toEqual({ equity: 120 })
-    expect(y1.total).toBe(220)
-    expect(y1.gap).toBeCloseTo(80 - (170 / 220) * 100)
-
-    // 2028 : il manque 102 en actions et 18 en liquidités, soit exactement 120 : cible atteinte
-    expect(y2.buys.equity).toBeCloseTo(102)
-    expect(y2.buys.cash).toBeCloseTo(18)
-    expect(y2.gap).toBeCloseTo(0)
-    expect(plan.reachedYear).toBe(2028)
-
-    // Ensuite, les versements suivent la cible
-    expect(y3.buys.equity).toBeCloseTo(96)
-    expect(y3.buys.cash).toBeCloseTo(24)
-    expect(y4.sells).toEqual({})
-    expect(plan.final.equity).toBeCloseTo(464)
-    expect(plan.final.cash).toBeCloseTo(116)
-  })
-
-  it('versements insuffisants : rien n’est vendu avant la dernière année, qui vend ce qui dépasse', () => {
-    const plan = buildPlan({ amounts: { equity: 100, cash: 0 }, target: { equity: 50, cash: 50 }, monthly: 0, fromYear: 2026, toYear: 2029 })
-    const last = plan.steps.at(-1)
-    for (const step of plan.steps.slice(0, -1)) {
-      expect(step.sells).toEqual({})
-      expect(step.gap).toBe(50)
-    }
-    expect(last.year).toBe(2029)
-    expect(last.sells).toEqual({ equity: 50 })
-    expect(last.buys).toEqual({ cash: 50 })
-    expect(last.gap).toBe(0)
-    expect(plan.final).toEqual({ equity: 50, cash: 50 })
-    // Atteinte par une vente, pas par les versements : pas d’année d’atteinte
-    expect(plan.reachedYear).toBeNull()
-  })
-
-  it('une catégorie de la cible absente du patrimoine est créée par les achats', () => {
-    const plan = buildPlan({ amounts: { equity: 100 }, target: { equity: 50, gold: 50 }, monthly: 0, fromYear: 2026, toYear: 2027 })
-    expect(plan.steps[0].buys).toEqual({ gold: 50 })
-    expect(plan.final).toEqual({ equity: 50, gold: 50 })
-  })
-
-  it('un versement négatif est un retrait, jamais au-delà de ce qui reste', () => {
-    const plan = (monthly) => buildPlan({ amounts: { a: 100, b: 0 }, target: { a: 50, b: 50 }, monthly, fromYear: 2026, toYear: 2027 })
-    expect(plan(-5).steps[0].total).toBeCloseTo(40)
-    expect(plan(-50).steps[0].total).toBeCloseTo(0)
-  })
-
-  it('un versement non numérique compte pour 0', () => {
-    for (const monthly of ['abc', null]) {
-      const plan = buildPlan({ amounts: { a: 100, b: 0 }, target: { a: 50, b: 50 }, monthly, fromYear: 2026, toYear: 2027 })
-      expect(plan.steps[0].total).toBe(100)
-    }
-  })
-
-  it('année cible égale à l’année de départ : aucun pas', () => {
-    const plan = buildPlan({ amounts: { a: 100 }, target: { a: 100 }, monthly: 10, fromYear: 2026, toYear: 2026 })
-    expect(plan.steps).toEqual([])
-    expect(plan.reachedYear).toBe(2026)
-  })
-})
-
-describe('maxGap et targetSum', () => {
-  it('donne le plus grand écart en points, catégories absentes comprises', () => {
-    expect(maxGap({ a: 70, b: 30 }, { a: 60, b: 30, c: 10 }, ['a', 'b', 'c'])).toBeCloseTo(10)
-    expect(TOLERANCE).toBe(0.5)
-  })
-
+describe('targetSum', () => {
   it('additionne les pourcentages, en ignorant ce qui n’est pas un nombre', () => {
     expect(targetSum({ a: 60, b: '30', c: 'x' })).toBe(90)
     expect(targetSum(null)).toBe(0)
@@ -151,15 +67,6 @@ describe('currentAmounts', () => {
     expect(currentAmounts({ columns: ['Asset', 'Assets Master Currency'], rows: [{ Asset: 'fiat', 'Assets Master Currency': 0 }] }, 'types')).toBeNull()
   })
 
-  it('un plan en base classes part des montants rangés par classe', () => {
-    const { amounts } = currentAmounts(portfolioCleanTable(), 'classes', 'gross')
-    const target = { equity: 60, bondsMid: 20, gold: 10, realEstate: 10 }
-    const plan = buildPlan({ amounts, target, monthly: 0, fromYear: 2026, toYear: 2027 })
-    expect(plan.final.equity).toBeCloseTo(0.6 * 303000)
-    expect(plan.final.bondsMid).toBeCloseTo(0.2 * 303000)
-    expect(plan.final.other).toBeCloseTo(0)
-    expect(plan.steps[0].sells.realEstate).toBeCloseTo(200000 - 30300)
-  })
 })
 
 describe('categories', () => {
@@ -197,11 +104,6 @@ describe('montants cibles à la date visée', () => {
     expect(targetAmounts({ amounts, target, monthly: 500, fromYear: 2026, toYear: 2026 }).added).toBe(0)
   })
 
-  it('même somme finale que le plan année par année', () => {
-    const plan = buildPlan({ amounts, target, monthly: 500, fromYear: 2026, toYear: 2030 })
-    const finalSum = Object.values(plan.final).reduce((s, v) => s + v, 0)
-    expect(targetAmounts({ amounts, target, monthly: 500, fromYear: 2026, toYear: 2030 }).finalTotal).toBeCloseTo(finalSum)
-  })
 })
 
 describe('intérêt composé moyen', () => {
@@ -225,10 +127,6 @@ describe('intérêt composé moyen', () => {
       const path = projectTotals({ today: 120000, ...args })
       expect(path.at(-1).total).toBeCloseTo(scenario.final, 4)
       expect(path.at(-1).contributions).toBeCloseTo(1500 * monthsBetween(start, end), 6)
-      const plan = buildPlan({ amounts: { equity: 100000, cash: 20000 }, target: { equity: 70, cash: 30 }, ...args })
-      expect(Object.values(plan.final).reduce((s, v) => s + v, 0)).toBeCloseTo(scenario.final, 4)
-      // Achats en argent versé, année par année (hors rachats de la dernière)
-      expect(Object.values(plan.steps[0].buys).reduce((s, v) => s + v, 0) - Object.values(plan.steps[0].sells).reduce((s, v) => s + v, 0)).toBeCloseTo(path[1].contributions, 6)
     }
   })
 
@@ -249,14 +147,11 @@ describe('intérêt composé moyen', () => {
     expect(path.at(-1)).toMatchObject({ total: 1000 + 4 * 1200, interest: 0 })
   })
 
-  it('montant visé, plan et projection ont la même somme finale', () => {
+  it('montant visé et projection ont la même somme finale', () => {
     const amounts = { equity: 60000, bonds: 40000 }
     const target = { equity: 70, bonds: 30 }
     const args = { amounts, target, monthly: 500, rate: 5, fromYear: 2026, toYear: 2035 }
     const result = targetAmounts(args)
-    const plan = buildPlan(args)
-    const planSum = Object.values(plan.final).reduce((s, v) => s + v, 0)
-    expect(result.finalTotal).toBeCloseTo(planSum)
     expect(result.finalTotal).toBeCloseTo(result.path.at(-1).total)
     expect(Object.values(result.rows).reduce((s, row) => s + row.diff, 0)).toBeCloseTo(result.added + result.interest)
     expect(result.interest).toBeGreaterThan(0)
@@ -301,13 +196,9 @@ describe('fin des versements et retraits', () => {
     expect(path.at(-1).withdrawals).toBe(1000)
   })
 
-  it('plan et montant visé : même somme finale, retraits pris selon le poids de chaque catégorie', () => {
+  it('montant visé : les retraits sont pris en compte', () => {
     const args = { amounts: { equity: 60000, bonds: 40000 }, target: { equity: 70, bonds: 30 }, monthly: 500, monthlyEnd: 2030, rate: 4, withdrawal: 3000, withdrawalStart: 2029, fromYear: 2026, toYear: 2035 }
-    const plan = buildPlan(args)
     const result = targetAmounts(args)
-    expect(Object.values(plan.final).reduce((s, v) => s + v, 0)).toBeCloseTo(result.finalTotal)
-    expect(plan.steps.find((step) => step.year === 2029).withdrawn).toBeCloseTo(3000)
-    expect(plan.steps.find((step) => step.year === 2028).withdrawn).toBe(0)
     expect(Object.values(result.rows).reduce((s, row) => s + row.diff, 0)).toBeCloseTo(result.added - result.withdrawn + result.interest)
   })
 })
@@ -355,5 +246,15 @@ describe('patrimoine d’usage visé', () => {
     const goal = usageGoal({ amounts: { 'real estate': 50000 }, fromYear: 2026, toYear: 2060 })
     expect(goal).toMatchObject({ factor: 1, wanted: 50000, inflated: 50000 })
     expect(wealthSides({ financialToday: 100000, financialTarget: 900000, usage: 40000, usageTarget: 300000 }).target).toEqual({ financial: 900000, usage: 300000, total: 1200000 })
+  })
+})
+
+describe('financialShares', () => {
+  const target = { basis: 'types', types: { fiat: 50, depreciating: 50 }, classes: { cash: 100 } }
+
+  it('écarte depreciating quand il n’est pas détenu en financier', () => {
+    expect(financialShares(target, { fiat: 10 })).toEqual({ fiat: 50 })
+    expect(financialShares(target, { depreciating: 10 })).toEqual({ fiat: 50, depreciating: 50 })
+    expect(financialShares({ ...target, basis: 'classes' })).toEqual({ cash: 100 })
   })
 })

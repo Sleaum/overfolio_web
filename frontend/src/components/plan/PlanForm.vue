@@ -11,8 +11,9 @@
 -->
 <template>
   <p v-if="!ready" role="status" class="text-ink-2">{{ t('planBar.loading') }}</p>
-  <div v-else data-testid="plan-form">
-    <div class="flex flex-wrap items-center gap-3 rounded-xl border p-3" :class="trying ? 'border-warning bg-paper' : 'border-line bg-accent-wash'">
+  <div v-else>
+  <div data-testid="plan-form">
+    <div data-pdf-ignore class="flex flex-wrap items-center gap-3 rounded-xl border p-3" :class="trying ? 'border-warning bg-paper' : 'border-line bg-accent-wash'">
       <p class="min-w-0 flex-1 text-sm" :class="trying ? 'text-warning' : 'text-ink-2'">{{ trying ? t('planBar.trialLead') : t('planBar.lead') }}</p>
       <template v-if="trial">
         <AppButton size="sm" data-testid="plan-keep" @click="keep">{{ t('planBar.keep') }}</AppButton>
@@ -32,6 +33,7 @@
       class="mt-6 scroll-mt-24 rounded-xl border border-line bg-paper shadow-soft"
       :aria-labelledby="`titre-${card.key}`"
       :data-testid="`plan-group-${card.key}`"
+      data-pdf-ignore
     >
       <h2 :id="`titre-${card.key}`" class="border-b border-line px-4 py-3 text-h3 text-ink sm:px-6">{{ t(`planBar.groups.${card.key}`) }}</h2>
       <div class="space-y-4 p-4 sm:p-6">
@@ -100,11 +102,14 @@
       </div>
     </section>
   </div>
+  <PlanTarget :locked="trying" />
+  </div>
 </template>
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PlanTarget from './PlanTarget.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppSelect from '../ui/AppSelect.vue'
 import { useExpenses } from '../../composables/useExpenses.js'
@@ -136,7 +141,7 @@ async function reveal() {
   if (!key || !ready.value) return
   await nextTick()
   // Après le défilement en haut de page du changement d'adresse
-  setTimeout(() => elements[key]?.scrollIntoView?.({ block: 'start' }), 60)
+  setTimeout(() => (elements[key] ?? document.getElementById(`plan-group-${key}`))?.scrollIntoView?.({ block: 'start' }), 60)
   requestedGroup.value = null
 }
 onMounted(reveal)

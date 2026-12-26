@@ -5,7 +5,7 @@
 // - la répartition testée est exprimée dans les classes des modèles (lib/models.js : actions, obligations longues, or…) ;
 //   chaque classe prend la série historique la plus proche (CLASS_SERIES), une approximation quand il n'y en a pas
 //   de dédiée (actions internationales -> S&P 500, matières premières -> or, private equity -> petites cap.…) ;
-// - ce qui n'a pas d'historique assez long (crypto, objets, catégorie « autres » de Plan > Allocation) est écarté, et le
+// - ce qui n'a pas d'historique assez long (crypto, objets, catégorie « autres » de Plan > Your plan) est écarté, et le
 //   reste ramené à 100 % ;
 // - rééquilibrage chaque année : au 1er janvier, le portefeuille revient à sa répartition ; son rendement de l'année
 //   est donc la moyenne des rendements des séries, pondérée par la répartition ;
@@ -34,7 +34,7 @@ export const CLASS_SERIES = {
   longVol: { series: 'bills', proxy: true },
 }
 
-/** Classes sans historique assez long : écartées du test (crypto ; « autres » de Plan > Allocation aussi). */
+/** Classes sans historique assez long : écartées du test (crypto ; « autres » de Plan > Your plan aussi). */
 export const NO_HISTORY = ['crypto']
 
 /** Portefeuilles de comparaison, en séries : 100 % actions et 60 % actions / 40 % obligations. */
@@ -61,7 +61,7 @@ export function modelClasses(model) {
 }
 
 /**
- * Ta cible de Plan > Allocation : { classe: % }, ou null si elle n'est pas réglée (somme différente de 100).
+ * Ta cible de Plan > Your plan : { classe: % }, ou null si elle n'est pas réglée (somme différente de 100).
  * Une cible réglée en types d'actifs (public equity, fiat…) est rangée en classes comme ta feuille (classOfRow).
  */
 export function targetClasses(target) {

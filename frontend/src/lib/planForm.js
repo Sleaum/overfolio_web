@@ -11,22 +11,23 @@ export const PLAN_GROUPS = ['goal', 'assumptions', 'portfolio', 'savings', 'life
 
 const names = (...keys) => keys.map((key) => MENU_NAMES[key])
 
-/** Pages qui lisent chaque champ (identifiant du champ), de Plan puis de Charts ; à tenir à jour avec leurs calculs. */
+/** Pages qui lisent chaque champ (identifiant du champ), de Plan puis de Charts (`yourPlan` : la comparaison en bas de Your plan ; `cible` : la répartition visée) ; à tenir à jour avec leurs calculs. */
 export const FIELD_PAGES = {
-  'plan-start': names('allocation', 'projection', 'risk', 'fire'),
-  'plan-monthly': names('allocation', 'projection', 'fire', 'annualReview'),
-  'plan-date': names('allocation', 'projection', 'fire', 'flow', 'annualReview'),
+  cible: names('projection', 'risk', 'fire', 'snapshot'),
+  'plan-start': names('yourPlan', 'projection', 'risk', 'fire'),
+  'plan-monthly': names('yourPlan', 'projection', 'fire', 'annualReview'),
+  'plan-date': names('yourPlan', 'projection', 'fire', 'flow', 'annualReview'),
   'plan-amount': names('projection', 'flow', 'annualReview'),
-  'plan-rate': names('allocation', 'compound', 'fire'),
-  'plan-inflation': names('allocation', 'projection', 'fire', 'estate', 'flow', 'annualReview'),
+  'plan-rate': names('yourPlan', 'compound', 'fire'),
+  'plan-inflation': names('yourPlan', 'projection', 'fire', 'estate', 'flow', 'annualReview'),
   'sim-frais': names('monteCarlo', 'fire', 'annualReview'),
   'plan-source': names('projection', 'risk', 'fire'),
-  'cible-monthlyEnd': names('allocation', 'compound'),
+  'cible-monthlyEnd': names('yourPlan', 'compound'),
   'sim-hausse': names('monteCarlo', 'fire', 'annualReview'),
   'sim-pret': names('monteCarlo', 'fire', 'annualReview'),
-  'cible-withdrawal': names('allocation', 'compound'),
-  'cible-withdrawalStart': names('allocation', 'compound'),
-  'cible-withdrawalGrowth': names('allocation', 'compound'),
+  'cible-withdrawal': names('yourPlan', 'compound'),
+  'cible-withdrawalStart': names('yourPlan', 'compound'),
+  'cible-withdrawalGrowth': names('yourPlan', 'compound'),
   'fire-depenses': names('fire', 'estate'),
   'plan-withdrawalRate': names('fire'),
   'sim-duree': names('fire'),

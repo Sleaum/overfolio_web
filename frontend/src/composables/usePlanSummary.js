@@ -9,14 +9,30 @@ import { FIRE_DEFAULTS } from '../lib/fire.js'
 import { fireSettings } from '../lib/fireSettings.js'
 import { modelTarget } from '../lib/modelTarget.js'
 import { PLAN_GROUPS } from '../lib/planForm.js'
+import { categoryLabel, currentAmounts, financialShares, targetSum } from '../lib/target.js'
+import { usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 import { useExpenses } from './useExpenses.js'
 import { usePlan } from './usePlan.js'
 import { sourceName } from './useTestedPortfolio.js'
 
 export function usePlanSummary() {
   const { t } = useI18n()
-  const { base, current, trial } = usePlan()
+  const { base, current, trial, portfolio } = usePlan()
   const { expenses } = useExpenses()
+
+  /** Ta cible : une ligne par catégorie visée, la plus grosse d'abord ; le total s'il n'est pas à 100 %. */
+  function targetRows() {
+    const { basis } = modelTarget.value
+    const held = currentAmounts(withoutUsage(portfolio.data.value, usageSubtypes.value), basis, 'net')
+    const shares = Object.entries(financialShares(modelTarget.value, held?.amounts)).filter(([, share]) => share > 0)
+    const list = shares
+      .sort((a, b) => b[1] - a[1])
+      .map(([key, share]) => ({ key, label: categoryLabel(key, basis, held?.names), value: `${formatDecimal(share)} %`, note: '', changed: false }))
+    const sum = targetSum(Object.fromEntries(shares))
+    if (!list.length) return [{ key: 'none', label: t('planBar.short.allocation'), value: '–', note: '', changed: false }]
+    if (Math.abs(sum - 100) >= 0.01) list.push({ key: 'total', label: t('planBar.short.total'), value: `${formatDecimal(sum)} %`, note: '', changed: false })
+    return list
+  }
 
   return computed(() => {
     const plan = current.value
@@ -42,11 +58,7 @@ export function usePlanSummary() {
       ],
       you: [row('birthYear', birthYear ? String(birthYear) : '–'), row('pensionAge', String(pensionAge ?? FIRE_DEFAULTS.pensionAge))],
     }
-    return PLAN_GROUPS.map((key) => ({
-      key,
-      title: t(`planBar.groups.${key}`),
-      rows: rows[key],
-      text: rows[key].map((item) => `${item.label} ${item.value}`).join(' · '),
-    }))
+    const group = (key, title, list) => ({ key, title, rows: list, text: list.map((item) => `${item.label} ${item.value}`).join(' · ') })
+    return [...PLAN_GROUPS.map((key) => group(key, t(`planBar.groups.${key}`), rows[key])), group('target', t('targetPage.settings.title'), targetRows())]
   })
 }

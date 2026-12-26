@@ -1,5 +1,5 @@
-// Page Plan > Allocation (/plan/allocation) : ta répartition cible à une date, l'écart avec aujourd'hui, et le plan
-// d'actions année par année pour l'atteindre. Fonctions pures (testables sans navigateur), sauf les couleurs.
+// Ta cible, en bas de Plan > Your plan (components/plan/PlanTarget.vue) : ta répartition cible à une date et l'écart avec
+// aujourd'hui. Fonctions pures (testables sans navigateur), sauf les couleurs.
 //
 // Deux façons de régler la cible (`basis`) :
 // - 'types'   : tes types d'actifs (colonne Asset : public equity, fiat…), comparés directement à ta feuille ;
@@ -10,12 +10,9 @@
 // (lib/projection.js) : le rendement annuel est réparti sur douze mois et chaque versement travaille dès son mois. Les
 // mêmes montants, le même versement et le même rendement donnent la même somme sur les deux pages.
 //
-// Plan (« versements puis ventes ») : chaque mois, le versement va d'abord aux catégories en dessous de leur cible, au
-// prorata de ce qui leur manque ; s'il en reste, il est réparti selon la cible. Le plan les montre par année. Rien n'est
-// vendu avant le dernier mois ; si la cible n'est pas atteinte à ce moment-là, le plan vend ce qui dépasse et rachète ce
-// qui manque. Montants dans la devise d'affichage. En monnaie d'aujourd'hui : `rate` est le rendement réel ; en monnaie
-// courante : `rate` est le rendement affiché, et `indexation` (l'inflation, en % par an) fait grandir le versement chaque
-// mois. Les deux donnent la même somme, à la hausse des prix près (lib/plan.js).
+// Montants dans la devise d'affichage. En monnaie d'aujourd'hui : `rate` est le rendement réel ; en monnaie courante :
+// `rate` est le rendement affiché, et `indexation` (l'inflation, en % par an) fait grandir le versement chaque mois. Les
+// deux donnent la même somme, à la hausse des prix près (lib/plan.js).
 
 import { findColumn, rowsOf, toLabel, toNumber } from './aggregate.js'
 import { amountTable } from './amounts.js'
@@ -109,20 +106,18 @@ export function formatPoints(value) {
   return Math.abs(value) < 0.05 ? text : `${value > 0 ? '+' : '−'}${text}`
 }
 
+/**
+ * Parts financières visées dans la base choisie : depreciating (véhicules…, d'usage par nature) n'y est pas, sauf s'il
+ * est choisi en financier et détenu (`amounts` de currentAmounts) ; une ancienne part gardée est retirée au prochain réglage.
+ */
+export function financialShares(target, amounts = {}) {
+  const all = target?.[target.basis] ?? {}
+  if (target?.basis !== 'types' || (amounts?.depreciating ?? 0) > 0 || !('depreciating' in all)) return all
+  return Object.fromEntries(Object.entries(all).filter(([key]) => key !== 'depreciating'))
+}
+
 /** Somme des pourcentages de la cible. */
 export const targetSum = (shares) => Object.values(shares ?? {}).reduce((sum, v) => sum + (Number(v) || 0), 0)
-
-/** Part de chaque catégorie dans des montants : { catégorie: fraction }. */
-export function sharesOf(amounts) {
-  const total = Object.values(amounts).reduce((sum, v) => sum + v, 0)
-  return Object.fromEntries(Object.entries(amounts).map(([key, v]) => [key, total > 0 ? v / total : 0]))
-}
-
-/** Plus grand écart entre des montants et la cible, en points de pourcentage. */
-export function maxGap(amounts, target, keys) {
-  const shares = sharesOf(amounts)
-  return Math.max(0, ...keys.map((key) => Math.abs((shares[key] ?? 0) * 100 - (target[key] ?? 0))))
-}
 
 /** Hausse annuelle par défaut des retraits (en %), quand rien n'est réglé. */
 export const WITHDRAWAL_GROWTH = 3
@@ -202,7 +197,7 @@ export function projectTotals({ today, monthly = 0, monthlyEnd = null, rate = 0,
 
 /**
  * Somme finale et montants visés à la date cible : le total d'aujourd'hui projeté jusqu'à `toYear` (versements
- * mensuels et rendement annuel moyen `rate`, comme buildPlan ; projectTotals), puis pour chaque catégorie
+ * mensuels et rendement annuel moyen `rate` ; projectTotals), puis pour chaque catégorie
  * cible % × somme finale, et la différence avec le montant d'aujourd'hui (+ à investir, − à vendre).
  * Renvoie { finalTotal, added, withdrawn, interest, path, rows: { catégorie: { today, wanted, diff } } } ; `path` :
  * projectTotals ; la somme des `diff` vaut `added` − `withdrawn` + `interest`. Autres options : celles de projectTotals
@@ -240,7 +235,7 @@ export function wealthSides({ financialToday, financialTarget = null, usage = 0,
 /**
  * Patrimoine d'usage visé : pour chaque type d'actif, le montant visé en monnaie d'aujourd'hui (`targets` ; absent :
  * celui d'aujourd'hui), puis ce montant ajusté de l'inflation (`inflation`, % par an ; vide : aucune) de `fromYear` à
- * `toYear`. Pas de versements : le plan d'actions ne compte que le financier.
+ * `toYear`. Pas de versements : ils ne vont qu'au financier.
  * Renvoie { year, factor, today, wanted, inflated, rows: { type: { today, wanted, set, diff, inflated } } } (diff =
  * visé − aujourd'hui, en monnaie d'aujourd'hui ; set : montant saisi).
  */
@@ -257,81 +252,4 @@ export function usageGoal({ amounts, targets = {}, inflation = null, fromYear, t
   )
   const sum = (field) => keys.reduce((total, key) => total + rows[key][field], 0)
   return { year: toYear, factor, today: sum('today'), wanted: sum('wanted'), inflated: sum('inflated'), rows }
-}
-
-/**
- * Plan année par année, jusqu'à la date de l'objectif, calculé mois par mois (projectionSteps, comme projectTotals).
- * @param amounts  montants d'aujourd'hui par catégorie
- * @param target   pourcentages visés par catégorie (somme = 100)
- * @param monthly  versement mensuel (0 ou plus)
- * @param rate     rendement annuel moyen en % (réparti sur douze mois : chaque catégorie grandit d'autant)
- * @param indexation hausse annuelle du versement en %, mois après mois (0 : versement constant)
- * Autres options : `start` et `end` (projectionSteps) ; `monthlyEnd` (dernière année de versements), `withdrawal`,
- * `withdrawalStart`, `withdrawalGrowth` (yearFlows) : le retrait est pris dans chaque catégorie selon son poids, après
- * le rendement et avant le versement ; `withdrawn` de chaque année dans `steps`.
- * Renvoie { steps: [{ year, buys, sells, total, gap, withdrawn }], already, reachedYear, final } : achats (somme des
- * versements placés dans l'année) et ventes par catégorie, total après l'année, plus grand écart à la cible ; `already` :
- * cible atteinte dès aujourd'hui ; `reachedYear` : première année où elle l'est (à TOLERANCE près) grâce aux seuls
- * versements (l'année de départ si elle l'est déjà), sinon null ; `final` : montants à la date cible.
- */
-export function buildPlan({ amounts, target, monthly, monthlyEnd = null, rate = 0, indexation = 0, withdrawal = 0, withdrawalStart = null, withdrawalGrowth = null, fromYear, toYear, start = null, end = null }) {
-  const keys = [...new Set([...Object.keys(amounts), ...Object.keys(target)])]
-  const current = Object.fromEntries(keys.map((key) => [key, amounts[key] ?? 0]))
-  const already = maxGap(current, target, keys) <= TOLERANCE
-  let reachedYear = already ? fromYear : null
-  const options = { monthly, monthlyEnd, withdrawal, withdrawalStart, withdrawalGrowth, fromYear }
-  const growth = monthlyGrowth(rate)
-  const monthlyIndex = monthlyGrowth(indexation)
-  let prices = 1
-  const sum = () => keys.reduce((total, key) => total + current[key], 0)
-  const wanted = (key, total) => ((target[key] ?? 0) / 100) * total
-  const kept = (moves) => Object.fromEntries(Object.entries(moves).filter(([, amount]) => amount > 0.005))
-
-  const years = projectionSteps({ fromYear, toYear, start, end })
-  const steps = years.map(({ year, months }, index) => {
-    const buys = {}
-    const sells = {}
-    let withdrawn = 0
-    for (const calendar of months) {
-      const flows = yearFlows(options, calendar)
-      // Rendement du mois : chaque catégorie grandit d'autant (la répartition ne bouge pas)
-      for (const key of keys) current[key] *= growth
-      // Retrait du mois : pris dans chaque catégorie selon son poids (la répartition ne bouge pas)
-      const before = sum()
-      prices *= monthlyIndex
-      const out = Math.min((flows.withdrawal + flows.drain * prices) / 12, Math.max(0, before))
-      if (out > 0 && before > 0) for (const key of keys) current[key] -= (current[key] / before) * out
-      withdrawn += out
-
-      // 1. Versement du mois : d'abord ce qui manque, au prorata ; le reste selon la cible
-      const paid = (flows.contribution / 12) * prices
-      if (!(paid > 0)) continue
-      const total = sum() + paid
-      const missing = Object.fromEntries(keys.map((key) => [key, Math.max(0, wanted(key, total) - current[key])]))
-      const need = Object.values(missing).reduce((all, v) => all + v, 0)
-      const toMissing = Math.min(paid, need)
-      for (const key of keys) {
-        const amount = (need > 0 ? (missing[key] / need) * toMissing : 0) + wanted(key, paid - toMissing)
-        buys[key] = (buys[key] ?? 0) + amount
-        current[key] += amount
-      }
-    }
-
-    // 2. Dernier mois : si les versements n'ont pas suffi, vendre ce qui dépasse et racheter ce qui manque
-    const total = sum()
-    if (index === years.length - 1 && maxGap(current, target, keys) > TOLERANCE) {
-      for (const key of keys) {
-        const diff = wanted(key, total) - current[key]
-        if (diff > 0) buys[key] = (buys[key] ?? 0) + diff
-        else sells[key] = -diff
-        current[key] = wanted(key, total)
-      }
-    }
-
-    const sold = kept(sells)
-    const gap = maxGap(current, target, keys)
-    if (reachedYear === null && !Object.keys(sold).length && gap <= TOLERANCE) reachedYear = year
-    return { year, buys: kept(buys), sells: sold, total, gap, withdrawn }
-  })
-  return { steps, already, reachedYear, final: { ...current } }
 }

@@ -101,7 +101,6 @@
     "macroMarkets": "Markets",
     "macroMegatrends": "Megatrends",
     "macroCalendar": "Central bank calendar",
-    "target": "Target allocation",
     "fire": "Financial independence (FIRE)",
     "estate": "Passing on your wealth",
     "ownerPlan": "Plan charts"
@@ -1187,12 +1186,12 @@
       "label": "Tested portfolio",
       "mine": "Yours",
       "today": "Your allocation today",
-      "target": "Your target (Plan > Allocation)",
+      "target": "Your target (Plan > Your plan)",
       "models": "Model portfolios (Explore > Classic)",
       "todayShort": "Your portfolio",
       "targetShort": "Your target",
       "todayHint": "Your net financial wealth, grouped by asset class. A class with more debt than assets counts as 0.",
-      "targetHint": "The target allocation you saved in Plan > Allocation.",
+      "targetHint": "The target allocation you saved at the bottom of Your plan.",
       "modelHint": "A model portfolio from Explore > Classic, with its published allocation."
     },
     "loading": "Reading your sheet…",
@@ -1200,8 +1199,8 @@
       "title": "This portfolio can't be tested right now",
       "sheet": "Your sheet couldn't be read: {message}",
       "sheetEmpty": "Your sheet doesn't have any assets to test yet.",
-      "target": "You haven't saved a complete target (100%) in Plan > Allocation yet.",
-      "openTarget": "Open Plan > Allocation",
+      "target": "You haven’t saved a complete target (100%) in Plan > Your plan yet.",
+      "openTarget": "Set your target in Your plan",
       "nothing": "None of the asset classes in this allocation has a historical series (for example, crypto only).",
       "tryModel": "Test the 60/40 instead"
     },
@@ -1269,7 +1268,7 @@
       "monthlySheet": "Average of your last 12 months (inout tab). It rises with inflation.",
       "monthlyNone": "No readable inout tab: set your contribution.",
       "monthlySolved": "Calculated: what to invest each month to reach this amount by that date.",
-      "rate": "Empty: {value}%. For Allocation, Compound, FIRE and the calculated field; the other methods use their own returns.",
+      "rate": "Empty: {value}%. For your target, Compound, FIRE and the calculated field; the other methods use their own returns.",
       "inflation": "Empty: {value}%, the ECB’s goal.",
       "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn each year, for FIRE and after your goal.",
       "start": "Set by hand, instead of your sheet.",
@@ -1278,7 +1277,7 @@
     },
     "stopTrying": "Stop the trial",
     "editIn": "Edit in Your plan: {group}",
-    "earlyWithdrawalsHint": "Optional: money taken out before your plan date (Compound and action plan).",
+    "earlyWithdrawalsHint": "Optional: money taken out before your plan date (your target and Compound).",
     "groups": {
       "goal": "Goal and savings",
       "savings": "Before your date",
@@ -1322,15 +1321,13 @@
       "expenses": "Spending / year",
       "withdrawalRate": "Withdrawal rate",
       "birthYear": "Born",
-      "pensionAge": "Retiring at"
+      "pensionAge": "Retiring at",
+      "allocation": "Allocation",
+      "total": "Total"
     }
   },
   "planPages": {
     "methods": "Methods",
-    "allocation": {
-      "question": "How should you allocate your wealth?",
-      "lead": "The allocation you aim for, the gap with today and the plan to reach it. The best-known model portfolios are in Explore > Classic."
-    },
     "projection": {
       "question": "Where are you heading?",
       "lead": "Your wealth up to your plan’s date, with six methods: they all read the same plan, only the way of imagining the future changes."
@@ -1349,14 +1346,14 @@
     },
     "compound": {
       "title": "Compound interest",
-      "lead": "Your plan with the same return every year ({rate}% a year): the simplest projection. The action plan in Allocation starts from it.",
+      "lead": "Your plan with the same return every year ({rate}% a year): the simplest projection. The amounts of your target start from it.",
       "under": "{gap} short of your goal of {goal}.",
       "over": "{gap} above your goal of {goal}."
     },
     "inputs": {
       "title": "Your plan",
       "question": "What are your figures built on?",
-      "lead": "Everything Plan asks you is here. Linked fields are framed together, and each one says which pages use it."
+      "lead": "Everything Plan asks you is here. Linked fields are framed together, and each one says which pages use it. At the bottom: your target and how it compares with today."
     }
   },
   "projectionInputs": {
@@ -2271,7 +2268,6 @@
     }
   },
   "targetPage": {
-    "lead": "Your target for your plan’s year, the gap with your wealth today and, year by year, where to put your contributions to reach it.",
     "today": "Today",
     "other": "Others (crypto, collectibles…)",
     "points": "{points} pts",
@@ -2314,7 +2310,7 @@
       "financialPart": "{name} · financial",
       "usagePart": "{name} · personal use",
       "financialLead": "What your target allocates, to 100%: your investments and cash.",
-      "usageLead": "For each personal-use asset type, the amount you aim for, in today’s {currency} (empty: today’s amount). The site adjusts it for inflation up to your plan’s year. Outside the action plan: your contributions only go to financial assets. The list follows your choice of what counts as personal use.",
+      "usageLead": "For each personal-use asset type, the amount you aim for, in today’s {currency} (empty: today’s amount). The site adjusts it for inflation up to your plan’s year. Your contributions only go to financial assets. The list follows your choice of what counts as personal use.",
       "usageTitle": "Targeted personal-use assets, by asset type",
       "usageReset": "Back to today’s amounts",
       "usageInputA11y": "{name}: target amount in today’s {currency}",
@@ -2330,7 +2326,7 @@
       "target": "Target {year}",
       "financialToday": "Financial today",
       "financialTarget": "Financial, {year} target",
-      "noData": "The portfolio table isn't in the database yet: the comparison and the plan will appear after a sync.",
+      "noData": "The portfolio table isn't in the database yet: the comparison will appear after a sync.",
       "emptyTarget": "Set at least one share to see your target.",
       "tableCaption": "Gap between your allocation today and your target, by category",
       "columns": {
@@ -2345,7 +2341,7 @@
         "usageGap": "Gap",
         "usageInflated": "Target in {year}, with inflation"
       },
-      "moveHint": "Target amount: your target share × the final sum of {year}, that is your financial wealth today plus your contributions until then ({monthly} a month, {added} in total) and the compound interest, minus your withdrawals. “To invest or sell”: target amount minus today's amount, + to invest, − to sell. The plan below spreads these moves year by year.",
+      "moveHint": "Target amount: your target share × the final sum of {year}, that is your financial wealth today plus your contributions until then ({monthly} a month, {added} in total) and the compound interest, minus your withdrawals. “To invest or sell”: target amount minus today's amount, + to invest, − to sell.",
       "total": "Total",
       "totalFinancial": "Financial total",
       "sides": {
@@ -2357,28 +2353,7 @@
       },
       "usageTableCaption": "Personal-use assets: today, target in today’s value, gap, and target adjusted for inflation to the target year, by asset type",
       "totalUsage": "Personal-use total",
-      "usageHint": "Target amounts in today’s {currency}; the last column adjusts them for inflation ({rate}% a year until {year}, i.e. × {factor}). The action plan only covers the financial part."
-    },
-    "plan": {
-      "title": "Action plan until {year}",
-      "lead": "Each year, your contributions ({amount} a month) first go to what is below target. Nothing is sold, except in the last year if contributions weren't enough.",
-      "invalidSum": "The plan will appear when your target adds up to 100%.",
-      "already": "Your allocation is already on target: keep it by putting your contributions according to the target.",
-      "reached": "Target reached in {year} with your contributions alone, without selling anything.",
-      "needSales": "Contributions aren't enough: in {year}, you'll need to sell part of your holdings to reach the target.",
-      "buy": "Put {amount} into {name}",
-      "buyBack": "Buy {amount} of {name}",
-      "sell": "Sell {amount} of {name}",
-      "nothing": "No action needed.",
-      "tableCaption": "Year-by-year action plan: amount to put in or buy (+) and to sell (−) by category",
-      "year": "Year",
-      "legend": "+: to put in (or to buy back in the last year) · −: to sell. Hover over a cell for the full sentence.",
-      "withdrawal": "Withdrawal",
-      "withdrawalText": "Withdrawal of {amount}, taken from each category according to its weight",
-      "assumption": {
-        "real": "Simple assumptions: {rate}% return and {inflation}% inflation a year, amounts in today’s value, a contribution every month, withdrawals spread over the year and taken from each category by weight. The first row also counts the months left this year; the last one stops at your plan’s date.",
-        "nominal": "Simple assumptions: {rate}% return a year, amounts in nominal value, a contribution every month that follows inflation ({inflation}%), withdrawals spread over the year and taken from each category by weight. The first row also counts the months left this year; the last one stops at your plan’s date."
-      }
+      "usageHint": "Target amounts in today’s {currency}; the last column adjusts them for inflation ({rate}% a year until {year}, i.e. × {factor}). Contributions only count towards the financial part."
     },
     "growth": {
       "title": "Your wealth year by year until {year}",
@@ -4453,7 +4428,7 @@
     "warnUsage": "Usually personal use: something you use",
     "noSub": "No sub-type",
     "total": "Total",
-    "tableNote": "Asset types and sub-types come from the Asset and Sub Asset columns of portfolio. Your choice is kept on your account and applies to Snapshot, Performance, Annual review, Month review, the alerts and Allocation."
+    "tableNote": "Asset types and sub-types come from the Asset and Sub Asset columns of portfolio. Your choice is kept on your account and applies to Snapshot, Performance, Annual review, Month review, the alerts and Your plan."
   },
   "unrealized": {
     "title": "Unrealized gains",

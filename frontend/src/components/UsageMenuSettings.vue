@@ -7,10 +7,10 @@
   un choix inhabituel), sa remarque : il suit un bien d'usage (son prêt, rangé dans le même compte), il est d'usage par
   défaut… Le mettre en financier l'en détache (choosePairs de lib/usageWealth.js).
   Le choix est gardé sur le profil (usage_subtypes, par paire « type d'actif › sous-type ») et vaut pour Snapshot,
-  Performance, Annual review, Month review, les alertes et Plan > Allocation.
+  Performance, Annual review, Month review, les alertes et Plan > Your plan.
   Montants : bruts ou nets selon le bouton Brut / Net du menu ; nets sur les pages qu'il ne change pas (Performance…).
   Replié, sauf sur grand écran si tu l'as ouvert (préférence usageMenu) : les chiffres de la page passent avant.
-  Ancre #patrimoine-usage : un lien vers elle (Performance, Annual review, Plan > Allocation…) l'ouvre.
+  Ancre #patrimoine-usage : un lien vers elle (Performance, Annual review, Plan > Your plan…) l'ouvre.
 -->
 <template>
   <details

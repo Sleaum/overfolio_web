@@ -11,6 +11,9 @@ vi.mock('../src/composables/useTable.js', async () => {
 const saved = vi.hoisted(() => [])
 vi.mock('../src/lib/api.js', async (original) => ({ ...(await original()), saveProfile: async (patch) => void saved.push(patch) }))
 
+// Les anneaux de ta cible (ECharts) n'ont pas de dessin dans jsdom
+vi.mock('../src/components/AssetRing.vue', () => ({ default: { render: () => null } }))
+
 import PlanForm from '../src/components/plan/PlanForm.vue'
 import PlanSummary from '../src/components/plan/PlanSummary.vue'
 import { useExpenses } from '../src/composables/useExpenses.js'
@@ -85,6 +88,14 @@ describe('page « Your plan » et synthèse', () => {
     const ids = wrapper.findAll('[data-testid="plan-form"] input, [data-testid="plan-form"] select').map((field) => field.attributes('id'))
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'sim-frais', 'sim-duree', 'cible-withdrawal']) expect(ids).toContain(id)
+  })
+
+  it('finit par ta cible puis la comparaison avec aujourd’hui ; la synthèse reprend la cible', () => {
+    const wrapper = render()
+    expect(wrapper.find('#plan-group-target').exists()).toBe(true)
+    expect(wrapper.find('#titre-ecarts').exists()).toBe(true)
+    expect(button(wrapper, 'cible-pages').text()).toContain('Projection')
+    expect(button(wrapper, 'plan-summary-target').text()).toContain('–')
   })
 
   it('encadre ensemble les champs liés et dit quelles pages les utilisent', () => {

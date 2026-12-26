@@ -12,6 +12,7 @@ import { nextTick, reactive } from 'vue'
 import { allCharts } from './charts/index.js'
 import { demoLockedSection, demoProfile } from './demo.js'
 import { visibleSpecs } from './hiddenCharts.js'
+import { PLAN_INPUTS_PATH } from './planForm.js'
 import { PLAN_METHODS } from './planMenu.js'
 
 /**
@@ -31,6 +32,7 @@ export function sitePages(demo = demoProfile.value) {
     '/charts/strategy',
     '/charts/volatility',
     ...visibleSpecs(allCharts()).map((chart) => `/charts/${chart.slug}`), // Volatility : les périodes choisies ; sans les masqués
+    PLAN_INPUTS_PATH, // seule la comparaison à ta cible y reste (les champs : une ligne par carte, PlanPrint.vue)
     ...PLAN_METHODS.map((method) => method.to),
     '/macro/overview',
     '/macro/rates',

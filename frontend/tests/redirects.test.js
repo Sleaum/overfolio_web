@@ -18,7 +18,7 @@ describe('anciennes adresses', () => {
     expect(LEGACY_PAGES['/simulation']).toBe('/plan/projection')
     expect(LEGACY_PAGES['/simulation/scenarios']).toBe('/plan/projection/scenarios')
     expect(LEGACY_PAGES['/simulation/stress-testing']).toBe('/plan/risk')
-    expect(LEGACY_PAGES['/models/target']).toBe('/plan/allocation')
+    expect(LEGACY_PAGES['/models/target']).toBe('/plan/your-plan')
     expect(LEGACY_PAGES['/models/fire']).toBe('/plan/fire')
     // Une seule redirection : jamais d'une ancienne adresse à une autre
     for (const to of Object.values(LEGACY_PAGES)) expect(LEGACY_PAGES[to]).toBeUndefined()

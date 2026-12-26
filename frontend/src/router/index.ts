@@ -3,7 +3,7 @@ import { onLocaleChange, t } from '../i18n/index.js'
 // La page d'accueil est chargée tout de suite ; les autres pages sont chargées à la demande (bundle d'entrée plus léger,
 // et ECharts n'est téléchargé que lorsqu'on ouvre une page de graphiques).
 import HeroSection from '../views/HeroSection.vue'
-import { PLAN_METHODS, PLAN_PAGES, PLAN_PATH } from '../lib/planMenu.js'
+import { PLAN_METHODS, PLAN_PATH } from '../lib/planMenu.js'
 import { PLAN_INPUTS_PATH } from '../lib/planForm.js'
 import { CLASSIC_PATH } from '../lib/explore.js'
 import { RESOURCE_ASSETS } from '../lib/resources.js'
@@ -16,7 +16,6 @@ import { demoLockedSection, demoProfile } from '../lib/demo.js'
 
 // Vue de chaque méthode de la rubrique Plan (clés de lib/planMenu.js)
 const PLAN_VIEWS: Record<string, () => Promise<unknown>> = {
-  target: () => import('../views/AllocationTargetPage.vue'),
   monteCarlo: () => import('../views/ProjectionMonteCarloPage.vue'),
   compound: () => import('../views/ProjectionCompoundPage.vue'),
   scenarios: () => import('../views/ProjectionScenariosPage.vue'),
@@ -103,13 +102,13 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    // Rubrique Plan : cinq pages dans le menu de gauche (PlanLayout.vue), chacune avec ses méthodes en onglets
-    // (lib/planMenu.js, seule source des adresses) : /plan/allocation, /plan/projection, /plan/risk, /plan/fire,
-    // /plan/estate, puis /plan/projection/scenarios… ; /plan ouvre Allocation. Vues : PLAN_VIEWS.
+    // Rubrique Plan : « Your plan » puis quatre pages dans le menu de gauche (PlanLayout.vue), avec leurs méthodes en onglets
+    // (lib/planMenu.js, seule source des adresses) : /plan/your-plan, /plan/projection, /plan/risk, /plan/fire,
+    // /plan/estate, puis /plan/projection/scenarios… ; /plan ouvre Your plan. Vues : PLAN_VIEWS.
     path: PLAN_PATH,
     component: () => import('../views/PlanLayout.vue'),
     children: [
-      { path: '', name: 'Plan', redirect: PLAN_PAGES[0].to },
+      { path: '', name: 'Plan', redirect: PLAN_INPUTS_PATH },
       // Page de saisie (« Your plan »), en tête du menu de Plan : hors de PLAN_PAGES, elle n'a ni graphique ni page au PDF
       { path: PLAN_INPUTS_PATH, name: 'PlanInputs', component: () => import('../views/PlanInputsPage.vue'), meta: { titleKey: 'planPages.inputs.title', page: 'inputs' } },
       ...PLAN_METHODS.map((method) => ({
