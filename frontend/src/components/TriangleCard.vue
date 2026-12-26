@@ -30,9 +30,22 @@
       <p v-if="built.unknown.length">{{ t('triangle.unknown', { types: built.unknown.join(', ') }) }}</p>
     </div>
     <template v-else>
+      <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink">
+        <label v-if="path.length" class="flex cursor-pointer items-center gap-2">
+          <input v-model="showPath" type="checkbox" class="h-4 w-4 accent-accent" data-testid="triangle-show-path" />
+          {{ t('triangle.showPath') }}
+        </label>
+        <label class="flex cursor-pointer items-center gap-2">
+          <input v-model="showAll" type="checkbox" class="h-4 w-4 accent-accent" data-testid="triangle-show-all" />
+          {{ t('triangle.showAll') }}
+        </label>
+      </div>
       <BaseChart class="mt-4" :option="chart" :height="480" :phone="{ option: trianglePhone }" :label="summary" />
       <p class="mt-2 font-semibold text-ink">
         {{ t(`triangle.barycenterLine${suffix}`, { parts: barycenterText(triangle.barycenter) }) }}
+      </p>
+      <p v-if="target" class="mt-1 text-sm text-ink" data-testid="triangle-moves">
+        <WhenMark goal />{{ moves ? t('triangle.toTarget', { moves }) : t('triangle.onTarget') }}
       </p>
       <div class="mt-2 space-y-1 text-sm text-ink-2">
         <p v-if="triangle.excluded.length">{{ t('triangle.excluded', { types: triangle.excluded.join(', ') }) }}</p>
@@ -48,10 +61,12 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from './charts/BaseChart.vue'
+import WhenMark from './ui/WhenMark.vue'
 import SegmentedControl from './ui/SegmentedControl.vue'
 import { useTheme } from '../composables/useTheme.js'
-import { barycenterText, buildTriangle, triangleOption, trianglePhone } from '../lib/charts/triangle.js'
+import { barycenterText, buildTriangle, movesText, targetBarycenter, triangleOption, trianglePath, trianglePhone } from '../lib/charts/triangle.js'
 import { chartInk } from '../lib/palette.js'
+import { modelTarget } from '../lib/modelTarget.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 import { onlyUsage, usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 
@@ -60,6 +75,8 @@ const theme = useTheme()
 
 const props = defineProps({
   portfolio: { type: Object, required: true }, // table portfolio entière
+  history: { type: Object, default: null }, // table history : l'évolution du barycentre
+  asOf: { type: String, default: '' }, // date des positions (aaaa-mm-jj)
 })
 
 // Patrimoine placé dans le triangle ; sans patrimoine d'usage, les trois choix se valent : pas de sélecteur
@@ -86,8 +103,27 @@ const tracked = computed(() => {
 })
 const built = computed(() => buildTriangle(tracked.value, 'net'))
 const triangle = computed(() => (built.value.empty ? null : built.value))
+// La cible de Plan > Allocation ne porte que sur le patrimoine financier
+const target = computed(() => (triangle.value && scope.value === 'financial' ? targetBarycenter(tracked.value, modelTarget.value) : null))
+const moves = computed(() => (target.value ? movesText(triangle.value.barycenter, target.value) : ''))
+const showPath = ref(true)
+const showAll = ref(false)
+// Les relevés passés, pour le même patrimoine que le triangle (les sous-types d'usage se lisent sur portfolio)
+const path = computed(() => {
+  const names = usageSubtypes.value
+  if (!props.history) return []
+  if (scope.value === 'all') return trianglePath(props.history, props.asOf)
+  const part = scope.value === 'usage' ? onlyUsage : withoutUsage
+  return trianglePath(part(props.history, names, props.portfolio), props.asOf)
+})
+
 // Couleurs du triangle et du barycentre : suivent le mode clair / sombre
-const chart = computed(() => (triangle.value ? triangleOption(triangle.value, chartInk(theme.isDark.value ? 'dark' : 'light'), `triangle.share${suffix.value}`) : {}))
+const chart = computed(() => (triangle.value ? triangleOption(triangle.value, chartInk(theme.isDark.value ? 'dark' : 'light'), {
+        shareKey: `triangle.share${suffix.value}`,
+        showAll: showAll.value,
+        target: target.value,
+        path: showPath.value ? path.value : [],
+      }) : {}))
 const summary = computed(() =>
   triangle.value
     ? t('triangle.a11y', {

@@ -31,6 +31,10 @@ export const NAVY = BLUES[2]
 /** Bleu discret : barres sous une ligne de tendance. */
 export const PALE_BLUE = BLUES[7]
 
+/** Maintenant (bleu plein) et objectif ou cible (violet, évidé ou en pointillés) : la même paire sur tout le site. */
+export const NOW = SERIES_COLORS.now.light[0]
+export const GOAL = SERIES_COLORS.goal.light[0]
+
 /** Montants négatifs : rouge (baisse, sortie, dette), orange (second montant négatif, comme les impôts). */
 export const NEGATIVE = SERIES_COLORS.reds.light[5]
 export const NEGATIVE_2 = SERIES_COLORS.orange.light[0]

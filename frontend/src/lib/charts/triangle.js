@@ -5,10 +5,12 @@
 // (actifs bruts) : il montre vers quel sommet penche le patrimoine. Aucun montant n'est affiché.
 
 import { findColumn, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
+import { monthKey } from '../dates.js'
+import { classOfRow } from '../target.js'
 import { amountTable } from '../amounts.js'
 import { baseOption, tooltipBox, tooltipHtml } from '../chartTheme.js'
-import { capitalize, percent } from '../format.js'
-import { CONTEXT, FONT, assignAssetColors, chartInk } from '../palette.js'
+import { capitalize, formatDateLong, percent } from '../format.js'
+import { CONTEXT, FONT, GOAL, NOW, assignAssetColors, chartInk } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
 const HEIGHT = Math.sqrt(3) / 2
@@ -147,9 +149,94 @@ export function buildTriangle(portfolio, mode = 'gross') {
     return { ...family, share: held.value / total, held: true, color: colors.get(types[0])?.color ?? CONTEXT, types: types.map(capitalize) }
   })
 
-  const weighted = (axis) => points.reduce((sum, point) => sum + point[axis] * point.share, 0)
+  const weighted = (axis) => points.reduce((sum, point) => sum + Number(point[axis]) * point.share, 0)
   const barycenter = { r: weighted('r'), s: weighted('s'), l: weighted('l') }
   return { points, barycenter, excluded: [...excluded], unknown: [...unknown], dropped }
+}
+
+// Famille d'une classe des modèles (cible « par classes »), quand la feuille n'en détient pas
+const CLASS_FAMILY = {
+  equity: 'equity', equityValue: 'equity', smallValue: 'equity', equityIntl: 'equity', emerging: 'equity', privateEquity: 'privateEquity',
+  bondsLong: 'bondLong', bondsMid: 'bondLong', bondsIndexed: 'bondLong', cash: 'cash', gold: 'gold', commodities: 'commodity',
+  realEstate: 'realEstate', trend: 'alternative', longVol: 'alternative', crypto: 'crypto',
+}
+
+/** Moyenne des places pondérée par `weights` ({ famille: poids }), ou null sans poids. */
+function average(weights) {
+  const total = Object.values(weights).reduce((sum, value) => sum + value, 0)
+  if (!(total > 0)) return null
+  const mean = (axis) => FAMILIES.reduce((sum, family) => sum + Number(family[axis]) * (weights[family.key] ?? 0), 0) / total
+  return { r: mean('r'), s: mean('s'), l: mean('l') }
+}
+
+/**
+ * Barycentre de la cible de Plan > Allocation ({ basis, types, classes } en %), ou null si elle ne fait pas 100 %. La
+ * part d'une catégorie va aux familles où `portfolio` la détient (une matière première gardée en or reste en or, des
+ * actions sur un PER restent bloquées) ; sinon à sa famille habituelle. Les catégories sans famille sont ignorées.
+ */
+export function targetBarycenter(portfolio, target) {
+  const basis = target?.basis === 'classes' ? 'classes' : 'types'
+  const shares = Object.entries(target?.[basis] ?? {}).filter(([, share]) => Number(share) > 0)
+  if (Math.abs(shares.reduce((sum, [, share]) => sum + Number(share), 0) - 100) > 0.5) return null
+  const cols = requireColumns(portfolio, { asset: ['Asset'], value: ['Assets Master Currency'] })
+  const [sub, account, instrument] = [['Sub Asset'], ['Account', 'Envelope'], ['Instrument']].map((names) => findColumn(portfolio.columns, names))
+  const held = new Map() // catégorie -> { famille: montant }
+  for (const row of rowsOf(amountTable(portfolio, 'net'))) {
+    const value = toNumber(row[cols.value])
+    const asset = toLabel(row[cols.asset], '')
+    if (!(value > 0) || !asset) continue
+    const family = familyOf({ asset, subAsset: sub ? row[sub] : '', account: account ? row[account] : '', instrument: instrument ? row[instrument] : '' })
+    if (!family || family === 'excluded') continue
+    const category = basis === 'classes' ? classOfRow(asset, sub ? row[sub] : '') : asset.trim().toLowerCase()
+    const families = held.get(category) ?? {}
+    families[family] = (families[family] ?? 0) + value
+    held.set(category, families)
+  }
+  const weights = {}
+  for (const [category, share] of shares) {
+    const usual = basis === 'classes' ? CLASS_FAMILY[category] : familyOf({ asset: category })
+    const families = held.get(category) ?? (usual && usual !== 'excluded' ? { [usual]: 1 } : {})
+    const total = Object.values(families).reduce((sum, value) => sum + value, 0)
+    for (const [family, value] of Object.entries(families)) weights[family] = (weights[family] ?? 0) + (Number(share) * value) / total
+  }
+  return average(weights)
+}
+
+/**
+ * Chemin du barycentre avant `asOf` (date des positions), d'après les relevés de `history` : le dernier relevé de chaque
+ * année, ou, avec moins de deux années, celui de chacun des 12 derniers mois. [{ iso, r, s, l }], du plus ancien au plus
+ * récent ; les lignes sans actif (objectifs) ne comptent pas.
+ */
+export function trianglePath(history, asOf) {
+  if (!history || !asOf || !findColumn(history.columns, ['Date']) || !findColumn(history.columns, ['Asset'])) return []
+  const date = findColumn(history.columns, ['Date'])
+  const asset = findColumn(history.columns, ['Asset'])
+  const rows = history.rows.filter((row) => row[date] && row[asset] && monthKey(row[date]) < monthKey(asOf))
+  const lastBy = (period) => {
+    const last = new Map()
+    for (const row of rows) if (!(last.get(period(row[date])) >= row[date])) last.set(period(row[date]), row[date])
+    return [...last.values()].sort()
+  }
+  const years = lastBy((iso) => iso.slice(0, 4)).filter((iso) => iso.slice(0, 4) < asOf.slice(0, 4))
+  const dates = years.length >= 2 ? years : lastBy(monthKey).slice(-12)
+  return dates.flatMap((iso) => {
+    const model = buildTriangle({ ...history, rows: rows.filter((row) => row[date] === iso) }, 'net')
+    return model.empty ? [] : [{ iso, ...model.barycenter }]
+  })
+}
+
+/** Ce qu'il faut changer pour aller du barycentre à la cible : « plus de sécurité, moins de liquidité », ou ''. */
+export function movesText(from, to) {
+  const gaps = [
+    { name: 'return', gap: to.r - from.r },
+    { name: 'safety', gap: to.s - from.s },
+    { name: 'liquidity', gap: to.l - from.l },
+  ]
+  return gaps
+    .filter(({ gap }) => Math.abs(gap) >= 0.01)
+    .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))
+    .map(({ name, gap }) => t(gap > 0 ? 'triangle.more' : 'triangle.less', { axis: t(`triangle.axes.${name}`) }))
+    .join(', ')
 }
 
 /** Nom affiché d'une famille. */
@@ -166,10 +253,10 @@ const CHAR = 6.5 / 444
 const OFFSET = { right: [1, 0], left: [-1, 0], top: [0, 1], bottom: [0, -1] }
 
 /** Côté du nom du barycentre : celui dont le texte reste le plus loin des points et des noms des familles. */
-export function barycenterSide(model, name = t('triangle.barycenter')) {
+export function barycenterSide(model, name = t('triangle.barycenter'), marks = []) {
   const [x, y] = toPoint(model.barycenter)
   const half = (name.length * CHAR) / 2
-  const obstacles = []
+  const obstacles = [...marks] // en plus des familles : autre losange, chemin
   for (const point of model.points) {
     const [px, py] = toPoint(point)
     obstacles.push([px, py])
@@ -190,7 +277,7 @@ export function barycenterSide(model, name = t('triangle.barycenter')) {
   return ['right', 'bottom', 'left', 'top'].reduce((best, side) => (score(side) > score(best) + 1e-9 ? side : best), 'right')
 }
 
-export function triangleOption(model, ink = chartInk(), shareKey = 'triangle.share') {
+export function triangleOption(model, ink = chartInk(), { shareKey = 'triangle.share', showAll = false, target = null, path = [] } = {}) {
   const corners = [
     { name: t('triangle.return'), value: [0.5, HEIGHT], position: 'top' },
     { name: t('triangle.safety'), value: [0, 0], position: 'bottom' },
@@ -203,9 +290,35 @@ export function triangleOption(model, ink = chartInk(), shareKey = 'triangle.sha
     fontSize: 12,
     fontFamily: FONT,
     color: point.held ? ink.ink : ink.ink2,
-    formatter: familyName(point.key),
+    formatter: point.held ? `${familyName(point.key)} · ${percent(point.share)}` : familyName(point.key),
   })
+  const shown = model.points.filter((point) => point.held || showAll)
   const center = toPoint(model.barycenter)
+  const wanted = target ? toPoint(target) : null
+  // Deux losanges proches : un nom de chaque côté ; sinon chacun là où il gêne le moins
+  const close = wanted && Math.hypot(wanted[0] - center[0], wanted[1] - center[1]) < 0.08
+  // Le chemin et les traits entre les points, que les noms évitent aussi
+  const trail = [...path.map(toPoint), ...(path.length ? [center] : [])]
+  const along = (from, to) => [0.25, 0.5, 0.75].map((step) => [from[0] + (to[0] - from[0]) * step, from[1] + (to[1] - from[1]) * step])
+  const marks = [...trail, ...trail.slice(1).flatMap((point, i) => along(trail[i], point)), ...(wanted ? along(center, wanted) : [])]
+  const nowSide = close
+    ? wanted[0] > center[0] ? 'left' : 'right'
+    : barycenterSide({ ...model, points: shown }, t('triangle.now'), [...marks, ...(wanted ? [wanted] : [])])
+  const targetSide = close ? (nowSide === 'left' ? 'right' : 'left') : target && barycenterSide({ points: shown, barycenter: target }, t('triangle.target'), [...marks, center])
+  const diamond = (kind, value, side, name, color, hollow) => ({
+    kind,
+    value,
+    symbol: 'diamond',
+    symbolSize: 18,
+    itemStyle: hollow ? { color: 'transparent', borderColor: color, borderWidth: 3 } : { color, borderColor: ink.surface, borderWidth: 2 },
+    label: { show: true, position: side, distance: 8, fontSize: 12, fontWeight: 600, color, formatter: name },
+  })
+  const shares = (title, place) =>
+    tooltipHtml(title, [
+      { label: t('triangle.return'), value: percent(place.r) },
+      { label: t('triangle.safety'), value: percent(place.s) },
+      { label: t('triangle.liquidity'), value: percent(place.l) },
+    ])
 
   return {
     ...baseOption(),
@@ -216,13 +329,9 @@ export function triangleOption(model, ink = chartInk(), shareKey = 'triangle.sha
       trigger: 'item',
       formatter: (params) => {
         const data = params.data ?? {}
-        if (data.kind === 'barycenter') {
-          return tooltipHtml(t('triangle.barycenter'), [
-            { label: t('triangle.return'), value: percent(model.barycenter.r) },
-            { label: t('triangle.safety'), value: percent(model.barycenter.s) },
-            { label: t('triangle.liquidity'), value: percent(model.barycenter.l) },
-          ])
-        }
+        if (data.kind === 'barycenter') return shares(t('triangle.now'), model.barycenter)
+        if (data.kind === 'target') return shares(t('triangle.target'), target)
+        if (data.kind === 'past') return shares(formatDateLong(data.place.iso), data.place)
         if (data.kind !== 'family') return ''
         const point = data.point
         if (!point.held) return tooltipHtml(familyName(point.key), [{ label: t('triangle.notHeld'), value: '' }])
@@ -254,7 +363,7 @@ export function triangleOption(model, ink = chartInk(), shareKey = 'triangle.sha
       {
         type: 'scatter',
         z: 3,
-        data: model.points.map((point) => ({
+        data: shown.map((point) => ({
           kind: 'family',
           point,
           value: toPoint(point),
@@ -265,26 +374,34 @@ export function triangleOption(model, ink = chartInk(), shareKey = 'triangle.sha
           label: label(point),
         })),
       },
+      // Évolution : le chemin des anciens barycentres jusqu'à aujourd'hui
+      ...(path.length
+        ? [
+            { type: 'line', silent: true, z: 2, symbol: 'none', animation: false, lineStyle: { color: NOW, width: 1.5, opacity: 0.6 }, data: [...path.map(toPoint), center] },
+            {
+              type: 'scatter',
+              z: 4,
+              data: path.map((place, i) => ({
+                kind: 'past',
+                place,
+                value: toPoint(place),
+                symbolSize: 6,
+                itemStyle: { color: NOW, opacity: 0.6 },
+                // L'année du point le plus ancien, pour dire d'où part le chemin
+                label: { show: i === 0, position: 'left', fontSize: 11, color: ink.ink2, formatter: place.iso.slice(0, 4) },
+              })),
+            },
+          ]
+        : []),
+      ...(wanted
+        ? [{ type: 'line', silent: true, z: 2, symbol: 'none', animation: false, lineStyle: { color: GOAL, width: 1.5, type: 'dashed' }, data: [center, wanted] }]
+        : []),
       {
         type: 'scatter',
-        z: 4,
+        z: 5,
         data: [
-          {
-            kind: 'barycenter',
-            value: center,
-            symbol: 'diamond',
-            symbolSize: 18,
-            itemStyle: { color: ink.ink, borderColor: ink.surface, borderWidth: 2 },
-            label: {
-              show: true,
-              position: barycenterSide(model),
-              distance: 8,
-              fontSize: 12,
-              fontWeight: 600,
-              color: ink.ink,
-              formatter: t('triangle.barycenter'),
-            },
-          },
+          diamond('barycenter', center, nowSide, t('triangle.now'), NOW, false),
+          ...(wanted ? [diamond('target', wanted, targetSide, t('triangle.target'), GOAL, true)] : []),
         ],
       },
     ],

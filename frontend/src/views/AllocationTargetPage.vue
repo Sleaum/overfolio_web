@@ -43,11 +43,13 @@
              (components/WealthSides.vue), alignés d'une colonne à l'autre -->
         <div v-if="ringsShown || hasUsage" class="grid gap-x-4 gap-y-6 p-4 sm:p-6 md:grid-cols-2" data-testid="target-rings">
           <div class="flex flex-col">
+            <p class="text-center text-sm font-semibold text-ink"><WhenMark />{{ t('targetPage.today') }}</p>
             <AssetRing v-if="ringsShown" :parts="todayParts" :total="total" :caption="hasUsage ? t('targetPage.compare.financialToday') : t('targetPage.today')" :height="280" :list="false" />
             <WealthSides v-if="hasUsage" :sides="sides.today" :when="t('targetPage.today')" :usage-hint="t('targetPage.compare.sides.usageToday')" />
           </div>
           <div class="flex flex-col">
             <template v-if="sum > 0 && finalAmounts">
+              <p class="text-center text-sm font-semibold text-ink"><WhenMark goal />{{ t('targetPage.compare.target', { year }) }}</p>
               <AssetRing v-if="ringsShown" :parts="targetParts" :total="finalAmounts.finalTotal" :caption="hasUsage ? t('targetPage.compare.financialTarget', { year }) : t('targetPage.compare.target', { year })" :height="280" :list="false" />
               <WealthSides
                 v-if="hasUsage && sides.target"
@@ -65,8 +67,8 @@
             <thead>
               <tr class="border-b border-line-strong text-left text-xs font-semibold text-ink-3">
                 <th scope="col" class="px-4 py-3 sm:px-6">{{ t('targetPage.compare.columns.category') }}</th>
-                <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.today') }}</th>
-                <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.target') }}</th>
+                <th scope="col" class="px-3 py-3 text-right"><WhenMark />{{ t('targetPage.compare.columns.today') }}</th>
+                <th scope="col" class="px-3 py-3 text-right"><WhenMark goal />{{ t('targetPage.compare.columns.target') }}</th>
                 <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.gap') }}</th>
                 <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.todayAmount') }}</th>
                 <th scope="col" class="px-3 py-3 text-right">{{ t('targetPage.compare.columns.targetAmount', { year }) }}</th>
@@ -337,6 +339,7 @@
 </template>
 
 <script setup>
+import WhenMark from '../components/ui/WhenMark.vue'
 import { computed, ref } from 'vue'
 import AppSelect from '../components/ui/AppSelect.vue'
 import { useI18n } from 'vue-i18n'
