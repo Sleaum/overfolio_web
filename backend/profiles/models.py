@@ -70,6 +70,10 @@ class Profile(models.Model):
     # Réglages de Plan > Estate (la transmission de ton patrimoine) : ta famille, et ce que chaque étape de la page
     # ajoute. Schéma et validation : estate.py (ESTATE_SCHEMA, le même que frontend/src/lib/estateSettings.js).
     estate = models.JSONField(default=dict, blank=True)
+    # Hypothèses de marché de Plan > Your plan, seules les valeurs changées : {"assets": {type: {"mu"?, "fees"?}},
+    # "subs": {type: {sous-type: {"mu"?, "fees"?}}}} en % par an ; vide = les valeurs proposées (frontend/src/lib/market.js).
+    # Validées par _clean_market (views.py).
+    market = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le
     # garde dans son navigateur (lib/preferences.js)
     privacy = models.BooleanField(default=False)

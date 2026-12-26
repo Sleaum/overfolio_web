@@ -8,6 +8,7 @@ import { chartAssetsSetting } from './chartAssets.js'
 import { chartCurrenciesSetting } from './currencies.js'
 import { displayCurrencySetting, loadCurrencies } from './displayCurrency.js'
 import { languageSetting } from './language.js'
+import { marketSetting } from './market.js'
 import { modelTargetSetting } from './modelTarget.js'
 import { assetColorsSetting } from './palette.js'
 import { performanceWindows } from './performanceWindows.js'
@@ -36,6 +37,7 @@ export const SETTINGS = [
   modelTargetSetting, // cible de Plan > Your plan
   usageSetting, // sous-types de patrimoine d'usage (Snapshot, Target)
   goalSetting, // ton plan (toute la rubrique Plan)
+  marketSetting, // hypothèses de marché : rendement et frais par type d'actif (Your plan)
   annualNotesSetting, // tes décisions pour l'année suivante (Annual review)
   fireSetting, // réglages de Plan > FIRE
   estateSetting, // réglages de Plan > Estate (ta famille, ta transmission)

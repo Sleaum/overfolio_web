@@ -33,6 +33,7 @@ def _serialize(profile):
         "annual_notes": profile.annual_notes or {},
         "fire": profile.fire or {},
         "estate": profile.estate or {},
+        "market": profile.market or {},
         "privacy": profile.privacy,
         "language": profile.language or "",
         "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
@@ -242,6 +243,50 @@ MAX_NOTES = 100
 MAX_NOTE_LENGTH = 5000
 
 
+MARKET_LIMITS = {"mu": (-20, 50), "fees": (0, 10)}
+MARKET_ENTRIES = 200
+
+
+def _clean_market_entries(value):
+    """{nom: {"mu"?, "fees"?}} -> mêmes entrées sans les vides ; None si non valables."""
+    if not isinstance(value, dict) or len(value) > MARKET_ENTRIES:
+        return None
+    entries = {}
+    for name, raw in value.items():
+        if not name or len(name) > 80 or not isinstance(raw, dict) or not raw.keys() <= MARKET_LIMITS.keys():
+            return None
+        entry = {}
+        for key, number in raw.items():
+            if number is None:
+                continue
+            if not _number(number, *MARKET_LIMITS[key]):
+                return None
+            entry[key] = number
+        if entry:
+            entries[name] = entry
+    return entries
+
+
+def _clean_market(value):
+    """Hypothèses de marché reçues -> {"assets": …, "subs": …} (parties non vides) ; {} les efface ; None si non valables."""
+    if not isinstance(value, dict) or not value.keys() <= {"assets", "subs"}:
+        return None
+    market = {}
+    assets = _clean_market_entries(value.get("assets") or {})
+    subs = value.get("subs") or {}
+    if assets is None or not isinstance(subs, dict) or len(subs) > MARKET_ENTRIES:
+        return None
+    if assets:
+        market["assets"] = assets
+    cleaned = {name: _clean_market_entries(entries) for name, entries in subs.items()}
+    if any(entries is None for entries in cleaned.values()):
+        return None
+    cleaned = {name: entries for name, entries in cleaned.items() if entries}
+    if cleaned:
+        market["subs"] = cleaned
+    return market
+
+
 def _clean_annual_notes(value):
     """Notes reçues -> {"2025": "texte"} (notes vides retirées), ou None si elles ne sont pas valables."""
     if not isinstance(value, dict) or len(value) > MAX_NOTES:
@@ -383,6 +428,7 @@ def profile_detail(request):
                                           remplacées en entier, une note vide est retirée) ;
       {"fire": {"expenses": 30000, …}}    réglages de Plan > FIRE (voir _clean_fire ; {} = effacés) ;
       {"estate": {"status": "married", …}} réglages de Plan > Estate (voir estate.py ; {} = effacés) ;
+      {"market": {"assets": {"fiat": {"mu": 3}}}} hypothèses de marché (voir _clean_market ; {} = effacées) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).
@@ -391,7 +437,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "chart_assets", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "estate", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "chart_assets", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "estate", "market", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -461,6 +507,12 @@ def profile_detail(request):
                 return error_response("Notes non valables", "invalid_annual_notes", 400)
             profile.annual_notes = notes
             fields.append("annual_notes")
+        if "market" in body:
+            market = _clean_market(body.get("market"))
+            if market is None:
+                return error_response("Hypothèses de marché non valables", "invalid_market", 400)
+            profile.market = market
+            fields.append("market")
         if "fire" in body:
             fire = _clean_fire(body.get("fire"))
             if fire is None:

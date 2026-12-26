@@ -58,7 +58,7 @@ export function monteCarloStart({ plan, positions, tested = null, from }) {
 }
 
 /** Réglages de la simulation saisis dans « Ton plan » (components/plan/PlanForm.vue), et non sur la page Monte Carlo. */
-export const COMMON_SETTINGS = ['extraGrowth', 'debtPayment', 'fees', 'withdrawalYears']
+export const COMMON_SETTINGS = ['extraGrowth', 'debtPayment', 'withdrawalYears']
 
 /** Change à chaque saisie depuis le formulaire : les pages ouvertes relisent leurs réglages (useMonteCarlo). */
 export const simulationVersion = ref(0)
@@ -114,8 +114,15 @@ export function monteCarloDefaults(start, currency) {
 export function loadMonteCarloSettings(start, currency) {
   const base = monteCarloDefaults(start, currency)
   const saved = savedSimulation(currency)
-  for (const key of Object.keys(base)) if (!['assets', 'currency'].includes(key) && saved[key] !== undefined) base[key] = saved[key]
-  for (const name of Object.keys(base.assets)) if (saved.assets?.[name]) Object.assign(base.assets[name], saved.assets[name])
+  // Les frais ne se saisissent plus ici : ceux de tes actifs sont dans tes hypothèses de marché (rendement déjà net)
+  for (const key of Object.keys(base)) if (!['assets', 'currency', 'fees'].includes(key) && saved[key] !== undefined) base[key] = saved[key]
+  const fromMarket = new Set(start.assets.filter((asset) => asset.assumption?.market).map((asset) => asset.name))
+  for (const name of Object.keys(base.assets)) {
+    if (!saved.assets?.[name]) continue
+    // Rendement d'un actif de ta feuille : celui de tes hypothèses de marché, jamais un ancien réglage d'ici
+    const { mu, fees, ...rest } = saved.assets[name]
+    Object.assign(base.assets[name], fromMarket.has(name) ? rest : saved.assets[name])
+  }
   return base
 }
 

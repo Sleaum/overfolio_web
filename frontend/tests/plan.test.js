@@ -22,8 +22,13 @@ describe('resolvePlan : une seule lecture du plan', () => {
 
   it('lit les anciens réglages de FIRE et de Target tant que le plan ne les a pas', () => {
     const legacy = { inflation: 3, withdrawalRate: 3.5, rate: 6, monthly: 900, date: '2045-12-31' }
-    expect(resolve({}, { legacy })).toMatchObject({ inflation: 3, withdrawalRate: 3.5, rate: 6, monthly: 900, date: '2045-12-31' })
-    expect(resolve({ inflation: 1, rate: 4 }, { legacy })).toMatchObject({ inflation: 1, rate: 4 })
+    expect(resolve({}, { legacy })).toMatchObject({ inflation: 3, withdrawalRate: 3.5, monthly: 900, date: '2045-12-31' })
+    expect(resolve({ inflation: 1 }, { legacy })).toMatchObject({ inflation: 1 })
+  })
+
+  it('prend le rendement moyen dans tes hypothèses de marché, plus dans un ancien réglage', () => {
+    expect(resolve({ rate: 9 }, { sheet: { ...sheet, rate: 4.2 } })).toMatchObject({ rate: 4.2 })
+    expect(resolve({ rate: 9 }, { legacy: { rate: 6 } }).rate).toBe(5)
   })
 
   it('ignore les montants gardés dans une autre devise et une date passée', () => {

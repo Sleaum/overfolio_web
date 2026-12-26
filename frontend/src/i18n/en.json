@@ -215,7 +215,8 @@
     "invalid_estate": "Invalid estate settings.",
     "invalid_macro_series": "Unknown macroeconomic indicator.",
     "macro_unreachable": "One source of the indicators could not be read again: the latest known values are used.",
-    "macro_invalid": "One source sent unreadable indicators: the latest known values are used."
+    "macro_invalid": "One source sent unreadable indicators: the latest known values are used.",
+    "invalid_market": "Invalid market assumptions."
   },
   "data": {
     "unknown": "Not specified",
@@ -1070,13 +1071,12 @@
     "reset": "Back to default values",
     "contributionGrowth": "Contribution increase on top of inflation",
     "contributionGrowthHint": "The contribution already follows inflation. Add your pay rises, for example.",
-    "feesHint": "ETFs, brokers, management: on financial assets.",
     "perYear": "% a year",
     "perMonth": "{currency} / month",
     "fatTails": "Crashes more frequent than a normal distribution",
     "fatTailsHint": "Student’s t-distribution with 5 degrees of freedom: more realistic for shares and crypto. Unchecked, the simulation is more optimistic in bad years.",
     "byType": "By asset type",
-    "byTypeHelp": "Return: expected annual average. Volatility: size of a year’s swings (about 2 years in 3 stay within ± this value). Link with shares: 1 = moves exactly with the stock market, 0 = unrelated, negative = tends to rise when it falls. Contributions are split between the ticked types, in proportion to their amounts.",
+    "byTypeHelp": "Return: expected annual average. Volatility: size of a year’s swings (about 2 years in 3 stay within ± this value). Link with shares: 1 = moves exactly with the stock market, 0 = unrelated, negative = tends to rise when it falls. Contributions are split between the ticked types, in proportion to their amounts. The return of your assets is set in Your plan.",
     "cols": {
       "type": "Asset type",
       "amount": "Current amount",
@@ -1247,13 +1247,11 @@
       "amount": "Target amount (today’s {currency})",
       "date": "Date",
       "monthly": "Monthly contribution ({currency})",
-      "rate": "Average return",
       "inflation": "Inflation",
       "withdrawalRate": "Withdrawal rate",
       "start": "Start ({currency})",
       "debtPayment": "Loan principal repaid ({currency} / month)",
-      "withdrawalYears": "Withdrawal period (years)",
-      "fees": "Yearly fees (%)"
+      "withdrawalYears": "Withdrawal period (years)"
     },
     "hints": {
       "amount": "What this amount buys today.",
@@ -1268,7 +1266,6 @@
       "monthlySheet": "Average of your last 12 months (inout tab). It rises with inflation.",
       "monthlyNone": "No readable inout tab: set your contribution.",
       "monthlySolved": "Calculated: what to invest each month to reach this amount by that date.",
-      "rate": "Empty: {value}%. For your target, Compound, FIRE and the calculated field; the other methods use their own returns.",
       "inflation": "Empty: {value}%, the ECB’s goal.",
       "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn each year, for FIRE and after your goal.",
       "start": "Set by hand, instead of your sheet.",
@@ -1282,7 +1279,7 @@
       "goal": "Goal and savings",
       "savings": "Before your date",
       "lifestyle": "Living on your capital",
-      "assumptions": "Assumptions",
+      "assumptions": "Market assumptions",
       "you": "You and retirement",
       "portfolio": "Portfolio"
     },
@@ -1301,7 +1298,7 @@
     "usedBy": "Used by:",
     "links": {
       "goal": "The start and the contribution give the amount at the date. Leave the amount, date or contribution empty: it is worked out from the other three and the assumptions.",
-      "returns": "The plan counts in today’s money: inflation is removed from the return.",
+      "returns": "The plan counts in today’s money: inflation is removed from the average return worked out above.",
       "realReturn": "Real return: {rate}% a year",
       "early": "A withdrawal, its first year and its increase: the last two only matter once an amount is entered.",
       "fire": "Your spending divided by the withdrawal rate gives the capital you need.",
@@ -4516,5 +4513,20 @@
     "savings": "Savings",
     "thisMonth": "This month",
     "advised": "3 to 6 months advised"
+  },
+  "market": {
+    "lead": "Each asset’s return and fees. Leave a box empty for the suggested value; an empty sub-type takes its type’s value.",
+    "asset": "Asset",
+    "return": "Return (%/yr)",
+    "fees": "Fees (%/yr)",
+    "net": "Net of fees",
+    "show": "Show the sub-types of {asset}",
+    "hide": "Hide the sub-types of {asset}",
+    "a11yReturn": "Return of {asset}",
+    "a11yFees": "Fees of {asset}",
+    "average": {
+      "target": "With your target allocation: {rate}% a year, net of fees.",
+      "today": "With your current allocation: {rate}% a year, net of fees (your target does not add up to 100%)."
+    }
   }
 }

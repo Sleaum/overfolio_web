@@ -23,6 +23,7 @@ import { estateSettings } from '../src/lib/estateSettings.js'
 import { fireSettings } from '../src/lib/fireSettings.js'
 import { FIELD_PAGES, requestedGroup } from '../src/lib/planForm.js'
 import { profileGoal } from '../src/lib/goal.js'
+import { market } from '../src/lib/market.js'
 import { savedSimulation } from '../src/lib/monteCarloSettings.js'
 import { writePreference } from '../src/lib/preferences.js'
 
@@ -55,6 +56,7 @@ const render = () => mount(Layout, { global: { plugins: [i18n] } })
 const button = (wrapper, id) => wrapper.find(`[data-testid="${id}"]`)
 
 beforeEach(() => {
+  market.value = {}
   saved.length = 0
   page.value = 'projection'
   profileGoal.value = { amount: 400000, date: '2045-12-31', monthly: 800, currency: 'EUR' }
@@ -85,9 +87,10 @@ describe('page « Your plan » et synthèse', () => {
 
   it('chaque information a un seul champ', () => {
     const wrapper = render()
-    const ids = wrapper.findAll('[data-testid="plan-form"] input, [data-testid="plan-form"] select').map((field) => field.attributes('id'))
+    const ids = wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select').map((field) => field.attributes('id'))
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'sim-frais', 'sim-duree', 'cible-withdrawal']) expect(ids).toContain(id)
+    for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'sim-duree', 'cible-withdrawal']) expect(ids).toContain(id)
+    for (const id of ['plan-rate', 'sim-frais']) expect(ids).not.toContain(id)
   })
 
   it('finit par ta cible puis la comparaison avec aujourd’hui ; la synthèse reprend la cible', () => {
@@ -105,8 +108,10 @@ describe('page « Your plan » et synthèse', () => {
     for (const id of ['plan-start', 'plan-monthly', 'plan-date', 'plan-amount']) expect(goal.find(`#${id}`).exists()).toBe(true)
     expect(wrapper.find('[data-testid="plan-linked-fire"] #plan-withdrawalRate').exists()).toBe(true)
     expect(button(wrapper, 'plan-result-fire').text()).toMatch(/500.000/)
-    expect(button(wrapper, 'sim-frais-pages').text()).toContain('Monte Carlo')
-    for (const field of wrapper.findAll('[data-testid="plan-form"] input, [data-testid="plan-form"] select')) expect(FIELD_PAGES[field.attributes('id')]).toBeDefined()
+    expect(button(wrapper, 'sim-hausse-pages').text()).toContain('Monte Carlo')
+    // Le tableau des hypothèses dit lui-même quelles pages l'utilisent
+    expect(wrapper.find('[data-testid="plan-market"]').text()).toContain('Projection')
+    for (const field of wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select')) expect(FIELD_PAGES[field.attributes('id')]).toBeDefined()
   })
 
   it('une valeur du plan s’enregistre ; une ancienne valeur de FIRE ne revient pas', async () => {
@@ -151,11 +156,23 @@ describe('page « Your plan » et synthèse', () => {
     expect(plan.base.value.solved).toBe('monthly')
   })
 
-  it('les frais et la durée des retraits sont gardés dans le navigateur', async () => {
+  it('la durée des retraits est gardée dans le navigateur', async () => {
     const wrapper = render()
-    await type(wrapper, 'sim-frais', '0.5')
     await type(wrapper, 'sim-duree', '40')
-    expect(savedSimulation('EUR')).toMatchObject({ fees: 0.5, withdrawalYears: 40 })
+    expect(savedSimulation('EUR')).toMatchObject({ withdrawalYears: 40 })
+  })
+
+  it('les hypothèses de marché changent le rendement du plan et s’enregistrent sur le compte', async () => {
+    const wrapper = render()
+    // 90 000 en actions (7 − 0,3) et 10 000 en liquidités (2)
+    expect(plan.current.value.rate).toBeCloseTo(0.9 * 6.7 + 0.1 * 2, 2)
+    await wrapper.find('[data-testid="market-mu-fiat"]').setValue('12')
+    await flushPromises()
+    expect(plan.current.value.rate).toBeCloseTo(0.9 * 6.7 + 0.1 * 12, 2)
+    expect(saved).toContainEqual({ market: { assets: { fiat: { mu: 12 } } } })
+    await button(wrapper, 'market-toggle-public equity').trigger('click')
+    await wrapper.find('[data-testid="market-fees-public equity-etf"]').setValue('1')
+    expect(wrapper.find('[data-testid="market-net-public equity"]').text()).toContain('6')
   })
 
   it('les dépenses saisies remplacent l’ancienne valeur d’Estate, gardée tant qu’on n’a rien saisi', async () => {

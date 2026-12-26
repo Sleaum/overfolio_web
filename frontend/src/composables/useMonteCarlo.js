@@ -51,7 +51,7 @@ export function useMonteCarlo() {
 
   const settings = reactive({ assets: {} })
   // Relus quand les actifs simulés changent : autre portefeuille testé, feuille actualisée
-  const names = computed(() => start.value?.assets.map((asset) => asset.name).join('|') ?? '')
+  const names = computed(() => start.value?.assets.map((asset) => `${asset.name}:${asset.assumption?.mu ?? ''}`).join('|') ?? '')
   const load = () => start.value && Object.assign(settings, loadMonteCarloSettings(start.value, displayCurrency.value))
   watch([names, simulationVersion], load, { immediate: true })
   watch(

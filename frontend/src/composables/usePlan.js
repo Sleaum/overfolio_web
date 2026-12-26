@@ -16,6 +16,7 @@ import { computed, inject, provide, reactive, watch } from 'vue'
 import { displayCurrency } from '../lib/displayCurrency.js'
 import { fireSettings, updateFire } from '../lib/fireSettings.js'
 import { goalSetting, mergeGoal, profileGoal } from '../lib/goal.js'
+import { market } from '../lib/market.js'
 import { modelTarget, updateTarget } from '../lib/modelTarget.js'
 import { planPatch, resolvePlan } from '../lib/plan.js'
 import { legacyPlan } from '../lib/planLegacy.js'
@@ -43,7 +44,7 @@ export function createPlan(scope = () => 'page') {
   const today = new Date().toISOString().slice(0, 10)
 
   const sheet = computed(() =>
-    readPlanSheet({ portfolio: portfolio.data.value, inout: inout.data.value, history: history.data.value, usage: usageSubtypes.value, today }),
+    readPlanSheet({ portfolio: portfolio.data.value, inout: inout.data.value, history: history.data.value, usage: usageSubtypes.value, market: market.value, target: modelTarget.value, today }),
   )
   const ready = computed(() => settled(portfolio) && settled(inout) && settled(history))
   const resolve = (goal) => resolvePlan({ goal, legacy: legacyPlan(), currency: displayCurrency.value, sheet: sheet.value, from: sheet.value.from })
@@ -59,7 +60,7 @@ export function createPlan(scope = () => 'page') {
     const saves = [goalSetting.set(goal)]
     const fire = keys.filter((key) => ['inflation', 'withdrawalRate'].includes(key) && fireSettings.value[key] !== undefined)
     if (fire.length) saves.push(updateFire(Object.fromEntries(fire.map((key) => [key, null]))))
-    const old = { inflation: 'usageInflation', rate: 'rate', monthly: 'monthly' }
+    const old = { inflation: 'usageInflation', monthly: 'monthly' }
     const target = keys.map((key) => old[key]).filter((key) => key && modelTarget.value[key] !== null)
     if (target.length) saves.push(updateTarget(Object.fromEntries(target.map((key) => [key, null]))))
     return Promise.all(saves).then((results) => results.every(Boolean))

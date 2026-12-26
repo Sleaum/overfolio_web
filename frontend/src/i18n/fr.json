@@ -215,7 +215,8 @@
     "invalid_estate": "Réglages de transmission non valables.",
     "invalid_macro_series": "Indicateur macroéconomique inconnu.",
     "macro_unreachable": "Une source des indicateurs n’a pas pu être relue : les dernières valeurs connues sont utilisées.",
-    "macro_invalid": "Une source a envoyé des indicateurs illisibles : les dernières valeurs connues sont utilisées."
+    "macro_invalid": "Une source a envoyé des indicateurs illisibles : les dernières valeurs connues sont utilisées.",
+    "invalid_market": "Hypothèses de marché non valables."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -1070,13 +1071,12 @@
     "reset": "Revenir aux valeurs par défaut",
     "contributionGrowth": "Hausse du versement en plus de l’inflation",
     "contributionGrowthHint": "Le versement suit déjà l’inflation. Ajoute par exemple tes augmentations de salaire.",
-    "feesHint": "ETF, courtiers, gestion : sur les actifs financiers.",
     "perYear": "% par an",
     "perMonth": "{currency} / mois",
     "fatTails": "Krachs plus fréquents qu’une loi normale",
     "fatTailsHint": "Loi de Student à 5 degrés de liberté : plus réaliste pour les actions et la crypto. Décoché, la simulation est plus optimiste dans les mauvaises années.",
     "byType": "Par type d’actif",
-    "byTypeHelp": "Rendement : moyenne annuelle attendue. Volatilité : ampleur des variations d’une année (environ 2 années sur 3 restent dans ± cette valeur). Lien avec les actions : 1 = bouge exactement avec le marché actions, 0 = sans rapport, négatif = tend à monter quand il baisse. Les versements sont répartis entre les types cochés, au prorata de leurs montants.",
+    "byTypeHelp": "Rendement : moyenne annuelle attendue. Volatilité : ampleur des variations d’une année (environ 2 années sur 3 restent dans ± cette valeur). Lien avec les actions : 1 = bouge exactement avec le marché actions, 0 = sans rapport, négatif = tend à monter quand il baisse. Les versements sont répartis entre les types cochés, au prorata de leurs montants. Le rendement de tes actifs se règle dans Your plan.",
     "cols": {
       "type": "Type d’actif",
       "amount": "Montant actuel",
@@ -1247,13 +1247,11 @@
       "amount": "Montant visé ({currency} d’aujourd’hui)",
       "date": "Date",
       "monthly": "Versement mensuel ({currency})",
-      "rate": "Rendement moyen",
       "inflation": "Inflation",
       "withdrawalRate": "Taux de retrait",
       "start": "Départ ({currency})",
       "debtPayment": "Capital de prêt remboursé ({currency} / mois)",
-      "withdrawalYears": "Durée des retraits (ans)",
-      "fees": "Frais annuels (%)"
+      "withdrawalYears": "Durée des retraits (ans)"
     },
     "hints": {
       "amount": "Ce que ce montant achète aujourd’hui.",
@@ -1268,7 +1266,6 @@
       "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout). Il augmente avec l’inflation.",
       "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
       "monthlySolved": "Calculé : ce qu’il faut verser pour atteindre ce montant à cette date.",
-      "rate": "Vide : {value} %. Pour ta cible, Compound, FIRE et le champ calculé ; les autres méthodes ont leurs propres rendements.",
       "inflation": "Vide : {value} %, ce que vise la BCE.",
       "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an, pour FIRE et après ton objectif.",
       "start": "Réglé à la main, à la place de ta feuille.",
@@ -1282,7 +1279,7 @@
       "goal": "Objectif et épargne",
       "savings": "Avant ta date",
       "lifestyle": "Vivre de ton capital",
-      "assumptions": "Hypothèses",
+      "assumptions": "Hypothèses de marché",
       "you": "Toi et ta retraite",
       "portfolio": "Portefeuille"
     },
@@ -1301,7 +1298,7 @@
     "usedBy": "Utilisé par :",
     "links": {
       "goal": "Le départ et le versement donnent le montant à la date. Laisse vide le montant, la date ou le versement : il est calculé avec les trois autres et les hypothèses.",
-      "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement.",
+      "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement moyen calculé ci-dessus.",
       "realReturn": "Rendement réel : {rate} % par an",
       "early": "Un retrait, son année de début et sa hausse : les deux derniers ne servent que si un montant est saisi.",
       "fire": "Tes dépenses divisées par le taux de retrait donnent le capital qu’il te faut.",
@@ -4516,5 +4513,20 @@
     "savings": "Épargne",
     "thisMonth": "Du mois",
     "advised": "3 à 6 mois conseillés"
+  },
+  "market": {
+    "lead": "Le rendement et les frais de chaque actif. Laisse une case vide pour la valeur proposée ; un sous-type vide reprend son type.",
+    "asset": "Actif",
+    "return": "Rendement (%/an)",
+    "fees": "Frais (%/an)",
+    "net": "Net de frais",
+    "show": "Voir les sous-types de {asset}",
+    "hide": "Masquer les sous-types de {asset}",
+    "a11yReturn": "Rendement de {asset}",
+    "a11yFees": "Frais de {asset}",
+    "average": {
+      "target": "Avec la répartition de ta cible : {rate} % net de frais par an.",
+      "today": "Avec ta répartition d’aujourd’hui : {rate} % net de frais par an (ta cible ne fait pas 100 %)."
+    }
   }
 }
