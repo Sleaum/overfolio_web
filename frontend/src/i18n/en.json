@@ -1188,12 +1188,12 @@
       "mine": "Yours",
       "today": "Your allocation today",
       "target": "Your target (Plan > Allocation)",
-      "models": "Model portfolios (Allocation > Classic)",
+      "models": "Model portfolios (Explore > Classic)",
       "todayShort": "Your portfolio",
       "targetShort": "Your target",
       "todayHint": "Your net financial wealth, grouped by asset class. A class with more debt than assets counts as 0.",
       "targetHint": "The target allocation you saved in Plan > Allocation.",
-      "modelHint": "A model portfolio from Allocation > Classic, with its published allocation."
+      "modelHint": "A model portfolio from Explore > Classic, with its published allocation."
     },
     "loading": "Reading your sheet…",
     "unavailable": {
@@ -1329,7 +1329,7 @@
     "methods": "Methods",
     "allocation": {
       "question": "How should you allocate your wealth?",
-      "lead": "The allocation you aim for, the gap with today and the plan to reach it; and the best-known model portfolios for inspiration."
+      "lead": "The allocation you aim for, the gap with today and the plan to reach it. The best-known model portfolios are in Explore > Classic."
     },
     "projection": {
       "question": "Where are you heading?",
@@ -3988,7 +3988,7 @@
       "short": "Unavailable during the demo",
       "title": "Unavailable during the demo: leave the demo (Sheet > Demo) to come back.",
       "page": "{menu} isn’t available during the demo. Leave the demo to come back to it.",
-      "note": "During the demo, Plan, Macro and Resources are closed."
+      "note": "During the demo, Plan and Explore are closed."
     }
   },
   "owner": {

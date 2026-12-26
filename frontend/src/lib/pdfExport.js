@@ -40,6 +40,7 @@ export function sitePages(demo = demoProfile.value) {
     '/macro/markets',
     '/macro/megatrends',
     '/macro/calendar',
+    '/explore/classic',
     '/newpage',
   ]
   return demo ? pages.filter((path) => !demoLockedSection(path)) : pages

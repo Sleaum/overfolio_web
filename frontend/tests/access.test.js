@@ -46,6 +46,7 @@ describe("garde du routeur selon le niveau d'accès", () => {
     for (const session of [member, full, owner]) {
       expect(guardTarget(route('/plan/projection/scenarios'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'plan' } })
       expect(guardTarget(route('/macro'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'macro' } })
+      expect(guardTarget(route('/explore/classic'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'explore' } })
       expect(guardTarget(route('/resources/bitcoin'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'resources' } })
     }
     // Charts, GoogleSheet et Visibility restent ouverts ; sans démo, rien ne change ; un visiteur garde Resources

@@ -5,6 +5,7 @@ import { onLocaleChange, t } from '../i18n/index.js'
 import HeroSection from '../views/HeroSection.vue'
 import { PLAN_METHODS, PLAN_PAGES, PLAN_PATH } from '../lib/planMenu.js'
 import { PLAN_INPUTS_PATH } from '../lib/planForm.js'
+import { CLASSIC_PATH } from '../lib/explore.js'
 import { RESOURCE_ASSETS } from '../lib/resources.js'
 import { LEGACY_PAGES, legacyChartSlug } from './legacyPaths.js'
 import { session, sessionReady } from '../lib/auth.js'
@@ -16,7 +17,6 @@ import { demoLockedSection, demoProfile } from '../lib/demo.js'
 // Vue de chaque méthode de la rubrique Plan (clés de lib/planMenu.js)
 const PLAN_VIEWS: Record<string, () => Promise<unknown>> = {
   target: () => import('../views/AllocationTargetPage.vue'),
-  classic: () => import('../views/AllocationClassicPage.vue'),
   monteCarlo: () => import('../views/ProjectionMonteCarloPage.vue'),
   compound: () => import('../views/ProjectionCompoundPage.vue'),
   scenarios: () => import('../views/ProjectionScenariosPage.vue'),
@@ -137,6 +137,15 @@ const routes: RouteRecordRaw[] = [
       { path: 'markets', name: 'MacroMarkets', component: () => import('../views/MacroMarketsPage.vue'), meta: { titleKey: 'pages.macroMarkets' } },
       { path: 'megatrends', name: 'MacroMegatrends', component: () => import('../views/MacroMegatrendsPage.vue'), meta: { titleKey: 'pages.macroMegatrends' } },
       { path: 'calendar', name: 'MacroCalendar', component: () => import('../views/MacroCalendarPage.vue'), meta: { titleKey: 'pages.macroCalendar' } },
+    ],
+  },
+  {
+    // Rubrique Explore, pages hors Macro et Resources : les portefeuilles modèles
+    path: '/explore',
+    component: () => import('../views/ExploreLayout.vue'),
+    children: [
+      { path: '', name: 'Explore', redirect: CLASSIC_PATH },
+      { path: CLASSIC_PATH, name: 'ExploreClassic', component: () => import('../views/AllocationClassicPage.vue'), meta: { titleKey: 'pages.models' } },
     ],
   },
   // Anciennes adresses : la même page à sa nouvelle adresse, avec sa requête et son ancre

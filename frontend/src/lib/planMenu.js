@@ -1,4 +1,4 @@
-// Rubrique Plan (views/PlanLayout.vue) : cinq pages, une question chacune. Trois d'entre elles y répondent par plusieurs
+// Rubrique Plan (views/PlanLayout.vue) : cinq pages, une question chacune. Deux d'entre elles y répondent par plusieurs
 // méthodes, choisies par des onglets (components/plan/MethodTabs.vue) ; la première s'ouvre à l'adresse de la page.
 // Seule source du menu, des onglets, des routes (router/index.ts), du PDF du site (lib/pdfExport.js) et de Visibility
 // (lib/chartCatalog.js). Noms toujours en anglais (i18n/menu.js) ; questions et phrases : rubrique planPages.
@@ -14,13 +14,7 @@ export const PLAN_PATH = '/plan'
 
 /** @type {{ key: string, trials?: boolean, methods: { key: string, slug?: string, titleKey: string, units?: boolean }[] }[]} */
 const PAGES = [
-  {
-    key: 'allocation',
-    methods: [
-      { key: 'target', titleKey: 'pages.target', units: true },
-      { key: 'classic', slug: 'classic', titleKey: 'pages.models' },
-    ],
-  },
+  { key: 'allocation', methods: [{ key: 'target', titleKey: 'pages.target', units: true }] },
   {
     key: 'projection',
     methods: [

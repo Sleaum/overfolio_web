@@ -181,7 +181,7 @@ const LINKS = [
     get to() {
       return explorePath(session)
     },
-    under: ['/macro', '/resources'],
+    under: ['/macro', '/explore', '/resources'],
     beta: true,
   },
 ]

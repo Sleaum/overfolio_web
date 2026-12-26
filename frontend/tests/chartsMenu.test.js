@@ -18,6 +18,6 @@ describe('Charts s’ouvre sur Snapshot', () => {
     expect(sitePages('')).toEqual(expect.arrayContaining(['/plan/allocation', '/plan/projection', '/plan/projection/compound', '/plan/risk', '/plan/fire', '/plan/estate']))
     const demo = sitePages('young')
     expect(demo).toContain('/charts/snapshot')
-    expect(demo.filter((path) => /^\/(plan|macro|resources)(\/|$)/.test(path))).toEqual([])
+    expect(demo.filter((path) => /^\/(plan|macro|resources|explore)(\/|$)/.test(path))).toEqual([])
   })
 })

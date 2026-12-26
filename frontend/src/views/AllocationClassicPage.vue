@@ -1,5 +1,5 @@
 <!--
-  Allocation, « Classic » (/plan/allocation/classic, rubrique Plan : PlanLayout.vue) : les grands portefeuilles modèles.
+  Explore, « Classic » (/explore/classic, ExploreLayout.vue) : les grands portefeuilles modèles.
   1. Ton patrimoine face aux modèles : ta répartition par type d'actif (patrimoine financier net) et les trois modèles
      les plus proches, comparés par famille (lib/models.js).
      Ta répartition est l'anneau de Snapshot (components/AssetRing.vue), la liste des montants dessous.
@@ -14,7 +14,7 @@
 <template>
   <div>
     <header class="max-w-3xl">
-      <h2 class="text-2xl font-bold tracking-tight text-ink">{{ t('pages.models') }}</h2>
+      <h1 class="text-h2 text-ink">{{ t('pages.models') }}</h1>
       <p class="mt-2 text-ink-2">{{ t('modelsPage.lead') }}</p>
       <p class="mt-2 text-sm text-ink-3">{{ t('modelsPage.disclaimer') }}</p>
     </header>
@@ -238,7 +238,7 @@ import MiniPie from '../components/models/MiniPie.vue'
 import AssetRing from '../components/AssetRing.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import PortfolioIcon from '../components/models/PortfolioIcon.vue'
-import { usePlan } from '../composables/usePlan.js'
+import { useTable } from '../composables/useTable.js'
 import { collectDropped } from '../lib/aggregate.js'
 import { amountNote, droppedNote } from '../lib/amounts.js'
 import { tList } from '../i18n/index.js'
@@ -320,7 +320,7 @@ const Creator = defineComponent({
 })
 
 // 1. Ton patrimoine face aux modèles
-const { portfolio } = usePlan()
+const portfolio = useTable('portfolio')
 // Ton patrimoine financier net, comme ton plan (sans ta résidence ni ta voiture) ; un type dont les dettes dépassent les
 // actifs est écarté et signalé
 const financial = computed(() => withoutUsage(portfolio.data.value, usageSubtypes.value))
