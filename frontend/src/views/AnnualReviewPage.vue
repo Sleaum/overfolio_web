@@ -73,6 +73,7 @@
         <!-- 1. L'année en chiffres -->
         <KeyFigures
           class="mt-8"
+          :class="inMenuClass"
           :title="t('annualReview.figures.title', { year: review.year })"
           :lead="t('annualReview.figures.lead')"
           :items="yearFigures"
@@ -80,13 +81,14 @@
           testid="annual-figures"
         >
           <p v-if="!review.flowsKnown" class="px-4 pb-4 text-sm text-ink-2 sm:px-6">{{ t('annualReview.noInout') }}</p>
+        </KeyFigures>
+
           <!-- Mois de liberté gagnés : la hausse du financier en mois de dépenses (Plan > FIRE, lib/freedomMonths.js) -->
-          <p v-if="freedom" class="mx-4 mb-4 rounded-lg bg-accent-wash px-4 py-3 text-sm text-ink sm:mx-6" data-testid="annual-freedom">
+          <p v-if="freedom" class="mt-4 rounded-lg bg-accent-wash px-4 py-3 text-sm text-ink" data-testid="annual-freedom">
             <span class="font-semibold">{{ t('annualReview.freedom.title', { months: formatDecimal(freedom.months) }) }}</span>
             {{ freedomText }}
             <router-link to="/plan/fire" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ t('annualReview.freedom.link', { menu: MENU_NAMES.fire }) }}</router-link>
           </p>
-        </KeyFigures>
 
         <YearAlerts class="mt-10" :review="review" :history="history.data.value" />
 
@@ -128,13 +130,14 @@
         <!-- 6. Ta performance de l'année, face à l'ETF de comparaison -->
         <KeyFigures
           class="mt-10"
+          :class="inMenuClass"
           :title="t('annualReview.returns.title', { year: review.year })"
           :lead="t('annualReview.returns.lead')"
           :items="returnFigures"
           title-id="titre-annee-performance"
           testid="annual-returns"
         />
-        <p class="mt-3 text-sm text-ink-3">
+        <p class="mt-3 text-sm text-ink-3" :class="inMenuClass">
           {{ t('annualReview.returns.more') }}
           <router-link to="/charts/performance" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.performance }}</router-link>
         </p>
@@ -184,6 +187,7 @@
 </template>
 
 <script setup>
+import { gapRow, inMenuClass, sideRow, useSideFigures } from '../lib/sideFigures.js'
 import PageTabs from '../components/PageTabs.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -452,4 +456,25 @@ async function downloadPdf() {
   await saveNow() // la note en cours de frappe est enregistrée et figure dans le PDF
   await exportPage(router, t('annualReview.pdf.file', { year: year.value }))
 }
+
+useSideFigures(() => {
+  const r = review.value
+  if (!r) return null
+  const [end, change, flows, gain] = yearFigures.value
+  const own = Object.fromEntries(returnFigures.value.map((item) => [item.key, item]))
+  return {
+    period: String(r.year),
+    rows: [
+      sideRow(end, { label: t('sideFigures.netWorth') }),
+      sideRow(change, { label: t('sideFigures.change') }),
+      sideRow(flows, { label: t('sideFigures.paid'), sub: true }),
+      sideRow(gain, { label: t('sideFigures.gained'), sub: true }),
+      sideRow(own.twr),
+      gapRow(r.returns?.twr, benchPerf.value, benchName.value),
+      sideRow(own.irr, { sub: true }),
+      sideRow(own.drawdown),
+    ].filter(Boolean),
+    note: r.flowsKnown ? '' : t('annualReview.noInout'),
+  }
+})
 </script>

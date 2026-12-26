@@ -60,6 +60,7 @@
         <!-- 1. Le mois en chiffres -->
         <KeyFigures
           class="mt-8"
+          :class="inMenuClass"
           :title="t('monthReview.figures.title')"
           :lead="t('monthReview.figures.lead')"
           :items="monthFigures"
@@ -107,13 +108,14 @@
         <template v-if="returnFigures.length">
           <KeyFigures
             class="mt-10"
+            :class="inMenuClass"
             :title="t('monthReview.returns.title')"
             :lead="t('monthReview.returns.lead')"
             :items="returnFigures"
             title-id="titre-mois-performance"
             testid="month-returns"
           />
-          <p class="mt-3 text-sm text-ink-3">
+          <p class="mt-3 text-sm text-ink-3" :class="inMenuClass">
             {{ t('monthReview.returns.more') }}
             <router-link to="/charts/performance" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.performance }}</router-link>
           </p>
@@ -124,6 +126,7 @@
 </template>
 
 <script setup>
+import { gapRow, inMenuClass, sideRow, useSideFigures } from '../lib/sideFigures.js'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -264,4 +267,25 @@ const returnFigures = computed(() => {
 
 // PDF de cette page seule : « Overfolio bilan nov. 2026 » (nom traduit), photographiée telle qu'elle s'affiche
 const downloadPdf = () => exportPage(router, t('monthReview.pdf.file', { month: formatMonthKey(month.value) }))
+
+// Les mêmes chiffres, dans le menu de gauche : combien, ce qui a changé (versé et gagné), puis la performance
+useSideFigures(() => {
+  const r = review.value
+  if (!r) return null
+  const [end, change, flows, gain] = monthFigures.value
+  const own = Object.fromEntries(returnFigures.value.map((item) => [item.key, item]))
+  return {
+    period: formatMonthKey(r.key),
+    rows: [
+      sideRow(end, { label: t('sideFigures.netWorth') }),
+      sideRow(change, { label: t('sideFigures.change') }),
+      sideRow(flows, { label: t('sideFigures.paid'), sub: true }),
+      sideRow(gain, { label: t('sideFigures.gained'), sub: true }),
+      sideRow(own.month, { label: t('sideFigures.performance'), hint: own.rank && `${own.rank.label} : ${own.rank.value}` }),
+      gapRow(r.performance?.rate, benchRate.value, benchName.value),
+      sideRow(own.year),
+    ].filter(Boolean),
+    note: r.flowsKnown ? '' : t('annualReview.noInout'),
+  }
+})
 </script>

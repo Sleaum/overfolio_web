@@ -4516,5 +4516,25 @@
     "withdrawals": "คุณถอนมากกว่าที่ฝาก {amount}",
     "drop": "{name} จบปีต่ำกว่าจุดสูงสุดเมื่อ {date} อยู่ {change}",
     "taxes": "ภาษีที่จ่ายในปีนี้: {amount}"
+  },
+  "sideFigures": {
+    "title": "ตัวเลข",
+    "netWorth": "ทรัพย์สินสุทธิ",
+    "grossWorth": "ทรัพย์สินรวม",
+    "change": "การเปลี่ยนแปลง",
+    "paid": "เงินที่เติม",
+    "gained": "กำไร",
+    "performance": "ผลตอบแทน",
+    "gap": "เทียบกับ {name}",
+    "points": "{n} จุด",
+    "range": "{from} ถึง {to}",
+    "start": "จุดเริ่ม",
+    "end": "จุดสิ้นสุด",
+    "prices": "ราคาการลงทุน",
+    "weighted": "{label}: {name}",
+    "top": "รายการที่ใหญ่ที่สุด",
+    "savings": "เงินออม",
+    "thisMonth": "ของเดือน",
+    "advised": "แนะนำ 3 ถึง 6 เดือน"
   }
 }

@@ -9,7 +9,7 @@
   Le choix est gardé sur le profil (usage_subtypes, par paire « type d'actif › sous-type ») et vaut pour Snapshot,
   Performance, Annual review, Month review, les alertes et Plan > Allocation.
   Montants : bruts ou nets selon le bouton Brut / Net du menu ; nets sur les pages qu'il ne change pas (Performance…).
-  Ouvert sur grand écran, sauf si tu l'as replié (préférence usageMenu) ; replié sur petit écran (menu en onglets).
+  Replié, sauf sur grand écran si tu l'as ouvert (préférence usageMenu) : les chiffres de la page passent avant.
   Ancre #patrimoine-usage : un lien vers elle (Performance, Annual review, Plan > Allocation…) l'ouvre.
 -->
 <template>
@@ -158,10 +158,10 @@ function toggleDetail(item) {
 // Ouvert sur grand écran (menu en colonne) sauf s'il a été replié ; replié sur petit écran (menu en onglets)
 const wide = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(min-width: 1024px)').matches)
 const ANCHOR = '#patrimoine-usage'
-const open = ref((wide && readPreference('usageMenu') !== 'closed') || route.hash === ANCHOR)
+const open = ref((wide && readPreference('usageMenu') === 'open') || route.hash === ANCHOR)
 function onToggle(event) {
   open.value = event.target.open
-  if (wide) writePreference('usageMenu', open.value ? null : 'closed')
+  if (wide) writePreference('usageMenu', open.value ? 'open' : null)
 }
 // Un lien vers #patrimoine-usage l'ouvre
 watch(

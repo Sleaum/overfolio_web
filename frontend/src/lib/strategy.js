@@ -321,6 +321,17 @@ function inScope(scope, envelope) {
  * lignes, premier pays (carte du monde) et premier secteur (anneau Secteur), chacun avec sa part. Un pays ou un
  * secteur absent (colonne manquante) vaut null ; « Non renseigné » n'est jamais le premier.
  */
+/** La plus grosse ligne (un instrument, toutes enveloppes) : { name, share } ou null. */
+function topLine(held, valueColumn, instrumentOf, total) {
+  const sums = new Map()
+  for (const row of held) {
+    const name = instrumentOf(row)
+    if (name) sums.set(name, (sums.get(name) ?? 0) + toNumber(row[valueColumn]))
+  }
+  const [best] = [...sums].sort((a, b) => b[1] - a[1])
+  return best && total > 0 ? { name: best[0], share: best[1] / total } : null
+}
+
 function strategyFigures(rows, valueColumn, instrumentOf, map, charts) {
   const held = rows.filter((row) => toNumber(row[valueColumn]) > 0)
   const total = held.reduce((sum, row) => sum + toNumber(row[valueColumn]), 0)
@@ -333,6 +344,7 @@ function strategyFigures(rows, valueColumn, instrumentOf, map, charts) {
     country: country ? { name: country.name, share: country.share } : null,
     unplacedShare: map ? map.unplaced.reduce((sum, item) => sum + item.share, 0) : null,
     sector: sector ? { name: sector.name, share: sector.share } : null,
+    top: topLine(held, valueColumn, instrumentOf, total),
   }
 }
 

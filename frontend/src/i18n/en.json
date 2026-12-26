@@ -4516,5 +4516,25 @@
     "withdrawals": "You withdrew {amount} more than you paid in.",
     "drop": "{name} ends the year {change} below its high of {date}.",
     "taxes": "Taxes paid during the year: {amount}."
+  },
+  "sideFigures": {
+    "title": "Figures",
+    "netWorth": "Net worth",
+    "grossWorth": "Gross wealth",
+    "change": "Change",
+    "paid": "added",
+    "gained": "earned",
+    "performance": "Performance",
+    "gap": "vs {name}",
+    "points": "{n} pts",
+    "range": "{from} to {to}",
+    "start": "Start",
+    "end": "End",
+    "prices": "Investment prices",
+    "weighted": "{label}: {name}",
+    "top": "Biggest holding",
+    "savings": "Savings",
+    "thisMonth": "This month",
+    "advised": "3 to 6 months advised"
   }
 }

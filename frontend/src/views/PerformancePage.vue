@@ -95,9 +95,9 @@
             <h2 id="titre-performance" class="text-h3 text-ink">{{ t('performancePage.yourPerformance') }}</h2>
             <p class="mt-1 text-sm text-ink-2" aria-live="polite">{{ periodLine }}</p>
           </div>
-          <div class="space-y-6 p-4 sm:p-6">
+          <div class="flex flex-col gap-6 p-4 sm:p-6">
             <!-- Même disposition que les chiffres clés de Flow (components/KeyFigures.vue) -->
-            <dl class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-testid="performance-kpis">
+            <dl class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" :class="inMenuClass" data-testid="performance-kpis">
               <div v-for="kpi in mainKpis" :key="kpi.key" class="min-w-0 rounded-lg border border-line bg-wash p-3 sm:p-4">
                 <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
                 <dd class="mt-1 break-words text-xl font-bold tabular-nums sm:text-2xl" :class="kpi.tone">{{ kpi.value }}</dd>
@@ -142,7 +142,7 @@
             </div>
           </div>
           <dl class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-3" data-testid="performance-risk">
-            <div v-for="kpi in riskKpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4">
+            <div v-for="kpi in riskKpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4" :class="RISK_IN_MENU.includes(kpi.key) ? inMenuClass : ''">
               <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
               <dd class="mt-1 text-xl font-bold tabular-nums" :class="kpi.tone">{{ kpi.value }}</dd>
               <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
@@ -200,6 +200,7 @@
 </template>
 
 <script setup>
+import { gapRow, inMenuClass, sideRow, useSideFigures } from '../lib/sideFigures.js'
 import PageTabs from '../components/PageTabs.vue'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { computed, ref, watch } from 'vue'
@@ -579,5 +580,30 @@ const notes = computed(() => {
   ]
     .filter(Boolean)
     .join(' ')
+})
+
+// Dans le menu de gauche : la performance d'abord, face à l'ETF, puis l'argent ; du risque, l'essentiel
+const RISK_IN_MENU = ['drawdown', 'worst', 'positive']
+useSideFigures(() => {
+  const r = result.value
+  if (!r) return null
+  const main = Object.fromEntries(mainKpis.value.map((item) => [item.key, item]))
+  const toned = (item, extra) => sideRow(item, { negative: item.tone === 'text-danger', ...extra })
+  // Le premier ETF choisi dont les cours couvrent toute la période
+  const line = bench.value.key === benchKey.value
+    ? bench.value.series.map((item) => ({ name: BENCHMARK_NAMES[item.id], ...alignBenchmark(r.series, item.points) })).find((item) => item.startIso === r.start.iso)
+    : null
+  return {
+    period: t('sideFigures.range', { from: formatMonthKey(r.start.iso.slice(0, 7)), to: formatMonthKey(r.end.iso.slice(0, 7)) }),
+    rows: [
+      toned(main.twr),
+      line ? gapRow(r.twr, line.values[line.values.length - 1], line.name) : null,
+      toned(main.irr),
+      toned(main.gain),
+      toned(main.invested),
+      { key: 'risk', heading: t('performancePage.risk') },
+      ...riskKpis.value.filter((item) => RISK_IN_MENU.includes(item.key)).map((item) => toned(item)),
+    ].filter(Boolean),
+  }
 })
 </script>
