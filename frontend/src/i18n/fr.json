@@ -3908,10 +3908,10 @@
       "need": "Dépense de l’année"
     },
     "phases": {
-      "saving": "Tu épargnes",
+      "saving": "Accumulation",
       "pause": "Pause",
-      "capital": "Sur le capital",
-      "retirement": "Retraite :\npension + capital",
+      "capital": "Sur le\ncapital",
+      "retirement": "Consommation :\npension + capital",
       "withdrawals": "Retraits"
     },
     "markers": {

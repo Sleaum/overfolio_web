@@ -2184,7 +2184,7 @@ La rubrique Plan (lien de l'en-tête, `/plan`, `views/PlanLayout.vue`) réunit d
 En haut de Your plan (`components/plan/LifePlan.vue`, textes `lifePlan`) :
 
 - **Trois chiffres** : le capital au début de la retraite ; l'année jusqu'à laquelle ton argent dure, et ce qu'il manque pour l'âge visé (95 ans par défaut) ; la **dépense tenable** jusqu'à cet âge, avec « Appliquer » pour la prendre comme dépense.
-- **Ton patrimoine financier, année par année** (`lib/charts/lifeWealth.js`, masquable : `plan-life-wealth`) : le scénario central, en pointillés les **marchés mauvais** (10e centile de 2 000 tirages de Monte Carlo sur les mêmes actifs et les mêmes mois, `badMarketParams`), les phases (tu épargnes, pause, sur le capital, retraite), le point « épuisé en » ; dessous, chaque année, les versements, ce qui est pris sur le patrimoine et ce que paie la pension.
+- **Ton patrimoine financier, année par année** (`lib/charts/lifeWealth.js`, masquable : `plan-life-wealth`) : le scénario central, en pointillés les **marchés mauvais** (10e centile de 2 000 tirages de Monte Carlo sur les mêmes actifs et les mêmes mois, `badMarketParams`), les phases (accumulation, pause, sur le capital, consommation), le point « épuisé en » ; dessous, chaque année, les versements, ce qui est pris sur le patrimoine et ce que paie la pension.
 - **Trois repères à déplacer** (`PlanMarkers.vue`, à la souris, au doigt ou aux flèches du clavier) : ① fin des versements, ② début des retraits, ③ retraite (il change l'âge de départ, donc la pension). Au-dessus, un clic sur le nom d'un repère mène à son champ, encadré deux secondes ; sous le champ, « Voir sur le graphique » fait le chemin inverse (`lib/planJump.js`), et une pastille (`MarkerBadge.vue`) porte le même numéro des deux côtés. « (calculé) » : champ vide, l'année vient d'une autre. Sans année de naissance, un lien vers ce champ remplace ③.
 - **D'où vient ton argent** (`lib/charts/targetGrowth.js`, masquable : `models-target-growth`) : en barres cumulées, le patrimoine d'aujourd'hui, les versements et les intérêts au-dessus de zéro, les retraits en dessous, et la ligne du capital restant.
 
@@ -2528,6 +2528,7 @@ t('nav.charts')     titre de l'onglet    nombres et dates       (menu de l'en-t�
 | actifs / dettes | assets / debts | สินทรัพย์ / หนี้สิน |
 | Brut / Net (bouton de Charts) | Gross / Net | รวม / สุทธิ |
 | type d'actif | asset type | ประเภทสินทรัพย์ |
+| accumulation / consommation (phases de Your plan) | accumulation / consumption | ช่วงสะสม / ช่วงใช้จ่าย |
 | enveloppe (de placement) | (investment) envelope | บัญชีลงทุน |
 | instrument / placement | instrument / investment | ตราสาร / การลงทุน |
 | relevé | record | บันทึก |
