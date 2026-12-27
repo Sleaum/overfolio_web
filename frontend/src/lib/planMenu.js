@@ -6,16 +6,18 @@
 // - `titleKey` : titre de la page dans l'onglet du navigateur ;
 // - `units` : la page projette des montants, le bouton en haut du menu propose la valeur d'aujourd'hui ou courante ;
 // - `guide` : page de texte seule (FIRE : explication ; Estate : à venir), sans synthèse du plan ni page au PDF ;
+// - `beta` : page encore en bêta, pastille dans le menu de gauche.
 // Ajouter une méthode : une ligne ici, sa vue dans router/index.ts, ses graphiques dans lib/chartCatalog.js.
 
 import { MENU_NAMES } from '../i18n/menu.js'
 
 export const PLAN_PATH = '/plan'
 
-/** @type {{ key: string, guide?: boolean, methods: { key: string, slug?: string, titleKey: string, units?: boolean }[] }[]} */
+/** @type {{ key: string, guide?: boolean, beta?: boolean, methods: { key: string, slug?: string, titleKey: string, units?: boolean }[] }[]} */
 const PAGES = [
   {
     key: 'projection',
+    beta: true,
     methods: [
       { key: 'monteCarlo', titleKey: 'pages.monteCarlo', units: true },
       { key: 'scenarios', slug: 'scenarios', titleKey: 'simMethods.scenarios.title', units: true },
@@ -26,6 +28,7 @@ const PAGES = [
   },
   {
     key: 'risk',
+    beta: true,
     methods: [
       { key: 'stress', titleKey: 'simMethods.stress.title' },
       { key: 'backtest', slug: 'backtesting', titleKey: 'simMethods.backtest.title' },
@@ -36,7 +39,7 @@ const PAGES = [
   { key: 'estate', guide: true, methods: [{ key: 'estate', titleKey: 'pages.estate' }] },
 ]
 
-/** Les quatre pages : [{ key, to, title, guide, methods: [{ key, to, title, titleKey, units }] }], dans l'ordre du menu. */
+/** Les quatre pages : [{ key, to, title, guide, beta, methods: [{ key, to, title, titleKey, units }] }], dans l'ordre du menu. */
 export const PLAN_PAGES = PAGES.map((page) => {
   const to = `${PLAN_PATH}/${page.key}`
   return {
@@ -44,6 +47,7 @@ export const PLAN_PAGES = PAGES.map((page) => {
     to,
     title: MENU_NAMES[page.key],
     guide: page.guide === true,
+    beta: page.beta === true,
     methods: page.methods.map(({ key, slug, titleKey, units = false }) => ({
       key,
       to: slug ? `${to}/${slug}` : to,
