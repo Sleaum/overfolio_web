@@ -633,18 +633,30 @@
       "caption": "Exemple avec des données fictives : les lignes de ta feuille deviennent la courbe."
     },
     "benefits": {
-      "title": "Tu gardes ta feuille, Overfolio la rend lisible",
+      "title": "Ton patrimoine, enfin lisible",
       "source": {
-        "title": "Ta feuille reste la source",
-        "text": "Tu continues à tenir ton suivi dans Google Sheets. Overfolio lit tes onglets ; il n’écrit dans ta feuille que si tu le lui demandes : le bouton de Monthly copy recopie portfolio à la fin de history."
+        "title": "Garde ta feuille Google Sheets",
+        "text": "Continue ton suivi comme avant. Overfolio lit ta feuille et n’y écrit jamais sans que tu le demandes."
       },
-      "split": {
-        "title": "Ta répartition en un coup d’œil",
-        "text": "Types d’actifs, enveloppes, secteurs, zones géographiques : vois où se trouve ton patrimoine sans refaire un tableau croisé."
+      "charts": {
+        "title": "Où tu en es",
+        "snapshot": "Ton patrimoine aujourd’hui, et ce qui l’a fait bouger ce mois-ci.",
+        "flow": "Ton historique, mois par mois : ce que tu as versé, ce que tu as gagné.",
+        "performance": "Ce que tes placements ont vraiment rapporté, sans compter tes versements.",
+        "strategy": "Tes actions par pays et par secteur, sur une carte du monde.",
+        "envelopes": "Ce que contient chaque compte : PEA, assurance vie, compte-titres.",
+        "budget": "D’où vient ton argent et où il part."
       },
-      "check": {
-        "title": "Des chiffres que tu peux vérifier",
-        "text": "Chaque graphique indique la table et les colonnes dont il vient, et s’affiche aussi sous forme de tableau."
+      "plan": {
+        "title": "Où tu vas",
+        "yourPlan": "Ton objectif, ton épargne et tes retraits, sur toute ta vie.",
+        "projection": "Tes chances d’atteindre ton objectif.",
+        "risk": "Ce que tu perdrais si 2008 recommençait."
+      },
+      "explore": {
+        "title": "Ce qui se passe autour",
+        "macro": "Taux, inflation, emploi et marchés, zone par zone.",
+        "resources": "Livres, vidéos et outils, classés par type d’actif."
       }
     },
     "faq": {

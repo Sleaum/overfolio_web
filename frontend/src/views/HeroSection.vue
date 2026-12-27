@@ -1,6 +1,6 @@
 <!--
   Page d'accueil « / » : présentation et vente.
-  Ordre : promesse + aperçu → trois avantages → la procédure en quatre étapes (essai sans abonnement : chargement de la feuille, Demo) → questions.
+  Ordre : promesse + aperçu → la feuille gardée et ce que montre chaque page → la procédure en quatre étapes (essai sans abonnement : chargement de la feuille, Demo) → questions.
   Ouverte sans connexion (router/index.ts) : données fictives seulement, aucun appel à l'API.
 -->
 <template>

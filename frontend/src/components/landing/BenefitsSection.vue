@@ -1,45 +1,45 @@
+<!--
+  « Ton patrimoine, enfin lisible » : la feuille reste la source, puis ce que montre chaque page, une phrase chacune, en
+  trois groupes (Charts : où tu en es, Plan : où tu vas, Explore : ce qui se passe autour). Du texte seulement.
+  Noms des rubriques et des pages : ceux des menus, toujours en anglais (i18n/menu.js).
+-->
 <template>
   <section aria-labelledby="titre-avantages" class="section-y">
     <div class="page-container">
-      <h2 id="titre-avantages" class="max-w-2xl text-h2 text-ink">
-        {{ t('home.benefits.title') }}
-      </h2>
+      <h2 id="titre-avantages" class="max-w-2xl text-h2 text-ink">{{ t('home.benefits.title') }}</h2>
 
-      <ul class="mt-14 grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-3">
-        <li v-for="benefit in BENEFITS" :key="benefit.key">
-          <!-- Pictogramme : trois traits d'encre et l'accent, sans pastille autour -->
-          <svg viewBox="0 0 32 32" class="h-8 w-8 text-accent" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <template v-if="benefit.icon === 'sheet'">
-              <rect x="4" y="5" width="24" height="22" rx="3" />
-              <path d="M4 13h24M4 20h24M13 5v22" />
-              <rect x="14" y="14" width="13" height="6" fill="currentColor" fill-opacity="0.18" stroke="none" />
-            </template>
-            <template v-else-if="benefit.icon === 'split'">
-              <circle cx="16" cy="16" r="11" />
-              <path d="M16 5v11h11" />
-            </template>
-            <template v-else>
-              <rect x="5" y="4" width="22" height="24" rx="3" />
-              <path d="M10 11h12M10 16h12" />
-              <path d="M10 22.5l3 3 6-6.5" />
-            </template>
-          </svg>
-          <h3 class="mt-5 text-h3 text-ink">{{ t(`home.benefits.${benefit.key}.title`) }}</h3>
-          <p class="mt-2 text-ink-2">{{ t(`home.benefits.${benefit.key}.text`) }}</p>
-        </li>
-      </ul>
+      <h3 class="mt-10 text-h3 text-ink">{{ t('home.benefits.source.title') }}</h3>
+      <p class="mt-2 max-w-2xl text-ink-2">{{ t('home.benefits.source.text') }}</p>
+
+      <div class="mt-12 grid grid-cols-1 gap-x-10 gap-y-12 lg:grid-cols-3">
+        <div v-for="group in GROUPS" :key="group.key" :data-testid="`benefits-${group.key}`">
+          <h3 class="border-b border-line pb-3 text-h3 text-ink">
+            {{ MENU_NAMES[group.key] }}
+            <span class="block text-base font-normal text-ink-2">{{ t(`home.benefits.${group.key}.title`) }}</span>
+          </h3>
+          <dl class="mt-5 space-y-5">
+            <div v-for="page in group.pages" :key="page.key">
+              <dt class="font-semibold text-ink">{{ page.name }}</dt>
+              <dd class="mt-0.5 text-ink-2">{{ t(`home.benefits.${group.key}.${page.key}`) }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n'
+import { MENU_NAMES } from '../../i18n/menu.js'
+
 const { t } = useI18n()
 
-// Textes : rubrique home.benefits de i18n/*.json
-const BENEFITS = [
-  { icon: 'sheet', key: 'source' },
-  { icon: 'split', key: 'split' },
-  { icon: 'check', key: 'check' },
+// Textes : rubrique home.benefits de i18n/*.json, une clé par page. `name` : nom de la page dans son menu
+const page = (key, menu = key) => ({ key, name: MENU_NAMES[menu] })
+const GROUPS = [
+  { key: 'charts', pages: ['snapshot', 'flow', 'performance', 'strategy', 'envelopes', 'budget'].map((key) => page(key)) },
+  { key: 'plan', pages: ['yourPlan', 'projection', 'risk'].map((key) => page(key)) },
+  { key: 'explore', pages: [page('macro', 'macroSection'), page('resources')] },
 ]
 </script>
