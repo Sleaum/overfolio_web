@@ -1,10 +1,10 @@
 <!--
   Onglets des pages réunies sous une même entrée du menu de Charts (PAGE_TABS de lib/charts/index.js) : Month review,
   Annual review, Performance et Volatility ; Strategy et Envelopes. Chaque onglet est un lien vers l'adresse de sa page. Absents
-  du PDF.
+  du PDF. Sur téléphone, la barre défile : l'onglet de la page est amené à l'écran.
 -->
 <template>
-  <nav :aria-label="entry.title" class="mb-6 flex gap-6 overflow-x-auto border-b border-line" data-pdf-ignore data-testid="page-tabs">
+  <nav ref="bar" :aria-label="entry.title" class="mb-6 flex gap-4 sm:gap-6 overflow-x-auto border-b border-line" data-pdf-ignore data-testid="page-tabs">
     <router-link
       v-for="tab in tabs"
       :key="tab.key"
@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { PAGE_TABS, menuEntryFor } from '../lib/charts/index.js'
 
 const props = defineProps({
@@ -28,4 +28,11 @@ const props = defineProps({
 
 const tabs = computed(() => PAGE_TABS.find((group) => group.some((tab) => tab.key === props.page)))
 const entry = computed(() => tabs.value.find((tab) => tab.key === menuEntryFor(props.page))) // nom de l'entrée du menu
+
+const bar = ref(null)
+onMounted(() => {
+  const active = bar.value?.querySelector('[aria-current="page"]')
+  // Seulement la barre, jamais la page (scrollIntoView déplacerait aussi la page)
+  if (active) bar.value.scrollLeft = active.offsetLeft - bar.value.offsetLeft - (bar.value.clientWidth - active.offsetWidth) / 2
+})
 </script>
