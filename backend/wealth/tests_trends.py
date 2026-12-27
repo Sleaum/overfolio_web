@@ -1,4 +1,5 @@
 import datetime
+import math
 from unittest import mock
 
 import requests
@@ -41,18 +42,28 @@ class TrendTests(TestCase):
         self.assertAlmostEqual(count, 200, delta=10)  # 290 jours : 200 séances, jours fériés mis à part
 
     def test_regression_line_and_standard_deviation(self):
-        # Une hausse de 1 par jour, avec un écart de +2 et −2 en alternance : la droite suit la hausse, σ vaut 2
-        closes = [(day, 100.0 + i + (2 if i % 2 else -2)) for i, day in enumerate(days(280))]
+        # Une croissance régulière, avec un écart de +2 % et −2 % en alternance : la droite suit la croissance, σ vaut 2 %
+        closes = [(day, 100 * math.exp(0.0002 * i + (0.02 if i % 2 else -0.02))) for i, day in enumerate(days(7000))]
         line, sigma = regression(closes)
-        self.assertAlmostEqual(line, 379, delta=0.1)
-        self.assertAlmostEqual(sigma, 2, delta=0.01)
+        self.assertAlmostEqual(line, 100 * math.exp(0.0002 * 6999), delta=0.5)
+        self.assertAlmostEqual(sigma, 0.02, places=4)
         self.assertEqual(regression([(day, 5.0) for day in days(280)]), (None, None))  # cours immobile
         # Au-dessus de sa moyenne, mais sous sa droite : les deux lectures ne disent pas la même chose
         rising = [(day, 100.0 + i + (i % 3)) for i, day in enumerate(days(365))]
         rising[-1] = (TODAY, 440.0)
         found = trend_of(rising, TODAY)
         self.assertGreater(found["price"], found["average"])
-        self.assertLess(found["price"], found["line"] - 3 * found["sigma"])
+        self.assertLess(found["price"], found["line"])
+
+    def test_twenty_years_or_since_the_listing(self):
+        prices = lambda count: [(day, 100.0 + i % 7) for i, day in enumerate(days(count, weekend=False))]
+        self.assertEqual(trend_of(prices(7319), TODAY)["years"], 20)
+        self.assertEqual(trend_of(prices(7302), TODAY)["years"], 20)  # à quelques jours près
+        self.assertAlmostEqual(trend_of(prices(4383), TODAY)["years"], 12, delta=0.02)
+        self.assertIsNone(trend_of([(day, 5.0) for day in days(365)], TODAY)["years"])
+        # Les cours d'il y a plus de 20 ans ne comptent pas
+        old = [(day - datetime.timedelta(days=7400), 1.0) for day in days(50)]
+        self.assertAlmostEqual(trend_of(old + prices(7304), TODAY)["line"], trend_of(prices(7304), TODAY)["line"])
 
     def test_recent_or_dead_listing_has_no_average(self):
         self.assertIsNone(trend_of([], TODAY))
@@ -90,7 +101,7 @@ class RefreshTests(TestCase):
             portfolio.rows.create(position=position, data=dict(zip(self.COLUMNS, row)))
 
     @staticmethod
-    def closes(symbol):
+    def closes(symbol, _days):
         return ("EUR" if symbol == "CW8.PA" else "USD"), [(day, 100.0) for day in days(364)] + [(TODAY + datetime.timedelta(days=1), 110.0)]
 
     def test_each_symbol_once_then_by_line(self):
@@ -102,7 +113,7 @@ class RefreshTests(TestCase):
         self.assertEqual(set(found), {"msci world|pea||cw8", "msci world|cto||cw8"})
         line = found["msci world|pea||cw8"]
         self.assertAlmostEqual(line["pct"], 9.96, delta=0.02)
-        self.assertAlmostEqual(line["sigmas"], (line["price"] - line["line"]) / line["sigma"], places=3)
+        self.assertAlmostEqual(line["sigmas"], math.log(line["price"] / line["line"]) / line["sigma"], places=3)
         self.assertGreater(line["sigmas"], 3)
         self.assertEqual((line["symbol"], line["currency"], line["date"]), ("CW8.PA", "EUR", "2026-12-19"))
         self.assertIsNone(price_trends(SheetTable.objects.get(name="portfolio")))
@@ -115,6 +126,8 @@ class RefreshTests(TestCase):
         self.assertEqual(fetch.call_count, 4)
         self.assertAlmostEqual(price_trends(self.history)["msci world|pea||cw8"]["pct"], -10)
         self.assertIsNone(price_trends(self.history)["msci world|pea||cw8"]["sigmas"])  # lue avant la droite
+        PriceTrend.objects.update(line=95, sigma=3)  # droite d'avant, sur 290 jours : ignorée
+        self.assertIsNone(price_trends(self.history)["msci world|pea||cw8"]["sigmas"])
 
     def test_unknown_symbol_is_not_asked_again(self):
         with mock.patch("wealth.trends.fetch_closes", side_effect=http_error(404)) as fetch:

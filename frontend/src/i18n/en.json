@@ -422,7 +422,7 @@
     },
     "trendGap": {
       "title": "Above or below the trend",
-      "summary": "The price of each financial investment compared with its trend over the last 200 trading sessions: its average price or its regression line.",
+      "summary": "The price of each financial investment compared with its trend: its average price over the last 200 trading sessions, or its 20-year regression line.",
       "explain1": "One bar per instrument, all accounts combined. The bar shows how far its latest price is from its recent average: to the right, in blue, it is above its trend; to the left, in red, it is below.",
       "explain2": "The average covers the same length of time for everything: 290 days, or 200 trading sessions. A crypto, which also trades at weekends, is therefore judged over the same period as a stock.",
       "explain3": "The chart describes a trend: it isn’t a signal to buy or sell. A 20% gap is common for a crypto and rare for a bond fund, so compare investments of the same type above all.",
@@ -441,17 +441,22 @@
       "mode": {
         "label": "Compare each price with",
         "average": "200-day average",
-        "regression": "Regression σ"
+        "regression": "20-year regression"
       },
-      "explainRegression": "“Regression σ” draws the line that best follows prices over the same period, then measures how far the latest price is from that line in standard deviations (σ), the usual size of this investment’s gaps. Within 1 σ, the gap is ordinary; beyond 2 σ, it is rare; beyond 3 σ, exceptional. As each one is measured on its own scale, a crypto and a bond fund can be compared. These are guides, not probabilities.",
+      "explainRegression": "“20-year regression” draws the line that best follows prices over the last 20 years, as growth per year (log scale), then measures how far the latest price is from that line in standard deviations (σ), the usual size of this investment’s gaps. Within 1 σ, the gap is ordinary; beyond 2 σ, it is rare; beyond 3 σ, exceptional. An investment listed more recently is measured since its listing, and the chart warns you below 20, 15 and 10 years: the shorter the history, the less the line shows a long-term trend. These are guides, not probabilities.",
       "sigmaGap": "Gap to the line",
       "line": "Regression line",
       "sigma": "One standard deviation (1 σ)",
       "far": "{count} of {total} instruments more than {sigma} σ from its regression line. | {count} of {total} instruments more than {sigma} σ from their regression line.",
       "noneFar": "No instrument is more than {sigma} σ from its regression line.",
       "regressionNotYet": "Regression line not calculated yet: sync your sheet, then come back in a minute. Meanwhile, the gap to the average.",
-      "noteRegression": "Regression line over the last 290 days (200 trading sessions), in the trading currency, excluding exchange rates. Dashed lines: 1, 2 and 3 σ on each side.",
-      "missingRegression": "No regression line: {names}."
+      "noteRegression": "Regression line over the last 20 years, as growth per year (log scale), in the trading currency, excluding exchange rates and dividends. Dashed lines: 1, 2 and 3 σ on each side.",
+      "missingRegression": "No regression line: {names}.",
+      "history": "History used",
+      "years": "{count} year | {count} years",
+      "under": "under {limit} years",
+      "veryShort": "Under {limit} years of prices, unreliable line (pale bar): {names}.",
+      "shortNames": "Under {limit} years of prices: {names}."
     },
     "correlation": {
       "title": "Correlation between your investments",

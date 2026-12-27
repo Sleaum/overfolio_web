@@ -422,7 +422,7 @@
     },
     "trendGap": {
       "title": "Au-dessus ou en dessous de la tendance",
-      "summary": "Le cours de chaque placement financier comparé à sa tendance des 200 dernières séances de bourse : son cours moyen ou sa droite de régression.",
+      "summary": "Le cours de chaque placement financier comparé à sa tendance : son cours moyen des 200 dernières séances de bourse, ou sa droite de régression sur 20 ans.",
       "explain1": "Une barre par instrument, toutes enveloppes confondues. La barre dit de combien son dernier cours s’écarte de son cours moyen récent : à droite, en bleu, il est au-dessus de sa tendance ; à gauche, en rouge, il est en dessous.",
       "explain2": "La moyenne porte sur la même durée pour tous : 290 jours, soit 200 séances de bourse. Une crypto, cotée aussi le week-end, est donc jugée sur la même période qu’une action.",
       "explain3": "Le graphique décrit une tendance : ce n’est pas un signal d’achat ou de vente. Un écart de 20 % est courant pour une crypto, rare pour un fonds obligataire : compare surtout des placements du même type.",
@@ -441,17 +441,22 @@
       "mode": {
         "label": "Comparer chaque cours à",
         "average": "Moyenne 200 j",
-        "regression": "Régression σ"
+        "regression": "Régression 20 ans"
       },
-      "explainRegression": "« Régression σ » trace la droite qui suit au mieux les cours de la même période, puis mesure l’écart du dernier cours à cette droite en écarts-types (σ), l’amplitude habituelle des écarts de ce placement. En deçà de 1 σ, l’écart est ordinaire ; au-delà de 2 σ, il est rare ; au-delà de 3 σ, exceptionnel. Comme chacun est mesuré à sa propre échelle, une crypto et un fonds obligataire se comparent. Ce sont des repères, pas des probabilités.",
+      "explainRegression": "« Régression 20 ans » trace la droite qui suit au mieux les cours des 20 dernières années, en croissance par an (échelle logarithmique), puis mesure l’écart du dernier cours à cette droite en écarts-types (σ), l’amplitude habituelle des écarts de ce placement. En deçà de 1 σ, l’écart est ordinaire ; au-delà de 2 σ, il est rare ; au-delà de 3 σ, exceptionnel. Un placement coté depuis moins longtemps est mesuré depuis sa cotation, et le graphique prévient sous 20, 15 et 10 ans : plus l’historique est court, moins la droite dit une tendance de fond. Ce sont des repères, pas des probabilités.",
       "sigmaGap": "Écart à la droite",
       "line": "Droite de régression",
       "sigma": "Un écart-type (1 σ)",
       "far": "{count} instrument sur {total} à plus de {sigma} σ de sa droite de régression. | {count} instruments sur {total} à plus de {sigma} σ de leur droite de régression.",
       "noneFar": "Aucun instrument à plus de {sigma} σ de sa droite de régression.",
       "regressionNotYet": "Droite de régression pas encore calculée : synchronise ta feuille, puis reviens dans une minute. En attendant, l’écart à la moyenne.",
-      "noteRegression": "Droite de régression des 290 derniers jours (200 séances de bourse), dans la devise de cotation, sans l’effet du change. Pointillés : 1, 2 et 3 σ de chaque côté.",
-      "missingRegression": "Sans droite de régression : {names}."
+      "noteRegression": "Droite de régression des 20 dernières années, en croissance par an (échelle logarithmique), dans la devise de cotation, sans l’effet du change ni les dividendes. Pointillés : 1, 2 et 3 σ de chaque côté.",
+      "missingRegression": "Sans droite de régression : {names}.",
+      "history": "Historique utilisé",
+      "years": "{count} an | {count} ans",
+      "under": "moins de {limit} ans",
+      "veryShort": "Moins de {limit} ans de cours, droite peu fiable (barre pâle) : {names}.",
+      "shortNames": "Moins de {limit} ans de cours : {names}."
     },
     "correlation": {
       "title": "Corrélation entre tes placements",

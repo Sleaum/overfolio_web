@@ -1,3 +1,5 @@
+import math
+
 from django.db import models
 
 
@@ -51,8 +53,8 @@ class DayQuote(models.Model):
 
 class PriceTrend(models.Model):
     """
-    Dernier cours d'un symbole Yahoo Finance, son cours moyen et sa droite de régression sur 290 jours (200 séances de
-    bourse), relus après une synchronisation de portfolio (wealth/trends.py) : page Volatility. Données publiques, communes à tout le
+    Dernier cours d'un symbole Yahoo Finance, son cours moyen sur 290 jours (200 séances de bourse) et sa droite de régression sur
+    20 ans, relus après une synchronisation de portfolio (wealth/trends.py) : page Volatility. Données publiques, communes à tout le
     site : une ligne par symbole, remplacée à chaque lecture.
     """
 
@@ -60,10 +62,12 @@ class PriceTrend(models.Model):
     currency = models.CharField(max_length=3)
     price = models.FloatField()  # dernier cours
     average = models.FloatField()  # moyenne des clôtures de la période
-    # Droite de régression des clôtures : sa valeur au dernier jour, et l'écart-type des clôtures autour d'elle ; vides
-    # pour une moyenne lue avant leur ajout, ou un cours qui ne bouge pas
+    # Droite de régression du logarithme des clôtures : sa valeur au dernier jour (un cours), l'écart-type des
+    # logarithmes autour d'elle et le nombre d'années de cours utilisées (20 au plus) ; vides pour un cours qui ne bouge
+    # pas. `years` vide avec une droite : droite d'avant, sur 290 jours, ignorée jusqu'à la prochaine lecture
     line = models.FloatField(null=True, blank=True)
     sigma = models.FloatField(null=True, blank=True)
+    years = models.FloatField(null=True, blank=True)
     last_date = models.DateField()  # jour du dernier cours
     fetched_at = models.DateTimeField(auto_now=True)
 
@@ -78,7 +82,7 @@ class PriceTrend(models.Model):
     @property
     def gap_sigmas(self) -> float | None:
         """Écart à la droite de régression, en écarts-types."""
-        return (self.price - self.line) / self.sigma if self.sigma else None
+        return math.log(self.price / self.line) / self.sigma if self.sigma and self.years else None
 
     def __str__(self):
         return f"{self.symbol} {self.price} {self.currency} ({self.gap_pct:+.2f} % de sa moyenne)"
