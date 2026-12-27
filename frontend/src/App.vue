@@ -21,6 +21,9 @@
 
   <Footer />
 
+  <!-- Téléphone : rubriques et compte en bas de l'écran -->
+  <BottomBar />
+
   <!-- Export PDF : progression (hors du PDF) -->
   <PdfProgress />
   <!-- Mode clair / sombre ou devise refusé par le serveur -->
@@ -32,6 +35,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
+import BottomBar from './components/BottomBar.vue'
 import PdfProgress from './components/PdfProgress.vue'
 import SettingErrors from './components/SettingErrors.vue'
 import { displayCurrency } from './lib/displayCurrency.js'

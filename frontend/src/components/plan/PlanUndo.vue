@@ -4,7 +4,7 @@
   reste. La croix ferme la barre jusqu'au prochain changement. Hors du PDF.
 -->
 <template>
-  <div class="pointer-events-none fixed inset-x-4 bottom-4 z-40 flex justify-center" data-pdf-ignore>
+  <div class="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+var(--bottom-bar))] z-40 flex justify-center" data-pdf-ignore>
     <div
       v-if="planStatus.status"
       class="pointer-events-auto flex max-w-full items-center gap-3 rounded-xl border border-line-strong bg-paper py-2 pl-4 pr-2 text-sm shadow-lift"

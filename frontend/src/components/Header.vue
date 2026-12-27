@@ -8,7 +8,7 @@
   l'ordinateur (sans largeur en plus), à côté du nom dans le menu mobile. Pendant la démo de Charts (lib/demo.js), ces
   quatre rubriques sont fermées : grisées, sans lien, avec la raison (au survol, et lue par les lecteurs d'écran).
   Le menu de l'ordinateur (Sheet, Charts, Plan, Explore) n'apparaît qu'à partir de 1024 px ; en dessous, il est
-  dans le menu burger. Sous 640 px, le compte et ses réglages passent aussi dans le menu burger. Le bouton Connexion ne
+  dans le menu burger. Sous 640 px, ni burger ni compte ici : la barre du bas (BottomBar.vue) les remplace. Le bouton Connexion ne
   garde que son icône entre 1024 et 1280 px (place du menu) ; la date des positions est cachée sous 400 px.
 -->
 <template>
@@ -89,11 +89,11 @@
         <!-- Compte et réglages (devise, langue, mode sombre, Privacy, PDF), tout à droite -->
         <AccountMenu class="hidden sm:block" />
 
-        <!-- Bouton burger (mobile) -->
+        <!-- Bouton burger (640 à 1024 px) -->
         <button
           ref="burger"
           type="button"
-          class="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-wash lg:hidden"
+          class="-mr-2 hidden h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-wash sm:inline-flex lg:hidden"
           aria-controls="menu-mobile"
           :aria-expanded="open"
           :aria-label="open ? t('nav.closeMenu') : t('nav.openMenu')"
@@ -109,12 +109,12 @@
       </div>
     </div>
 
-    <!-- Menu mobile -->
+    <!-- Menu burger (640 à 1024 px) -->
     <nav
       v-show="open"
       id="menu-mobile"
       :aria-label="t('nav.mainMobile')"
-      class="border-t border-line bg-paper lg:hidden"
+      class="hidden border-t border-line bg-paper sm:block lg:hidden"
     >
       <ul class="page-container space-y-1 py-3">
         <li v-for="link in LINKS" :key="link.to">
@@ -135,10 +135,6 @@
             <span v-if="link.beta" :class="['ml-2 inline-block', BETA_CLASSES]">{{ t('nav.beta') }}</span>
           </router-link>
         </li>
-        <!-- Compte et réglages : dans l'en-tête à partir de 640 px, ici en dessous -->
-        <li class="sm:hidden">
-          <AccountMenu variant="mobile" @done="close()" />
-        </li>
       </ul>
     </nav>
   </header>
@@ -151,10 +147,7 @@ import { useI18n } from 'vue-i18n'
 import { BETA_CLASSES } from '../lib/betaBadge.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import AccountMenu from './AccountMenu.vue'
-import { demoLockedSection, demoProfile } from '../lib/demo.js'
-import { PLAN_PATH } from '../lib/planMenu.js'
-import { explorePath } from '../lib/explore.js'
-import { session } from '../lib/auth.js'
+import { MAIN_MENU, isMenuActive, isMenuLocked } from '../lib/mainMenu.js'
 import { formatDateShort } from '../lib/format.js'
 import { loadPortfolioDate, portfolioDate, portfolioStale, refreshError, refreshing, refreshSheet } from '../lib/portfolioDate.js'
 
@@ -166,33 +159,13 @@ const PR_NUMBER = import.meta.env.VITE_APP_PR
 
 const { t } = useI18n()
 
-// Noms des menus : toujours en anglais (i18n/menu.js), non traduits
-// `under` : adresses qui font partie de la rubrique (anciennes adresses : router/legacyPaths.js, redirigées)
-// `beta` : rubrique encore en bêta, mention « Bêta » à côté de son nom
-const LINKS = [
-  { label: MENU_NAMES.sheet, to: '/googlesheet', under: ['/googlesheet'] },
-  {
-    label: MENU_NAMES.charts,
-    to: '/charts',
-    under: ['/charts'],
-  },
-  { label: MENU_NAMES.plan, to: PLAN_PATH, under: [PLAN_PATH] },
-  {
-    label: MENU_NAMES.explore,
-    get to() {
-      return explorePath(session)
-    },
-    under: ['/macro', '/explore', '/resources'],
-    beta: true,
-  },
-]
-
 // Pendant la démo (lib/demo.js), Plan, Macro et Resources sont fermés : grisés, sans lien
-const isLocked = (link) => Boolean(demoProfile.value) && Boolean(demoLockedSection(link.to))
+const LINKS = MAIN_MENU
+const isLocked = isMenuLocked
 const lockedTitle = computed(() => t('demo.locked.title'))
 const LOCKED_CLASSES = 'cursor-not-allowed !text-ink-3 opacity-60 hover:!text-ink-3'
 
-const isActive = (link) => link.under.some((base) => route.path === base || route.path.startsWith(`${base}/`))
+const isActive = (link) => isMenuActive(link, route.path)
 
 // Lien actif : trait d'accent sous le texte, collé au bord bas de l'en-tête
 const linkClasses =

@@ -131,7 +131,7 @@ overfolio/
 │   ├── scripts/pwa.js              # manifeste et page « hors ligne » du site installé sur téléphone, écrits au build
 │   ├── public/                     # logo, icônes du site installé (icons/), sw.js (page « hors ligne »), captures du Tutorial
 │   └── src/
-│       ├── App.vue                 # en-tête, page affichée, pied de page, bandeau de l'export PDF
+│       ├── App.vue                 # en-tête, page affichée, pied de page, barre du bas des téléphones, bandeau de l'export PDF
 │       ├── router/index.ts         # routes (pages chargées à la demande) ; une ancre (#section) attend sa section, le temps que la page charge ses données
 │       ├── router/legacyPaths.js   # anciennes adresses -> nouvelles (voir « Pages »)
 │       ├── assets/tailwind.css     # base : focus clavier, animations réduites, colonne de contenu (aucune couleur)
@@ -184,6 +184,7 @@ overfolio/
 │       │   ├── ResourcesLayout.vue, ResourcesPage.vue   # /resources/…  rubrique Resources : livres, vidéos, plateformes, logiciels et sites, par actif
 │       │   └── NewPage.vue         #   /newpage            connexion avec Google
 │       ├── components/
+│       │   ├── BottomBar.vue          # barre du bas des téléphones (moins de 640 px) : Sheet, Charts, Plan, Explore et Compte, qui ouvre le menu du compte au-dessus d'elle
 │       │   ├── Header.vue, Footer.vue   # en-tête : titre, date des positions (et bouton « Actualiser » si elle date d'avant aujourd'hui), menus (mention « Bêta » sur Explore), bouton du compte tout à droite (Connexion ou photo) ; pied de page : nom, accroche et trois garanties (la feuille lue, écrite seulement sur demande avec Monthly copy, taux de la BCE, connexion Google sans mot de passe), colonnes Produit (rubriques), Démarrer (Tutorial, Connection, Demo) et Compte (se connecter ; ou mon abonnement, « Résilier mon abonnement » tant qu'un abonnement court, Admin et Visibility pour le propriétaire, se déconnecter), et Contact (« Signaler un bug », prérempli avec l'adresse de la page, et « Nous contacter » : e-mails à `CONTACT_EMAIL`, sinon au propriétaire ; cachée sans adresse), puis copyright, avertissement et « Haut de page »
 │       │   ├── ConversionNote.vue  # phrase « montants convertis de … en … » sous le titre d'une page
 │       │   ├── BudgetSavings.vue   # Budget : taux d'épargne, dépenses du mois et mois de dépenses couverts par tes liquidités, au-dessus du diagramme de flux
@@ -267,6 +268,7 @@ overfolio/
 │           ├── portfolioDate.js    # date des positions (table portfolio) affichée dans l'en-tête, à droite du titre ; portfolioStale : plus ancienne que le jour (local) ; refreshSheet : bouton Actualiser de l'en-tête (relecture de la feuille, puis dataVersion recharge les tables)
 │           ├── palette.js, chartTheme.js, echartsSetup.js   # couleurs et briques communes des graphiques
 │           ├── serviceWorker.js    # active public/sw.js, en ligne seulement
+│           ├── mainMenu.js         # les quatre rubriques (nom, adresse, icône), pour l'en-tête et la barre du bas
 │           ├── phoneLayout.js      # graphiques sur téléphone (moins de 560 px) : légende dessous, petits graphiques empilés, barres couchées, triangle et flux resserrés
 │           ├── echartsThemes.js    # thèmes ECharts clair et sombre, faits de theme.js
 │           ├── simulation.js, simulation.worker.js         # calculs de Projection > Monte Carlo
@@ -725,7 +727,7 @@ En-tête « Connexion » ──► /newpage ──► « Continuer avec Google �
 - **Déconnexion** : la page est rechargée et revient à `/newpage`, pour qu'aucune donnée du compte ne reste affichée. Une session expirée fait de même au premier appel refusé (`lib/api.js`).
 - **Administrateur** : une session ouverte sur `/admin/` vaut aussi pour le site (même domaine) : l'administrateur y voit son propre profil.
 - **Menu du compte** : le bouton tout à droite de l'en-tête (« Connexion », ou ta photo) ouvre un menu, connecté ou non : ton nom et ton e-mail, puis les réglages (devise, langue, mode sombre, Privacy, Tout le site en PDF), une phrase qui dit où ils sont gardés, « Mon abonnement » (connecté, vers `/abonnement`), et « Se connecter avec Google » ou « Se déconnecter » (`AccountMenu.vue`, `AccountSettings.vue`).
-- **Petits écrans** : le menu (Sheet, Charts, Plan, Explore) est dans le menu burger sous 1024 px ; sous 640 px, le compte et ses réglages y passent aussi. Entre 1024 et 1280 px, le bouton Connexion ne garde que son icône ; la date des positions est cachée sous 400 px. Si elle est plus ancienne que le jour, un bouton « Actualiser » la suit : il relit tous les onglets du GoogleSheet en base (comme Tout actualiser), sur place, puis recharge la date et les tableaux et graphiques de la page ouverte (« Actualisation… » pendant ce temps, « Échec de l'actualisation » si un onglet ou la feuille n'a pas pu être lu).
+- **Petits écrans** : le menu (Sheet, Charts, Plan, Explore) est dans le menu burger entre 640 et 1024 px. Sous 640 px (téléphone), une **barre en bas de l'écran** (`BottomBar.vue`) remplace le burger : Sheet, Charts, Plan, Explore et « Compte » (« Connexion » pour un visiteur), qui ouvre le menu du compte et ses réglages dans un panneau au-dessus d'elle. Sa hauteur est la variable CSS `--bottom-bar` (`assets/tailwind.css`) : tout message posé en bas de l'écran la suit (`bottom-[calc(1rem+var(--bottom-bar))]`). Entre 1024 et 1280 px, le bouton Connexion ne garde que son icône ; la date des positions est cachée sous 400 px. Si elle est plus ancienne que le jour, un bouton « Actualiser » la suit : il relit tous les onglets du GoogleSheet en base (comme Tout actualiser), sur place, puis recharge la date et les tableaux et graphiques de la page ouverte (« Actualisation… » pendant ce temps, « Échec de l'actualisation » si un onglet ou la feuille n'a pas pu être lu).
 
 ### Comptes et droits
 
@@ -1636,7 +1638,7 @@ Le site garde en base les **taux de référence de l'euro publiés par la BCE** 
 
 ### Devise d'affichage
 
-La ligne « Devise » du menu du compte (`components/ui/CurrencySelect.vue`, dans `AccountSettings.vue`) choisit la devise des pages **Charts** et **Plan**. Sous 640 px, le menu du compte est dans le menu burger.
+La ligne « Devise » du menu du compte (`components/ui/CurrencySelect.vue`, dans `AccountSettings.vue`) choisit la devise des pages **Charts** et **Plan**. Sous 640 px, le menu du compte s'ouvre depuis « Compte », dans la barre du bas.
 
 | Où | Quoi |
 |---|---|
@@ -2627,6 +2629,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `monthClosings.test.js` | `lib/dates.js` (`closingMonth`, `monthClosings`), `lib/returns.js`, `lib/annualReview.js`, `lib/snapshot.js`, `lib/monthBridge.js`, `lib/flowSummary.js` | Début du mois et de l'année : un relevé du 1er au 15 clôt le mois précédent, aucun relevé perdu tant qu'un mois est libre ; même bilan annuel avec des relevés du 1er, du 5 ou de fin de mois ; même départ sur toutes les pages |
 | `dates.test.js` | `lib/dates.js` | Dates ISO, numéros de série Google Sheets (page GoogleSheet), dates impossibles |
 | `flowAssets.test.js` | `lib/charts/flowAssets.js` | Évolution par type d'actif : un petit graphique par type, sa propre échelle, du plus gros au plus petit, hauteur selon le nombre de types |
+| `bottomBar.test.js` | `components/BottomBar.vue`, `lib/mainMenu.js` | Barre du bas des téléphones : rubriques et compte, rubrique ouverte marquée, panneau du compte (ouverture, Échap, changement de page), visiteur, démo |
 | `chartHeader.test.js` | `components/charts/ChartHeader.vue` | En-tête des cadres : titre, phrase, bouton Graphique / Tableau dans la dernière colonne de la première ligne avec ou sans autre choix, absent quand il n'y a rien à montrer |
 | `keyFigures.test.js` | `lib/charts/envelopes.js` (`envelopeFigures`), `lib/charts/volatility.js` (`volatilityFigures`), `lib/strategy.js` (`figures`), `components/KeyFigures.vue` | Chiffres clés : enveloppes (total, part du patrimoine, la plus grosse, écart sur 12 mois, brut ou net, rien sans enveloppe), Volatility (variation pondérée, meilleur et moins bon, période sans départ laissée de côté), Strategy (actions, lignes, premier pays, part hors carte, premier secteur), composant (une case par chiffre, négatif en rouge, rien sans chiffre) |
 | `installable.test.js` | `scripts/pwa.js`, `public/sw.js`, `lib/serviceWorker.js` | Site installé sur téléphone : manifeste et taille des icônes, page hors ligne dans les trois langues, rien d'intercepté sous `/api/`, activation en ligne seulement |

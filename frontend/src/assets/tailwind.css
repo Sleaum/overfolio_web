@@ -9,6 +9,16 @@
     scroll-padding-top: 5.5rem;
   }
 
+  /* Hauteur de la barre du bas (components/BottomBar.vue) : 0 à partir de 640 px, où elle n'existe pas */
+  :root {
+    --bottom-bar: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 640px) {
+    :root {
+      --bottom-bar: 0px;
+    }
+  }
+
   body {
     @apply bg-paper font-sans text-body text-ink antialiased;
   }

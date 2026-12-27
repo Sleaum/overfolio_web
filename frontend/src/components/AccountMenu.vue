@@ -10,11 +10,11 @@
     (rubrique /visibility : ce que le site affiche ou masque pour tous dans Charts, Plan et Resources) ;
   - « Se connecter avec Google » (vers /newpage, retour ensuite sur la page en cours) ou « Se déconnecter ».
   Menu accessible : aria-expanded, Échap et clic à l'extérieur le ferment, le focus revient au bouton.
-  variant="mobile" : le même contenu en liste, dans le menu burger des petits écrans (sous 640 px).
+  variant="mobile" : le même contenu en liste, dans la barre du bas des téléphones (sous 640 px).
   État de la connexion : lib/auth.js.
 -->
 <template>
-  <!-- Petit écran : dans le menu burger (Header.vue), en liste -->
+  <!-- Téléphone : dans la barre du bas (BottomBar.vue), en liste -->
   <div v-if="variant === 'mobile'" class="border-t border-line pt-3">
     <div v-if="session.authenticated" class="px-3 pb-2">
       <p v-if="name" class="truncate font-semibold text-ink">{{ name }}</p>
@@ -191,7 +191,7 @@ import AccountSettings from './AccountSettings.vue'
 defineProps({
   variant: { type: String, default: 'header' }, // 'header' | 'mobile'
 })
-const emit = defineEmits(['done']) // le menu burger se ferme (version mobile)
+const emit = defineEmits(['done']) // le panneau de la barre du bas se ferme (version mobile)
 
 const { t } = useI18n()
 const route = useRoute()
