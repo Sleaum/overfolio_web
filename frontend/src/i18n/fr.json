@@ -3869,7 +3869,7 @@
   },
   "lifePlan": {
     "title": "Ton patrimoine financier, année par année",
-    "lead": "Déplace les repères ①②③ : tout se recalcule.",
+    "lead": "Déplace les repères ①②③ : tout se recalcule. Clique sur leur nom pour ouvrir leur champ.",
     "flowsTitle": "Chaque année : ce qui entre, ce qui sort",
     "growthTitle": "D’où vient ton argent, année par année",
     "age": "{age} ans",
@@ -3917,12 +3917,15 @@
     "markers": {
       "monthlyEnd": "Fin des versements",
       "withdrawalStart": "Début des retraits",
-      "retirement": "Retraite"
+      "retirement": "Retraite",
+      "open": "Ouvrir le champ",
+      "show": "Voir sur le graphique",
+      "noBirthYear": "Retraite : indique ton année de naissance"
     },
     "fields": {
-      "monthlyEnd": "① Dernière année de versement",
+      "monthlyEnd": "Dernière année de versement",
       "monthlyEndHint": "Vide : l’année d’avant les retraits.",
-      "withdrawalStart": "② Début des retraits",
+      "withdrawalStart": "Début des retraits",
       "withdrawalStartHint": "Vide : l’année qui suit la date de ton plan.",
       "lastAge": "L’argent doit durer jusqu’à (âge)",
       "lastAgeHint": "Vide : 95 ans."

@@ -2,7 +2,7 @@
   Page « Your plan » : en haut, ton plan sur toute la vie (LifePlan.vue) ; puis tout ce que Plan demande, saisi ici une
   seule fois, en cartes (lib/planForm.js) : objectif, hypothèses de marché, capitalisation, retrait et retraite. Les
   champs liés sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
-  (FIELD_PAGES).
+  (FIELD_PAGES). Les champs ① et ② portent la pastille de leur repère et mènent au graphique (lib/planJump.js).
   - valeurs du plan (composables/usePlan.js), sur ton compte ; montant, date ou versement laissé vide : calculé ;
   - dépenses, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
   - fin des versements, parts par actif, début des retraits, âge à tenir (lib/modelTarget.js), sur ton compte ;
@@ -31,14 +31,15 @@
       <h2 :id="`titre-${card.key}`" class="border-b border-line px-4 py-3 text-h3 text-ink sm:px-6">{{ t(`planBar.groups.${card.key}`) }}</h2>
       <div class="space-y-4 p-4 sm:p-6">
         <template v-for="block in card.blocks" :key="block.key">
-        <component :is="BOXES[block.box]" v-if="block.box" />
+        <component :is="BOXES[block.box]" v-if="block.box" v-bind="block.box === 'pensions' ? { charted } : {}" />
         <div v-else :class="block.link ? 'rounded-lg border-l-4 border-accent bg-accent-wash p-3 sm:p-4' : ''" :data-testid="block.link ? `plan-linked-${block.key}` : undefined">
           <p v-if="block.link" class="mb-3 text-sm text-ink-2">
             <span class="mr-2 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.linked') }}</span>{{ block.link }}
           </p>
           <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div v-for="field in block.fields" :key="field.id" class="flex flex-col">
+            <div v-for="field in block.fields" :key="field.id" class="flex flex-col" :class="spotlight === field.id ? SPOTLIGHT_CLASS : ''">
               <label :for="field.id" class="text-sm font-medium text-ink">
+                <MarkerBadge v-if="FIELD_MARKERS[field.id]" :n="FIELD_MARKERS[field.id].n" class="mr-1 align-text-bottom" />
                 {{ field.label }}
                 <span v-if="field.solved" class="ml-1 rounded-full bg-paper px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.solved') }}</span>
               </label>
@@ -75,6 +76,9 @@
                 @change="field.set($event.target.value)"
               />
               <p :id="`${field.id}-aide`" class="mt-1 text-xs text-ink-3">{{ field.hint }}</p>
+              <div v-if="FIELD_MARKERS[field.id] && charted">
+                <ChartJump :marker="FIELD_MARKERS[field.id].key" />
+              </div>
               <div v-if="field.actions?.length">
                 <button
                   v-for="action in field.actions"
@@ -103,8 +107,10 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ChartJump from './ChartJump.vue'
 import ContributionSplit from './ContributionSplit.vue'
 import LifePlan from './LifePlan.vue'
+import MarkerBadge from './MarkerBadge.vue'
 import MarketBox from './MarketBox.vue'
 import NeedTable from './NeedTable.vue'
 import PensionCurves from './PensionCurves.vue'
@@ -120,15 +126,19 @@ import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
 import { FIRE_LIMITS, fireError, fireSettings, updateFire } from '../../lib/fireSettings.js'
 import { currencyLabel, currencySymbol, formatAmount, formatDecimal, formatMonthYear } from '../../lib/format.js'
 import { GOAL_LIMITS } from '../../lib/goal.js'
+import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { modelTarget, targetError, updateTarget } from '../../lib/modelTarget.js'
 import { savedSimulation, saveSimulationSetting, simulationVersion } from '../../lib/monteCarloSettings.js'
 import { PLAN_DEFAULTS, parsePlanNumber } from '../../lib/plan.js'
 import { FIELD_PAGES, PLAN_GROUPS, requestedGroup } from '../../lib/planForm.js'
+import { FIELD_MARKERS, SPOTLIGHT_CLASS, spotlight } from '../../lib/planJump.js'
 
 const { t } = useI18n()
 const { ready, current: plan, sheet, set, followSheet, error } = usePlan()
 const { expenses, fromBudget } = useExpenses()
 const { dates } = usePlanFlows()
+// Le graphique et ses repères sont dans la page (mêmes conditions que LifePlan.vue)
+const charted = computed(() => plan.value.origin.start !== 'default' && isChartVisible('plan-life-wealth'))
 
 /** Les tableaux d'une carte, entre ses champs. */
 const BOXES = { market: MarketBox, split: ContributionSplit, need: NeedTable, pensions: PensionTable, pensionCurves: PensionCurves }

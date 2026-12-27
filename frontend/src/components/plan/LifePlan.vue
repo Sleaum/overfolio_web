@@ -41,7 +41,7 @@
     <section v-if="isChartVisible('plan-life-wealth')" class="mt-4 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-vie">
       <h2 id="titre-vie" class="text-h3 text-ink">{{ t('lifePlan.title') }}</h2>
       <p class="mt-1 text-sm text-ink-3">{{ t('lifePlan.lead') }}</p>
-      <PlanMarkers class="mt-3" :markers="markers" :years="years" @move="move" />
+      <PlanMarkers class="mt-3" :markers="markers" :years="years" :no-birth-year="!birthYear" @move="move" />
       <BaseChart :option="wealthChart" :height="560" :label="summary" />
       <p v-if="badYear" class="mt-2 text-xs text-ink-3" data-testid="life-bad">{{ t('lifePlan.badExhausted', { year: badYear }) }}</p>
     </section>
@@ -70,7 +70,7 @@ import { fireSettings, updateFire } from '../../lib/fireSettings.js'
 import { formatAmount } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { badMarketLine, badMarketParams, exhaustion, lifePhases, sustainableSpending } from '../../lib/lifePlan.js'
-import { updateTarget } from '../../lib/modelTarget.js'
+import { modelTarget, updateTarget } from '../../lib/modelTarget.js'
 import { savedSimulation } from '../../lib/monteCarloSettings.js'
 import { chartInk } from '../../lib/palette.js'
 import { planUnit } from '../../lib/plan.js'
@@ -119,11 +119,13 @@ function apply() {
 
 /* ---------- Repères ---------- */
 
+// Champ laissé vide : l'année vient d'une autre (lib/lifePlan.js, lifeDates)
+const isEmpty = (key) => (modelTarget.value?.[key] ?? null) === null
 const markers = computed(() => {
   const { monthlyEnd, withdrawalStart, lastYear } = dates.value
   const list = [
-    { key: 'monthlyEnd', n: 1, label: t('lifePlan.markers.monthlyEnd'), year: monthlyEnd, min: thisYear, max: lastYear },
-    { key: 'withdrawalStart', n: 2, label: t('lifePlan.markers.withdrawalStart'), year: withdrawalStart, min: thisYear + 1, max: lastYear },
+    { key: 'monthlyEnd', n: 1, label: t('lifePlan.markers.monthlyEnd'), year: monthlyEnd, min: thisYear, max: lastYear, solved: isEmpty('monthlyEnd') },
+    { key: 'withdrawalStart', n: 2, label: t('lifePlan.markers.withdrawalStart'), year: withdrawalStart, min: thisYear + 1, max: lastYear, solved: isEmpty('withdrawalStart') },
   ]
   const { year } = retired.value
   if (year !== null) {

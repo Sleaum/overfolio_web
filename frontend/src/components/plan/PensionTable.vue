@@ -1,6 +1,6 @@
 <!--
   Your plan, retraite : pour chaque âge de départ, son année et la pension nette par mois estimée (info-retraite.fr). L'âge
-  choisi place le repère ③. Gardés sur ton compte avec FIRE (pensionAge, pensions de lib/fireSettings.js).
+  choisi place le repère ③ : sa ligne en porte la pastille, et un lien mène au graphique (`charted` : il est dans la page). Gardés sur ton compte avec FIRE (pensionAge, pensions de lib/fireSettings.js).
 -->
 <template>
   <div data-testid="plan-pensions">
@@ -17,11 +17,18 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="age in ages" :key="age" class="border-b border-line" :class="age === retired.age ? 'bg-accent-wash' : ''">
+        <tr
+          v-for="age in ages"
+          :id="age === retired.age ? MARKER_FIELDS.retirement : undefined"
+          :key="age"
+          class="border-b border-line"
+          :class="[age === retired.age ? 'bg-accent-wash' : '', age === retired.age && spotlight === MARKER_FIELDS.retirement ? SPOTLIGHT_CLASS : '']"
+        >
           <th scope="row" class="py-1.5 pr-2 text-left font-medium text-ink">
             <label class="inline-flex items-center gap-2">
               <input type="radio" name="depart" class="accent-accent" :checked="age === retired.age" :data-testid="`pension-age-${age}`" @change="updateFire({ pensionAge: age })" />
               {{ t('lifePlan.age', { age }) }}
+              <MarkerBadge v-if="age === retired.age" :n="3" />
             </label>
           </th>
           <td class="py-1.5 pr-2 text-right tabular-nums text-ink-2">{{ birthYear ? birthYear + age : '–' }}</td>
@@ -45,6 +52,7 @@
         </tr>
       </tbody>
     </table>
+    <ChartJump v-if="charted && birthYear" marker="retirement" />
     <p class="mt-2 text-xs text-ink-3">{{ t('planBar.usedBy') }} <span class="font-semibold text-ink-2">{{ FIELD_PAGES.pensions.join(' · ') }}</span></p>
   </div>
 </template>
@@ -52,11 +60,18 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ChartJump from './ChartJump.vue'
+import MarkerBadge from './MarkerBadge.vue'
 import { fireSettings, updateFire } from '../../lib/fireSettings.js'
 import { currencyLabel, formatAmount } from '../../lib/format.js'
 import { PENSION_TABLE_AGES, pensionAt, retirement } from '../../lib/lifePlan.js'
 import { FIELD_PAGES } from '../../lib/planForm.js'
+import { MARKER_FIELDS, SPOTLIGHT_CLASS, spotlight } from '../../lib/planJump.js'
 import { privacyMode } from '../../lib/privacy.js'
+
+defineProps({
+  charted: { type: Boolean, default: false },
+})
 
 const { t } = useI18n()
 const retired = computed(() => retirement(fireSettings.value))
