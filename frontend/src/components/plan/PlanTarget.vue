@@ -156,11 +156,8 @@
     <!-- 2. Aujourd'hui et ta cible, à la fin de la page -->
     <section aria-labelledby="titre-ecarts" class="mt-6 rounded-xl border border-line bg-paper shadow-soft">
       <div class="border-b border-line px-4 py-4 sm:px-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="titre-ecarts" class="text-h3 text-ink">{{ t('targetPage.compare.title') }}</h2>
-          <SegmentedControl :model-value="planUnit" :options="unitOptions" :label="t('planBar.unit')" compact data-pdf-ignore @update:model-value="setPlanUnit" />
-        </div>
-        <p v-if="current" class="mt-1 text-sm text-ink-3">{{ amountNote('net') }}</p>
+        <h2 id="titre-ecarts" class="text-h3 text-ink">{{ t('targetPage.compare.title') }}</h2>
+        <p v-if="current" class="mt-1 text-sm text-ink-3">{{ amountNote('net') }} {{ t('planBar.units.' + planUnit) }}.</p>
         <!-- Patrimoine d'usage (résidence, voiture…) laissé hors de la cible : lib/usageWealth.js, choix sous le menu de Charts -->
         <p v-if="current && usageExcluded.length" class="mt-1 text-sm text-ink-3" data-testid="target-usage-excluded">
           {{ t('usageWealth.excluded', { subtypes: usageExcluded.join(', ') }) }}
@@ -307,7 +304,7 @@ import { currencyLabel, formatAmount, formatDecimal, formatDecimal2 } from '../.
 import { MODELS } from '../../lib/models.js'
 import { clearTarget, modelTarget, targetError, updateTarget } from '../../lib/modelTarget.js'
 import { seriesColor } from '../../lib/palette.js'
-import { PLAN_UNITS, planUnit, setPlanUnit } from '../../lib/plan.js'
+import { planUnit } from '../../lib/plan.js'
 import { FIELD_PAGES } from '../../lib/planForm.js'
 import { BASES, TOLERANCE, categories, categoryColors, categoryLabel, currentAmounts, financialShares, formatPoints, targetAmounts, targetSum, usageGoal, wealthSides } from '../../lib/target.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
@@ -315,7 +312,6 @@ import { onlyUsage, splitUsage, usageSubtypes, withoutUsage } from '../../lib/us
 import { usageTable } from '../../lib/usageTable.js'
 
 const { t } = useI18n()
-const unitOptions = computed(() => PLAN_UNITS.map((unit) => ({ value: unit, label: t(`planBar.units.${unit}`) })))
 
 const field =
   'rounded-lg border border-line-strong bg-paper px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'

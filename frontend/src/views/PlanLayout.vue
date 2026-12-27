@@ -4,14 +4,18 @@
   pages, sauf FIRE et Estate (du texte seul), la synthèse du plan reste sous le menu (components/plan/PlanSummary.vue). Dans la page : la question, les
   onglets des méthodes si la page en a plusieurs (components/plan/MethodTabs.vue), puis la méthode choisie. Un
   changement s'annule depuis chacune de ces pages (components/plan/PlanUndo.vue). Dans le PDF du site, la synthèse est remplacée par une ligne par groupe (PlanPrint.vue).
+  En haut du menu, le choix valeur d'aujourd'hui / courante des montants projetés (components/plan/PlanUnitToggle.vue).
   Tout part de ton patrimoine financier net (lib/plan.js).
   Contenu plus large que les autres pages : les tableaux ont besoin de place à côté du menu.
   Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
 <template>
   <SectionLayout :title="MENU_NAMES.plan" :items="items" :active-key="activeKey" :width="WIDTH">
+    <template #above-menu>
+      <PlanUnitToggle v-if="!page?.guide" :applies="inputs || Boolean(route.meta.units)" />
+    </template>
     <template #below-menu>
-      <PlanSummary v-if="page && !page.guide" :units="Boolean(route.meta.units)" />
+      <PlanSummary v-if="page && !page.guide" />
     </template>
     <header class="mb-6 max-w-3xl">
       <h1 class="text-h2 text-ink">{{ t(`planPages.${activeKey}.question`) }}</h1>
@@ -33,6 +37,7 @@ import SectionLayout from '../components/SectionLayout.vue'
 import MethodTabs from '../components/plan/MethodTabs.vue'
 import PlanPrint from '../components/plan/PlanPrint.vue'
 import PlanUndo from '../components/plan/PlanUndo.vue'
+import PlanUnitToggle from '../components/plan/PlanUnitToggle.vue'
 import PlanSummary from '../components/plan/PlanSummary.vue'
 import ProjectionCompare from '../components/plan/ProjectionCompare.vue'
 import { createPlan } from '../composables/usePlan.js'

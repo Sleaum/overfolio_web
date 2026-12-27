@@ -52,7 +52,7 @@ const Probe = defineComponent({
 const Layout = defineComponent({
   setup() {
     createPlan()
-    return () => h('div', [h(PlanSummary, { units: true }), h(PlanForm), h(PlanUndo), h(Probe)])
+    return () => h('div', [h(PlanSummary), h(PlanForm), h(PlanUndo), h(Probe)])
   },
 })
 const render = () => mount(Layout, { global: { plugins: [i18n] } })

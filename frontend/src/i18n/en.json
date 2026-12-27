@@ -1319,7 +1319,8 @@
       "action": "Undo",
       "actionCount": "Undo ({count})",
       "close": "Close"
-    }
+    },
+    "unitFixed": "This page measures risks without projecting amounts: the Today’s value / Nominal value button doesn’t change it."
   },
   "planPages": {
     "methods": "Methods",
