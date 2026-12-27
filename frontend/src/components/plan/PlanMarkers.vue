@@ -1,22 +1,37 @@
 <!--
   Les repères ①②③ de Your plan : leurs années écrites, puis une piste chacun au-dessus du graphique (mêmes marges, lib/charts/lifeWealth.js) : on les
   fait glisser à la souris ou au doigt, ou avec les flèches du clavier ; l'année est gardée quand on lâche.
-  `markers` : [{ key, n, label, year, min, max }] ; `years` : les années de l'axe. Émet `move` (key, année).
+  `markers` : [{ key, n, label, year, min, max, solved? }] ; solved : année calculée, champ vide ; `years` : les années
+  de l'axe ; `noBirthYear` : pas de repère ③ sans année de naissance, un lien vers ce champ à la place. Émet `move` (key, année).
+  Un clic sur le nom d'un repère mène à son champ (lib/planJump.js) ; le rond, lui, ne fait que glisser.
 -->
 <template>
   <div data-testid="plan-markers">
-    <ul class="mb-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
+    <ul class="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
       <li v-for="marker in markers" :key="marker.key">
-        {{ MARKER_SIGNS[marker.n - 1] }} {{ marker.label }} · <span class="font-semibold tabular-nums text-ink">{{ yearOf(marker) }}</span>
+        <button type="button" :class="LINK" :title="t('lifePlan.markers.open')" :data-testid="`marker-link-${marker.key}`" @click="jumpTo(MARKER_FIELDS[marker.key])">
+          <MarkerBadge :n="marker.n" />
+          <span class="font-medium text-accent group-hover:underline">{{ marker.label }}</span>
+          <span class="font-semibold tabular-nums text-ink">{{ yearOf(marker) }}</span>
+          <span v-if="marker.solved && held?.key !== marker.key" class="text-xs text-ink-3">({{ t('planBar.solved') }})</span>
+        </button>
+      </li>
+      <li v-if="noBirthYear">
+        <button type="button" :class="LINK" data-testid="marker-link-birth-year" @click="jumpTo(BIRTH_YEAR_FIELD)">
+          <MarkerBadge :n="3" />
+          <span class="font-medium text-accent group-hover:underline">{{ t('lifePlan.markers.noBirthYear') }}</span>
+        </button>
       </li>
     </ul>
     <div v-for="marker in markers" :key="marker.key" class="relative h-7">
       <div class="absolute inset-y-0" :style="{ left: `${CHART_SIDES.left}px`, right: `${CHART_SIDES.right}px` }" data-track>
         <div class="absolute inset-x-0 top-1/2 h-px bg-line" aria-hidden="true"></div>
         <div
+          :id="markerId(marker.key)"
           role="slider"
           tabindex="0"
-          class="absolute top-1/2 z-10 flex h-7 w-7 cursor-ew-resize -translate-x-1/2 -translate-y-1/2 touch-none select-none items-center justify-center rounded-full border-2 border-accent bg-paper text-xs font-bold text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          class="absolute top-1/2 z-10 flex h-7 w-7 cursor-ew-resize -translate-x-1/2 -translate-y-1/2 touch-none select-none items-center justify-center rounded-full border-2 border-accent bg-paper text-xs font-bold text-accent focus-visible:ring-2 focus-visible:ring-accent"
+          :class="spotlight === markerId(marker.key) ? 'outline outline-2 outline-offset-4 outline-accent' : 'focus:outline-none'"
           :style="{ left: `${fraction(yearOf(marker)) * 100}%` }"
           :aria-label="marker.label"
           :aria-valuemin="marker.min"
@@ -38,13 +53,19 @@
 
 <script setup>
 import { ref } from 'vue'
-import { CHART_SIDES, MARKER_SIGNS } from '../../lib/charts/lifeWealth.js'
+import { useI18n } from 'vue-i18n'
+import MarkerBadge from './MarkerBadge.vue'
+import { CHART_SIDES } from '../../lib/charts/lifeWealth.js'
+import { BIRTH_YEAR_FIELD, MARKER_FIELDS, jumpTo, markerId, spotlight } from '../../lib/planJump.js'
 
 const props = defineProps({
   markers: { type: Array, required: true },
   years: { type: Array, required: true },
+  noBirthYear: { type: Boolean, default: false },
 })
 const emit = defineEmits(['move'])
+const { t } = useI18n()
+const LINK = 'group inline-flex items-center gap-1.5 py-1 text-left underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
 // Repère en train d'être déplacé : { key, year, track }
 const held = ref(null)
