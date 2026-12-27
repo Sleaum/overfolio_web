@@ -7,6 +7,7 @@
     déconnecter) et Contact (« Signaler un bug » et « Nous contacter » : un e-mail à l'administrateur, adresse donnée par
     /api/auth/me/, CONTACT_EMAIL ou le propriétaire ; colonne cachée sans adresse). Le mail d'un bug est prérempli avec
     l'adresse de la page. Noms des rubriques et menus toujours en anglais (i18n/menu.js).
+  - Ligne des pages légales (lib/legalPages.js) : mentions légales, confidentialité, conditions.
   - Bande du bas : copyright et avertissement (pas de conseil en investissement), bouton « Haut de page ».
 -->
 <template>
@@ -50,8 +51,17 @@
         </nav>
       </div>
 
+      <!-- Pages légales -->
+      <nav class="mt-10" :aria-label="t('footer.columns.legal')">
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <li v-for="(path, page) in LEGAL_PATHS" :key="page">
+            <router-link :to="path" :class="LINK" :data-testid="`footer-${page}`">{{ t(`footer.legal.${page}`) }}</router-link>
+          </li>
+        </ul>
+      </nav>
+
       <!-- Bande du bas -->
-      <div class="mt-12 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-start sm:justify-between">
+      <div class="mt-6 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-start sm:justify-between">
         <div class="text-sm">
           <p class="font-medium text-ink-2">{{ t('footer.copyright', { year }) }}</p>
           <p class="mt-1 max-w-2xl text-ink-3">{{ t('footer.disclaimer') }}</p>
@@ -80,6 +90,7 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import { OWNER_PATH, SUBSCRIPTION_PATH, VISIBILITY_PATH } from '../lib/access.js'
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
 import { DEMO_PATH } from '../lib/demo.js'
+import { LEGAL_PATHS } from '../lib/legalPages.js'
 import { PLAN_PATH } from '../lib/planMenu.js'
 import { canCancel, subscriptionState } from '../lib/subscription.js'
 

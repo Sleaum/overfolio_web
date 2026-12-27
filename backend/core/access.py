@@ -71,6 +71,22 @@ def contact_email() -> str:
     return ""
 
 
+# Pages légales (/legal, /privacy, /terms) : variables du .env, jamais dans le dépôt. Montrées à tous.
+LEGAL_VARIABLES = {
+    "name": "LEGAL_NAME",
+    "status": "LEGAL_STATUS",
+    "address": "LEGAL_ADDRESS",
+    "director": "LEGAL_DIRECTOR",
+    "host": "LEGAL_HOST",
+    "mediator": "LEGAL_MEDIATOR",
+}
+
+
+def legal_info() -> dict[str, str]:
+    """Éditeur, hébergeur et médiateur des pages légales ; '' pour une variable vide (la page dit « à compléter »)."""
+    return {key: os.getenv(variable, "").strip() for key, variable in LEGAL_VARIABLES.items()}
+
+
 def user_email(user) -> str:
     account = getattr(user, "google_account", None)
     return ((account.email if account else "") or getattr(user, "email", "") or "").strip().lower()

@@ -58,7 +58,8 @@
       "product": "Produit",
       "start": "Démarrer",
       "account": "Compte",
-      "contact": "Contact"
+      "contact": "Contact",
+      "legal": "Informations"
     },
     "trust": {
       "readOnly": "Overfolio lit ta feuille ; il n’y écrit que si tu le lui demandes (Monthly copy).",
@@ -74,6 +75,11 @@
       "bugSubject": "Overfolio : bug",
       "bugBody": "Page : {page}\n\nCe qui s’est passé :\n\n\nCe qui était attendu :\n\n",
       "messageSubject": "Overfolio : contact"
+    },
+    "legal": {
+      "legal": "Mentions légales",
+      "privacy": "Confidentialité",
+      "terms": "Conditions"
     }
   },
   "pages": {
@@ -109,7 +115,10 @@
     "macroCalendar": "Calendrier des banques centrales",
     "fire": "Indépendance financière (FIRE)",
     "estate": "Transmission du patrimoine",
-    "ownerPlan": "Graphiques de Plan"
+    "ownerPlan": "Graphiques de Plan",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "terms": "Conditions d’utilisation et de vente"
   },
   "apiErrors": {
     "funds_unreachable": "iShares ne répond pas : la composition déjà enregistrée reste utilisée. Réessaie plus tard.",
@@ -1823,7 +1832,10 @@
     "connected": "Tu es connecté avec {email}.",
     "openCharts": "Ouvrir Charts",
     "failed": "La connexion n’a pas abouti",
-    "error": "Erreur de connexion."
+    "error": "Erreur de connexion.",
+    "terms": "En te connectant, tu acceptes les {terms}. Tes données : {privacy}.",
+    "termsLink": "conditions",
+    "privacyLink": "politique de confidentialité"
   },
   "account": {
     "signIn": "Connexion",
@@ -4007,5 +4019,121 @@
   "estateSoon": {
     "badge": "À venir",
     "text": "Cette page t’aidera à préparer la transmission de ton patrimoine. À partir de ta feuille et de ta famille, elle dira ce que recevraient tes proches et les droits qu’ils auraient à payer, puis montrera comment les réduire : donations étalées dans le temps, assurance vie, démembrement. Elle comptera tout ton patrimoine, résidence comprise, et t’aidera à réunir ce que tes proches devront trouver le jour venu. Elle donnera des repères, pas un conseil : un notaire restera nécessaire."
+  },
+  "legal": {
+    "updated": "À jour au {date}",
+    "french": "En cas de doute, c’est la version française qui fait foi.",
+    "missing": "(à compléter)",
+    "incomplete": "Informations encore à compléter par l’administrateur du site.",
+    "others": "Autres pages",
+    "facts": {
+      "name": "Éditeur",
+      "status": "Statut",
+      "address": "Adresse",
+      "director": "Directeur de la publication",
+      "contact": "Contact",
+      "host": "Hébergeur"
+    },
+    "legal": {
+      "title": "Mentions légales",
+      "lead": "Qui édite et héberge Overfolio.",
+      "sections": {
+        "publisher": {
+          "title": "Éditeur et hébergeur"
+        },
+        "purpose": {
+          "title": "Ce que fait le site",
+          "text": "Overfolio met en graphiques le patrimoine que tu tiens dans ta feuille, et propose des simulations.\nC’est un outil de suivi : il ne donne ni conseil en investissement, ni recommandation d’achat ou de vente, et ne remplace pas l’avis d’un professionnel. Les performances passées ne préjugent pas des performances futures."
+        },
+        "property": {
+          "title": "Contenus et données",
+          "text": "Ta feuille et tes données restent à toi : Overfolio n’en tire aucun droit.\nLes taux de change viennent de la Banque centrale européenne ; les cours, indices et indicateurs viennent de sources publiques citées sous les graphiques. Ils peuvent être en retard ou inexacts. Les noms et marques cités appartiennent à leurs propriétaires."
+        },
+        "report": {
+          "title": "Signaler un problème",
+          "text": "Pour signaler une erreur ou un contenu, écris à {contact}."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Confidentialité",
+      "lead": "Quelles données Overfolio garde, pourquoi, combien de temps, et comment les faire supprimer.",
+      "sections": {
+        "controller": {
+          "title": "Responsable de tes données",
+          "text": "{name}, joignable à {contact}. Ses coordonnées sont dans les mentions légales."
+        },
+        "data": {
+          "title": "Les données gardées",
+          "text": "- Ton compte Google : identifiant, nom, adresse e-mail et adresse de ta photo. Jamais ton mot de passe.\n- Ta feuille : une copie de ses onglets (positions, historique, mouvements, budget…), ou le fichier Excel que tu importes, et les relevés que le site en tire.\n- Tes réglages : couleurs, devise, plan, année de naissance, pensions, notes, et tout ce que tu saisis sur le site.\n- Ton abonnement, si tu en prends un : identifiants Stripe, statut et dates. Jamais ta carte bancaire.\n- Des données techniques : date de ta dernière activité, et journaux du serveur (adresse IP, page, navigateur)."
+        },
+        "why": {
+          "title": "Pourquoi",
+          "text": "- Te fournir le service : te connecter, afficher tes graphiques, garder ton plan et gérer ton abonnement (exécution du contrat).\n- Protéger le site et corriger les pannes : journaux et limites de requêtes (intérêt légitime).\n- Respecter la loi, par exemple pour les factures (obligation légale).\nAucune publicité, aucune mesure d’audience, aucune revente de données."
+        },
+        "google": {
+          "title": "Ton accès Google",
+          "text": "Si tu choisis ta feuille dans ton Google Drive, Overfolio n’a accès qu’au fichier que tu lui désignes. Il le lit, et n’y écrit que si tu lances Monthly copy. L’autorisation est gardée chiffrée ; tu peux la retirer sur la page Sheet ou depuis ton compte Google.\nAvec un lien partagé, ta feuille est lisible par toute personne qui a ce lien : le choix dans Google Drive est plus sûr.\nL’utilisation des informations reçues des API Google respecte la Google API Services User Data Policy, y compris ses exigences de « Limited Use »."
+        },
+        "sharing": {
+          "title": "Qui les reçoit",
+          "text": "- L’administrateur du site, qui voit les comptes (adresse, nom, dates, abonnement) et peut accéder à la base pour la maintenance.\n- L’hébergeur : {host}.\n- Google, pour la connexion, la lecture de ta feuille et l’affichage de ta photo.\n- Stripe, si tu t’abonnes : ton adresse e-mail et ton paiement.\nPour obtenir des cours, le serveur envoie à Yahoo Finance les symboles des titres (« AAPL »), sans rien qui te désigne.\nGoogle et Stripe peuvent traiter des données hors de l’Union européenne, avec les garanties prévues par le RGPD."
+        },
+        "duration": {
+          "title": "Combien de temps",
+          "text": "- Ton compte, ta feuille et tes réglages : jusqu’à la suppression de ton compte.\n- Les sauvegardes : 14 jours, puis elles sont effacées. Des données supprimées peuvent donc y rester jusque-là.\n- Les journaux du serveur : le temps nécessaire à la sécurité du site.\n- Les factures : la durée imposée par la loi, chez Stripe et dans la comptabilité."
+        },
+        "cookies": {
+          "title": "Cookies et navigateur",
+          "text": "Deux cookies seulement, nécessaires au fonctionnement : sessionid (ta connexion, 30 jours) et csrftoken (protection des formulaires, un an). Ton navigateur garde aussi des réglages d’affichage et de simulation. Aucun traceur : il n’y a donc pas de bandeau à accepter.\nGoogle et Stripe posent leurs propres cookies sur leurs pages, quand tu te connectes, choisis ta feuille ou paies."
+        },
+        "rights": {
+          "title": "Tes droits",
+          "text": "Tu peux demander à consulter, corriger, récupérer ou supprimer tes données, ou t’opposer à leur utilisation : écris à {contact} depuis l’adresse de ton compte. Tu as une réponse sous un mois.\nSupprimer ton compte efface tes données du site, retire l’accès à ton Google Drive et arrête ton abonnement. Ta feuille Google, elle, n’est pas touchée.\nSi la réponse ne te convient pas, tu peux saisir la CNIL (cnil.fr) ou l’autorité de ton pays."
+        },
+        "security": {
+          "title": "Sécurité",
+          "text": "Le site n’est servi qu’en HTTPS, l’autorisation Google Drive est chiffrée, et chaque compte ne voit que ses propres données. Aucun système n’est infaillible : en cas de fuite présentant un risque élevé pour toi, tu serais prévenu par e-mail."
+        }
+      }
+    },
+    "terms": {
+      "title": "Conditions d’utilisation et de vente",
+      "lead": "Les règles d’utilisation d’Overfolio, et celles de l’abonnement.",
+      "sections": {
+        "service": {
+          "title": "Le service",
+          "text": "Overfolio, édité par {name}, met en graphiques la feuille que tu branches. Se connecter vaut acceptation de ces conditions.\nSans abonnement, tu peux brancher ta feuille, vérifier ce que le site en lit et essayer les graphiques avec une feuille de démo. L’accès complet se fait par abonnement, ou par un accès accordé par l’éditeur."
+        },
+        "advice": {
+          "title": "Pas un conseil",
+          "text": "Les graphiques, alertes, projections et portefeuilles modèles sont des informations générales, calculées avec tes données et des hypothèses. Ce ne sont ni des conseils en investissement, ni des conseils fiscaux ou juridiques. Tes décisions t’appartiennent."
+        },
+        "account": {
+          "title": "Ton compte",
+          "text": "Tu te connectes avec ton compte Google, que tu protèges. N’importe que des données que tu as le droit d’utiliser, et n’essaie ni de contourner les accès ni de surcharger le site. Un compte qui le fait peut être bloqué."
+        },
+        "subscription": {
+          "title": "L’abonnement",
+          "text": "- Durée : un an, renouvelé chaque année tant que tu ne résilies pas. Tu es prévenu avant chaque renouvellement.\n- Prix : affiché toutes taxes comprises sur la page de paiement, avant que tu valides.\n- Essai gratuit : s’il t’est proposé, sa durée est indiquée avant le paiement. Rien n’est débité si tu résilies avant la fin.\n- Paiement : par carte, chez Stripe. Overfolio ne voit jamais ta carte.\n- Résiliation : à tout moment, avec « Résilier mon abonnement » sur la page d’abonnement ou en bas de chaque page. Ton accès reste ouvert jusqu’à la fin de la période payée."
+        },
+        "withdrawal": {
+          "title": "Droit de rétractation",
+          "text": "Si tu es un consommateur, tu as 14 jours après la souscription pour changer d’avis, sans te justifier : écris à {contact} avec ton nom, l’adresse de ton compte et la date de souscription. Tu es remboursé de la somme payée dans les 14 jours qui suivent ta demande."
+        },
+        "liability": {
+          "title": "Disponibilité et responsabilité",
+          "text": "Le site est fourni avec soin, sans garantie qu’il soit toujours disponible ou sans erreur. Garde ta feuille : c’est elle l’original, Overfolio n’en est pas la sauvegarde.\nLes chiffres dépendent de ta feuille et de sources extérieures : vérifie-les avant une décision importante. Rien ici ne limite les droits que la loi donne aux consommateurs."
+        },
+        "disputes": {
+          "title": "Désaccord et droit applicable",
+          "text": "Écris d’abord à {contact} : la plupart des problèmes se règlent ainsi. Si le désaccord persiste, un consommateur peut saisir gratuitement le médiateur de la consommation : {mediator}.\nCes conditions suivent le droit français. Un consommateur garde la protection des règles impératives de son pays et peut saisir ses tribunaux."
+        },
+        "changes": {
+          "title": "Modifications",
+          "text": "Ces conditions peuvent évoluer ; leur date est en haut de la page. Un changement important est annoncé avant de s’appliquer, et ne modifie pas une période déjà payée."
+        }
+      }
+    }
   }
 }

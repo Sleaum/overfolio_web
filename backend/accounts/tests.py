@@ -42,6 +42,8 @@ def fake_fetch_token(id_token="jeton-id"):
 def verified(claims):
     return mock.patch("accounts.google.id_token.verify_oauth2_token", return_value=dict(claims))
 
+NO_LEGAL = {"name": "", "status": "", "address": "", "director": "", "host": "", "mediator": ""}
+
 
 @mock.patch.dict("os.environ", ENV, clear=False)
 class GoogleLoginTests(TestCase):
@@ -222,13 +224,13 @@ class GoogleLoginTests(TestCase):
     def test_me_sets_csrf_cookie(self):
         response = self.client.get("/api/auth/me/")
         self.assertIn("csrftoken", response.cookies)
-        self.assertEqual(response.json(), {"configured": True, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": "", "hidden_charts": []})
+        self.assertEqual(response.json(), {"configured": True, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": "", "legal": NO_LEGAL, "hidden_charts": []})
 
 
 @mock.patch.dict("os.environ", NO_GOOGLE, clear=False)
 class GoogleNotConfiguredTests(TestCase):
     def test_site_works_without_google_settings(self):
-        self.assertEqual(self.client.get("/api/auth/me/").json(), {"configured": False, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": "", "hidden_charts": []})
+        self.assertEqual(self.client.get("/api/auth/me/").json(), {"configured": False, "authenticated": False, "billing": False, "sheet_template": None, "contact_email": "", "legal": NO_LEGAL, "hidden_charts": []})
         response = self.client.get("/api/auth/google/start/")
         self.assertEqual(response["Location"], "/newpage?error=google_not_configured")
         response = self.client.get("/api/auth/google/callback/", {"state": "x", "code": "c"})
@@ -284,6 +286,15 @@ class ProfilePerAccountTests(TestCase):
         response = self.put(alice, "/api/profile/", {"theme": "violet"}, token)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["code"], "invalid_theme")
+
+
+class LegalInfoTests(TestCase):
+    """Éditeur et hébergeur des pages légales (/api/auth/me/, sans connexion)."""
+
+    @mock.patch.dict("os.environ", {"LEGAL_NAME": " Société Exemple ", "LEGAL_HOST": "Hébergeur Exemple, 1 rue Test"})
+    def test_from_environment(self):
+        body = self.client.get("/api/auth/me/").json()["legal"]
+        self.assertEqual(body, {**NO_LEGAL, "name": "Société Exemple", "host": "Hébergeur Exemple, 1 rue Test"})
 
 
 class ContactEmailTests(TestCase):

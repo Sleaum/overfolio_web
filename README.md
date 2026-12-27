@@ -177,6 +177,7 @@ overfolio/
 │       │   ├── MacroCalendarPage.vue # /macro/calendar  Calendar : prochaines décisions de la BCE, de la Fed et de la Banque de Thaïlande, toutes les dates
 │       │   ├── NotFoundPage.vue    #   toute autre adresse
 │       │   ├── SubscriptionPage.vue #  /abonnement         abonnement : s'abonner (page Stripe), état de l'abonnement, portail client
+│       │   ├── LegalPage.vue       #   /legal, /privacy, /terms   pages légales, ouvertes sans compte
 │       │   ├── OwnerPage.vue       #   /owner              page Admin du propriétaire : synthèse, comptes, liens de surveillance
 │       │   ├── VisibilityLayout.vue #  /visibility         rubrique Visibility du propriétaire : menu à gauche (Charts, Plan, Macro, Resources), page choisie à droite
 │       │   ├── OwnerChartsPage.vue #   /visibility/charts  chaque graphique de Charts affiché ou masqué pour tous
@@ -424,6 +425,7 @@ python3 -c "import secrets; print(secrets.token_urlsafe(50))"
 | `SYNC_COOLDOWN_SECONDS` | `10` | Délai minimal entre deux synchronisations d'une même table |
 | `OWNER_EMAILS` | vide | Adresses Google du ou des propriétaires, séparées par des virgules (majuscules ignorées) : accès complet, jamais bloquées ni supprimables par `manage.py access`. Les autres accès sont en base (voir « Comptes et droits ») ; changer cette ligne demande de recréer le backend |
 | `CONTACT_EMAIL` | vide | Adresse des liens « Signaler un bug » et « Nous contacter » du pied de page (e-mail à l'administrateur). Vide : la première adresse de `OWNER_EMAILS` ; aucune adresse valable : la colonne Contact est cachée. **Montrée à tous**, connexion ou non : mets une adresse dédiée si tu ne veux pas exposer celle du compte propriétaire. Demande de recréer le backend |
+| `LEGAL_NAME`, `LEGAL_STATUS`, `LEGAL_ADDRESS`, `LEGAL_DIRECTOR`, `LEGAL_HOST`, `LEGAL_MEDIATOR` | vides | Pages légales (`/legal`, `/privacy`, `/terms`) : éditeur (nom, statut et SIRET, adresse), directeur de la publication (vide : l'éditeur), hébergeur (nom, adresse, téléphone), médiateur de la consommation. **Montrées à tous**, jamais dans le dépôt. Vide : la page affiche « à compléter ». Demande de recréer le backend |
 | `OPEN_SIGNUP` | `False` | `True` : tout compte Google (adresse vérifiée, non bloqué) peut se connecter et devient **membre** (page GoogleSheet seulement). `False` : seuls le propriétaire et les comptes avec un accès accordé (ou en attente) se connectent. À passer à `True` quand l'abonnement est en place ; demande de recréer le backend |
 | `SUBSCRIPTION_REQUIRED` | `True` | `True` : l'accès complet demande un abonnement payé (ou un accès gratuit), comme décrit dans « Droits d'accès ». `False` : **tout compte connecté et non bloqué a les droits d'un abonné**, sans payer ; le code Stripe reste en place (page `/abonnement`, webhook, Admin) et remettre `True` rétablit l'abonnement. Qui peut se connecter dépend toujours de `OPEN_SIGNUP`. Demande de recréer le backend |
 | `ALLOWED_EMAILS` | — | **Ne sert plus.** À la mise à jour, la migration `accounts 0003` a fait de chacune de ses adresses un accès gratuit en base (`*` n'est pas repris). Tant que la ligne reste dans `.env`, `manage.py check` et le démarrage le signalent (`overfolio.W001`) : la retirer |
@@ -951,7 +953,7 @@ Tout se règle d'abord en **mode test** (aucun paiement réel possible), sur le 
 
 ### 9. 👤 Points légaux avant d'encaisser
 
-Rappels à vérifier avec un professionnel (comptable, juriste) avant le premier paiement réel : ce README n'est pas un avis juridique, et Overfolio ne contient aucun de ces textes.
+Rappels à vérifier avec un professionnel (comptable, juriste) avant le premier paiement réel : ce README n'est pas un avis juridique. Overfolio a trois pages, **à faire relire** : `/legal` (mentions légales), `/privacy` (confidentialité) et `/terms` (conditions d'utilisation et de vente) ; elles attendent les variables `LEGAL_*` et `CONTACT_EMAIL` du `.env` (voir « Pages légales »).
 
 | Sujet | Ce qu'il faut prévoir |
 |---|---|
@@ -1258,7 +1260,7 @@ La base n'est **jamais mise à jour automatiquement**. Pour une mise à jour ré
 | GET | `/api/auth/google/drive/start/?next=/googlesheet` | Navigation, compte connecté : autorise l'accès aux feuilles choisies (`drive.file`, accès hors ligne, autorisation progressive). Retour sur `next` avec `?google=connected`, ou `?google_error=` `google_drive_not_configured`, `google_account_mismatch` (autre compte choisi chez Google), `google_drive_denied` (case décochée ; l'accès donné à Overfolio est alors retiré chez Google pour que la case revienne au prochain essai), `google_token_failed`… |
 | GET | `/api/auth/google/picker-token/` | Compte connecté et accès accordé : `{ access_token, expires_in, api_key, app_id }` pour le sélecteur de Google (jamais le jeton de rafraîchissement ; `Cache-Control: no-store`). 401 `login_required`, 409 `google_not_authorized` ou `google_access_revoked`, 503 `google_drive_not_configured` |
 | POST | `/api/auth/google/drive/revoke/` | Retire l'accès aux feuilles (chez Google et en base) |
-| GET | `/api/auth/me/` | `{ configured, authenticated, user?: { email, name, picture }, level?: "member" \| "full", owner?, first_login?, subscription?, trial_days?, billing, sheet_template, contact_email, hidden_charts }` (`hidden_charts` : identifiants des éléments masqués pour tous, graphiques de Charts, de Plan et rubriques de Resources, voir « Visibility », aussi sans session ; `contact_email` : adresse du pied de page, `CONTACT_EMAIL` sinon la première de `OWNER_EMAILS`, `''` sans adresse). `sheet_template` : lien « Créer une copie » de la feuille modèle (`https://docs.google.com/spreadsheets/d/<id>/copy`, tiré de `SHEET_TEMPLATE_URL`), ou `null` ; `subscription` (compte connecté) : `{ status, paid, current_period_end, trial_end, cancel_at_period_end }` ou `null`, sans aucun identifiant Stripe ; `trial_days` : jours d'essai offerts au prochain abonnement (0 si le compte a déjà eu son essai) ; `billing` : paiement configuré sur ce serveur ; `owner` : propriétaire du site (menu Admin). Pose le cookie `csrftoken` |
+| GET | `/api/auth/me/` | `{ configured, authenticated, user?: { email, name, picture }, level?: "member" \| "full", owner?, first_login?, subscription?, trial_days?, billing, sheet_template, contact_email, legal, hidden_charts }` (`legal` : `{ name, status, address, director, host, mediator }`, variables `LEGAL_*`, `''` si vides ; `hidden_charts` : identifiants des éléments masqués pour tous, graphiques de Charts, de Plan et rubriques de Resources, voir « Visibility », aussi sans session ; `contact_email` : adresse du pied de page, `CONTACT_EMAIL` sinon la première de `OWNER_EMAILS`, `''` sans adresse). `sheet_template` : lien « Créer une copie » de la feuille modèle (`https://docs.google.com/spreadsheets/d/<id>/copy`, tiré de `SHEET_TEMPLATE_URL`), ou `null` ; `subscription` (compte connecté) : `{ status, paid, current_period_end, trial_end, cancel_at_period_end }` ou `null`, sans aucun identifiant Stripe ; `trial_days` : jours d'essai offerts au prochain abonnement (0 si le compte a déjà eu son essai) ; `billing` : paiement configuré sur ce serveur ; `owner` : propriétaire du site (menu Admin). Pose le cookie `csrftoken` |
 | POST | `/api/billing/checkout/` | Compte connecté (membre) : crée la session de paiement Stripe de l'abonnement annuel et renvoie `{ url }`, à ouvrir. Prix du serveur, essai la première fois seulement. 409 `already_subscribed` (y compris un abonnement ouvert chez Stripe mais pas encore en base) ou `payment_pending` (renouvellement impayé : passer par le portail), 503 `billing_not_configured`, 502 `billing_unavailable` (Stripe injoignable) |
 | POST | `/api/billing/portal/` | Compte connecté : ouvre le portail client Stripe (carte, factures, résiliation), `{ url }`. Corps facultatif `{"flow": "cancel"}` : directement l'écran de résiliation, puis retour sur `/abonnement?resiliation=ok`. 409 `no_customer` (jamais passé par le paiement), 409 `nothing_to_cancel` (rien en cours, ou déjà résilié), 400 `invalid_flow` |
 | POST | `/api/billing/webhook/` | Appelé par Stripe seulement : événements signés (`Stripe-Signature`), sans session ni CSRF. 400 sans signature valable, 503 sans réglages Stripe, 500 si Stripe ne répond pas pendant le traitement (il renverra l'événement) |
@@ -1719,6 +1721,7 @@ Bibliothèques chargées à la demande seulement : `world-atlas` et `topojson-cl
 | `/resources`, `/resources/<actif>` | `views/ResourcesLayout.vue` et `views/ResourcesPage.vue`, `lib/resources.js` | Pages Resources de la rubrique Explore : au menu, sous les pages Macro, les actifs (General, Stocks, ETFs & funds, Bonds, Cash & savings, Real estate, Bitcoin, Crypto, Commodities, Private equity, Alternatives, Derivatives, Taxes & envelopes). Chaque page : livres, vidéos, plateformes, logiciels et portefeuilles, sites et guides, avec filtres (format, niveau, langue). Voir « Ressources » Ouverte à tous, sans connexion, comme la page de présentation (`isPublicPath` de `lib/access.js`) |
 | `/owner` | `views/OwnerPage.vue`, `lib/access.js` | Page Admin, propriétaire seulement (menu « Admin » du compte) : synthèse des comptes, des abonnements et de l'activité, liens vers Grafana et Prometheus, puis les comptes (recherche, tri, pages). Lecture seule. Voir « Page Admin » |
 | `/visibility`, `/visibility/charts`, `/visibility/plan`, `/visibility/macro`, `/visibility/resources` | `views/VisibilityLayout.vue`, `views/OwnerChartsPage.vue`, `views/OwnerVisibilityPage.vue`, `lib/chartCatalog.js`, `lib/hiddenCharts.js` | Rubrique Visibility, propriétaire seulement (menu du compte, sous « Admin ») : menu Charts, Plan, Macro, Resources ; ce que le site affiche ou masque pour tous. Voir « Visibility » |
+| `/legal`, `/privacy`, `/terms` | `views/LegalPage.vue`, `lib/legalPages.js` | Mentions légales, confidentialité, conditions d'utilisation et de vente. Ouvertes sans compte ; liens en bas de chaque page et sur la page de connexion. Voir « Pages légales » |
 | autre adresse | `views/NotFoundPage.vue` | Page introuvable |
 | `/newpage` | `views/NewPage.vue`, `lib/auth.js` | Connexion avec un compte Google (seule méthode). Connecté : e-mail du compte, Ouvrir Charts, Se déconnecter. Affiche le message traduit d'un échec (`?error=`), et un bouton grisé si Google n'est pas réglé sur le serveur. `?next=/page` : page où revenir après la connexion |
 
@@ -2416,6 +2419,12 @@ Onze réglages sont gardés sur le profil en base. Tous passent par `createProfi
 2. Un `createProfileSetting({ field, default, validate, serialize?, preference?, toPreference?, onlyWhenSignedIn? })` dans son module.
 3. Une ligne dans `SETTINGS`.
 
+### Pages légales
+
+Une seule vue (`views/LegalPage.vue`) pour `/legal`, `/privacy` et `/terms`. Rubriques et date des textes : `lib/legalPages.js` ; textes : rubrique `legal` des fichiers de langue (une ligne par paragraphe, « - » devant pour une liste ; la version française fait foi). Éditeur, hébergeur, médiateur et adresse de contact viennent du `.env` (`LEGAL_*`, `CONTACT_EMAIL`), par `/api/auth/me/` : rien de personnel dans le dépôt. Tant qu'il en manque, la page le dit.
+
+**À tenir à jour** : une nouvelle donnée gardée, un nouveau cookie, un nouveau service extérieur ou une autre durée de sauvegarde (`BACKUP_KEEP_DAYS`, 14 jours dans le texte) change la page Confidentialité ; modifier aussi `LEGAL_DATE`.
+
 ### Rubriques à menu
 
 Charts, Plan, Macro, GoogleSheet et Resources partagent `components/SectionLayout.vue` : menu en colonne à gauche, page choisie à droite ; sur petit écran, une rangée d'onglets au-dessus de la page, qui défile, et l'onglet actif y est ramené au milieu à chaque changement de page. Chaque rubrique ne déclare que ce qui lui est propre :
@@ -2562,6 +2571,7 @@ t('nav.charts')     titre de l'onglet    nombres et dates       (menu de l'en-t�
 | intérêts composés / montant projeté / méthode | compound interest / projected amount / method | ดอกเบี้ยทบต้น / มูลค่าที่คาดการณ์ / วิธีการ |
 | médiane / trajectoire | median / path | ค่ามัธยฐาน / เส้นทาง |
 | Autres / Non renseigné | Others / Not specified | อื่น ๆ / ไม่ระบุ |
+| mentions légales / confidentialité / conditions | legal notice / privacy policy / terms | ข้อมูลทางกฎหมาย / นโยบายความเป็นส่วนตัว / ข้อกำหนด |
 | Bêta (mention de l'en-tête et du menu de Plan) | Beta | เบต้า |
 | pays / carte du monde | country / world map | ประเทศ / แผนที่โลก |
 | Connexion / se connecter / se déconnecter | Sign in / sign in / sign out | เข้าสู่ระบบ / เข้าสู่ระบบ / ออกจากระบบ |
@@ -2623,6 +2633,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | Fichier | Module | Ce qui est vérifié |
 |---|---|---|
 | `correlation.test.js` | `lib/charts/correlation.js` | Pearson (1, −1, moins de 6 mois), placements qui bougent ensemble ou en sens contraire, liquidités écartées, ordre par montant |
+| `legalPages.test.js` | `views/LegalPage.vue`, `lib/legalPages.js` | Pages légales : ouvertes sans compte, toutes les rubriques, éditeur et hébergeur du serveur, « à compléter » s'il en manque, paragraphes et listes |
 | `trendGap.test.js` | `lib/charts/trendGap.js` | Une barre par instrument, enveloppes additionnées, du plus bas au plus haut ; patrimoine d'usage et liquidités écartés ; part couverte ; deux titres de même nom ; message sans cours ; droite de régression : écarts en σ, repères, instruments au-delà de 2 σ, historique de moins de 20, 15 et 10 ans |
 | `aggregate.test.js` | `lib/aggregate.js` | Montant vide ou illisible compté pour 0, colonnes cherchées sous leur nom canonique, message des colonnes manquantes, groupes négatifs écartés |
 | `amounts.test.js` | `lib/amounts.js`, `lib/simulation.js` | Montant négatif dans les actifs compté en dette (net, brut, départ de Monte Carlo), dettes écrites en positif nommées |
