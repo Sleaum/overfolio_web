@@ -29,6 +29,15 @@
     { "method": "POST", "path": "/api/billing/checkout/" },
     { "method": "POST", "path": "/api/billing/portal/" }
   ],
+  "_visitor": "Seules routes ouvertes sans session (core/access.py, Anyone) : Tutorial, Demo et Charts en démo n'appellent qu'elles. Toute autre route de member répond 401 à un visiteur.",
+  "visitor": [
+    { "method": "GET", "path": "/api/auth/me/" },
+    { "method": "GET", "path": "/api/benchmarks/" },
+    { "method": "GET", "path": "/api/benchmarks/assets/" },
+    { "method": "GET", "path": "/api/funds/" },
+    { "method": "GET", "path": "/api/demo/" },
+    { "method": "GET", "path": "/api/demo/<profil>/data/<onglet>/", "example": "/api/demo/inconnu/data/portfolio/" }
+  ],
   "full_only": [
     { "method": "GET", "path": "/api/data/portfolio/" },
     { "method": "GET", "path": "/api/data/history/", "query": { "projection": "1" }, "example": "/api/data/history/?projection=1" },

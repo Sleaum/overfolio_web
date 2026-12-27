@@ -41,13 +41,13 @@ La connexion se fait avec un compte Google (`backend/accounts`, page `/newpage`,
 
 Trois niveaux d'accès (`backend/core/access.py` pour l'API, `frontend/src/lib/access.js` pour les pages) :
 
-- sans session : accueil, connexion et pages légales ; l'API répond 401 `login_required` ;
+- sans session : accueil, connexion, pages légales, Tutorial, Demo, et Charts en démo (données fictives) ; l'API répond 401 `login_required` ;
 - membre (connecté, sans abonnement) : GoogleSheet, Resources, abonnement, et Charts en démo ; le reste de l'API répond 402 `subscription_required` ;
 - accès complet (abonnement, accès gratuit ou propriétaire) : tout le site, sauf Admin et Visibility, réservés au propriétaire.
 
 Pour toute nouvelle fonction :
 
-- toute nouvelle route sous `/api/` demande par défaut un accès complet (`FullAccess`). Pour l'ouvrir aux membres : `@permission_classes([SignedIn])` et une ligne dans `backend/core/member_routes.json`. Ses tests se connectent avec `SignedInTestCase` (`backend/core/testing.py`) ;
+- toute nouvelle route sous `/api/` demande par défaut un accès complet (`FullAccess`). Pour l'ouvrir aux membres : `@permission_classes([SignedIn])` et une ligne dans `backend/core/member_routes.json`. `Anyone` (sans session, avec `OPEN_THROTTLES`, et une ligne dans `visitor` du même fichier) : données fictives ou publiques seulement, jamais celles d'un compte. Ses tests se connectent avec `SignedInTestCase` (`backend/core/testing.py`) ;
 - avec une session, les requêtes qui modifient exigent le jeton CSRF : passer par `request()` de `frontend/src/lib/api.js` (qui l'ajoute), jamais un `fetch` direct ; côté Django, ne pas désactiver l'authentification d'une vue (`authentication_classes([])`) ;
 - un réglage propre à une personne et à retrouver sur tous ses appareils va dans le profil (`current_profile`) ; un réglage propre à un navigateur reste dans `lib/preferences.js` ;
 - configuration GoogleSheet et données synchronisées sont **par compte** : toute lecture ou écriture de `SheetConfig` / `SheetTable` passe par `config.request_owner(request)` et filtre sur `user` ; rien ne vient du `.env` ;

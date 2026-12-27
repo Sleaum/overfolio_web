@@ -4,14 +4,15 @@
   history dans la feuille), Demo (/googlesheet/demo, essayer Charts avec une feuille de démo) et Tutorial
   (/googlesheet/tutorial, comment créer et remplir la feuille) ; page choisie à droite. Sous le menu, le suivi des étapes de la page Connection (ConnectionSteps.vue, par Teleport), puis les couleurs des
   types d'actifs, à choisir type par type (AssetColorSettings.vue) : elles servent à tous les graphiques du site. Noms des entrées toujours en anglais (i18n/menu.js). Contenu large : le tableau des onglets a besoin de place.
-  Ouverte aux membres (lib/access.js). Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
+  Ouverte aux membres ; Tutorial et Demo à tous, même sans compte (lib/access.js). Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
 -->
 <template>
   <SectionLayout :title="MENU_NAMES.sheet" :items="MENU" :width="WIDTH">
     <template #below-menu>
       <!-- Suivi des étapes de la page Connection (SourcePage.vue l'y envoie par Teleport) ; vide sur les autres pages -->
       <div :id="STEPS_SLOT" class="mt-6 empty:hidden"></div>
-      <AssetColorSettings />
+      <!-- Couleurs gardées sur le compte : pas pour un visiteur (Tutorial et Demo) -->
+      <AssetColorSettings v-if="session.authenticated" />
     </template>
   </SectionLayout>
 </template>
@@ -20,6 +21,7 @@
 import AssetColorSettings from '../components/AssetColorSettings.vue'
 import SectionLayout from '../components/SectionLayout.vue'
 import { MENU_NAMES } from '../i18n/menu.js'
+import { session } from '../lib/auth.js'
 import { STEPS_SLOT } from '../lib/connectionSteps.js'
 import { DEMO_PATH } from '../lib/demo.js'
 

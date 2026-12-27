@@ -1,10 +1,11 @@
 import datetime
 
 from django.http import JsonResponse
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 
-from core.access import SignedIn
+from core.access import Anyone
 from core.errors import error_response
+from core.throttles import OPEN_THROTTLES
 from fx.rates import ISO_CODES, RateBook
 
 from .assets import ASSETS, BIG_MAC_LOOKBACK_DAYS, asset_points, update_assets
@@ -41,7 +42,8 @@ def _read_query(request, known, what, codes):
 
 
 @api_view(["GET"])
-@permission_classes([SignedIn])  # données publiques, aussi pour Charts en démo (membres) : core/member_routes.json
+@permission_classes([Anyone])  # données publiques, aussi pour Charts en démo (visiteurs) : core/member_routes.json
+@throttle_classes(OPEN_THROTTLES)
 def benchmarks(request):
     """
     GET /api/benchmarks/?ids=sp500,cac40&currency=EUR&from=2024-01-31 : cours ajustés des ETF de comparaison,
@@ -78,7 +80,8 @@ def benchmarks(request):
 
 
 @api_view(["GET"])
-@permission_classes([SignedIn])  # comme les ETF de comparaison : Charts en démo (membres)
+@permission_classes([Anyone])  # comme les ETF de comparaison : Charts en démo (visiteurs)
+@throttle_classes(OPEN_THROTTLES)
 def assets(request):
     """
     GET /api/benchmarks/assets/?ids=gold,corn&currency=EUR&from=2024-01-31 : prix d'une unité de chaque actif (bitcoin,

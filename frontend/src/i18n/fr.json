@@ -702,7 +702,7 @@
       "explore": {
         "title": "Explore",
         "text": "Charts pour l’historique et la répartition, Plan pour viser un montant, projeter ton patrimoine et mesurer tes risques.",
-        "demo": "Sans abonnement non plus : la page {menu} te montre chaque type de graphique avec des profils types aux données fictives. De quoi voir si Overfolio t’apporte ce que tu en attends.",
+        "demo": "Sans compte ni abonnement : la page {menu} te montre chaque type de graphique avec des profils types aux données fictives. De quoi voir si Overfolio t’apporte ce que tu en attends.",
         "demoLink": "Voir les profils de {menu}"
       }
     }

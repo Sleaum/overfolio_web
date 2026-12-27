@@ -1,7 +1,8 @@
 from django.http import JsonResponse
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 
-from core.access import SignedIn
+from core.access import Anyone, SignedIn
+from core.throttles import OPEN_THROTTLES
 
 from .catalog import FUNDS
 from .ishares import HOLDINGS_URL, update_funds
@@ -37,7 +38,8 @@ def funds_view():
 
 
 @api_view(["GET"])
-@permission_classes([SignedIn])  # données publiques, aussi pour Charts en démo (membres) : core/member_routes.json
+@permission_classes([Anyone])  # données publiques, aussi pour Charts en démo (visiteurs) : core/member_routes.json
+@throttle_classes(OPEN_THROTTLES)
 def funds(request):
     """GET /api/funds/ : indices connus (MSCI World, S&P 500…), leurs noms et tickers, et leurs parts par pays et secteur."""
     return JsonResponse({"funds": funds_view()})

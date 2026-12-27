@@ -67,7 +67,8 @@ def table_response(request, owner, name):
     extra, projection = [], None
     if table.name == HISTORY_TABLE and request.GET.get("projection") == "1":
         extra, projection = projected_rows(table)
-    selected = current_profile(request).chart_currencies or []
+    # Visiteur (feuilles de démo seulement) : pas de profil, donc aucun choix de devises
+    selected = (current_profile(request).chart_currencies or []) if request.user.is_authenticated else []
     columns, rows, added, available, unconverted = merged_rows(table, selected, display, extra=extra)
     clean = {}
     if values == "clean":

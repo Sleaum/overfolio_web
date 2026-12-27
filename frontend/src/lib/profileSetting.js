@@ -10,7 +10,8 @@
 //   navigateur au lieu de l'écraser.
 // - record : chaque choix est signalé (lib/planHistory.js), pour pouvoir l'annuler.
 // - onlyWhenSignedIn : réglage du navigateur pour un visiteur, du profil pour un compte connecté (thème, devise
-//   d'affichage, périodes) ; sinon, le profil en vigueur (celui du site pour un visiteur) décide.
+//   d'affichage, périodes) ; sinon, réglage du profil seulement.
+// - Sans compte (Charts en démo), rien n'est envoyé : le choix vaut le temps de la visite.
 
 import { ref } from 'vue'
 import { saveProfile } from './api.js'
@@ -70,7 +71,7 @@ export function createProfileSetting({
     const mine = ++version
     show(next)
     error.value = ''
-    if (onlyWhenSignedIn && !session.authenticated) {
+    if (!session.authenticated && (onlyWhenSignedIn || session.loaded)) {
       confirmed = next
       return Promise.resolve(true)
     }

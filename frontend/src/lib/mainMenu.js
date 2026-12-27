@@ -5,6 +5,7 @@
 // `beta` : rubrique encore en bêta, mention « Bêta » à côté de son nom
 // `icon` : tracé de l'icône de la barre du bas (viewBox 24 × 24, au trait)
 import { MENU_NAMES } from '../i18n/menu.js'
+import { sheetPath } from './access.js'
 import { session } from './auth.js'
 import { demoLockedSection, demoProfile } from './demo.js'
 import { explorePath } from './explore.js'
@@ -13,7 +14,9 @@ import { PLAN_PATH } from './planMenu.js'
 export const MAIN_MENU = [
   {
     label: MENU_NAMES.sheet,
-    to: '/googlesheet',
+    get to() {
+      return sheetPath(session)
+    },
     under: ['/googlesheet'],
     icon: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 10h16M4 15h16M10 4v16',
   },
@@ -35,8 +38,11 @@ export const MAIN_MENU = [
   },
 ]
 
-/** Vrai pour une rubrique fermée pendant la démo (lib/demo.js) : Plan, Macro et Resources. */
-export const isMenuLocked = (link) => Boolean(demoProfile.value) && Boolean(demoLockedSection(link.to))
+/**
+ * Vrai pour une rubrique fermée pendant la démo (lib/demo.js) : Plan, Macro et Resources. Pas pour un visiteur : elles
+ * le mènent à la connexion, démo ou non.
+ */
+export const isMenuLocked = (link) => session.authenticated && Boolean(demoProfile.value) && Boolean(demoLockedSection(link.to))
 
 /** Vrai si l'adresse `path` fait partie de la rubrique. */
 export const isMenuActive = (link, path) => link.under.some((base) => path === base || path.startsWith(`${base}/`))

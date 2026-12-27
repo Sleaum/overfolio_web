@@ -241,6 +241,7 @@ REST_FRAMEWORK['DEFAULT_THROTTLE_CLASSES'] = [
 ]
 REST_FRAMEWORK['DEFAULT_THROTTLE_RATES'] = {
     'anon': os.getenv('THROTTLE_ANON', '60/min'),
+    'open': os.getenv('THROTTLE_OPEN', '300/min'),
     'user': os.getenv('THROTTLE_USER', '600/min'),
     'sync': os.getenv('THROTTLE_SYNC', '30/hour'),
     'billing': os.getenv('THROTTLE_BILLING', '20/hour'),
