@@ -624,7 +624,7 @@
     "lead": "Overfolio turns your Google Sheet into clear charts, so you can see how your wealth is growing and how it’s spread before you rebalance.",
     "start": "Get started",
     "seeCharts": "See the charts",
-    "ownership": "Your sheet stays yours: Overfolio reads it and never changes it.",
+    "ownership": "Your sheet stays yours: Overfolio never writes to it unless you ask.",
     "preview": {
       "label": "Net worth",
       "sample": "Sample data",
@@ -3061,15 +3061,15 @@
     "help": "Privacy: replaces every amount with •••••; percentages stay visible."
   },
   "subscription": {
-    "reserved": "The Charts, Plan, Macro and Resources pages are for subscribers only.",
+    "reserved": "The Charts, Plan and Macro pages are for subscribers only.",
     "sheet": "Your account already has access to the Sheet page: connect your sheet, click Refresh all and check that Overfolio reads your tabs correctly.",
     "soon": "Online subscription is coming soon to this page.",
     "openSheet": "Open Sheet",
     "full": "Your account has access to the whole site.",
     "continue": "Continue",
-    "ended": "Your subscription has ended. The Charts, Plan, Macro and Resources pages are for subscribers only.",
+    "ended": "Your subscription has ended. The Charts, Plan and Macro pages are for subscribers only.",
     "plan": "Annual subscription",
-    "benefitAll": "The whole site: Charts, Plan, Macro and Resources, on top of Sheet.",
+    "benefitAll": "The whole site: Charts, Plan and Macro, on top of Sheet and Resources.",
     "benefitTrial": "{days}-day free trial: nothing is charged before the trial ends.",
     "benefitCancel": "Cancel anytime from “Manage my subscription”.",
     "benefitStripe": "Secure payment with Stripe: Overfolio never sees your card.",
@@ -3107,7 +3107,7 @@
       },
       "unpaid": {
         "title": "Payment pending",
-        "text": "The renewal was not paid and access to Charts, Plan, Macro and Resources is closed. Update your payment method in “Manage my subscription” to get it back."
+        "text": "The renewal was not paid and access to Charts, Plan and Macro is closed. Update your payment method in “Manage my subscription” to get it back."
       }
     },
     "cancel": "Cancel my subscription",

@@ -624,7 +624,7 @@
     "lead": "Overfolio transforme ton Google Sheet en graphiques clairs, pour voir l’évolution et la répartition de ton patrimoine avant de faire tes arbitrages.",
     "start": "Commencer",
     "seeCharts": "Voir les graphiques",
-    "ownership": "Ta feuille reste la tienne : Overfolio la lit, il ne la modifie pas.",
+    "ownership": "Ta feuille reste la tienne : Overfolio n’y écrit jamais sans que tu le demandes.",
     "preview": {
       "label": "Patrimoine net",
       "sample": "Exemple fictif",
@@ -3061,15 +3061,15 @@
     "help": "Privacy : remplace tous les montants par ••••• ; les pourcentages restent visibles."
   },
   "subscription": {
-    "reserved": "Les pages Charts, Plan, Macro et Resources sont réservées aux abonnés.",
+    "reserved": "Les pages Charts, Plan et Macro sont réservées aux abonnés.",
     "sheet": "Ton compte a déjà accès à la page Sheet : branche ta feuille, clique sur Tout actualiser et vérifie qu’Overfolio lit bien tes onglets.",
     "soon": "L’abonnement en ligne arrive bientôt sur cette page.",
     "openSheet": "Ouvrir Sheet",
     "full": "Ton compte a accès à tout le site.",
     "continue": "Continuer",
-    "ended": "Ton abonnement est terminé. Les pages Charts, Plan, Macro et Resources sont réservées aux abonnés.",
+    "ended": "Ton abonnement est terminé. Les pages Charts, Plan et Macro sont réservées aux abonnés.",
     "plan": "Abonnement annuel",
-    "benefitAll": "Tout le site : Charts, Plan, Macro et Resources, en plus de Sheet.",
+    "benefitAll": "Tout le site : Charts, Plan et Macro, en plus de Sheet et Resources.",
     "benefitTrial": "{days} jours d’essai gratuit : rien n’est débité avant la fin de l’essai.",
     "benefitCancel": "Résiliable à tout moment dans « Gérer mon abonnement ».",
     "benefitStripe": "Paiement sécurisé par Stripe : Overfolio ne voit jamais ta carte.",
@@ -3107,7 +3107,7 @@
       },
       "unpaid": {
         "title": "Paiement en attente",
-        "text": "Le renouvellement n’a pas été payé et l’accès à Charts, Plan, Macro et Resources est coupé. Mets à jour ton moyen de paiement dans « Gérer mon abonnement » pour le retrouver."
+        "text": "Le renouvellement n’a pas été payé et l’accès à Charts, Plan et Macro est coupé. Mets à jour ton moyen de paiement dans « Gérer mon abonnement » pour le retrouver."
       }
     },
     "cancel": "Résilier mon abonnement",
