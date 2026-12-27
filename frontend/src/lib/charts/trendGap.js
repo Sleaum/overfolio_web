@@ -8,14 +8,17 @@
 // - placements : positions actuelles (sinon le dernier relevé), sans le patrimoine d'usage (lib/usageWealth.js), choisi
 //   sur Snapshot ;
 // - une barre = un symbole, toutes enveloppes confondues, montants additionnés ;
+// - deux lectures au choix (`toggle`, lib/trendMode.js) : écart à la moyenne en %, ou écart à la droite de régression de
+//   la même période, en écarts-types (σ), avec des repères à 1, 2 et 3 σ de chaque côté ;
 // - part du patrimoine financier couverte et placements sans moyenne (liquidités, fonds sans cotation…) dans la note.
 
 import { findColumn, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
 import { baseOption, categoryAxis, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
-import { axisPercent, currencySymbol, formatAmount, formatDateLong, formatDecimal2, percent } from '../format.js'
+import { axisPercent, currencySymbol, formatAmount, formatDateLong, formatDecimal, formatDecimal2, percent } from '../format.js'
 import { BLUE, NEGATIVE, assignAssetColors, chartInk } from '../palette.js'
 import { lineKeyReader, matchLines, shortTicker } from '../lineKeys.js'
 import { usageSubtypes, usageTest } from '../usageWealth.js'
+import { TREND_MODES, setTrendMode, trendMode } from '../trendMode.js'
 import { signedPercent } from './flowData.js'
 import { t } from '../../i18n/index.js'
 
@@ -25,10 +28,12 @@ const CASH = new Set(['fiat', 'cash', 'liquidités'])
 const lower = (text) => String(text ?? '').trim().toLowerCase()
 
 /**
- * { items : [{ symbol, name, asset, amount, pct, price, average, currency, date }] du plus bas au plus haut écart,
+ * { items : [{ symbol, name, asset, amount, gap (% ou σ selon `mode`), price, average, line, sigma, currency, date }] du
+ *   plus bas au plus haut écart,
  *   missing : [noms, du plus gros au plus petit montant], total (patrimoine financier brut), covered (part des items) }.
  */
-export function trendGaps(table, usageNames = usageSubtypes.value) {
+export function trendGaps(table, usageNames = usageSubtypes.value, mode = trendMode.value) {
+  const field = mode === 'regression' ? 'sigmas' : 'pct'
   const cols = requireColumns(table, { date: ['Date'], instrument: ['Instrument'], value: ['Assets Master Currency'] })
   const asset = findColumn(table.columns, ['Asset'])
   const ticker = findColumn(table.columns, ['Ticker'])
@@ -51,13 +56,13 @@ export function trendGaps(table, usageNames = usageSubtypes.value) {
     total += amount
     // Des liquidités ont parfois une devise pour Ticker (« USD » est aussi un ETF) : jamais de tendance
     const trend = CASH.has(lower(type)) ? null : trends[matches.get(keyOf(row))]
-    if (!trend) {
+    if (!Number.isFinite(trend?.[field])) {
       others.set(name, (others.get(name) ?? 0) + amount)
       continue
     }
     const item = items.get(trend.symbol)
     if (item) item.amount += amount
-    else items.set(trend.symbol, { ...trend, name, ticker: ticker ? shortTicker(row[ticker]) : '', asset: type, amount })
+    else items.set(trend.symbol, { ...trend, gap: trend[field], name, ticker: ticker ? shortTicker(row[ticker]) : '', asset: type, amount })
   }
   // Deux titres de même nom : leur ticker les distingue
   const list = [...items.values()]
@@ -66,7 +71,7 @@ export function trendGaps(table, usageNames = usageSubtypes.value) {
     ...item,
     name: count(item.name) > 1 ? `${item.name} (${code || item.symbol})` : item.name,
   }))
-  named.sort((a, b) => a.pct - b.pct)
+  named.sort((a, b) => a.gap - b.gap)
   return {
     items: named,
     missing: [...others].sort((a, b) => b[1] - a[1]).map(([name]) => name),
@@ -80,6 +85,35 @@ const short = (name) => (name.length > NAME_LENGTH ? `${name.slice(0, NAME_LENGT
 /** Cours public d'une part, avec ses centimes (comme Macro > Markets) : pas un montant à toi, donc pas masqué. */
 const quote = (item, value) => `${formatDecimal2(value)} ${currencySymbol(item.currency)}`
 
+const SIGMAS = [1, 2, 3] // repères de chaque côté de la droite
+const FAR = 2 // au-delà, l'instrument est compté dans la phrase de tête
+
+/** Écart en écarts-types : -1.23 -> « −1,2 σ ». */
+export function signedSigmas(value) {
+  const rounded = Number(value.toFixed(1))
+  return `${rounded < 0 ? '−' : rounded > 0 ? '+' : ''}${formatDecimal(Math.abs(rounded))}\u00a0σ`
+}
+
+const gapText = (item, mode) => (mode === 'regression' ? signedSigmas(item.gap) : signedPercent(item.gap))
+
+/**
+ * Lignes propres à chaque lecture, pour l'infobulle et le tableau : [libellé, valeur d'un instrument].
+ * @returns {[string, (item: any) => string][]}
+ */
+const readings = (mode) =>
+  mode === 'regression'
+    ? [
+        [t('charts.trendGap.sigmaGap'), (item) => signedSigmas(item.gap)],
+        [t('charts.trendGap.price'), (item) => quote(item, item.price)],
+        [t('charts.trendGap.line'), (item) => quote(item, item.line)],
+        [t('charts.trendGap.sigma'), (item) => quote(item, item.sigma)],
+      ]
+    : [
+        [t('charts.trendGap.gap'), (item) => signedPercent(item.gap)],
+        [t('charts.trendGap.price'), (item) => quote(item, item.price)],
+        [t('charts.trendGap.average'), (item) => quote(item, item.average)],
+      ]
+
 /** Bornes de l'axe : `share` de l'étendue en plus de chaque côté, pour la valeur écrite au bout de la barre. */
 function axisRange(values, share) {
   const low = Math.min(0, ...values)
@@ -88,27 +122,50 @@ function axisRange(values, share) {
   return { min: low < 0 ? Math.floor(low - room) : 0, max: high > 0 ? Math.ceil(high + room) : 0 }
 }
 
-/** Réglage téléphone (BaseChart `phone`) : noms et valeurs plus petits, plus de place au bout des barres, sans graduations. */
+/** Réglage téléphone (BaseChart `phone`) : noms et valeurs plus petits, plus de place au bout des barres, sans graduations (gardées pour σ). */
 export const TREND_PHONE = {
   option: (option) => {
     const { rich, ...axisLabel } = option.yAxis.axisLabel
     const small = Object.fromEntries(Object.entries(rich).map(([key, style]) => [key, { ...style, fontSize: 11 }]))
     const [serie] = option.series
+    const xAxis = option.xAxis.interval
+      ? // σ : graduations sans leur lettre, elles se toucheraient ; place pour la valeur au bout de la plus longue barre
+        {
+          ...option.xAxis,
+          min: option.xAxis.min - 1,
+          max: option.xAxis.max + 1,
+          axisLabel: { ...option.xAxis.axisLabel, fontSize: 11, formatter: (value) => `${value}`.replace('-', '−') },
+        }
+      : {
+          ...option.xAxis,
+          ...axisRange(serie.data.map((item) => item.value), 0.5),
+          axisLabel: { show: false },
+          splitLine: { show: false },
+        }
     return {
       ...option,
-      xAxis: {
-        ...option.xAxis,
-        ...axisRange(serie.data.map((item) => item.value), 0.5),
-        axisLabel: { show: false },
-        splitLine: { show: false },
-      },
+      xAxis,
       yAxis: { ...option.yAxis, axisLabel: { ...axisLabel, rich: small } },
       series: [{ ...serie, label: { ...serie.label, fontSize: 11 } }],
     }
   },
 }
 
-export function trendGapOption({ items, total }) {
+/** Axe des écarts-types : une graduation par σ, au moins jusqu'à 3 de chaque côté. */
+function sigmaAxis(values) {
+  const bound = Math.max(SIGMAS[SIGMAS.length - 1], ...values.map(Math.abs)) + 0.6
+  const label = (value) => `${value < 0 ? '−' : ''}${Math.abs(value)} σ`
+  return valueAxis(label, {
+    min: -Math.ceil(bound),
+    max: Math.ceil(bound),
+    interval: bound > 8 ? Math.ceil(bound / 4) : 1,
+    axisLabel: { ...valueAxis(label).axisLabel, showMinLabel: false, showMaxLabel: false },
+    splitLine: { show: false },
+  })
+}
+
+export function trendGapOption({ items, total }, mode = trendMode.value) {
+  const regression = mode === 'regression'
   const { colors } = assignAssetColors([...new Set(items.map((item) => item.asset))])
   const types = [...colors.keys()]
   const rich = { name: { fontSize: 12, lineHeight: 18, color: chartInk().ink } }
@@ -125,18 +182,18 @@ export function trendGapOption({ items, total }) {
         const item = items[[].concat(params)[0]?.dataIndex]
         if (!item) return ''
         return tooltipHtml(item.name, [
-          { color: item.pct < 0 ? NEGATIVE : BLUE, label: t('charts.trendGap.gap'), value: signedPercent(item.pct), strong: true },
-          { label: t('charts.trendGap.price'), value: quote(item, item.price) },
-          { label: t('charts.trendGap.average'), value: quote(item, item.average) },
+          ...readings(mode).map(([label, text], i) => ({ label, value: text(item), ...(i ? {} : { color: item.gap < 0 ? NEGATIVE : BLUE, strong: true }) })),
           { label: t('charts.trendGap.weight'), value: `${percent(item.amount / total)} · ${formatAmount(item.amount)}` },
           ...(item.asset ? [{ color: colors.get(item.asset)?.color, label: t('charts.volatility.type'), value: item.asset }] : []),
         ])
       },
     }),
-    xAxis: valueAxis(axisPercent, {
-      ...axisRange(items.map((item) => item.pct), 0.18),
-      axisLabel: { ...valueAxis(axisPercent).axisLabel, showMinLabel: false, showMaxLabel: false, hideOverlap: true },
-    }),
+    xAxis: regression
+      ? sigmaAxis(items.map((item) => item.gap))
+      : valueAxis(axisPercent, {
+          ...axisRange(items.map((item) => item.gap), 0.18),
+          axisLabel: { ...valueAxis(axisPercent).axisLabel, showMinLabel: false, showMaxLabel: false, hideOverlap: true },
+        }),
     yAxis: categoryAxis(
       items.map((item) => item.symbol),
       {
@@ -157,22 +214,42 @@ export function trendGapOption({ items, total }) {
         type: 'bar',
         barMaxWidth: 16,
         data: items.map((item) => ({
-          value: Number(item.pct.toFixed(2)),
-          itemStyle: { color: item.pct < 0 ? NEGATIVE : BLUE, borderRadius: item.pct < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] },
-          label: { position: item.pct < 0 ? 'left' : 'right' },
+          value: Number(item.gap.toFixed(2)),
+          itemStyle: { color: item.gap < 0 ? NEGATIVE : BLUE, borderRadius: item.gap < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] },
+          label: { position: item.gap < 0 ? 'left' : 'right' },
         })),
-        label: { show: true, fontSize: 12, color: chartInk().ink, formatter: (p) => signedPercent(items[p.dataIndex].pct) },
+        label: { show: true, fontSize: 12, color: chartInk().ink, formatter: (p) => gapText(items[p.dataIndex], mode) },
         markLine: {
           silent: true,
           symbol: 'none',
           animation: false,
           label: { show: false },
           lineStyle: { type: 'solid', width: 1, color: chartInk().ink },
-          data: [{ xAxis: 0 }],
+          data: [
+            { xAxis: 0 },
+            // Repères à 1, 2 et 3 σ de part et d'autre de la droite de régression
+            ...(regression
+              ? SIGMAS.flatMap((n) => [-n, n]).map((xAxis) => ({ xAxis, lineStyle: { type: 'dashed', width: 1, color: chartInk().axis } }))
+              : []),
+          ],
         },
       },
     ],
   }
+}
+
+/** « 4 instruments sur 7 au-dessus de leur moyenne, soit 82 % du montant affiché. » */
+function aboveHeadline(items, covered) {
+  const above = items.filter((item) => item.gap >= 0)
+  const share = percent(above.reduce((sum, item) => sum + item.amount, 0) / covered)
+  return t('charts.trendGap.headline', { above: above.length, count: items.length, share }, items.length)
+}
+
+/** « 3 instruments sur 7 à plus de 2 σ de leur droite de régression. » */
+function farHeadline(items) {
+  const far = items.filter((item) => Math.abs(item.gap) > FAR).length
+  if (!far) return t('charts.trendGap.noneFar', { sigma: FAR })
+  return t('charts.trendGap.far', { count: far, total: items.length, sigma: FAR }, far)
 }
 
 export default {
@@ -186,20 +263,37 @@ export default {
   table: 'history',
   projection: 'positions', // + positions actuelles (mois prochain du serveur)
   phone: TREND_PHONE,
+  toggle: {
+    get label() {
+      return t('charts.trendGap.mode.label')
+    },
+    get options() {
+      return TREND_MODES.map((value) => ({ value, label: t(`charts.trendGap.mode.${value}`) }))
+    },
+    value: trendMode,
+    set: setTrendMode,
+    testid: 'trend-mode',
+  },
   get explain() {
-    return [t('charts.trendGap.explain1'), t('charts.trendGap.explain2'), t('charts.trendGap.explain3')]
+    return [t('charts.trendGap.explain1'), t('charts.trendGap.explainRegression'), t('charts.trendGap.explain2'), t('charts.trendGap.explain3')]
   },
   get source() {
     return t('charts.trendGap.source')
   },
 
   build(table) {
-    const result = trendGaps(table)
+    let mode = trendMode.value
+    let result = trendGaps(table)
+    // Cours lus avant l'ajout de la droite : la moyenne reste affichée, et le bouton avec elle, jusqu'à la prochaine lecture
+    const pending = mode === 'regression' && !result.items.length
+    if (pending) {
+      mode = 'average'
+      result = trendGaps(table, undefined, mode)
+    }
     const { items, missing, total, covered } = result
     if (!items.length) return { empty: t('charts.trendGap.notYet') }
-    const above = items.filter((item) => item.pct >= 0)
-    const share = percent(above.reduce((sum, item) => sum + item.amount, 0) / covered)
-    const headline = t('charts.trendGap.headline', { above: above.length, count: items.length, share }, items.length)
+    const regression = mode === 'regression'
+    const headline = pending ? t('charts.trendGap.regressionNotYet') : regression ? farHeadline(items) : aboveHeadline(items, covered)
     const lowest = items[0]
     const highest = items[items.length - 1]
     const dates = items.map((item) => item.date).sort()
@@ -208,37 +302,33 @@ export default {
       subtitle: headline,
       summary: `${headline} ${t('charts.trendGap.a11y', {
         low: lowest.name,
-        lowPct: signedPercent(lowest.pct),
+        lowPct: gapText(lowest, mode),
         high: highest.name,
-        highPct: signedPercent(highest.pct),
+        highPct: gapText(highest, mode),
       })}`,
-      option: trendGapOption(result),
+      option: trendGapOption(result, mode),
       height: 48 + items.length * 30,
       table: {
         columns: [
           t('charts.volatility.investment'),
           t('charts.volatility.type'),
-          t('charts.trendGap.gap'),
-          t('charts.trendGap.price'),
-          t('charts.trendGap.average'),
+          ...readings(mode).map(([label]) => label),
           t('charts.volatility.held'),
           t('charts.trendGap.weight'),
         ],
-        numeric: [false, false, true, true, true, true, true],
+        numeric: [false, false, ...readings(mode).map(() => true), true, true],
         rows: items.map((item) => [
           item.name,
           item.asset,
-          signedPercent(item.pct),
-          quote(item, item.price),
-          quote(item, item.average),
+          ...readings(mode).map(([, text]) => text(item)),
           formatAmount(item.amount),
           percent(item.amount / total),
         ]),
       },
       note: [
-        t('charts.trendGap.note'),
+        regression ? t('charts.trendGap.noteRegression') : t('charts.trendGap.note'),
         t('charts.trendGap.covered', { share: percent(covered / total) }),
-        missing.length ? t('charts.trendGap.missing', { names }) : '',
+        missing.length ? t(regression ? 'charts.trendGap.missingRegression' : 'charts.trendGap.missing', { names }) : '',
         t('charts.trendGap.asOf', { date: formatDateLong(dates[dates.length - 1]) }),
       ]
         .filter(Boolean)

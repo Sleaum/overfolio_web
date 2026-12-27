@@ -102,8 +102,8 @@ def table_response(request, owner, name):
             # history avec ?projection=1 : variation du jour Yahoo Finance de chaque ligne de portfolio (day_changes.py),
             # {ligne: {symbol, pct, currency, time}}, sinon null
             "day_changes": day_changes(table) if request.GET.get("projection") == "1" else None,
-            # history avec ?projection=1 : dernier cours de chaque ligne et sa moyenne sur 290 jours (trends.py),
-            # {ligne: {symbol, pct, price, average, currency, date}}, sinon null
+            # history avec ?projection=1 : dernier cours de chaque ligne sa moyenne et sa droite de régression sur 290 jours (trends.py),
+            # {ligne: {symbol, pct, price, average, sigmas, line, sigma, currency, date}}, sinon null
             "price_trends": price_trends(table) if request.GET.get("projection") == "1" else None,
             **clean,
         }

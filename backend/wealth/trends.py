@@ -5,6 +5,8 @@ Tendance de chaque placement de portfolio : dernier cours comparé à son cours 
 - Même durée réelle pour tous, calée sur les actions : 200 séances de bourse font 290 jours de calendrier (environ
   252 séances par an). La moyenne d'une crypto, cotée tous les jours, porte donc sur 290 clôtures, celle d'une action
   sur 200 : les mêmes neuf mois et demi.
+- Droite de régression : moindres carrés des mêmes clôtures en fonction du jour ; l'écart au dernier jour est donné en
+  écarts-types (σ) des clôtures autour de la droite, comme le canal de régression des sites de bourse.
 - Cours : clôtures de Yahoo Finance sur un an, corrigées des divisions de titres mais pas des dividendes, comme sur les
   sites de bourse. Même symbole et même garde-fou sur la devise que la variation du jour (day_changes.py).
 - Pas de moyenne pour un titre coté depuis moins de WINDOW_DAYS, ou dont le dernier cours est trop vieux.
@@ -12,7 +14,7 @@ Tendance de chaque placement de portfolio : dernier cours comparé à son cours 
   est relu au plus une fois toutes les REFRESH_EVERY secondes, tous comptes confondus, et la pause d'une heure après un
   429 ou un 403 vaut aussi ici (benchmarks/yahoo.py). Ne lève jamais : une erreur laisse la moyenne précédente.
 - price_trends : pour GET /api/data/history/?projection=1 (champ `price_trends`), {ligne: {symbol, pct, price, average,
-  currency, date}}, ligne = line_key de daily.py.
+  sigmas, line, sigma, currency, date}} (sigmas, line et sigma : null sans droite), ligne = line_key de daily.py.
 Coupé par le réglage BENCHMARKS_FETCH (False dans les tests), comme les autres cours.
 """
 import datetime
@@ -41,8 +43,22 @@ MAX_AGE = 14  # jours : au-delà, le titre n'est plus coté
 MIN_CLOSES = 30
 
 
+def regression(closes):
+    """[(jour, clôture)] -> (valeur de la droite au dernier jour, écart-type autour d'elle), ou (None, None) si plat."""
+    days = [day.toordinal() for day, _ in closes]
+    values = [close for _, close in closes]
+    mean_day, mean = sum(days) / len(days), sum(values) / len(values)
+    spread = sum((day - mean_day) ** 2 for day in days)
+    slope = sum((day - mean_day) * (value - mean) for day, value in zip(days, values)) / spread
+    gaps = [value - (mean + slope * (day - mean_day)) for day, value in zip(days, values)]
+    sigma = (sum(gap * gap for gap in gaps) / len(gaps)) ** 0.5
+    if sigma <= mean * 1e-6:  # cours qui ne bouge pas : l'écart-type ne veut rien dire
+        return None, None
+    return mean + slope * (days[-1] - mean_day), sigma
+
+
 def trend_of(closes, today: Optional[datetime.date] = None) -> Optional[dict]:
-    """[(jour, clôture)] triées -> {price, average, last_date}, ou None (coté depuis trop peu de temps, ou plus coté)."""
+    """[(jour, clôture)] triées -> {price, average, line, sigma, last_date}, ou None (trop récent, ou plus coté)."""
     today = today or datetime.date.today()
     if not closes:
         return None
@@ -50,10 +66,12 @@ def trend_of(closes, today: Optional[datetime.date] = None) -> Optional[dict]:
     start = last_date - datetime.timedelta(days=WINDOW_DAYS)
     if (today - last_date).days > MAX_AGE or closes[0][0] > start + datetime.timedelta(days=START_MARGIN):
         return None
-    values = [close for day, close in closes if day > start]
-    if len(values) < MIN_CLOSES:
+    period = [(day, close) for day, close in closes if day > start]
+    if len(period) < MIN_CLOSES:
         return None
-    return {"price": price, "average": sum(values) / len(values), "last_date": last_date}
+    average = sum(close for _, close in period) / len(period)
+    line, sigma = regression(period)
+    return {"price": price, "average": average, "line": line, "sigma": sigma, "last_date": last_date}
 
 
 def refresh_trends(owner=None, today: Optional[datetime.date] = None) -> int:
@@ -70,7 +88,7 @@ def refresh_trends(owner=None, today: Optional[datetime.date] = None) -> int:
             continue
         if paused():
             break
-        key = f"price-trend-{symbol}"
+        key = f"price-trend-line-{symbol}"
         if not cache.add(key, 1, REFRESH_EVERY):
             continue
         try:
@@ -129,6 +147,9 @@ def price_trends(history: SheetTable) -> Optional[dict]:
             "pct": round(trend.gap_pct, 4),
             "price": trend.price,
             "average": trend.average,
+            "sigmas": None if trend.gap_sigmas is None else round(trend.gap_sigmas, 4),
+            "line": trend.line,
+            "sigma": trend.sigma,
             "currency": trend.currency,
             "date": trend.last_date.isoformat(),
         }
