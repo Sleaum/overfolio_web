@@ -182,7 +182,7 @@ overfolio/
 │       │   ├── ResourcesLayout.vue, ResourcesPage.vue   # /resources/…  rubrique Resources : livres, vidéos, plateformes, logiciels et sites, par actif
 │       │   └── NewPage.vue         #   /newpage            connexion avec Google
 │       ├── components/
-│       │   ├── Header.vue, Footer.vue   # en-tête : titre, date des positions (et bouton « Actualiser » si elle date d'avant aujourd'hui), menus (mention « Bêta » sur Plan et Explore), bouton du compte tout à droite (Connexion ou photo) ; pied de page : nom, accroche et trois garanties (la feuille lue, écrite seulement sur demande avec Monthly copy, taux de la BCE, connexion Google sans mot de passe), colonnes Produit (rubriques), Démarrer (Tutorial, Connection, Demo) et Compte (se connecter ; ou mon abonnement, « Résilier mon abonnement » tant qu'un abonnement court, Admin et Visibility pour le propriétaire, se déconnecter), et Contact (« Signaler un bug », prérempli avec l'adresse de la page, et « Nous contacter » : e-mails à `CONTACT_EMAIL`, sinon au propriétaire ; cachée sans adresse), puis copyright, avertissement et « Haut de page »
+│       │   ├── Header.vue, Footer.vue   # en-tête : titre, date des positions (et bouton « Actualiser » si elle date d'avant aujourd'hui), menus (mention « Bêta » sur Explore), bouton du compte tout à droite (Connexion ou photo) ; pied de page : nom, accroche et trois garanties (la feuille lue, écrite seulement sur demande avec Monthly copy, taux de la BCE, connexion Google sans mot de passe), colonnes Produit (rubriques), Démarrer (Tutorial, Connection, Demo) et Compte (se connecter ; ou mon abonnement, « Résilier mon abonnement » tant qu'un abonnement court, Admin et Visibility pour le propriétaire, se déconnecter), et Contact (« Signaler un bug », prérempli avec l'adresse de la page, et « Nous contacter » : e-mails à `CONTACT_EMAIL`, sinon au propriétaire ; cachée sans adresse), puis copyright, avertissement et « Haut de page »
 │       │   ├── ConversionNote.vue  # phrase « montants convertis de … en … » sous le titre d'une page
 │       │   ├── BudgetSavings.vue   # Budget : taux d'épargne, dépenses du mois et mois de dépenses couverts par tes liquidités, au-dessus du diagramme de flux
 │       │   ├── CreditDetails.vue   # Flow, sous « Tes crédits » : taux, mensualité, date de fin et intérêts restants de chaque prêt (colonnes Rate, Payment, End Date)
@@ -2418,12 +2418,12 @@ Charts, Plan, Macro, GoogleSheet et Resources partagent `components/SectionLayou
 | Rubrique | Entrées | Entrée active | Largeurs (colonne, contenu) | Au-dessus / sous le menu |
 |---|---|---|---|---|
 | Charts (`views/GraphiquesLayout.vue`) | `MENU` de `lib/charts/index.js` | `menuKeyFor` : un graphique ouvert seul allume l'entrée de son groupe | `lg:w-56`, `page-container` | Brut / Net ; patrimoine d'usage |
-| Plan (`views/PlanLayout.vue`) | `PLAN_PAGES` de `lib/planMenu.js` : Your plan (ajouté par le layout), puis Projection, Risk, FIRE, Estate | `active-key` : la page de la méthode ouverte | `lg:w-64`, `max-w-[88rem]` (tableaux) | valeur d'aujourd'hui / courante ; synthèse du plan ; question et onglets des méthodes en haut de la page |
+| Plan (`views/PlanLayout.vue`) | `PLAN_PAGES` de `lib/planMenu.js` : Your plan (ajouté par le layout), puis Projection, Risk, FIRE, Estate | `active-key` : la page de la méthode ouverte | `lg:w-64`, `max-w-[88rem]` (tableaux) | valeur d'aujourd'hui / courante ; synthèse du plan ; pastille « Bêta » sur Projection et Risk (`beta` de `lib/planMenu.js`) ; question et onglets des méthodes en haut de la page |
 | GoogleSheet (`views/SheetLayout.vue`) | Connection, Monthly copy, Demo, Tutorial | adresse de la page | `lg:w-56` (grille des teintes), `max-w-[88rem]` (tableau des onglets) | couleurs des actifs |
 | Macro (`views/MacroLayout.vue`) | Overview, Rates, Inflation, Labor, Leading, Markets, Megatrends, Calendar | adresse de la page | `lg:w-48`, `page-container` | — |
 | Resources (`views/ResourcesLayout.vue`) | `RESOURCE_ASSETS` de `lib/resources.js` (13 actifs) | adresse de la page | `lg:w-56`, `page-container` | — |
 
-Le bouton Brut / Net est `components/AmountModeToggle.vue`. Pour une nouvelle rubrique : une vue qui passe `title` (nom de `MENU_NAMES`), `items` (`[{ key, to, title, badge? }]`), `width` (`{ column, content }`, classes Tailwind écrites en entier) et, si besoin, `active-key` et les emplacements `above-menu` / `below-menu`.
+Le bouton Brut / Net est `components/AmountModeToggle.vue`. Pour une nouvelle rubrique : une vue qui passe `title` (nom de `MENU_NAMES`), `items` (`[{ key, to, title, beta? }]`), `width` (`{ column, content }`, classes Tailwind écrites en entier) et, si besoin, `active-key` et les emplacements `above-menu` / `below-menu`.
 
 ### Ajouter un graphique
 
@@ -2546,7 +2546,7 @@ t('nav.charts')     titre de l'onglet    nombres et dates       (menu de l'en-t�
 | intérêts composés / montant projeté / méthode | compound interest / projected amount / method | ดอกเบี้ยทบต้น / มูลค่าที่คาดการณ์ / วิธีการ |
 | médiane / trajectoire | median / path | ค่ามัธยฐาน / เส้นทาง |
 | Autres / Non renseigné | Others / Not specified | อื่น ๆ / ไม่ระบุ |
-| Bêta (mention de l'en-tête) | Beta | เบต้า |
+| Bêta (mention de l'en-tête et du menu de Plan) | Beta | เบต้า |
 | pays / carte du monde | country / world map | ประเทศ / แผนที่โลก |
 | Connexion / se connecter / se déconnecter | Sign in / sign in / sign out | เข้าสู่ระบบ / เข้าสู่ระบบ / ออกจากระบบ |
 | compte / profil | account / profile | บัญชี / โปรไฟล์ |

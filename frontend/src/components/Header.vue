@@ -4,7 +4,7 @@
   ou la photo du compte. Il ouvre le menu des réglages : devise, langue, mode sombre, Privacy, PDF de tout le site
   (AccountSettings.vue), et Se connecter / Se déconnecter.
   Mobile : bouton burger accessible (clavier, aria-expanded, libellé qui change, Échap, fermeture au clic extérieur).
-  Plan et Explore (Macro et Resources, lib/explore.js) portent la mention « Bêta » (`beta` de LINKS) : en exposant dans le menu de
+  Explore (Macro et Resources, lib/explore.js) porte la mention « Bêta » (`beta` de LINKS) : en exposant dans le menu de
   l'ordinateur (sans largeur en plus), à côté du nom dans le menu mobile. Pendant la démo de Charts (lib/demo.js), ces
   quatre rubriques sont fermées : grisées, sans lien, avec la raison (au survol, et lue par les lecteurs d'écran).
   Le menu de l'ordinateur (Sheet, Charts, Plan, Explore) n'apparaît qu'à partir de 1024 px ; en dessous, il est
@@ -148,6 +148,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { BETA_CLASSES } from '../lib/betaBadge.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import AccountMenu from './AccountMenu.vue'
 import { demoLockedSection, demoProfile } from '../lib/demo.js'
@@ -175,7 +176,7 @@ const LINKS = [
     to: '/charts',
     under: ['/charts'],
   },
-  { label: MENU_NAMES.plan, to: PLAN_PATH, under: [PLAN_PATH], beta: true },
+  { label: MENU_NAMES.plan, to: PLAN_PATH, under: [PLAN_PATH] },
   {
     label: MENU_NAMES.explore,
     get to() {
@@ -185,9 +186,6 @@ const LINKS = [
     beta: true,
   },
 ]
-
-// Mention « Bêta » : petite pastille, en exposant dans le menu de l'ordinateur, à côté du nom dans le menu mobile
-const BETA_CLASSES = 'rounded px-1 text-[0.5625rem] font-semibold uppercase leading-[0.875rem] tracking-wide bg-accent-wash text-accent'
 
 // Pendant la démo (lib/demo.js), Plan, Macro et Resources sont fermés : grisés, sans lien
 const isLocked = (link) => Boolean(demoProfile.value) && Boolean(demoLockedSection(link.to))

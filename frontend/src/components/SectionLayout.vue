@@ -5,7 +5,7 @@
 
   Props :
   - title : nom du menu (MENU_NAMES, toujours en anglais), affiché au-dessus des entrées et lu par les lecteurs d'écran ;
-  - items : [{ key, to, title, badge?, section? }] ; badge : petite mention à droite du titre (« bientôt ») ;
+  - items : [{ key, to, title, beta?, section? }] ; beta : pastille « Bêta » à droite du titre ;
     section : titre d'un groupe d'entrées, posé avant celle-ci ; sur mobile, un trait ;
   - activeKey : clé de l'entrée active, si la rubrique la calcule elle-même ; sans elle, l'entrée dont `to` est
     l'adresse de la page ;
@@ -43,9 +43,7 @@
               >
                 <span class="hidden h-5 w-1 rounded-full lg:block" :class="isActive(item) ? 'bg-accent' : 'bg-transparent'" aria-hidden="true" />
                 <span class="flex-1">{{ item.title }}</span>
-                <span v-if="item.badge" class="rounded-md border border-line bg-wash px-1.5 py-px text-xs font-normal text-ink-3">
-                  {{ item.badge }}
-                </span>
+                <span v-if="item.beta" :class="BETA_CLASSES">{{ t('nav.beta') }}</span>
               </router-link>
             </li>
           </template>
@@ -62,7 +60,11 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { BETA_CLASSES } from '../lib/betaBadge.js'
+
+const { t } = useI18n()
 
 const props = defineProps({
   title: { type: String, required: true },
