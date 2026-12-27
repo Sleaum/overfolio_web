@@ -107,7 +107,8 @@ class ApiTests(SignedInTestCase):
         self.assertEqual(world["exposures"]["area"][0], ["United States", 0.9])
         self.assertEqual(body["error"], "")
 
-    def test_without_session_refused(self):
+    def test_without_session_read_only(self):
         self.client.logout()
-        self.assertEqual(self.client.get("/api/funds/").status_code, 401)
+        self.assertEqual(self.client.get("/api/funds/").status_code, 200)  # données publiques (Charts en démo)
+        self.assertEqual(self.client.post("/api/funds/refresh/").status_code, 401)
         self.assertEqual(self.client.post("/api/funds/refresh/").status_code, 401)

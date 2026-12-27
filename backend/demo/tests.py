@@ -3,12 +3,16 @@ import datetime
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase, override_settings
+
+from rest_framework.throttling import SimpleRateThrottle
 
 from core.tests_access import account
 from googlesheet.models import SheetTable
 from googlesheet.schema import ASSETS, INVESTED, LIABILITIES, normalize_rows, table_schema
 from fx.ecb import Update
+from profiles.models import Profile
 
 from .profiles import PROFILES, TABS, build_tables, find_profile, month_starts, summary
 from .services import demo_owner, is_demo_user, source_of
@@ -187,7 +191,7 @@ class ServiceTests(TestCase):
 
 @override_settings(ACCESS_EVERYONE_FOR_TESTS=False)
 class ApiTests(TestCase):
-    """Ouverte aux membres (sans abonnement), fermée sans session ; ne touche jamais aux tables du compte."""
+    """Ouverte à tous, même sans compte ; ne touche jamais aux tables du compte."""
 
     def setUp(self):
         self.member = account()  # membre : ni abonnement, ni accès gratuit
@@ -226,8 +230,23 @@ class ApiTests(TestCase):
 
     def test_signed_out(self):
         self.client.logout()
-        self.assertEqual(self.client.get("/api/demo/").status_code, 401)
-        self.assertEqual(self.client.get("/api/demo/young/data/portfolio/").status_code, 401)
+        self.assertEqual(self.client.get("/api/demo/").status_code, 200)
+        profiles = Profile.objects.count()
+        with NO_RATES:
+            response = self.client.get("/api/demo/young/data/portfolio/?currency=EUR")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertTrue(response.json()["rows"])
+        self.assertEqual(Profile.objects.count(), profiles)  # un visiteur ne crée pas de profil
+        # Les vraies données restent fermées
+        self.assertEqual(self.client.get("/api/data/portfolio/").status_code, 401)
+        self.assertEqual(self.client.get("/api/data/portfolio/?values=raw").status_code, 401)
+
+    def test_visitors_have_their_own_limit(self):
+        cache.clear()
+        self.client.logout()
+        with mock.patch.object(SimpleRateThrottle, "THROTTLE_RATES", {"open": "2/min", "anon": "1/min", "user": "9/min"}):
+            self.assertEqual([self.client.get("/api/demo/").status_code for _ in range(3)], [200, 200, 429])
+        cache.clear()
 
     def test_demo_owners_cannot_sign_in(self):
         with NO_RATES:

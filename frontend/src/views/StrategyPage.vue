@@ -37,7 +37,8 @@
             <option v-for="option in model.scopes" :key="option.value" :value="option.value">{{ option.label }}</option>
           </AppSelect>
         </div>
-        <div data-testid="strategy-funds">
+        <!-- Relire la composition chez iShares demande un compte -->
+        <div v-if="session.authenticated" data-testid="strategy-funds">
           <AppButton
             :variant="model.fundsWaiting ? 'primary' : 'secondary'"
             :disabled="refreshing"
@@ -112,6 +113,7 @@ import AppSelect from '../components/ui/AppSelect.vue'
 import AppButton from '../components/ui/AppButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import { apiMessage, getFunds, refreshFunds } from '../lib/api.js'
+import { session } from '../lib/auth.js'
 import { formatAmount, formatDateLong, formatNumber, percent } from '../lib/format.js'
 import PageState from '../components/PageState.vue'
 import StrategyCard from '../components/charts/StrategyCard.vue'

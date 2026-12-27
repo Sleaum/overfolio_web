@@ -6,7 +6,7 @@
   Un clic sur la carte d'un profil (son nom est un bouton étendu à toute la carte) la choisit (contour bleu) et montre
   les premières lignes de son onglet portfolio, tel que le serveur le lit (GET /api/demo/<profil>/data/portfolio/).
   « Explorer Charts », au-dessus des cartes, lance la démo du profil choisi (lib/demo.js : Charts lit alors la feuille
-  du profil) et ouvre sa page conseillée. Ouverte aux membres (lib/access.js).
+  du profil) et ouvre sa page conseillée. Ouverte à tous, même sans compte (lib/access.js).
   Pendant la démo, Plan, Macro et Resources sont fermés (lib/demo.js) : l'encadré « Démo en cours » le dit,
   et nomme la rubrique demandée quand la garde du routeur y mène (?locked=plan…).
 -->

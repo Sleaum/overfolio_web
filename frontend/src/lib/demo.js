@@ -9,7 +9,7 @@
 // - Pendant la démo, Plan, Macro et Resources sont fermés (DEMO_LOCKED) : grisés dans l'en-tête
 //   (Header.vue), et la garde du routeur (lib/access.js) mène à la page Demo, qui dit pourquoi ; l'export PDF de tout le
 //   site les saute (lib/pdfExport.js). Quitter la démo les rouvre.
-// - Un membre (connecté, sans abonnement) peut ouvrir Charts en démo (lib/access.js) ; le serveur ne lui ouvre que
+// - Un membre (connecté, sans abonnement) et un visiteur (sans compte) peuvent ouvrir Charts en démo (lib/access.js) ; le serveur ne leur ouvre que
 //   les feuilles de démo, jamais /api/data/.
 
 import { ref } from 'vue'

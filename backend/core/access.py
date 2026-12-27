@@ -8,12 +8,15 @@ Niveaux d'un compte :
               jusqu'à `until` inclus) ou abonnement Stripe payé (billing.Subscription : actif, en essai, ou paiement
               en échec que Stripe retente, jusqu'à la fin de la période payée) : tout le site.
 
-Côté API, deux permissions :
+Côté API, trois permissions :
   FullAccess  par défaut pour toute l'API (settings.REST_FRAMEWORK) : accès complet. Un membre reçoit
               402 `subscription_required`.
   SignedIn    posée vue par vue sur ce dont la page GoogleSheet a besoin (configuration, onglets, synchronisation,
               table brute, sélecteur de Google, profil, devises) : membre ou complet.
-Ce qui n'est pas explicitement ouvert aux membres leur est donc fermé.
+  Anyone      posée vue par vue sur des lectures sans rien d'un compte (feuilles de démo aux données fictives, cours des
+              ETF, composition des indices) : même sans session, pour la page Demo et Charts en démo. Toujours avec
+              OPEN_THROTTLES (core/throttles.py), et jamais sur une vue qui lit ou écrit les données d'un compte.
+Ce qui n'est pas explicitement ouvert aux membres ou à tous leur est donc fermé.
 
 Les exceptions se gèrent avec `manage.py access` (accounts/management/commands/access.py) et sont gardées en base :
 une décision prend effet à la requête suivante, sans redémarrer, même pour une session déjà ouverte.
@@ -225,6 +228,13 @@ class SignedIn(BasePermission):
 
     def has_permission(self, request, view):
         return _check(request, MEMBER)
+
+
+class Anyone(BasePermission):
+    """Ouvre une lecture à tous, même sans session : données fictives ou publiques seulement (core/member_routes.json)."""
+
+    def has_permission(self, request, view):
+        return True
 
 
 class OwnerRequired(PermissionDenied):

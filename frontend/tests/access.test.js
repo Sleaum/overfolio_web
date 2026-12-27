@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { guardTarget, hasFullAccess } from '../src/lib/access.js'
+import { guardTarget, hasFullAccess, sheetPath } from '../src/lib/access.js'
 
 const route = (fullPath) => ({ path: fullPath.split('?')[0], fullPath })
 const visitor = { authenticated: false, level: '' }
@@ -47,7 +47,23 @@ describe("garde du routeur selon le niveau d'accès", () => {
     }
     expect(guardTarget(route('/googlesheet/monthly-copy'), member, 'young')).toBe(true)
     expect(guardTarget(route('/page-inconnue'), member, 'young')).toEqual({ path: '/abonnement', query: { next: '/page-inconnue' } })
-    expect(guardTarget(route('/charts/flow'), visitor, 'young')).toEqual({ path: '/newpage', query: { next: '/charts/flow' } })
+  })
+
+  it('visiteur : Tutorial, Demo et Charts en démo ; Connection et Monthly copy demandent un compte', () => {
+    for (const path of ['/googlesheet/tutorial', '/googlesheet/demo']) expect(guardTarget(route(path), visitor)).toBe(true)
+    for (const path of ['/charts', '/charts/flow']) {
+      expect(guardTarget(route(path), visitor, 'young')).toBe(true)
+      expect(guardTarget(route(path), visitor)).toEqual({ path: '/newpage', query: { next: path } })
+    }
+    for (const path of ['/googlesheet', '/googlesheet/monthly-copy', '/plan/your-plan', '/abonnement', '/owner']) {
+      expect(guardTarget(route(path), visitor, 'young')).toEqual({ path: '/newpage', query: { next: path } })
+    }
+  })
+
+  it('« Sheet » ouvre Demo pour un visiteur, Connection pour un compte', () => {
+    expect(sheetPath({ loaded: true, authenticated: false })).toBe('/googlesheet/demo')
+    expect(sheetPath({ loaded: true, authenticated: true })).toBe('/googlesheet')
+    expect(sheetPath({ loaded: false, authenticated: false })).toBe('/googlesheet') // session pas encore lue
   })
 
   it('démo en cours : Plan, Macro et Resources fermés, la page Demo dit pourquoi', () => {

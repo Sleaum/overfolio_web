@@ -87,7 +87,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { MENU_NAMES } from '../i18n/menu.js'
-import { OWNER_PATH, SUBSCRIPTION_PATH, VISIBILITY_PATH } from '../lib/access.js'
+import { OWNER_PATH, SUBSCRIPTION_PATH, VISIBILITY_PATH, sheetPath } from '../lib/access.js'
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
 import { DEMO_PATH } from '../lib/demo.js'
 import { LEGAL_PATHS } from '../lib/legalPages.js'
@@ -123,7 +123,7 @@ const columns = computed(() => {
     {
       key: 'product',
       links: [
-        { to: '/googlesheet', label: MENU_NAMES.sheet },
+        { to: sheetPath(session), label: MENU_NAMES.sheet },
         { to: '/charts', label: MENU_NAMES.charts },
         { to: PLAN_PATH, label: MENU_NAMES.plan },
         { to: explorePath(session), label: MENU_NAMES.explore },

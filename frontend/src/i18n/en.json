@@ -702,7 +702,7 @@
       "explore": {
         "title": "Explore",
         "text": "Charts for your history and breakdown, Plan to aim for an amount, project your wealth and measure your risks.",
-        "demo": "No subscription needed either: the {menu} page shows you every kind of chart with sample profiles and made-up data. A way to see whether Overfolio gives you what you expect.",
+        "demo": "No account or subscription needed: the {menu} page shows you every kind of chart with sample profiles and made-up data. A way to see whether Overfolio gives you what you expect.",
         "demoLink": "See the {menu} profiles"
       }
     }

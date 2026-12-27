@@ -55,3 +55,16 @@ class MemberRoutesTests(TestCase):
                 response = self.call(route)
                 self.assertEqual(response.status_code, 402)
                 self.assertEqual(self.code_of(response), "subscription_required")
+
+    def test_visitor_routes_are_the_only_ones_open_without_a_session(self):
+        opened = {(route["method"], route["path"]) for route in ROUTES["visitor"]}
+        for route in ROUTES["visitor"]:
+            with self.subTest(route=f"{route['method']} {address(route)}"):
+                response = getattr(self.client, route["method"].lower())(address(route))
+                self.assertNotIn(self.code_of(response), REFUSED)
+        for route in ROUTES["member"] + ROUTES["full_only"]:
+            if (route["method"], route["path"]) in opened or route["path"] == "/api/auth/logout/":
+                continue
+            with self.subTest(route=f"{route['method']} {address(route)}"):
+                response = getattr(self.client, route["method"].lower())(address(route))
+                self.assertEqual((response.status_code, self.code_of(response)), (401, "login_required"))
