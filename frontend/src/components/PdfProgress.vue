@@ -7,7 +7,7 @@
   <div v-if="pdfExport.running || pdfExport.error" data-pdf-ignore>
     <div v-if="pdfExport.running" class="fixed inset-0 z-50 cursor-wait" aria-hidden="true"></div>
     <div
-      class="fixed bottom-4 right-4 z-[60] w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-line bg-paper p-4 shadow-lift"
+      class="fixed bottom-[calc(1rem+var(--bottom-bar))] right-4 z-[60] w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-line bg-paper p-4 shadow-lift"
       :role="pdfExport.error ? 'alert' : 'status'"
       aria-live="polite"
     >

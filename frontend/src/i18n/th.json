@@ -8,6 +8,7 @@
     "home": "Overfolio กลับไปหน้าแรก"
   },
   "nav": {
+    "account": "บัญชี",
     "version": "PR #{number}",
     "main": "เมนูหลัก",
     "mainMobile": "เมนูหลัก (มือถือ)",

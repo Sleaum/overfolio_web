@@ -7,7 +7,7 @@
 <template>
   <div
     v-if="shown.length"
-    class="fixed bottom-4 left-4 z-[60] w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-danger-line bg-danger-wash p-4 shadow-lift"
+    class="fixed bottom-[calc(1rem+var(--bottom-bar))] left-4 z-[60] w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-danger-line bg-danger-wash p-4 shadow-lift"
     role="alert"
     data-testid="setting-errors"
   >
