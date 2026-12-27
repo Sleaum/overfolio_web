@@ -188,7 +188,7 @@ overfolio/
 │       │   ├── UnrealizedGains.vue # Envelopes : plus-values latentes par enveloppe et par ligne (colonne Invested de portfolio)
 │       │   ├── EnvelopeAccounts.vue # Envelopes : plafonds et dates clés de chaque enveloppe (onglet facultatif envelopes)
 │       │   ├── AnnualIncome.vue    # Annual review : revenus de tes placements dans l'année (onglet facultatif income)
-│       │   ├── PageTabs.vue        # onglets des pages réunies sous une entrée du menu de Charts (Month review | Annual review | Performance | Volatility, Strategy | Envelopes)
+│       │   ├── PageTabs.vue        # onglets des pages réunies sous une entrée du menu de Charts (Month review | Annual review | Performance | Volatility, Strategy | Envelopes) ; sur téléphone, la barre défile jusqu'à l'onglet ouvert
 │       │   ├── AnnualFees.vue      # Annual review : frais de tes placements dans l'année (colonne facultative Fees)
 │       │   ├── KeyFigures.vue      # rangée de chiffres clés en tête de page, la même partout (Flow, Envelopes, Strategy, Volatility) : 2 × 2 sur téléphone, 4 sur grand écran
 │       │   ├── FlowSummary.vue     # Flow : chiffres clés de la période (début, fin, versements nets, gain et performance), en net
