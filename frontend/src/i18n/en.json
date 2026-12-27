@@ -633,18 +633,30 @@
       "caption": "Example with made-up data: the rows of your sheet become the curve."
     },
     "benefits": {
-      "title": "You keep your sheet, Overfolio makes it readable",
+      "title": "Your wealth, finally easy to read",
       "source": {
-        "title": "Your sheet stays the source",
-        "text": "You keep tracking everything in Google Sheets. Overfolio reads your tabs; it only writes to your sheet when you ask: the Monthly copy button copies portfolio to the end of history."
+        "title": "Keep your Google Sheet",
+        "text": "Keep tracking as you always have. Overfolio reads your sheet and never writes to it unless you ask."
       },
-      "split": {
-        "title": "Your allocation at a glance",
-        "text": "Asset types, envelopes, sectors, regions: see where your wealth sits without building another pivot table."
+      "charts": {
+        "title": "Where you stand",
+        "snapshot": "Your wealth today, and what moved it this month.",
+        "flow": "Your history, month by month: what you put in, what you gained.",
+        "performance": "What your investments really returned, not counting your contributions.",
+        "strategy": "Your stocks by country and sector, on a world map.",
+        "envelopes": "What each account holds: PEA, life insurance, brokerage account.",
+        "budget": "Where your money comes from and where it goes."
       },
-      "check": {
-        "title": "Numbers you can check",
-        "text": "Every chart says which table and columns it comes from, and can also be shown as a table."
+      "plan": {
+        "title": "Where you’re heading",
+        "yourPlan": "Your goal, your savings and your withdrawals, over your whole life.",
+        "projection": "Your chances of reaching your goal.",
+        "risk": "What you would lose if 2008 happened again."
+      },
+      "explore": {
+        "title": "What’s happening around you",
+        "macro": "Rates, inflation, jobs and markets, area by area.",
+        "resources": "Books, videos and tools, sorted by asset type."
       }
     },
     "faq": {
