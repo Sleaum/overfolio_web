@@ -75,6 +75,8 @@ export const PAGE_TABS = [
     // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
     { key: 'annual-review', to: '/charts/annual-review', title: MENU_NAMES.annualReview },
     { key: 'performance', to: '/charts/performance', title: MENU_NAMES.performance },
+    // Quels placements ont bougé, et lesquels bougent ensemble (views/VolatilityPage.vue)
+    { key: VOLATILITY.key, to: VOLATILITY.to, title: MENU_NAMES.volatility },
   ],
   [
     { key: 'strategy', to: '/charts/strategy', title: MENU_NAMES.strategy },
@@ -89,7 +91,8 @@ export const menuEntryFor = (key) =>
 /**
  * Entrées du menu de la rubrique Graphiques : d'abord Snapshot, le bilan du jour, où /charts mène (router/index.ts) ;
  * puis l'historique (Flow), ce que tes placements ont rapporté (Performance, qui s'ouvre sur
- * Month review, avec Annual review et Performance en onglets) et le détail (Strategy, avec Envelopes en onglet).
+ * Month review, avec Annual review, Performance et Volatility en onglets), le détail (Strategy, avec Envelopes en onglet)
+ * et Budget.
  */
 export const MENU = [
   {
@@ -113,11 +116,6 @@ export const MENU = [
     key: 'strategy',
     to: '/charts/strategy',
     title: MENU_NAMES.strategy,
-  },
-  {
-    key: VOLATILITY.key,
-    to: VOLATILITY.to,
-    title: MENU_NAMES.volatility,
   },
   {
     key: budgetFlow.slug,

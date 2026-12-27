@@ -1,5 +1,5 @@
 <!--
-  Page « Volatilité » (/charts/volatility) : la variation du prix de chaque placement sur les périodes choisies (1 mois, 3 mois
+  Page « Volatilité » (/charts/volatility), onglet de Performance : la variation du prix de chaque placement sur les périodes choisies (1 mois, 3 mois
   et 1 an par défaut), comme la page « Portfolio Volatility » de l'ancien rapport Data Studio. Un graphique par période :
   on en ajoute ou on en retire avec WindowsPicker.vue (lib/volatilityWindows.js). Calculs : lib/charts/volatility.js.
   En bas : tableau de corrélation entre les placements (lib/charts/correlation.js). La frontière avec un actif
@@ -8,6 +8,7 @@
 -->
 <template>
   <div>
+    <PageTabs page="volatility" />
     <header class="max-w-3xl">
       <h1 class="text-h2 text-ink">{{ t('pages.volatility') }}</h1>
       <p class="mt-3 text-lead text-ink-2">
@@ -43,6 +44,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ChartGroup from '../components/charts/ChartGroup.vue'
 import KeyFigures from '../components/KeyFigures.vue'
+import PageTabs from '../components/PageTabs.vue'
 import WindowsPicker from '../components/charts/WindowsPicker.vue'
 import { periodLabel, volatilityFigures } from '../lib/charts/volatility.js'
 import { volatilityMonths, volatilityWindows } from '../lib/volatilityWindows.js'

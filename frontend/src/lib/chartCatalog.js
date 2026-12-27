@@ -47,6 +47,11 @@ export const CHART_CATALOG = [
       own('performance-months', 'performancePage.monthsTitle'),
     ],
   },
+  {
+    key: 'volatility',
+    title: MENU_NAMES.volatility,
+    charts: [own(VOLATILITY_ID, 'chartVisibility.volatilityPeriods'), ...VOLATILITY_BOTTOM.map(fromSpec)],
+  },
   { key: 'envelopes', title: MENU_NAMES.envelopes, charts: ENVELOPE_CHARTS.map(fromSpec) },
   {
     key: 'strategy',
@@ -60,11 +65,6 @@ export const CHART_CATALOG = [
         },
       })),
     ],
-  },
-  {
-    key: 'volatility',
-    title: MENU_NAMES.volatility,
-    charts: [own(VOLATILITY_ID, 'chartVisibility.volatilityPeriods'), ...VOLATILITY_BOTTOM.map(fromSpec)],
   },
   { key: 'budget', title: MENU_NAMES.budget, charts: STATIC_CHARTS.map(fromSpec) },
 ]
