@@ -2,8 +2,8 @@
   Rubrique « Plan » (/plan) : en tête du menu de gauche, « Your plan » (views/PlanInputsPage.vue), la seule page où l'on
   saisit ; puis quatre pages, une question chacune (lib/planMenu.js) : Projection, Risk, FIRE, Estate. Sur ces
   pages, sauf FIRE et Estate (du texte seul), la synthèse du plan reste sous le menu (components/plan/PlanSummary.vue). Dans la page : la question, les
-  onglets des méthodes si la page en a plusieurs (components/plan/MethodTabs.vue), puis la méthode choisie. Un essai
-  vaut pour toute la rubrique. Dans le PDF du site, la synthèse est remplacée par une ligne par groupe (PlanPrint.vue).
+  onglets des méthodes si la page en a plusieurs (components/plan/MethodTabs.vue), puis la méthode choisie. Un
+  changement s'annule depuis chacune de ces pages (components/plan/PlanUndo.vue). Dans le PDF du site, la synthèse est remplacée par une ligne par groupe (PlanPrint.vue).
   Tout part de ton patrimoine financier net (lib/plan.js).
   Contenu plus large que les autres pages : les tableaux ont besoin de place à côté du menu.
   Menu, onglets sur mobile et largeurs : components/SectionLayout.vue.
@@ -21,6 +21,7 @@
     <ProjectionCompare v-if="activeKey === 'projection'" class="mb-8" />
     <MethodTabs v-if="page && page.methods.length > 1" class="mb-8" :methods="page.methods" :label="t('planPages.methods')" />
     <router-view />
+    <PlanUndo v-if="!page?.guide" />
   </SectionLayout>
 </template>
 
@@ -31,6 +32,7 @@ import { useRoute } from 'vue-router'
 import SectionLayout from '../components/SectionLayout.vue'
 import MethodTabs from '../components/plan/MethodTabs.vue'
 import PlanPrint from '../components/plan/PlanPrint.vue'
+import PlanUndo from '../components/plan/PlanUndo.vue'
 import PlanSummary from '../components/plan/PlanSummary.vue'
 import ProjectionCompare from '../components/plan/ProjectionCompare.vue'
 import { createPlan } from '../composables/usePlan.js'
@@ -46,5 +48,5 @@ const items = [{ key: 'inputs', to: PLAN_INPUTS_PATH, title: MENU_NAMES.yourPlan
 const inputs = computed(() => route.meta.page === 'inputs')
 const page = computed(() => (inputs.value ? null : (PLAN_PAGES.find((item) => item.key === route.meta.page) ?? PLAN_PAGES[0])))
 const activeKey = computed(() => page.value?.key ?? 'inputs')
-createPlan() // un essai vaut pour toute la rubrique
+createPlan()
 </script>

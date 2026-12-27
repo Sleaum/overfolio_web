@@ -1,7 +1,6 @@
 <!--
   Your plan, phase de capitalisation : la part de chaque actif dans ton versement. Saisis la part ou le montant, l'autre se
   calcule ; sans rien saisi, ta cible (ou ta répartition d'aujourd'hui). Gardée avec ta cible (split, lib/modelTarget.js).
-  `disabled` : pendant un essai.
 -->
 <template>
   <div data-testid="plan-split">
@@ -26,7 +25,6 @@
               max="100"
               step="1"
               :value="row.share"
-              :disabled="disabled"
               :aria-label="t('lifePlan.split.a11yShare', { asset: row.label })"
               :data-testid="`split-share-${row.key}`"
               :class="INPUT"
@@ -44,7 +42,6 @@
               min="0"
               step="10"
               :value="row.amount"
-              :disabled="disabled"
               :aria-label="t('lifePlan.split.a11yAmount', { asset: row.label })"
               :data-testid="`split-amount-${row.key}`"
               :class="INPUT"
@@ -63,7 +60,7 @@
     </table>
     <p v-if="rows.length && Math.abs(total - 100) >= 0.5" class="mt-2 text-xs text-warning">{{ t('lifePlan.split.notHundred') }}</p>
     <button
-      v-if="basis === 'mine' && !disabled"
+      v-if="basis === 'mine'"
       type="button"
       class="mt-2 text-sm font-semibold text-accent underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       data-testid="split-reset"
@@ -84,9 +81,7 @@ import { modelTarget, updateTarget } from '../../lib/modelTarget.js'
 import { FIELD_PAGES } from '../../lib/planForm.js'
 import { privacyMode } from '../../lib/privacy.js'
 
-defineProps({ disabled: { type: Boolean, default: false } })
-
-const INPUT = 'w-20 rounded-md border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 sm:w-24'
+const INPUT = 'w-20 rounded-md border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-24'
 
 const { t } = useI18n()
 const { sheet, current } = usePlan()

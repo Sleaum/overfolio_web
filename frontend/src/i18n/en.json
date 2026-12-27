@@ -1181,16 +1181,9 @@
   },
   "planBar": {
     "title": "Your plan",
-    "trialTitle": "Trial on this page",
     "loading": "Reading your sheet…",
-    "try": "Try",
-    "keep": "Keep in the plan",
-    "drop": "Back to the plan",
-    "lead": "Entered once, for the whole section. “Try” shows the effect of another setting without saving anything.",
-    "trialLead": "Trial: every Plan page follows these values, nothing is saved. Greyed fields cannot be tried.",
     "saveError": "Your plan could not be saved: {message}",
     "solved": "calculated",
-    "instead": "instead of {value}",
     "unreachable": "not within 100 years",
     "unit": "Unit of the amounts",
     "units": {
@@ -1234,7 +1227,6 @@
       "startSheet": "Your net financial wealth, read from your sheet: without your home or car.",
       "startNone": "Your sheet can’t be read: set the starting amount."
     },
-    "stopTrying": "Stop the trial",
     "editIn": "Edit in Your plan: {group}",
     "groups": {
       "goal": "Goal",
@@ -1280,6 +1272,15 @@
       "total": "Total",
       "monthlyEnd": "Contributions until",
       "withdrawalStart": "Withdrawals from"
+    },
+    "undo": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "undone": "Undone",
+      "failed": "Not saved",
+      "action": "Undo",
+      "actionCount": "Undo ({count})",
+      "close": "Close"
     }
   },
   "planPages": {
@@ -1301,7 +1302,7 @@
     "inputs": {
       "title": "Your plan",
       "question": "What are your figures built on?",
-      "lead": "Everything Plan asks you is here. Linked fields are framed together, and each one says which pages use it. At the bottom: your target and how it compares with today."
+      "lead": "Everything Plan asks you is here. Linked fields are framed together, and each one says which pages use it. At the bottom: your target and how it compares with today. Every change is saved right away; “Undo”, at the bottom of the screen, takes it back."
     }
   },
   "projectionInputs": {

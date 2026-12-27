@@ -8,12 +8,14 @@
 // - applyProfile(profil, { authenticated, firstLogin }) : applique la valeur du profil reçu. À la création d'un
 //   compte (firstLogin), un réglage gardé aussi par le navigateur, encore vide sur le profil, reprend celui du
 //   navigateur au lieu de l'écraser.
+// - record : chaque choix est signalé (lib/planHistory.js), pour pouvoir l'annuler.
 // - onlyWhenSignedIn : réglage du navigateur pour un visiteur, du profil pour un compte connecté (thème, devise
 //   d'affichage, périodes) ; sinon, le profil en vigueur (celui du site pour un visiteur) décide.
 
 import { ref } from 'vue'
 import { saveProfile } from './api.js'
 import { session } from './auth.js'
+import { clearHistory } from './planHistory.js'
 import { readPreference, writePreference } from './preferences.js'
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -26,6 +28,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
  * @param {(value: *) => *} [options.serialize] valeur -> ce que le profil enregistre (par défaut, la valeur)
  * @param {string} [options.preference] nom de la préférence du navigateur (lue par validate) ; absente par défaut
  * @param {(value: *) => string} [options.toPreference] valeur -> texte gardé par le navigateur
+ * @param {(change: object) => void} [options.record] appelée à chaque choix (recordChange de lib/planHistory.js)
  * @param {boolean} [options.onlyWhenSignedIn] enregistré et lu sur le profil seulement pour un compte connecté
  */
 export function createProfileSetting({
@@ -35,6 +38,7 @@ export function createProfileSetting({
   serialize = (value) => value,
   preference = null,
   toPreference = (value) => String(value),
+  record = undefined,
   onlyWhenSignedIn = false,
 }) {
   const initial = () => (typeof fallback === 'function' ? fallback() : fallback)
@@ -62,6 +66,7 @@ export function createProfileSetting({
     const next = validate(raw)
     if (next === null || next === undefined) return Promise.resolve(false)
     if (same(next, value.value)) return Promise.resolve(true)
+    const before = value.value
     const mine = ++version
     show(next)
     error.value = ''
@@ -84,6 +89,7 @@ export function createProfileSetting({
       }
     })
     queue = done
+    record?.({ field, before, after: next, read: () => value.value, restore: set, done })
     return done
   }
 
@@ -104,6 +110,7 @@ export function createProfileSetting({
       return
     }
     show(empty ? initial() : fromProfile)
+    if (record) clearHistory() // les valeurs d'avant ne sont plus celles de ce profil
     confirmed = value.value
   }
 

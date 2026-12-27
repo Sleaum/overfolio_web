@@ -10,6 +10,7 @@
 //          d'usage visé, en monnaie d'aujourd'hui ; absent : celui d'aujourd'hui), usageInflation: % par an | null
 //          (aucune), usageYear: année cible de l'usage | null (celle de la cible) }.
 
+import { recordChange } from './planHistory.js'
 import { createProfileSetting } from './profileSetting.js'
 import { BASES, DEFAULT_YEAR } from './target.js'
 
@@ -53,6 +54,7 @@ export const modelTargetSetting = createProfileSetting({
   field: 'model_target',
   default: EMPTY,
   validate: normalize,
+  record: recordChange,
   serialize: (target) => (JSON.stringify(target) === JSON.stringify(EMPTY()) ? {} : target), // {} = effacée
 })
 

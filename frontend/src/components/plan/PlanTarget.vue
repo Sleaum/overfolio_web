@@ -12,14 +12,14 @@
 -->
 <template>
   <div>
-    <!-- 1. Ta cible (curseurs) ; grisée pendant un essai : elle s'enregistre aussitôt -->
+    <!-- 1. Ta cible (curseurs) -->
     <section id="plan-group-target" aria-labelledby="titre-cible" class="mt-6 scroll-mt-24 rounded-xl border border-line bg-paper shadow-soft" data-testid="plan-group-target" data-pdf-ignore>
       <div class="border-b border-line px-4 py-4 sm:px-6">
         <h2 id="titre-cible" class="text-h3 text-ink">{{ t('targetPage.settings.title') }}</h2>
         <p class="mt-1 text-sm text-ink-2">{{ t('targetPage.settings.lead') }}</p>
         <p class="mt-1 text-xs text-ink-3" data-testid="cible-pages">{{ t('planBar.usedBy') }} <span class="font-semibold text-ink-2">{{ FIELD_PAGES.cible.join(' · ') }}</span></p>
       </div>
-      <fieldset :disabled="locked" class="min-w-0" :class="locked ? 'opacity-50' : ''">
+      <div class="min-w-0">
 
       <!-- Répartition visée : base (types ou classes), points de départ, puis un pourcentage par catégorie -->
       <div class="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-line px-4 pb-3 pt-5 sm:px-6">
@@ -150,7 +150,7 @@
           {{ t('targetPage.settings.usageTotal', { today: formatAmount(usageGoalView.today), wanted: formatAmount(usageGoalView.wanted), inflated: formatAmount(usageGoalView.inflated), year: usageGoalView.year }) }}
         </p>
       </div>
-      </fieldset>
+      </div>
     </section>
 
     <!-- 2. Aujourd'hui et ta cible, à la fin de la page -->
@@ -313,11 +313,6 @@ import { BASES, TOLERANCE, categories, categoryColors, categoryLabel, currentAmo
 import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { onlyUsage, splitUsage, usageSubtypes, withoutUsage } from '../../lib/usageWealth.js'
 import { usageTable } from '../../lib/usageTable.js'
-
-defineProps({
-  // Essai en cours sur « Your plan » : la cible, enregistrée aussitôt, ne se règle pas
-  locked: { type: Boolean, default: false },
-})
 
 const { t } = useI18n()
 const unitOptions = computed(() => PLAN_UNITS.map((unit) => ({ value: unit, label: t(`planBar.units.${unit}`) })))

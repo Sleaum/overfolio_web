@@ -15,15 +15,13 @@
         <div class="absolute inset-x-0 top-1/2 h-px bg-line" aria-hidden="true"></div>
         <div
           role="slider"
-          :tabindex="disabled ? -1 : 0"
-          class="absolute top-1/2 z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 touch-none select-none items-center justify-center rounded-full border-2 border-accent bg-paper text-xs font-bold text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          :class="disabled ? 'opacity-50' : 'cursor-ew-resize'"
+          tabindex="0"
+          class="absolute top-1/2 z-10 flex h-7 w-7 cursor-ew-resize -translate-x-1/2 -translate-y-1/2 touch-none select-none items-center justify-center rounded-full border-2 border-accent bg-paper text-xs font-bold text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           :style="{ left: `${fraction(yearOf(marker)) * 100}%` }"
           :aria-label="marker.label"
           :aria-valuemin="marker.min"
           :aria-valuemax="marker.max"
           :aria-valuenow="yearOf(marker)"
-          :aria-disabled="disabled || undefined"
           :data-testid="`marker-${marker.key}`"
           @pointerdown="grab($event, marker)"
           @pointermove="drag($event, marker)"
@@ -45,7 +43,6 @@ import { CHART_SIDES, MARKER_SIGNS } from '../../lib/charts/lifeWealth.js'
 const props = defineProps({
   markers: { type: Array, required: true },
   years: { type: Array, required: true },
-  disabled: { type: Boolean, default: false },
 })
 const emit = defineEmits(['move'])
 
@@ -57,7 +54,6 @@ const clamp = (marker, year) => Math.min(marker.max, Math.max(marker.min, year))
 const fraction = (year) => Math.min(1, Math.max(0, (year - props.years[0] + 0.5) / props.years.length))
 
 function grab(event, marker) {
-  if (props.disabled) return
   event.target.setPointerCapture?.(event.pointerId)
   held.value = { key: marker.key, year: marker.year, track: event.target.closest('[data-track]') }
 }
@@ -77,7 +73,6 @@ function drop(marker) {
 
 const STEPS = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }
 function key(event, marker) {
-  if (props.disabled) return
   const year = event.key === 'Home' ? marker.min : event.key === 'End' ? marker.max : event.key in STEPS ? clamp(marker, marker.year + STEPS[event.key]) : null
   if (year === null) return
   event.preventDefault()
