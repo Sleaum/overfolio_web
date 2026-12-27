@@ -3908,10 +3908,10 @@
       "need": "Spending for the year"
     },
     "phases": {
-      "saving": "You save",
+      "saving": "Accumulation",
       "pause": "Pause",
-      "capital": "On your capital",
-      "retirement": "Retirement:\npension + capital",
+      "capital": "On your\ncapital",
+      "retirement": "Consumption:\npension + capital",
       "withdrawals": "Withdrawals"
     },
     "markers": {
