@@ -420,6 +420,25 @@
         "Clicking a name in the legend hides or shows its line; the tooltip ranks envelopes from largest to smallest."
       ]
     },
+    "trendGap": {
+      "title": "Above or below the trend",
+      "summary": "The price of each financial investment compared with its average over the last 200 trading sessions.",
+      "explain1": "One bar per instrument, all accounts combined. The bar shows how far its latest price is from its recent average: to the right, in blue, it is above its trend; to the left, in red, it is below.",
+      "explain2": "The average covers the same length of time for everything: 290 days, or 200 trading sessions. A crypto, which also trades at weekends, is therefore judged over the same period as a stock.",
+      "explain3": "The chart describes a trend: it isn’t a signal to buy or sell. A 20% gap is common for a crypto and rare for a bond fund, so compare investments of the same type above all.",
+      "source": "Prices: Yahoo Finance, read again after your sheet is synced, in the trading currency (excluding exchange rates and dividends). Amounts: your current positions (portfolio tab), without your personal-use assets. An investment is recognized by its Ticker (or Yahoo) column.",
+      "notYet": "No average price yet. Sync your sheet, then come back in a minute: prices are read for every investment that has a Ticker.",
+      "headline": "{above} of {count} instrument above its average, or {share} of the amount shown. | {above} of {count} instruments above their average, or {share} of the amount shown.",
+      "a11y": "Lowest gap: {low} ({lowPct}); highest: {high} ({highPct}).",
+      "gap": "Gap to the average",
+      "price": "Latest price",
+      "average": "290-day average",
+      "weight": "Share of financial wealth",
+      "note": "Average over the last 290 days (200 trading sessions), in the trading currency, excluding exchange rates.",
+      "covered": "This chart covers {share} of your financial wealth.",
+      "missing": "No average price: {names}.",
+      "asOf": "Latest prices: {date}."
+    },
     "correlation": {
       "title": "Correlation between your investments",
       "summary": "How much the prices of your investments move together, pair by pair, month after month.",

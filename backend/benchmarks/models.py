@@ -47,3 +47,29 @@ class DayQuote(models.Model):
 
     def __str__(self):
         return f"{self.symbol} {self.price} {self.currency} ({self.change_pct:+.2f} %)"
+
+
+class PriceTrend(models.Model):
+    """
+    Dernier cours d'un symbole Yahoo Finance et son cours moyen des 290 derniers jours (200 séances de bourse), relus
+    après une synchronisation de portfolio (wealth/trends.py) : page Volatility. Données publiques, communes à tout le
+    site : une ligne par symbole, remplacée à chaque lecture.
+    """
+
+    symbol = models.CharField(max_length=30, unique=True)
+    currency = models.CharField(max_length=3)
+    price = models.FloatField()  # dernier cours
+    average = models.FloatField()  # moyenne des clôtures de la période
+    last_date = models.DateField()  # jour du dernier cours
+    fetched_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "tendance d'un symbole"
+        verbose_name_plural = "tendances"
+
+    @property
+    def gap_pct(self) -> float:
+        return (self.price / self.average - 1) * 100
+
+    def __str__(self):
+        return f"{self.symbol} {self.price} {self.currency} ({self.gap_pct:+.2f} % de sa moyenne)"
