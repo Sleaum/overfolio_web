@@ -21,6 +21,11 @@
     "refreshFailed": "Refresh failed",
     "beta": "Beta"
   },
+  "offline": {
+    "title": "You’re offline",
+    "text": "Overfolio needs the internet to read your wealth. Check your connection, then try again.",
+    "retry": "Try again"
+  },
   "theme": {
     "dark": "Dark mode"
   },

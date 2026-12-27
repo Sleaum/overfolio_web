@@ -122,12 +122,14 @@ overfolio/
 ├── frontend/
 │   ├── Dockerfile                  # stage "build" (Node 24, npm ci, Vite)
 │   ├── index.html                  # page HTML ; pose le mode sombre avant l'affichage
-│   ├── vite.config.ts              # build ; plugins « theme » (index.html, contrôle des couleurs) et « langues » (contrôle des traductions)
+│   ├── vite.config.ts              # build ; plugins « theme » (index.html, contrôle des couleurs), « langues » (contrôle des traductions) et « installable » (manifeste, page hors ligne)
 │   ├── tailwind.config.js          # classes de couleur et variables CSS générées depuis lib/theme.js, typographie, ombres
 │   ├── vitest.config.js            # tests (npm test) : sous Node, sans les plugins du build
 │   ├── tsconfig.json, tsconfig.app.json, tsconfig.node.json, tsconfig.lib.json   # vérification des types par vue-tsc (voir « Types »)
 │   ├── tests/                      # tests Vitest des calculs de src/lib/ ; fixtures/ : tables inventées, lues par le serveur
 │   ├── scripts/redirects.js        # npm run redirects : redirections 301 des anciennes adresses dans la configuration nginx
+│   ├── scripts/pwa.js              # manifeste et page « hors ligne » du site installé sur téléphone, écrits au build
+│   ├── public/                     # logo, icônes du site installé (icons/), sw.js (page « hors ligne »), captures du Tutorial
 │   └── src/
 │       ├── App.vue                 # en-tête, page affichée, pied de page, bandeau de l'export PDF
 │       ├── router/index.ts         # routes (pages chargées à la demande) ; une ancre (#section) attend sa section, le temps que la page charge ses données
@@ -264,6 +266,7 @@ overfolio/
 │           ├── privacy.js          # bouton Privacy : montants masqués (réglage du profil et du navigateur ; le masquage est dans format.js)
 │           ├── portfolioDate.js    # date des positions (table portfolio) affichée dans l'en-tête, à droite du titre ; portfolioStale : plus ancienne que le jour (local) ; refreshSheet : bouton Actualiser de l'en-tête (relecture de la feuille, puis dataVersion recharge les tables)
 │           ├── palette.js, chartTheme.js, echartsSetup.js   # couleurs et briques communes des graphiques
+│           ├── serviceWorker.js    # active public/sw.js, en ligne seulement
 │           ├── phoneLayout.js      # graphiques sur téléphone (moins de 560 px) : légende dessous, petits graphiques empilés, barres couchées, triangle et flux resserrés
 │           ├── echartsThemes.js    # thèmes ECharts clair et sombre, faits de theme.js
 │           ├── simulation.js, simulation.worker.js         # calculs de Projection > Monte Carlo
@@ -2463,12 +2466,22 @@ Sous **560 px** de large, `BaseChart.vue` remet chaque graphique en page pour qu
 
 Plus aucune largeur minimale (`minWidth`), sauf pour les **cartes de chaleur** (corrélations de Volatility, performance mois par mois), des grilles de cases lues comme un tableau : elles défilent sur téléphone, comme les tableaux.
 
+### Installer le site sur un téléphone
+
+Le site s'installe comme une application, sans Play Store ni APK : icône sur l'écran d'accueil, plein écran, page « hors ligne ».
+
+- **Android** : ouvrir le site dans Chrome, menu ⋮ > « Ajouter à l'écran d'accueil » > « Installer ». **iPhone** : dans Safari, Partager > « Sur l'écran d'accueil ». Il faut une adresse en HTTPS.
+- **Mises à jour** : celles du site, sans rien réinstaller. Après un changement de nom de domaine, désinstaller puis réinstaller depuis la nouvelle adresse.
+- **Manifeste et page hors ligne** : `frontend/scripts/pwa.js`, écrits au build (`manifest.webmanifest`, `offline.html`) par le plugin `installable` de `vite.config.ts`, avec les couleurs de `theme.js` et les textes de `src/i18n` (rubrique `offline`).
+- **`frontend/public/sw.js`** : ne garde sur le téléphone que la page hors ligne et le logo, **jamais une page du site ni une donnée du compte**. Il ne touche ni à `/api/` (connexion Google comprise), ni à `/admin/`. Après un changement de `offline.html` ou du logo, augmenter le numéro de `CACHE`.
+
 ### Apparence
 
 | Où | Quoi |
 |---|---|
 | `frontend/src/lib/theme.js` | **Seule source des couleurs du site, en clair et en sombre** (`paper`, `wash`, `ink`, `line`, `accent`, `on-accent`, `danger`, `success`, `warning`…), ombres des graphiques et couleurs des séries par mode (`SERIES_COLORS`, chaque couleur claire avec sa jumelle sombre). Changer une couleur ici change le site, les graphiques et la barre du navigateur |
 | `frontend/public/logo.svg` | **Logo** : la rosace, cinq disques pleins en cercle (un par grande classe d'actifs). Là où deux disques se superposent, la droite qui part du centre de la rosace partage la zone, chaque disque garde sa couleur de son côté (chaque disque est coupé à son secteur de 72° par un `clipPath`). Sert d'icône d'onglet et, à gauche du logo-texte, dans l'en-tête et le pied de page. Seul fichier hors `theme.js` à porter ses couleurs (image fixe, pas suivie par le mode sombre) |
+| `frontend/public/icons/` | Icônes du site installé, tirées de `logo.svg` : `icon-192.png` et `icon-512.png` (fond transparent), `icon-maskable-512.png` (fond blanc et marge, pour la découpe d'Android), `apple-touch-icon.png` (iPhone). À refaire si le logo change |
 | `frontend/public/tutorial/google-drive-access.png` | Capture de l'écran d'autorisation de Google (page Tutorial, étape « Brancher la feuille » ; encadré d'erreur de Connection après `google_drive_denied`) : la case de l'accès aux fichiers Google Drive, décochée au départ, est entourée en rouge. Adresse du compte remplacée par `monmail@gmail.com` : ne jamais y laisser une vraie adresse (dépôt public) |
 | Logo-texte | « overfolio » en **Major Mono Display**, écrit en minuscules (un « O » majuscule y a un autre dessin que les autres lettres) (classe `font-logo`), servie par le site via `@fontsource/major-mono-display` (importée dans `main.ts`) : aucun chargement externe |
 | `frontend/tailwind.config.js` | Crée une classe Tailwind par couleur de `theme.js` et génère les variables CSS `:root` (clair) et `html.dark` (sombre). Tailles de texte (`text-body`, `text-lead`, `text-h2`, `text-display`), ombres |
@@ -2616,6 +2629,7 @@ docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/pr
 | `flowAssets.test.js` | `lib/charts/flowAssets.js` | Évolution par type d'actif : un petit graphique par type, sa propre échelle, du plus gros au plus petit, hauteur selon le nombre de types |
 | `chartHeader.test.js` | `components/charts/ChartHeader.vue` | En-tête des cadres : titre, phrase, bouton Graphique / Tableau dans la dernière colonne de la première ligne avec ou sans autre choix, absent quand il n'y a rien à montrer |
 | `keyFigures.test.js` | `lib/charts/envelopes.js` (`envelopeFigures`), `lib/charts/volatility.js` (`volatilityFigures`), `lib/strategy.js` (`figures`), `components/KeyFigures.vue` | Chiffres clés : enveloppes (total, part du patrimoine, la plus grosse, écart sur 12 mois, brut ou net, rien sans enveloppe), Volatility (variation pondérée, meilleur et moins bon, période sans départ laissée de côté), Strategy (actions, lignes, premier pays, part hors carte, premier secteur), composant (une case par chiffre, négatif en rouge, rien sans chiffre) |
+| `installable.test.js` | `scripts/pwa.js`, `public/sw.js`, `lib/serviceWorker.js` | Site installé sur téléphone : manifeste et taille des icônes, page hors ligne dans les trois langues, rien d'intercepté sous `/api/`, activation en ligne seulement |
 | `phoneLayout.test.js` | `lib/phoneLayout.js` (`forWidth`) | Graphiques sur téléphone : rien ne change sur un écran large, légende sous le graphique (et au-dessus du zoom), petits graphiques empilés, barres couchées et arrondis tournés, triangle ramené à la largeur, flux resserré, filet retiré des barres trop fines ; seule la carte de chaleur des corrélations garde une largeur minimale |
 | `seriesModes.test.js` | `lib/theme.js` (`SERIES_COLORS`), `lib/palette.js` (`forMode`, `seriesColor`, `seriesText`, `textOn`, `familyShade`) | Couleurs des séries par mode : une jumelle sombre par couleur claire, 3:1 au moins sur le fond de chaque mode, plus de bleu à 1,7:1 ni à 2,2:1 ; conversion vers le sombre partout (séries, données, échelles, aplats en rgba, HTML des infobulles), rien en clair, option d'origine intacte, autres couleurs laissées ; texte sur une couleur : le plus contrasté des deux ; nuances des sous-types (la première est la couleur du type, plus foncée d'abord, jumelle sombre nuancée de la même façon) |
 | `senseColors.test.js` | `lib/palette.js`, `lib/charts/returns.js` (`comparisonChart`) | Couleurs du sens et des catégories : aucun type habituel ni inconnu ne prend d'office le rouge ou l'orange, couleurs par défaut toutes différentes et parmi les teintes proposées, une couleur choisie reste (même rouge), ETF en gris avec un tracé chacun, légende qui dessine le trait |

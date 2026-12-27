@@ -5,6 +5,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import { COLORS } from './src/lib/theme.js'
 import { PREFERENCES } from './src/lib/preferences.js'
+import { manifest, offlinePage } from './scripts/pwa.js'
 
 // Remplace __dirname en mode ES module
 const __filename = fileURLToPath(import.meta.url)
@@ -84,8 +85,25 @@ function languages(): Plugin {
   }
 }
 
+// Site installable sur téléphone : écrit manifest.webmanifest et offline.html à la racine du site (scripts/pwa.js), avec les
+// couleurs de theme.js et les textes de src/i18n (rubrique « offline »).
+function installable(): Plugin {
+  const dir = path.resolve(__dirname, 'src/i18n')
+  const texts = (lang: string) => JSON.parse(fs.readFileSync(path.join(dir, `${lang}.json`), 'utf8'))
+  return {
+    name: 'installable',
+    apply: 'build',
+    generateBundle() {
+      const [fr, en, th] = ['fr', 'en', 'th'].map(texts)
+      const pages = offlinePage({ fr: fr.offline, en: en.offline, th: th.offline }, { theme: PREFERENCES.theme, locale: PREFERENCES.locale })
+      this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: JSON.stringify(manifest(fr.footer.tagline), null, 2) })
+      this.emitFile({ type: 'asset', fileName: 'offline.html', source: pages })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [vue(), theme(), languages()],
+  plugins: [vue(), theme(), languages(), installable()],
   // vue-i18n : API Composition seulement, pas d'outils de développement en production
   define: {
     __VUE_I18N_FULL_INSTALL__: true,
