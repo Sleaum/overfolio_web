@@ -21,6 +21,11 @@
     "refreshFailed": "Échec de l’actualisation",
     "beta": "Bêta"
   },
+  "offline": {
+    "title": "Pas de connexion",
+    "text": "Overfolio a besoin d’Internet pour lire ton patrimoine. Vérifie ta connexion, puis réessaie.",
+    "retry": "Réessayer"
+  },
   "theme": {
     "dark": "Mode sombre"
   },

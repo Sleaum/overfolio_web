@@ -10,6 +10,7 @@ import router from './router'
 import { applyLocale, i18n, startingLocale } from './i18n/index.js'
 import { startSession } from './lib/profile.js'
 import { reloadOnStaleBuild } from './lib/staleBuild.js'
+import { registerServiceWorker } from './lib/serviceWorker.js'
 
 import {
   CanvasRenderer
@@ -48,3 +49,5 @@ applyLocale(startingLocale()).finally(() => app.mount('#app'))
 // pour un compte connecté. Les graphiques se recolorent dès leur arrivée.
 startSession()
 
+// Site installé sur téléphone : page « hors ligne » quand le réseau manque (public/sw.js)
+registerServiceWorker()
