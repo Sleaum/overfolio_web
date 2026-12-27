@@ -53,6 +53,10 @@
           <p v-if="session.error" role="alert" class="mt-3 text-sm text-danger">{{ session.error }}</p>
           <p class="mt-6 text-sm text-ink-2">{{ t('login.saved') }}</p>
           <p class="mt-3 text-sm text-ink-3">{{ t('login.privacy') }}</p>
+          <i18n-t keypath="login.terms" tag="p" scope="global" class="mt-3 text-sm text-ink-3" data-testid="login-terms">
+            <template #terms><router-link :to="LEGAL_PATHS.terms" class="text-accent underline underline-offset-4">{{ t('login.termsLink') }}</router-link></template>
+            <template #privacy><router-link :to="LEGAL_PATHS.privacy" class="text-accent underline underline-offset-4">{{ t('login.privacyLink') }}</router-link></template>
+          </i18n-t>
         </div>
       </div>
     </div>
@@ -66,6 +70,7 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '../components/ui/AppButton.vue'
 import { apiMessage } from '../lib/api.js'
 import { safeNext, session, signIn, signOut } from '../lib/auth.js'
+import { LEGAL_PATHS } from '../lib/legalPages.js'
 
 const { t } = useI18n()
 const route = useRoute()

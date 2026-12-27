@@ -6,6 +6,7 @@ import HeroSection from '../views/HeroSection.vue'
 import { PLAN_METHODS, PLAN_PATH } from '../lib/planMenu.js'
 import { PLAN_INPUTS_PATH } from '../lib/planForm.js'
 import { CLASSIC_PATH } from '../lib/explore.js'
+import { LEGAL_PATHS } from '../lib/legalPages.js'
 import { RESOURCE_ASSETS } from '../lib/resources.js'
 import { LEGACY_PAGES, legacyChartSlug } from './legacyPaths.js'
 import { session, sessionReady } from '../lib/auth.js'
@@ -31,6 +32,14 @@ const PLAN_VIEWS: Record<string, () => Promise<unknown>> = {
 const routes: RouteRecordRaw[] = [
   { path: '/', name: 'Home', component: HeroSection, meta: { titleKey: 'pages.home' } },
   { path: '/newpage', name: 'NewPage', component: () => import('../views/NewPage.vue'), meta: { titleKey: 'pages.login' } },
+  // Pages légales, ouvertes à tous (lib/legalPages.js) : /legal, /privacy, /terms
+  ...Object.entries(LEGAL_PATHS).map(([page, path]): RouteRecordRaw => ({
+    path,
+    name: `Legal-${page}`,
+    component: () => import('../views/LegalPage.vue'),
+    props: { page },
+    meta: { titleKey: `pages.${page}` },
+  })),
   {
     path: SUBSCRIPTION_PATH,
     name: 'Subscription',

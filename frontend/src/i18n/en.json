@@ -52,7 +52,8 @@
       "product": "Product",
       "start": "Get started",
       "account": "Account",
-      "contact": "Contact"
+      "contact": "Contact",
+      "legal": "Legal"
     },
     "trust": {
       "readOnly": "Overfolio reads your sheet; it only writes to it when you ask (Monthly copy).",
@@ -68,6 +69,11 @@
       "bugSubject": "Overfolio: bug",
       "bugBody": "Page: {page}\n\nWhat happened:\n\n\nWhat was expected:\n\n",
       "messageSubject": "Overfolio: contact"
+    },
+    "legal": {
+      "legal": "Legal notice",
+      "privacy": "Privacy policy",
+      "terms": "Terms"
     }
   },
   "pages": {
@@ -103,7 +109,10 @@
     "macroCalendar": "Central bank calendar",
     "fire": "Financial independence (FIRE)",
     "estate": "Passing on your wealth",
-    "ownerPlan": "Plan charts"
+    "ownerPlan": "Plan charts",
+    "legal": "Legal notice",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use and sale"
   },
   "apiErrors": {
     "funds_unreachable": "iShares is not responding: the composition already saved is still used. Try again later.",
@@ -1817,7 +1826,10 @@
     "connected": "You are signed in as {email}.",
     "openCharts": "Open Charts",
     "failed": "Sign-in did not go through",
-    "error": "Sign-in error."
+    "error": "Sign-in error.",
+    "terms": "By signing in, you accept the {terms}. Your data: {privacy}.",
+    "termsLink": "terms",
+    "privacyLink": "privacy policy"
   },
   "account": {
     "signIn": "Sign in",
@@ -4001,5 +4013,121 @@
   "estateSoon": {
     "badge": "Coming soon",
     "text": "This page will help you prepare the transfer of your wealth. From your sheet and your family, it will tell what your loved ones would receive and the inheritance tax they would pay, then show how to reduce it: gifts spread over time, life insurance, split ownership. It will count all your wealth, home included, and help you gather what your loved ones will need to find when the day comes. It will give reference points, not advice: a notary will still be needed."
+  },
+  "legal": {
+    "updated": "Up to date as of {date}",
+    "french": "In case of doubt, the French version prevails.",
+    "missing": "(to be completed)",
+    "incomplete": "Some details have yet to be filled in by the site’s administrator.",
+    "others": "Other pages",
+    "facts": {
+      "name": "Publisher",
+      "status": "Status",
+      "address": "Address",
+      "director": "Publication director",
+      "contact": "Contact",
+      "host": "Host"
+    },
+    "legal": {
+      "title": "Legal notice",
+      "lead": "Who publishes and hosts Overfolio.",
+      "sections": {
+        "publisher": {
+          "title": "Publisher and host"
+        },
+        "purpose": {
+          "title": "What the site does",
+          "text": "Overfolio turns the wealth you track in your sheet into charts, and offers simulations.\nIt is a tracking tool: it gives no investment advice and no recommendation to buy or sell, and does not replace a professional’s opinion. Past performance does not predict future performance."
+        },
+        "property": {
+          "title": "Content and data",
+          "text": "Your sheet and your data remain yours: Overfolio claims no right over them.\nExchange rates come from the European Central Bank; prices, indices and indicators come from public sources named under the charts. They may be late or inaccurate. Names and trademarks belong to their owners."
+        },
+        "report": {
+          "title": "Report a problem",
+          "text": "To report an error or a piece of content, write to {contact}."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "lead": "Which data Overfolio keeps, why, for how long, and how to have it deleted.",
+      "sections": {
+        "controller": {
+          "title": "Who is responsible for your data",
+          "text": "{name}, reachable at {contact}. Full details are in the legal notice."
+        },
+        "data": {
+          "title": "The data we keep",
+          "text": "- Your Google account: identifier, name, email address and the address of your picture. Never your password.\n- Your sheet: a copy of its tabs (positions, history, movements, budget…), or the Excel file you import, and the records the site derives from it.\n- Your settings: colours, currency, plan, birth year, pensions, notes, and everything you enter on the site.\n- Your subscription, if you take one: Stripe identifiers, status and dates. Never your bank card.\n- Technical data: date of your last activity, and server logs (IP address, page, browser)."
+        },
+        "why": {
+          "title": "Why",
+          "text": "- To provide the service: sign you in, show your charts, keep your plan and manage your subscription (performance of the contract).\n- To protect the site and fix failures: logs and request limits (legitimate interest).\n- To comply with the law, for invoices for example (legal obligation).\nNo advertising, no audience tracking, no sale of data."
+        },
+        "google": {
+          "title": "Your Google access",
+          "text": "If you pick your sheet from your Google Drive, Overfolio can only access the file you choose. It reads it, and only writes to it if you run Monthly copy. The authorisation is stored encrypted; you can withdraw it on the Sheet page or from your Google account.\nWith a shared link, anyone who has the link can read your sheet: choosing it from Google Drive is safer.\nOverfolio’s use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
+        },
+        "sharing": {
+          "title": "Who receives it",
+          "text": "- The site’s administrator, who sees the accounts (address, name, dates, subscription) and can access the database for maintenance.\n- The host: {host}.\n- Google, for sign-in, reading your sheet and showing your picture.\n- Stripe, if you subscribe: your email address and your payment.\nTo get prices, the server sends the symbols of securities (“AAPL”) to Yahoo Finance, with nothing that identifies you.\nGoogle and Stripe may process data outside the European Union, with the safeguards required by the GDPR."
+        },
+        "duration": {
+          "title": "For how long",
+          "text": "- Your account, your sheet and your settings: until your account is deleted.\n- Backups: 14 days, then they are erased. Deleted data may therefore remain there until then.\n- Server logs: as long as needed for the site’s security.\n- Invoices: the period required by law, at Stripe and in the accounts."
+        },
+        "cookies": {
+          "title": "Cookies and browser",
+          "text": "Only two cookies, both needed for the site to work: sessionid (your sign-in, 30 days) and csrftoken (form protection, one year). Your browser also keeps display and simulation settings. No trackers, so there is no banner to accept.\nGoogle and Stripe set their own cookies on their pages, when you sign in, pick your sheet or pay."
+        },
+        "rights": {
+          "title": "Your rights",
+          "text": "You can ask to see, correct, retrieve or delete your data, or object to its use: write to {contact} from your account’s address. You will get an answer within one month.\nDeleting your account erases your data from the site, withdraws the access to your Google Drive and stops your subscription. Your Google sheet itself is not touched.\nIf the answer does not satisfy you, you can turn to the CNIL (cnil.fr) or your country’s authority."
+        },
+        "security": {
+          "title": "Security",
+          "text": "The site is only served over HTTPS, the Google Drive authorisation is encrypted, and each account only sees its own data. No system is infallible: if a leak put you at high risk, you would be told by email."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of use and sale",
+      "lead": "The rules for using Overfolio, and those of the subscription.",
+      "sections": {
+        "service": {
+          "title": "The service",
+          "text": "Overfolio, published by {name}, turns the sheet you connect into charts. Signing in means you accept these terms.\nWithout a subscription, you can connect your sheet, check what the site reads from it and try the charts with a demo sheet. Full access comes with a subscription, or access granted by the publisher."
+        },
+        "advice": {
+          "title": "Not advice",
+          "text": "Charts, alerts, projections and model portfolios are general information, computed from your data and assumptions. They are not investment, tax or legal advice. Your decisions are your own."
+        },
+        "account": {
+          "title": "Your account",
+          "text": "You sign in with your Google account, which you keep safe. Only import data you are entitled to use, and do not try to get around access controls or overload the site. An account that does so may be blocked."
+        },
+        "subscription": {
+          "title": "The subscription",
+          "text": "- Length: one year, renewed every year until you cancel. You are told before each renewal.\n- Price: shown including all taxes on the payment page, before you confirm.\n- Free trial: if you are offered one, its length is shown before payment. Nothing is charged if you cancel before it ends.\n- Payment: by card, at Stripe. Overfolio never sees your card.\n- Cancelling: at any time, with “Cancel my subscription” on the subscription page or at the bottom of every page. Your access stays open until the end of the paid period."
+        },
+        "withdrawal": {
+          "title": "Right of withdrawal",
+          "text": "If you are a consumer, you have 14 days after subscribing to change your mind, without giving a reason: write to {contact} with your name, your account’s address and the subscription date. The amount paid is refunded within 14 days of your request."
+        },
+        "liability": {
+          "title": "Availability and liability",
+          "text": "The site is provided with care, without a guarantee that it is always available or free of errors. Keep your sheet: it is the original, and Overfolio is not its backup.\nThe figures depend on your sheet and on outside sources: check them before an important decision. Nothing here limits the rights the law gives consumers."
+        },
+        "disputes": {
+          "title": "Disputes and governing law",
+          "text": "Write to {contact} first: most problems are settled that way. If the disagreement remains, a consumer can turn, free of charge, to the consumer mediator: {mediator}.\nThese terms follow French law. A consumer keeps the protection of their country’s mandatory rules and can go to its courts."
+        },
+        "changes": {
+          "title": "Changes",
+          "text": "These terms may change; their date is at the top of the page. An important change is announced before it applies, and does not alter a period already paid for."
+        }
+      }
+    }
   }
 }

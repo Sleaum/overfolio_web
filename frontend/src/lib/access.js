@@ -1,6 +1,6 @@
 // Pages du site selon le niveau d'accès (mêmes règles que le serveur : backend/core/access.py).
 //
-//   publiques      présentation (/), connexion (/newpage) et Resources (/resources/…, liens vers des ressources
+//   publiques      présentation (/), connexion (/newpage), pages légales (/legal, /privacy, /terms) et Resources (/resources/…, liens vers des ressources
 //                  publiques, aucun appel à l'API) : sans session ;
 //   membres        GoogleSheet (/googlesheet, /googlesheet/tutorial, /googlesheet/monthly-copy, /googlesheet/demo) et abonnement (/abonnement) : compte
 //                  connecté, même sans accès complet, pour brancher sa feuille et vérifier qu'Overfolio la lit bien ;
@@ -16,6 +16,7 @@
 // routeur évite seulement d'ouvrir une page qui ne pourrait rien afficher.
 
 import { LOGIN_PATH } from './auth.js'
+import { LEGAL_PATHS } from './legalPages.js'
 import { DEMO_PATH, demoLockedSection, isChartsPath } from './demo.js'
 
 export const SUBSCRIPTION_PATH = '/abonnement'
@@ -26,7 +27,7 @@ export const VISIBILITY_KINDS = ['charts', 'plan', 'macro', 'resources']
 
 /** Vrai pour une page du propriétaire seulement : Admin et toute la rubrique Visibility. */
 export const isOwnerPath = (path) => path === OWNER_PATH || path === VISIBILITY_PATH || path.startsWith(`${VISIBILITY_PATH}/`)
-export const PUBLIC_PATHS = new Set(['/', LOGIN_PATH])
+export const PUBLIC_PATHS = new Set(['/', LOGIN_PATH, ...Object.values(LEGAL_PATHS)])
 export const RESOURCES_PATH = '/resources'
 export const MEMBER_PATHS = new Set(['/googlesheet', '/googlesheet/tutorial', '/googlesheet/monthly-copy', DEMO_PATH, SUBSCRIPTION_PATH])
 
