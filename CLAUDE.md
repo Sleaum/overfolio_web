@@ -41,8 +41,8 @@ La connexion se fait avec un compte Google (`backend/accounts`, page `/newpage`,
 
 Trois niveaux d'accès (`backend/core/access.py` pour l'API, `frontend/src/lib/access.js` pour les pages) :
 
-- sans session : accueil, connexion et rubrique Resources ; l'API répond 401 `login_required` ;
-- membre (connecté, sans abonnement) : GoogleSheet, abonnement, et Charts en démo ; le reste de l'API répond 402 `subscription_required` ;
+- sans session : accueil, connexion et pages légales ; l'API répond 401 `login_required` ;
+- membre (connecté, sans abonnement) : GoogleSheet, Resources, abonnement, et Charts en démo ; le reste de l'API répond 402 `subscription_required` ;
 - accès complet (abonnement, accès gratuit ou propriétaire) : tout le site, sauf Admin et Visibility, réservés au propriétaire.
 
 Pour toute nouvelle fonction :
