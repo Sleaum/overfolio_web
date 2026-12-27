@@ -1,6 +1,6 @@
 // Écart de chaque placement financier à son cours moyen (page Volatility, lib/charts/trendGap.js). Données inventées.
 import { afterEach, describe, expect, it } from 'vitest'
-import spec, { TREND_PHONE, signedSigmas, trendGaps } from '../src/lib/charts/trendGap.js'
+import spec, { TREND_PHONE, shortHistory, signedSigmas, trendGaps } from '../src/lib/charts/trendGap.js'
 import { setTrendMode } from '../src/lib/trendMode.js'
 
 afterEach(() => setTrendMode('average'))
@@ -9,7 +9,7 @@ const columns = ['Date', 'Asset', 'Sub Asset', 'Instrument', 'Envelope', 'Ticker
 const row = (date, asset, sub, instrument, envelope, ticker, value) => ({
   Date: date, Asset: asset, 'Sub Asset': sub, Instrument: instrument, Envelope: envelope, Ticker: ticker, Quantity: 1, 'Assets Master Currency': value,
 })
-const trend = (symbol, pct, sigmas = pct / 10) => ({ symbol, pct, price: 100 + pct, average: 100, sigmas, line: 95, sigma: 4, currency: 'EUR', date: '2026-12-18' })
+const trend = (symbol, pct, sigmas = pct / 10, years = 20) => ({ symbol, pct, price: 100 + pct, average: 100, sigmas, line: 95, sigma: 0.2, years, currency: 'EUR', date: '2026-12-18' })
 const rows = [
   row('2026-11-30', 'public equity', 'stock', 'Vendue', 'CTO', 'OLD', 900), // relevé passé : plus détenue
   row('2027-01-01', 'public equity', 'ETF', 'Monde', 'PEA', 'EPA:AAA', 300),
@@ -74,6 +74,19 @@ describe('droite de régression', () => {
     expect(model.subtitle).toMatch(/^1 instrument sur 2 à plus de 2 σ/)
     expect(model.table.columns).toHaveLength(model.table.rows[0].length)
     expect(TREND_PHONE.option(model.option).xAxis.interval).toBe(1)
+  })
+
+  it('prévient sous 20, 15 et 10 ans de cours', () => {
+    expect([25, 20, 19.9, 15, 14.9, 10, 9.9, 1].map(shortHistory)).toEqual([0, 0, 20, 20, 15, 15, 10, 10])
+    setTrendMode('regression')
+    const model = spec.build({ ...table, price_trends: { ...table.price_trends, 'pièce|||ccc': trend('CCC', -20, 1.4, 8.4), 'monde|pea||aaa': trend('AAA.PA', 8, 1, 14) } })
+    expect(model.note).toContain('Moins de 10 ans de cours, droite peu fiable (barre pâle) : Pièce.')
+    expect(model.note).toContain('Moins de 15 ans de cours : Monde.')
+    expect(model.option.series[0].data.map((item) => item.itemStyle.opacity)).toEqual([1, 0.5])
+    expect(model.option.yAxis.axisLabel.formatter('CCC')).toContain('moins de 10 ans')
+    expect(model.table.rows[1]).toContain('8,4 ans (moins de 10 ans)')
+    setTrendMode('average')
+    expect(spec.build(table).note).not.toContain('ans de cours')
   })
 
   it('personne au-delà de 2 σ : le dit', () => {

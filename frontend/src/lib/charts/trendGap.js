@@ -9,7 +9,7 @@
 //   sur Snapshot ;
 // - une barre = un symbole, toutes enveloppes confondues, montants additionnés ;
 // - deux lectures au choix (`toggle`, lib/trendMode.js) : écart à la moyenne en %, ou écart à la droite de régression de
-//   la même période, en écarts-types (σ), avec des repères à 1, 2 et 3 σ de chaque côté ;
+//   20 ans (logarithme des cours), en écarts-types (σ), avec des repères à 1, 2 et 3 σ de chaque côté ;
 // - part du patrimoine financier couverte et placements sans moyenne (liquidités, fonds sans cotation…) dans la note.
 
 import { findColumn, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
@@ -28,7 +28,7 @@ const CASH = new Set(['fiat', 'cash', 'liquidités'])
 const lower = (text) => String(text ?? '').trim().toLowerCase()
 
 /**
- * { items : [{ symbol, name, asset, amount, gap (% ou σ selon `mode`), price, average, line, sigma, currency, date }] du
+ * { items : [{ symbol, name, asset, amount, gap (% ou σ selon `mode`), price, average, line, sigma, years, currency, date }] du
  *   plus bas au plus haut écart,
  *   missing : [noms, du plus gros au plus petit montant], total (patrimoine financier brut), covered (part des items) }.
  */
@@ -86,12 +86,22 @@ const short = (name) => (name.length > NAME_LENGTH ? `${name.slice(0, NAME_LENGT
 const quote = (item, value) => `${formatDecimal2(value)} ${currencySymbol(item.currency)}`
 
 const SIGMAS = [1, 2, 3] // repères de chaque côté de la droite
+const HISTORY_LIMITS = [10, 15, 20] // années de cours sous lesquelles le graphique prévient
 const FAR = 2 // au-delà, l'instrument est compté dans la phrase de tête
 
 /** Écart en écarts-types : -1.23 -> « −1,2 σ ». */
 export function signedSigmas(value) {
   const rounded = Number(value.toFixed(1))
   return `${rounded < 0 ? '−' : rounded > 0 ? '+' : ''}${formatDecimal(Math.abs(rounded))}\u00a0σ`
+}
+
+/** Avertissement d'une droite courte : 10, 15 ou 20 si elle a moins de tant d'années de cours, sinon 0. */
+export const shortHistory = (years) => HISTORY_LIMITS.find((limit) => years < limit) ?? 0
+
+const historyText = (item) => {
+  const limit = shortHistory(item.years)
+  const years = t('charts.trendGap.years', { count: formatDecimal(item.years) }, item.years)
+  return limit ? `${years} (${t('charts.trendGap.under', { limit })})` : years
 }
 
 const gapText = (item, mode) => (mode === 'regression' ? signedSigmas(item.gap) : signedPercent(item.gap))
@@ -106,7 +116,8 @@ const readings = (mode) =>
         [t('charts.trendGap.sigmaGap'), (item) => signedSigmas(item.gap)],
         [t('charts.trendGap.price'), (item) => quote(item, item.price)],
         [t('charts.trendGap.line'), (item) => quote(item, item.line)],
-        [t('charts.trendGap.sigma'), (item) => quote(item, item.sigma)],
+        [t('charts.trendGap.sigma'), (item) => `±${percent(Math.exp(item.sigma) - 1)}`],
+        [t('charts.trendGap.history'), historyText],
       ]
     : [
         [t('charts.trendGap.gap'), (item) => signedPercent(item.gap)],
@@ -170,6 +181,8 @@ export function trendGapOption({ items, total }, mode = trendMode.value) {
   const types = [...colors.keys()]
   const rich = { name: { fontSize: 12, lineHeight: 18, color: chartInk().ink } }
   types.forEach((type, i) => {
+    // Sous le nom, en mode régression : « moins de 15 ans »
+    rich.short = { fontSize: 11, lineHeight: 14, color: chartInk().ink2 }
     rich[`dot${i}`] = { fontSize: 12, lineHeight: 18, color: colors.get(type).color }
   })
   return {
@@ -204,7 +217,10 @@ export function trendGapOption({ items, total }, mode = trendMode.value) {
           rich,
           formatter: (symbol) => {
             const item = items.find((entry) => entry.symbol === symbol)
-            return item ? `{name|${short(item.name).replace(/[{}|]/g, ' ')}} {dot${types.indexOf(item.asset)}|●}` : ''
+            if (!item) return ''
+            const name = `{name|${short(item.name).replace(/[{}|]/g, ' ')}} {dot${types.indexOf(item.asset)}|●}`
+            const limit = regression ? shortHistory(item.years) : 0
+            return limit ? `${name}\n{short|${t('charts.trendGap.under', { limit })}}` : name
           },
         },
       },
@@ -215,8 +231,11 @@ export function trendGapOption({ items, total }, mode = trendMode.value) {
         barMaxWidth: 16,
         data: items.map((item) => ({
           value: Number(item.gap.toFixed(2)),
-          itemStyle: { color: item.gap < 0 ? NEGATIVE : BLUE, borderRadius: item.gap < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] },
-          label: { position: item.gap < 0 ? 'left' : 'right' },
+          itemStyle: {
+            color: item.gap < 0 ? NEGATIVE : BLUE,
+            opacity: regression && shortHistory(item.years) === HISTORY_LIMITS[0] ? 0.5 : 1, // moins de 10 ans : barre pâle
+            borderRadius: item.gap < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] },
+          label: { position: item.gap < 0 ? 'left' : 'right', opacity: 1 },
         })),
         label: { show: true, fontSize: 12, color: chartInk().ink, formatter: (p) => gapText(items[p.dataIndex], mode) },
         markLine: {
@@ -251,6 +270,12 @@ function farHeadline(items) {
   if (!far) return t('charts.trendGap.noneFar', { sigma: FAR })
   return t('charts.trendGap.far', { count: far, total: items.length, sigma: FAR }, far)
 }
+
+/** Une phrase par seuil : « Moins de 10 ans de cours : A, B. », du plus court au plus long. */
+const historyWarnings = (items) =>
+  HISTORY_LIMITS.map((limit) => ({ limit, names: items.filter((item) => shortHistory(item.years) === limit).map((item) => item.name) }))
+    .filter(({ names }) => names.length)
+    .map(({ limit, names }) => t(limit === HISTORY_LIMITS[0] ? 'charts.trendGap.veryShort' : 'charts.trendGap.shortNames', { limit, names: names.join(', ') }))
 
 export default {
   slug: 'trend-gap',
@@ -307,7 +332,7 @@ export default {
         highPct: gapText(highest, mode),
       })}`,
       option: trendGapOption(result, mode),
-      height: 48 + items.length * 30,
+      height: 48 + items.length * (regression ? 40 : 30),
       table: {
         columns: [
           t('charts.volatility.investment'),
@@ -327,6 +352,7 @@ export default {
       },
       note: [
         regression ? t('charts.trendGap.noteRegression') : t('charts.trendGap.note'),
+        ...(regression ? historyWarnings(items) : []),
         t('charts.trendGap.covered', { share: percent(covered / total) }),
         missing.length ? t(regression ? 'charts.trendGap.missingRegression' : 'charts.trendGap.missing', { names }) : '',
         t('charts.trendGap.asOf', { date: formatDateLong(dates[dates.length - 1]) }),

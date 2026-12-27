@@ -240,10 +240,16 @@ def parse_closes(payload: dict):
     return parse_chart({"chart": {"result": [{**result, "indicators": {"quote": result["indicators"]["quote"]}}]}})
 
 
-def fetch_closes(symbol: str):
-    """Clôtures quotidiennes d'un symbole sur un an (tendance : wealth/trends.py). Lève en cas d'erreur."""
+def fetch_closes(symbol: str, days: int):
+    """
+    Clôtures quotidiennes d'un symbole sur les `days` derniers jours (tendance : wealth/trends.py), ou depuis sa cotation
+    si elle est plus récente. Des dates plutôt que range : au-delà de quelques années, Yahoo ne rendrait qu'un cours par
+    mois. Lève en cas d'erreur.
+    """
+    now = int(time.time())
     response = requests.get(
-        FETCH_URL.format(symbol=symbol), params={"interval": "1d", "range": "1y"}, headers=HEADERS, timeout=TIMEOUT
+        FETCH_URL.format(symbol=symbol), params={"interval": "1d", "period1": now - days * 86400, "period2": now + 86400},
+        headers=HEADERS, timeout=TIMEOUT,
     )
     response.raise_for_status()
     return parse_closes(response.json())
