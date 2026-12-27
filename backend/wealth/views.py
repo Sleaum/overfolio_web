@@ -18,6 +18,7 @@ from .currencies import HISTORY_TABLE, merged_rows
 from .daily import previous_day, price_days
 from .day_changes import day_changes
 from .projection import projected_rows
+from .trends import price_trends
 
 
 # ?values=clean (défaut) : lignes lues par schema.py (noms canoniques, nombres, dates ISO) ; ?values=raw : cellules
@@ -101,6 +102,9 @@ def table_response(request, owner, name):
             # history avec ?projection=1 : variation du jour Yahoo Finance de chaque ligne de portfolio (day_changes.py),
             # {ligne: {symbol, pct, currency, time}}, sinon null
             "day_changes": day_changes(table) if request.GET.get("projection") == "1" else None,
+            # history avec ?projection=1 : dernier cours de chaque ligne et sa moyenne sur 290 jours (trends.py),
+            # {ligne: {symbol, pct, price, average, currency, date}}, sinon null
+            "price_trends": price_trends(table) if request.GET.get("projection") == "1" else None,
             **clean,
         }
     )

@@ -231,3 +231,19 @@ def fetch_quotes(symbols) -> dict:
         except Exception:
             found[symbol] = None
     return found
+
+
+def parse_closes(payload: dict):
+    """Réponse « chart » -> (devise, [(jour, clôture)] triées), sans les dividendes. Jours sans cours ignorés."""
+    result = payload["chart"]["result"][0]
+    # parse_chart prend les cours ajustés quand il y en a : ici, seulement les clôtures
+    return parse_chart({"chart": {"result": [{**result, "indicators": {"quote": result["indicators"]["quote"]}}]}})
+
+
+def fetch_closes(symbol: str):
+    """Clôtures quotidiennes d'un symbole sur un an (tendance : wealth/trends.py). Lève en cas d'erreur."""
+    response = requests.get(
+        FETCH_URL.format(symbol=symbol), params={"interval": "1d", "range": "1y"}, headers=HEADERS, timeout=TIMEOUT
+    )
+    response.raise_for_status()
+    return parse_closes(response.json())

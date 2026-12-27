@@ -12,6 +12,7 @@
 
 import budgetFlow from './budgetFlow.js'
 import correlation from './correlation.js'
+import trendGap from './trendGap.js'
 import { ENVELOPE_CHARTS } from './envelopes.js'
 import flowAllocation from './flowAllocation.js'
 import flowAssets from './flowAssets.js'
@@ -39,8 +40,9 @@ export const SNAPSHOT_CHARTS = [subAssetPerformance]
 
 /** Graphiques de Volatility des périodes choisies (réactif : à lire dans un computed). */
 export const volatilityChartList = () => volatilityCharts(volatilityMonths.value)
-// En bas de la page Volatility, après les graphiques des périodes : corrélation entre les placements
-export const VOLATILITY_BOTTOM = [correlation]
+// En bas de la page Volatility, après les graphiques des périodes : écart de chaque placement à sa moyenne, puis
+// corrélation entre les placements
+export const VOLATILITY_BOTTOM = [trendGap, correlation]
 
 const PORTFOLIO_FLOW = { key: 'flow', titleKey: 'pages.flow', to: '/charts/flow', charts: FLOW_CHARTS }
 const ENVELOPES = { key: 'envelopes', titleKey: 'pages.envelopes', to: '/charts/envelopes', charts: ENVELOPE_CHARTS }

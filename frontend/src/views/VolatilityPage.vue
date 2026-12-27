@@ -29,7 +29,7 @@
       testid="volatility-figures"
     />
 
-    <!-- Un graphique par période, puis en bas la corrélation entre tes placements -->
+    <!-- Un graphique par période, puis en bas l'écart de chaque placement à sa moyenne et la corrélation -->
     <ChartGroup ref="group" class="mt-8" :charts="charts" />
 
     <p class="mt-12 max-w-2xl border-t border-line pt-6 text-ink-2">

@@ -420,6 +420,25 @@
         "Cliquer sur un nom de la légende masque ou affiche sa courbe ; l’infobulle classe les enveloppes de la plus grosse à la plus petite."
       ]
     },
+    "trendGap": {
+      "title": "Au-dessus ou en dessous de la tendance",
+      "summary": "Le cours de chaque placement financier comparé à son cours moyen des 200 dernières séances de bourse.",
+      "explain1": "Une barre par instrument, toutes enveloppes confondues. La barre dit de combien son dernier cours s’écarte de son cours moyen récent : à droite, en bleu, il est au-dessus de sa tendance ; à gauche, en rouge, il est en dessous.",
+      "explain2": "La moyenne porte sur la même durée pour tous : 290 jours, soit 200 séances de bourse. Une crypto, cotée aussi le week-end, est donc jugée sur la même période qu’une action.",
+      "explain3": "Le graphique décrit une tendance : ce n’est pas un signal d’achat ou de vente. Un écart de 20 % est courant pour une crypto, rare pour un fonds obligataire : compare surtout des placements du même type.",
+      "source": "Cours : Yahoo Finance, relus après une synchronisation de ta feuille, dans la devise de cotation (sans l’effet du change ni les dividendes). Montants : tes positions actuelles (onglet portfolio), sans ton patrimoine d’usage. Un placement est reconnu par sa colonne Ticker (ou Yahoo).",
+      "notYet": "Pas encore de cours moyen. Synchronise ta feuille, puis reviens dans une minute : les cours sont lus pour chaque placement qui a un Ticker.",
+      "headline": "{above} instrument sur {count} au-dessus de sa moyenne, soit {share} du montant affiché. | {above} instruments sur {count} au-dessus de leur moyenne, soit {share} du montant affiché.",
+      "a11y": "Écart le plus bas : {low} ({lowPct}) ; le plus haut : {high} ({highPct}).",
+      "gap": "Écart à la moyenne",
+      "price": "Dernier cours",
+      "average": "Moyenne sur 290 jours",
+      "weight": "Part du patrimoine financier",
+      "note": "Moyenne des 290 derniers jours (200 séances de bourse), dans la devise de cotation, sans l’effet du change.",
+      "covered": "Ce graphique couvre {share} de ton patrimoine financier.",
+      "missing": "Sans cours moyen : {names}.",
+      "asOf": "Derniers cours : {date}."
+    },
     "correlation": {
       "title": "Corrélation entre tes placements",
       "summary": "À quel point les prix de tes placements bougent ensemble, deux à deux, mois après mois.",
