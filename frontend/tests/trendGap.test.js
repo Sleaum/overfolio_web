@@ -1,12 +1,15 @@
 // Écart de chaque placement financier à son cours moyen (page Volatility, lib/charts/trendGap.js). Données inventées.
-import { describe, expect, it } from 'vitest'
-import spec, { trendGaps } from '../src/lib/charts/trendGap.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import spec, { TREND_PHONE, signedSigmas, trendGaps } from '../src/lib/charts/trendGap.js'
+import { setTrendMode } from '../src/lib/trendMode.js'
+
+afterEach(() => setTrendMode('average'))
 
 const columns = ['Date', 'Asset', 'Sub Asset', 'Instrument', 'Envelope', 'Ticker', 'Quantity', 'Assets Master Currency']
 const row = (date, asset, sub, instrument, envelope, ticker, value) => ({
   Date: date, Asset: asset, 'Sub Asset': sub, Instrument: instrument, Envelope: envelope, Ticker: ticker, Quantity: 1, 'Assets Master Currency': value,
 })
-const trend = (symbol, pct) => ({ symbol, pct, price: 100 + pct, average: 100, currency: 'EUR', date: '2026-12-18' })
+const trend = (symbol, pct, sigmas = pct / 10) => ({ symbol, pct, price: 100 + pct, average: 100, sigmas, line: 95, sigma: 4, currency: 'EUR', date: '2026-12-18' })
 const rows = [
   row('2026-11-30', 'public equity', 'stock', 'Vendue', 'CTO', 'OLD', 900), // relevé passé : plus détenue
   row('2027-01-01', 'public equity', 'ETF', 'Monde', 'PEA', 'EPA:AAA', 300),
@@ -30,7 +33,7 @@ const table = {
 describe('trendGaps', () => {
   it('une barre par instrument, du plus bas au plus haut, enveloppes additionnées', () => {
     const { items } = trendGaps(table, ['Residence'])
-    expect(items.map((item) => [item.name, item.pct, item.amount])).toEqual([['Pièce', -20, 100], ['Monde', 8, 400]])
+    expect(items.map((item) => [item.name, item.gap, item.amount])).toEqual([['Pièce', -20, 100], ['Monde', 8, 400]])
   })
 
   it('patrimoine financier seulement : l’usage n’est ni dans le total ni parmi les placements sans moyenne', () => {
@@ -57,5 +60,35 @@ describe('graphique', () => {
 
   it('sans cours lus : le dit au lieu d’un graphique vide', () => {
     expect(spec.build({ ...table, price_trends: null }).empty).toBeTruthy()
+  })
+})
+
+describe('droite de régression', () => {
+  const far = { ...table, price_trends: { ...table.price_trends, 'pièce|||ccc': trend('CCC', -20, 1.4), 'monde|pea||aaa': trend('AAA.PA', 8, -2.34) } }
+
+  it('écarts en σ, dans leur propre ordre, avec les repères à 1, 2 et 3 σ', () => {
+    setTrendMode('regression')
+    const model = spec.build(far)
+    expect(model.option.series[0].data.map((item) => item.value)).toEqual([-2.34, 1.4])
+    expect(model.option.series[0].markLine.data.map((item) => item.xAxis)).toEqual([0, -1, 1, -2, 2, -3, 3])
+    expect(model.subtitle).toMatch(/^1 instrument sur 2 à plus de 2 σ/)
+    expect(model.table.columns).toHaveLength(model.table.rows[0].length)
+    expect(TREND_PHONE.option(model.option).xAxis.interval).toBe(1)
+  })
+
+  it('personne au-delà de 2 σ : le dit', () => {
+    setTrendMode('regression')
+    expect(spec.build({ ...table, price_trends: { 'pièce|||ccc': trend('CCC', -5) } }).subtitle).toMatch(/^Aucun/)
+  })
+
+  it('cours lus avant la droite : la moyenne reste affichée, avec une phrase', () => {
+    setTrendMode('regression')
+    const model = spec.build({ ...table, price_trends: { 'pièce|||ccc': trend('CCC', -5, null) } })
+    expect(model.subtitle).toContain('pas encore calculée')
+    expect(model.option.series[0].data[0].value).toBe(-5)
+  })
+
+  it('signe et arrondi', () => {
+    expect([signedSigmas(-1.26), signedSigmas(0.04), signedSigmas(2)]).toEqual(['−1,3\u00a0σ', '0\u00a0σ', '+2\u00a0σ'])
   })
 })

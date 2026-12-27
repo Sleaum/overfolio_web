@@ -37,6 +37,7 @@ export const PREFERENCES = {
   triangleScope: 'overfolio-triangle-scope', // triangle de Snapshot : 'all' | 'usage' (components/TriangleCard.vue) ; absente = financier
   riskFree: 'overfolio-risk-free', // taux sans risque de la page Performance, en % par an (« 2.5 ») ; absente = 0
   currencyAxis: 'overfolio-currency-axis', // 'min' : axe de Patrimoine par devise depuis le minimum (lib/currencyAxis.js) ; absente = depuis 0
+  trendMode: 'overfolio-trend-mode', // 'regression' : écart à la droite de régression, en σ, dans Volatility (lib/trendMode.js) ; absente = écart à la moyenne
   demo: 'overfolio-demo', // profil de la feuille de démo affiché dans Charts (lib/demo.js) ; absente = ta feuille
   // Ancien emplacement des couleurs des types d'actifs : elles sont désormais sur le profil, en base.
   // Lu une fois pour les recopier sur le profil, puis effacé (assetColorsSetting de lib/palette.js).

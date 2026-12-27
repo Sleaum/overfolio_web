@@ -10,7 +10,7 @@ from benchmarks.models import PriceTrend
 from benchmarks.yahoo import parse_closes, paused
 from googlesheet.models import SheetTable
 
-from .trends import WINDOW_DAYS, price_trends, refresh_trends, start_trends, trend_of
+from .trends import WINDOW_DAYS, price_trends, refresh_trends, regression, start_trends, trend_of
 
 TODAY = datetime.date(2026, 12, 18)  # un vendredi
 
@@ -39,6 +39,20 @@ class TrendTests(TestCase):
             self.assertAlmostEqual(found["average"], 100 + 20 / count)
             self.assertEqual((found["price"], found["last_date"]), (120.0, TODAY))
         self.assertAlmostEqual(count, 200, delta=10)  # 290 jours : 200 séances, jours fériés mis à part
+
+    def test_regression_line_and_standard_deviation(self):
+        # Une hausse de 1 par jour, avec un écart de +2 et −2 en alternance : la droite suit la hausse, σ vaut 2
+        closes = [(day, 100.0 + i + (2 if i % 2 else -2)) for i, day in enumerate(days(280))]
+        line, sigma = regression(closes)
+        self.assertAlmostEqual(line, 379, delta=0.1)
+        self.assertAlmostEqual(sigma, 2, delta=0.01)
+        self.assertEqual(regression([(day, 5.0) for day in days(280)]), (None, None))  # cours immobile
+        # Au-dessus de sa moyenne, mais sous sa droite : les deux lectures ne disent pas la même chose
+        rising = [(day, 100.0 + i + (i % 3)) for i, day in enumerate(days(365))]
+        rising[-1] = (TODAY, 440.0)
+        found = trend_of(rising, TODAY)
+        self.assertGreater(found["price"], found["average"])
+        self.assertLess(found["price"], found["line"] - 3 * found["sigma"])
 
     def test_recent_or_dead_listing_has_no_average(self):
         self.assertIsNone(trend_of([], TODAY))
@@ -88,6 +102,8 @@ class RefreshTests(TestCase):
         self.assertEqual(set(found), {"msci world|pea||cw8", "msci world|cto||cw8"})
         line = found["msci world|pea||cw8"]
         self.assertAlmostEqual(line["pct"], 9.96, delta=0.02)
+        self.assertAlmostEqual(line["sigmas"], (line["price"] - line["line"]) / line["sigma"], places=3)
+        self.assertGreater(line["sigmas"], 3)
         self.assertEqual((line["symbol"], line["currency"], line["date"]), ("CW8.PA", "EUR", "2026-12-19"))
         self.assertIsNone(price_trends(SheetTable.objects.get(name="portfolio")))
 
@@ -98,6 +114,7 @@ class RefreshTests(TestCase):
             refresh_trends(self.user, TODAY)
         self.assertEqual(fetch.call_count, 4)
         self.assertAlmostEqual(price_trends(self.history)["msci world|pea||cw8"]["pct"], -10)
+        self.assertIsNone(price_trends(self.history)["msci world|pea||cw8"]["sigmas"])  # lue avant la droite
 
     def test_unknown_symbol_is_not_asked_again(self):
         with mock.patch("wealth.trends.fetch_closes", side_effect=http_error(404)) as fetch:
