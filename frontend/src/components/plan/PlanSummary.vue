@@ -2,7 +2,7 @@
   Synthèse de ton plan, sous le menu de Plan : même présentation que « Chiffres » sous le menu de Charts
   (SideFigures.vue), une ligne par valeur, repliable (préférence planSummary). Rien ne s'y saisit : le titre d'un
   groupe mène à ses champs, sur « Your plan ».
-  Props : `units` : choix monnaie d'aujourd'hui / courante (pages qui projettent). Montants avec formatAmount (Privacy).
+  Montants avec formatAmount (Privacy). Le choix valeur d'aujourd'hui / courante est en haut du menu (PlanUnitToggle.vue).
   Sur petit écran, repliée tant qu'on ne l'ouvre pas : la page d'abord. Hors du PDF : le layout y écrit son résumé.
 -->
 <template>
@@ -24,31 +24,20 @@
       </div>
     </dl>
 
-    <div v-if="units && ready" class="border-t border-line pt-3">
-      <SegmentedControl :model-value="planUnit" :options="unitOptions" :label="t('planBar.unit')" compact @update:model-value="setPlanUnit" />
-      <p class="mt-1 text-xs text-ink-3">{{ t(`planBar.unitHelp.${planUnit}`, { inflation: formatDecimal(current.inflation) }) }}</p>
-    </div>
     <p v-if="error" role="alert" class="mt-2 text-sm text-danger">{{ t('planBar.saveError', { message: error }) }}</p>
   </details>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import SegmentedControl from '../ui/SegmentedControl.vue'
 import PlanLink from './PlanLink.vue'
 import { usePlan } from '../../composables/usePlan.js'
 import { usePlanSummary } from '../../composables/usePlanSummary.js'
-import { formatDecimal } from '../../lib/format.js'
 import { readPreference, writePreference } from '../../lib/preferences.js'
-import { PLAN_UNITS, planUnit, setPlanUnit } from '../../lib/plan.js'
-
-defineProps({
-  units: { type: Boolean, default: false },
-})
 
 const { t } = useI18n()
-const { ready, current, error } = usePlan()
+const { ready, error } = usePlan()
 const groups = usePlanSummary()
 // Comme « Chiffres » : ouverte sur grand écran, sauf si tu l'as repliée
 const wide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches !== false
@@ -57,5 +46,4 @@ function onToggle(event) {
   open.value = event.target.open
   if (wide) writePreference('planSummary', open.value ? null : 'closed')
 }
-const unitOptions = computed(() => PLAN_UNITS.map((unit) => ({ value: unit, label: t(`planBar.units.${unit}`) })))
 </script>

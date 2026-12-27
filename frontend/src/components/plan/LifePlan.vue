@@ -39,10 +39,7 @@
     </div>
 
     <section v-if="isChartVisible('plan-life-wealth')" class="mt-4 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-vie">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="titre-vie" class="text-h3 text-ink">{{ t('lifePlan.title') }}</h2>
-        <SegmentedControl :model-value="planUnit" :options="unitOptions" :label="t('planBar.unit')" compact data-pdf-ignore @update:model-value="setPlanUnit" />
-      </div>
+      <h2 id="titre-vie" class="text-h3 text-ink">{{ t('lifePlan.title') }}</h2>
       <p class="mt-1 text-sm text-ink-3">{{ t('lifePlan.lead') }}</p>
       <PlanMarkers class="mt-3" :markers="markers" :years="years" @move="move" />
       <BaseChart :option="wealthChart" :height="560" :label="summary" />
@@ -61,7 +58,6 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PlanMarkers from './PlanMarkers.vue'
 import BaseChart from '../charts/BaseChart.vue'
-import SegmentedControl from '../ui/SegmentedControl.vue'
 import { usePlanFlows } from '../../composables/usePlanFlows.js'
 import { useSimulationWorker } from '../../composables/useMonteCarlo.js'
 import { usePlan } from '../../composables/usePlan.js'
@@ -77,7 +73,7 @@ import { badMarketLine, badMarketParams, exhaustion, lifePhases, sustainableSpen
 import { updateTarget } from '../../lib/modelTarget.js'
 import { savedSimulation } from '../../lib/monteCarloSettings.js'
 import { chartInk } from '../../lib/palette.js'
-import { PLAN_UNITS, planUnit, setPlanUnit } from '../../lib/plan.js'
+import { planUnit } from '../../lib/plan.js'
 import { projectTotals } from '../../lib/target.js'
 
 const { t } = useI18n()
@@ -85,7 +81,6 @@ const theme = useTheme()
 const { current, sheet } = usePlan()
 const { thisYear, flows, dates, retired, need } = usePlanFlows()
 
-const unitOptions = computed(() => PLAN_UNITS.map((value) => ({ value, label: t(`planBar.units.${value}`) })))
 const birthYear = computed(() => fireSettings.value.birthYear ?? null)
 const today = computed(() => current.value.start ?? 0)
 const span = computed(() => ({ fromYear: thisYear, toYear: dates.value.lastYear, start: sheet.value.from, end: `${dates.value.lastYear}-12-31` }))

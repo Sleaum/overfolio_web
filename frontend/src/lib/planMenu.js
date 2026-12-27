@@ -4,7 +4,7 @@
 // (lib/chartCatalog.js). Noms toujours en anglais (i18n/menu.js) ; questions et phrases : rubrique planPages.
 //
 // - `titleKey` : titre de la page dans l'onglet du navigateur ;
-// - `units` : la page projette des montants, le bandeau « Ton plan » propose la monnaie d'aujourd'hui ou courante ;
+// - `units` : la page projette des montants, le bouton en haut du menu propose la valeur d'aujourd'hui ou courante ;
 // - `guide` : page de texte seule (FIRE : explication ; Estate : à venir), sans synthèse du plan ni page au PDF ;
 // Ajouter une méthode : une ligne ici, sa vue dans router/index.ts, ses graphiques dans lib/chartCatalog.js.
 

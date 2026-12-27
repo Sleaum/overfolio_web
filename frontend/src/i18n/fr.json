@@ -1319,7 +1319,8 @@
       "action": "Annuler",
       "actionCount": "Annuler ({count})",
       "close": "Fermer"
-    }
+    },
+    "unitFixed": "Cette page mesure des risques, sans projeter de montant : le bouton Valeur d’aujourd’hui / Valeur courante ne la change pas."
   },
   "planPages": {
     "methods": "Méthodes",
