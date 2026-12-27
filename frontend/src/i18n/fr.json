@@ -3683,7 +3683,7 @@
     "saveFailed": "L’enregistrement a échoué : {reason}",
     "snapshotDonut": "Anneau de ton patrimoine",
     "volatilityPeriods": "Volatilité (toutes les périodes)",
-    "intro_resources": "Choisis les rubriques (livres, vidéos, plateformes, logiciels, sites) que chaque page de Resources affiche. Une rubrique masquée disparaît pour tous, visiteurs compris, et sort aussi du filtre « Format ». Chaque changement est enregistré tout de suite.",
+    "intro_resources": "Choisis les rubriques (livres, vidéos, plateformes, logiciels, sites) que chaque page de Resources affiche. Une rubrique masquée disparaît pour tous et sort aussi du filtre « Format ». Chaque changement est enregistré tout de suite.",
     "sectionCountNone": "Les {total} rubriques sont affichées.",
     "sectionCount": "{hidden} rubrique masquée sur {total} | {hidden} rubriques masquées sur {total}",
     "items": {

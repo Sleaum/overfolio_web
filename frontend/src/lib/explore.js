@@ -1,6 +1,6 @@
 // Rubrique « Explore » : ce qui vient de l'extérieur de ton patrimoine. Une entrée dans l'en-tête et le pied de page
 // pour les pages Macro (/macro/…, accès complet), Classic (/explore/classic, les portefeuilles modèles, accès complet)
-// et Resources (/resources/…, publiques), avec un même menu à gauche.
+// et Resources (/resources/…, tout compte connecté), avec un même menu à gauche.
 import { MENU_NAMES } from '../i18n/menu.js'
 import { RESOURCES_PATH, hasFullAccess } from './access.js'
 import { RESOURCE_ASSETS } from './resources.js'
@@ -22,5 +22,5 @@ export const EXPLORE_MENU = [
 
 export const EXPLORE_WIDTH = { column: 'lg:w-56', content: 'page-container' }
 
-/** Page ouverte par « Explore » : Macro avec un accès complet, sinon Resources, ouvertes à tous. */
+/** Page ouverte par « Explore » : Macro avec un accès complet, sinon Resources, ouvertes à tout compte connecté (un visiteur passe par la connexion). */
 export const explorePath = (session) => (hasFullAccess(session) ? '/macro' : RESOURCES_PATH)

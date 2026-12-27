@@ -8,14 +8,22 @@ const full = { authenticated: true, level: 'full' }
 const owner = { authenticated: true, level: 'full', owner: true }
 
 describe("garde du routeur selon le niveau d'accès", () => {
-  it('présentation, connexion et Resources : pour tous', () => {
+  it('présentation et connexion : pour tous', () => {
     for (const session of [visitor, member, full]) {
       expect(guardTarget(route('/'), session)).toBe(true)
       expect(guardTarget(route('/newpage'), session)).toBe(true)
+    }
+  })
+
+  it('Explore : connexion demandée, puis Resources pour tout compte', () => {
+    for (const path of ['/resources', '/resources/bitcoin', '/macro/overview', '/explore/classic']) {
+      expect(guardTarget(route(path), visitor)).toEqual({ path: '/newpage', query: { next: path } })
+    }
+    for (const session of [member, full]) {
       expect(guardTarget(route('/resources'), session)).toBe(true)
       expect(guardTarget(route('/resources/bitcoin'), session)).toBe(true)
     }
-    expect(guardTarget(route('/resourcesx'), visitor)).toEqual({ path: '/newpage', query: { next: '/resourcesx' } })
+    expect(guardTarget(route('/resourcesx'), member)).toEqual({ path: '/abonnement', query: { next: '/resourcesx' } })
   })
 
   it('sans session : toute autre page mène à la connexion, puis revient', () => {
@@ -49,12 +57,12 @@ describe("garde du routeur selon le niveau d'accès", () => {
       expect(guardTarget(route('/explore/classic'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'explore' } })
       expect(guardTarget(route('/resources/bitcoin'), session, 'young')).toEqual({ path: '/googlesheet/demo', query: { locked: 'resources' } })
     }
-    // Charts, GoogleSheet et Visibility restent ouverts ; sans démo, rien ne change ; un visiteur garde Resources
+    // Charts, GoogleSheet et Visibility restent ouverts ; sans démo, rien ne change ; un visiteur passe par la connexion
     expect(guardTarget(route('/charts/flow'), full, 'young')).toBe(true)
     expect(guardTarget(route('/googlesheet'), full, 'young')).toBe(true)
     expect(guardTarget(route('/visibility/plan'), owner, 'young')).toBe(true)
     expect(guardTarget(route('/plan/projection'), full, '')).toBe(true)
-    expect(guardTarget(route('/resources'), visitor, 'young')).toBe(true)
+    expect(guardTarget(route('/resources'), visitor, 'young')).toEqual({ path: '/newpage', query: { next: '/resources' } })
     expect(guardTarget(route('/planx'), full, 'young')).toBe(true)
   })
 

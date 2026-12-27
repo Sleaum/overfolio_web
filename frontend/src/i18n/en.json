@@ -3683,7 +3683,7 @@
     "saveFailed": "Saving failed: {reason}",
     "snapshotDonut": "Your wealth ring",
     "volatilityPeriods": "Volatility (all periods)",
-    "intro_resources": "Choose which sections (books, videos, platforms, software, websites) each Resources page shows. A hidden section disappears for everyone, visitors included, and also leaves the “Format” filter. Each change is saved right away.",
+    "intro_resources": "Choose which sections (books, videos, platforms, software, websites) each Resources page shows. A hidden section disappears for everyone and also leaves the “Format” filter. Each change is saved right away.",
     "sectionCountNone": "All {total} sections are shown.",
     "sectionCount": "{hidden} section hidden out of {total} | {hidden} sections hidden out of {total}",
     "items": {
