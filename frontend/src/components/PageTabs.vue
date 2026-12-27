@@ -1,6 +1,6 @@
 <!--
   Onglets des pages réunies sous une même entrée du menu de Charts (PAGE_TABS de lib/charts/index.js) : Month review,
-  Annual review et Performance ; Strategy et Envelopes. Chaque onglet est un lien vers l'adresse de sa page. Absents
+  Annual review, Performance et Volatility ; Strategy et Envelopes. Chaque onglet est un lien vers l'adresse de sa page. Absents
   du PDF.
 -->
 <template>

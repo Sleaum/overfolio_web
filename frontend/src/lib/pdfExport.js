@@ -28,9 +28,9 @@ export function sitePages(demo = demoProfile.value) {
     '/charts/month-review',
     '/charts/annual-review',
     '/charts/performance',
+    '/charts/volatility',
     '/charts/envelopes',
     '/charts/strategy',
-    '/charts/volatility',
     ...visibleSpecs(allCharts()).map((chart) => `/charts/${chart.slug}`), // Volatility : les périodes choisies ; sans les masqués
     PLAN_INPUTS_PATH, // seule la comparaison à ta cible y reste (les champs : une ligne par carte, PlanPrint.vue)
     ...PLAN_METHODS.filter((method) => !method.page.guide).map((method) => method.to),

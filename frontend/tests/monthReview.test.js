@@ -147,7 +147,7 @@ describe('gain et performance', () => {
 
 describe('Month review dans Charts', () => {
   it('est le premier onglet de Performance, celui qu’ouvre le menu, et sa page est dans le PDF', () => {
-    expect(PAGE_TABS[0].map((tab) => tab.key)).toEqual(['month-review', 'annual-review', 'performance'])
+    expect(PAGE_TABS[0].map((tab) => tab.key)).toEqual(['month-review', 'annual-review', 'performance', 'volatility'])
     expect(PAGE_TABS[0][0].title).toBe(MENU_NAMES.monthReview)
     expect(menuKeyFor({ path: '/charts/month-review' })).toBe('month-review')
     expect(menuEntryFor('month-review')).toBe('performance')
