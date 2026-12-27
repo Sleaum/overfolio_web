@@ -1181,16 +1181,9 @@
   },
   "planBar": {
     "title": "Ton plan",
-    "trialTitle": "Essai sur cette page",
     "loading": "Lecture de ta feuille…",
-    "try": "Essayer",
-    "keep": "Garder dans le plan",
-    "drop": "Revenir au plan",
-    "lead": "Saisi une seule fois, pour toute la rubrique. « Essayer » montre l’effet d’un autre réglage sans rien enregistrer.",
-    "trialLead": "Essai : toutes les pages de Plan suivent ces valeurs, rien n’est enregistré. Les champs grisés ne s’essaient pas.",
     "saveError": "Ton plan n’a pas pu être enregistré : {message}",
     "solved": "calculé",
-    "instead": "au lieu de {value}",
     "unreachable": "pas avant 100 ans",
     "unit": "Unité des montants",
     "units": {
@@ -1234,7 +1227,6 @@
       "startSheet": "Ton patrimoine financier net, lu dans ta feuille : sans ta résidence ni ta voiture.",
       "startNone": "Ta feuille n’est pas lisible : règle le montant de départ."
     },
-    "stopTrying": "Arrêter l’essai",
     "editIn": "Modifier dans Ton plan : {group}",
     "groups": {
       "goal": "Objectif",
@@ -1280,6 +1272,15 @@
       "total": "Total",
       "monthlyEnd": "Versements jusqu’en",
       "withdrawalStart": "Retraits dès"
+    },
+    "undo": {
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "undone": "Annulé",
+      "failed": "Pas enregistré",
+      "action": "Annuler",
+      "actionCount": "Annuler ({count})",
+      "close": "Fermer"
     }
   },
   "planPages": {
@@ -1301,7 +1302,7 @@
     "inputs": {
       "title": "Ton plan",
       "question": "Sur quoi reposent tes calculs ?",
-      "lead": "Tout ce que Plan te demande est ici. Les champs liés sont encadrés ensemble, et chacun dit quelles pages l’utilisent. En bas : ta cible et sa comparaison avec aujourd’hui."
+      "lead": "Tout ce que Plan te demande est ici. Les champs liés sont encadrés ensemble, et chacun dit quelles pages l’utilisent. En bas : ta cible et sa comparaison avec aujourd’hui. Chaque changement est enregistré aussitôt ; « Annuler », en bas de l’écran, revient en arrière."
     }
   },
   "projectionInputs": {

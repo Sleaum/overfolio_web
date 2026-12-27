@@ -2,7 +2,7 @@
   Your plan, en haut : trois chiffres (capital au début de la retraite, jusqu'à quand dure ton argent, dépense tenable),
   le patrimoine année par année avec ses repères ①②③ (lib/charts/lifeWealth.js) et, dessous, d'où vient l'argent
   (lib/charts/targetGrowth.js). La projection : composables/usePlanFlows.js puis lib/target.js ; les marchés mauvais :
-  Monte Carlo dans un Web Worker (lib/lifePlan.js). `disabled` : pendant un essai, les repères ne bougent pas.
+  Monte Carlo dans un Web Worker (lib/lifePlan.js).
   Masquables pour tous par le propriétaire (Visibility).
 -->
 <template>
@@ -27,7 +27,6 @@
         <p v-if="need > 0 && sustainable !== null" class="mt-1 text-xs text-ink-3">
           {{ t('lifePlan.tiles.instead', { amount: formatAmount(need) }) }}
           <button
-            v-if="!disabled"
             type="button"
             class="ml-1 font-semibold text-accent underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             data-testid="life-apply"
@@ -45,7 +44,7 @@
         <SegmentedControl :model-value="planUnit" :options="unitOptions" :label="t('planBar.unit')" compact data-pdf-ignore @update:model-value="setPlanUnit" />
       </div>
       <p class="mt-1 text-sm text-ink-3">{{ t('lifePlan.lead') }}</p>
-      <PlanMarkers class="mt-3" :markers="markers" :years="years" :disabled="disabled" @move="move" />
+      <PlanMarkers class="mt-3" :markers="markers" :years="years" @move="move" />
       <BaseChart :option="wealthChart" :height="560" :label="summary" />
       <p v-if="badYear" class="mt-2 text-xs text-ink-3" data-testid="life-bad">{{ t('lifePlan.badExhausted', { year: badYear }) }}</p>
     </section>
@@ -80,8 +79,6 @@ import { savedSimulation } from '../../lib/monteCarloSettings.js'
 import { chartInk } from '../../lib/palette.js'
 import { PLAN_UNITS, planUnit, setPlanUnit } from '../../lib/plan.js'
 import { projectTotals } from '../../lib/target.js'
-
-defineProps({ disabled: { type: Boolean, default: false } })
 
 const { t } = useI18n()
 const theme = useTheme()

@@ -4,6 +4,7 @@
 // (texte refusé s'il ressemble à un secret : looksSecret), ['date'], ['list', nombre, forme], ['object', { clé: forme }],
 // ['map', nombre, longueur, forme]. Chaque valeur peut manquer.
 
+import { recordChange } from './planHistory.js'
 import { createProfileSetting } from './profileSetting.js'
 
 const YEAR = ['int', 1900, 2100]
@@ -118,7 +119,7 @@ export function cleanEstate(raw) {
   }
 }
 
-export const estateSetting = createProfileSetting({ field: 'estate', default: () => ({}), validate: cleanEstate })
+export const estateSetting = createProfileSetting({ field: 'estate', default: () => ({}), validate: cleanEstate, record: recordChange })
 
 /** Réglages de la page (réactifs) : {} tant que rien n'est réglé. */
 export const estateSettings = estateSetting.value

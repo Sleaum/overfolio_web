@@ -4,6 +4,7 @@
 // Ce module lit et enregistre ; lib/plan.js y ajoute ta feuille et les valeurs par défaut, et calcule le champ laissé vide ;
 // composables/usePlan.js le donne aux pages. Fonctions pures testées dans tests/goal.test.js.
 
+import { recordChange } from './planHistory.js'
 import { createProfileSetting } from './profileSetting.js'
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -58,7 +59,7 @@ export function cleanGoal(raw) {
   return goal
 }
 
-export const goalSetting = createProfileSetting({ field: 'goal', default: () => ({}), validate: cleanGoal })
+export const goalSetting = createProfileSetting({ field: 'goal', default: () => ({}), validate: cleanGoal, record: recordChange })
 
 /** Ton plan, tel que gardé (réactif) : {} si rien n'est réglé. */
 export const profileGoal = goalSetting.value

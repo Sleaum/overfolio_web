@@ -1,7 +1,6 @@
 <!--
   Your plan, retraite : pour chaque âge de départ, son année et la pension nette par mois estimée (info-retraite.fr). L'âge
-  choisi place le repère ③. Gardés sur ton compte avec FIRE (pensionAge, pensions de lib/fireSettings.js). `disabled` :
-  pendant un essai.
+  choisi place le repère ③. Gardés sur ton compte avec FIRE (pensionAge, pensions de lib/fireSettings.js).
 -->
 <template>
   <div data-testid="plan-pensions">
@@ -21,7 +20,7 @@
         <tr v-for="age in ages" :key="age" class="border-b border-line" :class="age === retired.age ? 'bg-accent-wash' : ''">
           <th scope="row" class="py-1.5 pr-2 text-left font-medium text-ink">
             <label class="inline-flex items-center gap-2">
-              <input type="radio" name="depart" class="accent-accent" :checked="age === retired.age" :disabled="disabled" :data-testid="`pension-age-${age}`" @change="updateFire({ pensionAge: age })" />
+              <input type="radio" name="depart" class="accent-accent" :checked="age === retired.age" :data-testid="`pension-age-${age}`" @change="updateFire({ pensionAge: age })" />
               {{ t('lifePlan.age', { age }) }}
             </label>
           </th>
@@ -37,10 +36,9 @@
               step="10"
               :value="fireSettings.pensions?.[age] ?? ''"
               :placeholder="fireSettings.pension ? String(fireSettings.pension) : ''"
-              :disabled="disabled"
               :aria-label="t('lifePlan.pensions.a11y', { age })"
               :data-testid="`pension-amount-${age}`"
-              class="w-24 rounded-md border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+              class="w-24 rounded-md border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               @change="setAmount(age, $event.target.value)"
             />
           </td>
@@ -59,8 +57,6 @@ import { currencyLabel, formatAmount } from '../../lib/format.js'
 import { PENSION_TABLE_AGES, pensionAt, retirement } from '../../lib/lifePlan.js'
 import { FIELD_PAGES } from '../../lib/planForm.js'
 import { privacyMode } from '../../lib/privacy.js'
-
-defineProps({ disabled: { type: Boolean, default: false } })
 
 const { t } = useI18n()
 const retired = computed(() => retirement(fireSettings.value))

@@ -1,7 +1,7 @@
 <!--
   Your plan, hypothèses de marché (lib/market.js) : le rendement et les frais annuels de chaque type d'actif, dépliables
   en sous-types, et le rendement moyen net qui en résulte. Une case vide reprend la valeur proposée (en gris) ; un
-  sous-type vide reprend son type. Gardées sur ton compte. `disabled` : pendant un essai.
+  sous-type vide reprend son type. Gardées sur ton compte.
 -->
 <template>
   <div data-testid="plan-market">
@@ -43,10 +43,9 @@
                 :max="MARKET_LIMITS[field].max"
                 :value="line.own[field] ? line.values[field] : ''"
                 :placeholder="String(line.values[field])"
-                :disabled="disabled"
                 :aria-label="t(field === 'mu' ? 'market.a11yReturn' : 'market.a11yFees', { asset: line.label })"
                 :data-testid="`market-${field}-${line.id}`"
-                class="w-16 rounded-md sm:w-20 border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+                class="w-16 rounded-md sm:w-20 border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 @change="change(line, field, $event.target.value)"
               />
             </td>
@@ -73,8 +72,6 @@ import { modelTarget } from '../../lib/modelTarget.js'
 import { FIELD_PAGES } from '../../lib/planForm.js'
 import { financialShares, targetSum } from '../../lib/target.js'
 import { usageSubtypes, withoutUsage } from '../../lib/usageWealth.js'
-
-defineProps({ disabled: { type: Boolean, default: false } })
 
 const { t } = useI18n()
 const { portfolio, sheet } = usePlan()

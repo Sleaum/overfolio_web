@@ -9,6 +9,7 @@
 //   dernier taux s'il était dans une autre devise) ;
 // - monteCarloParams : paramètres de simulate() (lib/simulation.js) pour un point de départ, des réglages et un plan.
 
+import { recordChange } from './planHistory.js'
 import { ref } from 'vue'
 import { convertLatest } from './displayCurrency.js'
 import { PARAM_SERIES, seriesStats } from './parametric.js'
@@ -82,11 +83,17 @@ export function savedSimulation(currency) {
 
 /** Garde un réglage saisi dans « Ton plan » ; null : la valeur proposée. */
 export function saveSimulationSetting(key, value, currency) {
-  const saved = { ...savedSimulation(currency), currency }
+  const before = savedSimulation(currency)
+  const saved = { ...before, currency }
   if (value === null) delete saved[key]
   else saved[key] = value
-  writePreference('simulation', JSON.stringify(saved))
-  simulationVersion.value += 1
+  const restore = (next) => {
+    writePreference('simulation', JSON.stringify(next))
+    simulationVersion.value += 1
+    return Promise.resolve(true)
+  }
+  const done = restore(saved)
+  if ((before[key] ?? null) !== value) recordChange({ field: 'simulation', before, after: saved, read: () => savedSimulation(currency), restore, done })
 }
 
 /** Réglages avancés proposés pour le point de départ `start` ; `currency` : devise du remboursement de prêt. */

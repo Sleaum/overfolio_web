@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h } from 'vue'
 
 const tables = vi.hoisted(() => ({ portfolio: null }))
 vi.mock('../src/components/charts/BaseChart.vue', () => ({ default: { name: 'BaseChart', props: ['option'], template: '<div class="chart" />' } }))
@@ -16,6 +16,7 @@ vi.mock('../src/lib/api.js', async (original) => ({ ...(await original()), saveP
 vi.mock('../src/components/AssetRing.vue', () => ({ default: { render: () => null } }))
 
 import PlanForm from '../src/components/plan/PlanForm.vue'
+import PlanUndo from '../src/components/plan/PlanUndo.vue'
 import PlanSummary from '../src/components/plan/PlanSummary.vue'
 import { useExpenses } from '../src/composables/useExpenses.js'
 import { createPlan, usePlan } from '../src/composables/usePlan.js'
@@ -23,6 +24,7 @@ import { i18n } from '../src/i18n/index.js'
 import { estateSettings } from '../src/lib/estateSettings.js'
 import { fireSettings } from '../src/lib/fireSettings.js'
 import { FIELD_PAGES, requestedGroup } from '../src/lib/planForm.js'
+import { clearHistory } from '../src/lib/planHistory.js'
 import { profileGoal } from '../src/lib/goal.js'
 import { modelTarget } from '../src/lib/modelTarget.js'
 import { market } from '../src/lib/market.js'
@@ -40,7 +42,6 @@ tables.portfolio = {
 
 let plan = null
 let spending = null
-const page = ref('projection')
 const Probe = defineComponent({
   setup() {
     plan = usePlan()
@@ -50,8 +51,8 @@ const Probe = defineComponent({
 })
 const Layout = defineComponent({
   setup() {
-    createPlan(() => page.value)
-    return () => h('div', [h(PlanSummary, { units: true }), h(PlanForm), h(Probe)])
+    createPlan()
+    return () => h('div', [h(PlanSummary, { units: true }), h(PlanForm), h(PlanUndo), h(Probe)])
   },
 })
 const render = () => mount(Layout, { global: { plugins: [i18n] } })
@@ -63,11 +64,10 @@ beforeEach(() => {
   modelTarget.value = modelTarget.value && { ...modelTarget.value, monthlyEnd: null, withdrawalStart: null, split: {}, lastAge: null }
   market.value = {}
   saved.length = 0
-  page.value = 'projection'
   profileGoal.value = { amount: 400000, date: '2045-12-31', monthly: 800, currency: 'EUR' }
 })
 afterEach(() => {
-  plan?.dropTrial()
+  clearHistory()
   profileGoal.value = {}
   fireSettings.value = {}
   estateSettings.value = {}
@@ -126,41 +126,39 @@ describe('page « Your plan » et synthèse', () => {
     const wrapper = render()
     expect(plan.current.value.inflation).toBe(3)
     await type(wrapper, 'plan-inflation', '2.5')
-    expect(plan.base.value.inflation).toBe(2.5)
+    expect(plan.current.value.inflation).toBe(2.5)
     expect(saved).toContainEqual({ goal: expect.objectContaining({ inflation: 2.5 }) })
     expect(fireSettings.value.inflation).toBeUndefined()
   })
 
-  it('un essai ne s’enregistre que si on le garde, et grise les autres champs', async () => {
+  it('un changement est enregistré, signalé, puis annulé : la valeur d’avant est enregistrée à son tour', async () => {
     const wrapper = render()
-    await button(wrapper, 'plan-try').trigger('click')
-    expect(wrapper.find('#fire-naissance').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'plan-undo-bar').exists()).toBe(false)
     await type(wrapper, 'plan-monthly', '1200')
     expect(plan.current.value.monthly).toBe(1200)
-    expect(plan.base.value.monthly).toBe(800)
-    expect(saved).toEqual([])
-    expect(button(wrapper, 'plan-summary-savings').find('dd.text-warning').exists()).toBe(true)
-    await button(wrapper, 'plan-keep').trigger('click')
-    await flushPromises()
-    expect(plan.base.value.monthly).toBe(1200)
-    expect(plan.trial.value).toBeNull()
     expect(saved).toHaveLength(1)
-  })
-
-  it('« Revenir au plan » efface l’essai', async () => {
-    const wrapper = render()
-    plan.setTrial('monthly', 2000)
+    expect(button(wrapper, 'plan-undo-bar').text()).toContain('Enregistré')
+    expect(button(wrapper, 'plan-undo-bar').text()).toContain('Phase de capitalisation')
+    await type(wrapper, 'sim-hausse', '3')
+    expect(button(wrapper, 'plan-undo').text()).toContain('2')
+    await button(wrapper, 'plan-undo').trigger('click')
     await flushPromises()
-    await button(wrapper, 'plan-drop').trigger('click')
-    expect(plan.current.value.monthly).toBe(800)
-    expect(saved).toEqual([])
+    expect(savedSimulation('EUR').extraGrowth ?? null).toBeNull()
+    await button(wrapper, 'plan-undo').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('#plan-monthly').element.value).toBe('800')
+    expect(saved.at(-1)).toEqual({ goal: expect.objectContaining({ monthly: 800 }) })
+    expect(button(wrapper, 'plan-undo').exists()).toBe(false)
+    expect(button(wrapper, 'plan-undo-bar').text()).toContain('Annulé')
+    await button(wrapper, 'plan-undo-close').trigger('click')
+    expect(button(wrapper, 'plan-undo-bar').exists()).toBe(false)
   })
 
   it('« Calculer » vide un champ : le site trouve sa valeur', async () => {
     const wrapper = render()
     await button(wrapper, 'plan-monthly-solve').trigger('click')
     await flushPromises()
-    expect(plan.base.value.solved).toBe('monthly')
+    expect(plan.current.value.solved).toBe('monthly')
   })
 
   it('la hausse du versement est gardée dans le navigateur', async () => {

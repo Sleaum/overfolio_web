@@ -6,6 +6,7 @@
 // Fonctions pures, testées dans tests/market.test.js.
 
 import { findColumn, rowsOf, toLabel, toNumber } from './aggregate.js'
+import { recordChange } from './planHistory.js'
 import { createProfileSetting } from './profileSetting.js'
 import { assumptionFor } from './simulation.js'
 
@@ -72,7 +73,7 @@ export function cleanMarket(raw) {
   return market
 }
 
-export const marketSetting = createProfileSetting({ field: 'market', default: () => ({}), validate: cleanMarket })
+export const marketSetting = createProfileSetting({ field: 'market', default: () => ({}), validate: cleanMarket, record: recordChange })
 
 /** Tes hypothèses (réactives) : {} tant que rien n'est changé. */
 export const market = marketSetting.value

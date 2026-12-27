@@ -8,6 +8,7 @@
 //   affichés) } ; chaque valeur peut manquer.
 // Le rendement et l'épargne mensuelle sont ceux de ton objectif (lib/goal.js), partagés avec toute la rubrique Plan.
 
+import { recordChange } from './planHistory.js'
 import { createProfileSetting } from './profileSetting.js'
 
 /** Bornes de chaque réglage (les mêmes que _clean_fire côté serveur) ; `whole` : nombre entier. */
@@ -75,7 +76,7 @@ export function cleanFire(raw) {
   return fire
 }
 
-export const fireSetting = createProfileSetting({ field: 'fire', default: () => ({}), validate: cleanFire })
+export const fireSetting = createProfileSetting({ field: 'fire', default: () => ({}), validate: cleanFire, record: recordChange })
 
 /** Réglages FIRE (réactifs) : {} tant que rien n'est réglé. */
 export const fireSettings = fireSetting.value

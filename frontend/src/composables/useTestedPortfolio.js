@@ -1,4 +1,4 @@
-// Portefeuille testé par une méthode de Projection ou de Risk : celui de ton plan (champ « Portefeuille testé » du bandeau,
+// Portefeuille testé par une méthode de Projection ou de Risk : celui de ton plan (champ « Portefeuille testé » de Your plan,
 // composables/usePlan.js) : ta répartition d'aujourd'hui (ton patrimoine financier net, rangé par classe d'actifs comme
 // dans Plan > Your plan ; ta résidence et ta voiture n'y sont pas, lib/usageWealth.js), ta cible de Plan > Your plan, ou un
 // portefeuille modèle de Explore > Classic. Ce module dit ce qui est testé, ou pourquoi ce n'est pas possible.
@@ -9,7 +9,7 @@
 //   tested.name    nom court du portefeuille (« Ton portefeuille », « Ta cible », nom du modèle)
 //   tested.amount  montant testé, dans la devise d'affichage : le départ de ton plan, sans la part écartée faute
 //                  d'historique ; null tant que la feuille n'est pas lue (ou si elle est illisible)
-//   tested.fallback()   essaie le 60/40 sur cette page, quand le portefeuille choisi ne peut pas être testé
+//   tested.fallback()   met le 60/40 dans ton plan (à annuler si besoin), quand le portefeuille choisi ne peut pas être testé
 
 import { computed } from 'vue'
 import { t } from '../i18n/index.js'
@@ -31,7 +31,7 @@ export function sourceName(source) {
 }
 
 export function useTestedPortfolio() {
-  const { portfolio, current, setTrial } = usePlan()
+  const { portfolio, current, set } = usePlan()
   const source = computed(() => current.value.source)
   const name = computed(() => sourceName(source.value))
 
@@ -66,5 +66,5 @@ export function useTestedPortfolio() {
     return current.value.start * (1 - state.value.testable.excluded)
   })
 
-  return { state, source, name, amount, fallback: () => setTrial('source', FALLBACK_SOURCE) }
+  return { state, source, name, amount, fallback: () => set('source', FALLBACK_SOURCE) }
 }

@@ -1,5 +1,5 @@
 // Une ligne par groupe de « Your plan » : les valeurs en vigueur, pour la synthèse sous le menu (PlanSummary.vue) et le
-// PDF du site (PlanPrint.vue). `rows` : une valeur par ligne (`note` : calculée ; `changed` : à l'essai). Montants avec
+// PDF du site (PlanPrint.vue). `rows` : une valeur par ligne (`note` : calculée). Montants avec
 // formatAmount (Privacy).
 
 import { computed } from 'vue'
@@ -18,7 +18,7 @@ import { sourceName } from './useTestedPortfolio.js'
 
 export function usePlanSummary() {
   const { t } = useI18n()
-  const { base, current, trial, portfolio } = usePlan()
+  const { current, portfolio } = usePlan()
   const { expenses } = useExpenses()
   const { dates } = usePlanFlows()
 
@@ -29,19 +29,18 @@ export function usePlanSummary() {
     const shares = Object.entries(financialShares(modelTarget.value, held?.amounts)).filter(([, share]) => share > 0)
     const list = shares
       .sort((a, b) => b[1] - a[1])
-      .map(([key, share]) => ({ key, label: categoryLabel(key, basis, held?.names), value: `${formatDecimal(share)} %`, note: '', changed: false }))
+      .map(([key, share]) => ({ key, label: categoryLabel(key, basis, held?.names), value: `${formatDecimal(share)} %`, note: '' }))
     const sum = targetSum(Object.fromEntries(shares))
-    if (!list.length) return [{ key: 'none', label: t('planBar.short.allocation'), value: '–', note: '', changed: false }]
-    if (Math.abs(sum - 100) >= 0.01) list.push({ key: 'total', label: t('planBar.short.total'), value: `${formatDecimal(sum)} %`, note: '', changed: false })
+    if (!list.length) return [{ key: 'none', label: t('planBar.short.allocation'), value: '–', note: '' }]
+    if (Math.abs(sum - 100) >= 0.01) list.push({ key: 'total', label: t('planBar.short.total'), value: `${formatDecimal(sum)} %`, note: '' })
     return list
   }
 
   return computed(() => {
     const plan = current.value
     const solved = (key) => (plan.solved === key && !plan.unreachable ? t('planBar.solved') : '')
-    const changed = (key) => Boolean(trial.value) && plan[key] !== base.value[key]
-    /** Une ligne : libellé, valeur ; `key` d'une valeur du plan pour la signaler calculée ou à l'essai. */
-    const row = (label, value, key = '') => ({ label: t(`planBar.short.${label}`), value, note: key ? solved(key) : '', changed: key ? changed(key) : false, key: label })
+    /** Une ligne : libellé, valeur ; `key` d'une valeur du plan pour la signaler calculée. */
+    const row = (label, value, key = '') => ({ label: t(`planBar.short.${label}`), value, note: key ? solved(key) : '', key: label })
     const { birthYear, pensionAge } = fireSettings.value
     const rows = {
       goal: [

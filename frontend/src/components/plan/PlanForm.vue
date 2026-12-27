@@ -14,19 +14,9 @@
   <p v-if="!ready" role="status" class="text-ink-2">{{ t('planBar.loading') }}</p>
   <div v-else>
   <div data-testid="plan-form">
-    <div data-pdf-ignore class="flex flex-wrap items-center gap-3 rounded-xl border p-3" :class="trying ? 'border-warning bg-paper' : 'border-line bg-accent-wash'">
-      <p class="min-w-0 flex-1 text-sm" :class="trying ? 'text-warning' : 'text-ink-2'">{{ trying ? t('planBar.trialLead') : t('planBar.lead') }}</p>
-      <template v-if="trial">
-        <AppButton size="sm" data-testid="plan-keep" @click="keep">{{ t('planBar.keep') }}</AppButton>
-        <AppButton variant="secondary" size="sm" data-testid="plan-drop" @click="stop">{{ t('planBar.drop') }}</AppButton>
-      </template>
-      <AppButton v-else variant="secondary" size="sm" :aria-pressed="trying" data-testid="plan-try" @click="asked = !asked">
-        {{ trying ? t('planBar.stopTrying') : t('planBar.try') }}
-      </AppButton>
-    </div>
     <p v-if="error || fireError || targetError" role="alert" class="mt-3 text-sm text-danger">{{ t('planBar.saveError', { message: error || fireError || targetError }) }}</p>
 
-    <LifePlan :disabled="trying" />
+    <LifePlan />
 
     <section
       v-for="card in cards"
@@ -41,7 +31,7 @@
       <h2 :id="`titre-${card.key}`" class="border-b border-line px-4 py-3 text-h3 text-ink sm:px-6">{{ t(`planBar.groups.${card.key}`) }}</h2>
       <div class="space-y-4 p-4 sm:p-6">
         <template v-for="block in card.blocks" :key="block.key">
-        <component :is="BOXES[block.box]" v-if="block.box" :disabled="trying" />
+        <component :is="BOXES[block.box]" v-if="block.box" />
         <div v-else :class="block.link ? 'rounded-lg border-l-4 border-accent bg-accent-wash p-3 sm:p-4' : ''" :data-testid="block.link ? `plan-linked-${block.key}` : undefined">
           <p v-if="block.link" class="mb-3 text-sm text-ink-2">
             <span class="mr-2 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.linked') }}</span>{{ block.link }}
@@ -79,14 +69,12 @@
                 :step="field.step"
                 :value="field.value ?? ''"
                 :placeholder="field.placeholder"
-                :disabled="trying && !field.trialable"
                 :inputmode="(field.type ?? 'number') === 'number' ? 'decimal' : undefined"
                 class="mt-1 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
                 :aria-describedby="`${field.id}-aide`"
                 @change="field.set($event.target.value)"
               />
               <p :id="`${field.id}-aide`" class="mt-1 text-xs text-ink-3">{{ field.hint }}</p>
-              <p v-if="field.instead" class="mt-1 text-xs text-warning">{{ field.instead }}</p>
               <div v-if="field.actions?.length">
                 <button
                   v-for="action in field.actions"
@@ -108,7 +96,7 @@
       </div>
     </section>
   </div>
-  <PlanTarget :locked="trying" />
+  <PlanTarget />
   </div>
 </template>
 
@@ -122,7 +110,6 @@ import NeedTable from './NeedTable.vue'
 import PensionCurves from './PensionCurves.vue'
 import PensionTable from './PensionTable.vue'
 import PlanTarget from './PlanTarget.vue'
-import AppButton from '../ui/AppButton.vue'
 import AppSelect from '../ui/AppSelect.vue'
 import { usePlanFlows } from '../../composables/usePlanFlows.js'
 import { useExpenses } from '../../composables/useExpenses.js'
@@ -139,7 +126,7 @@ import { PLAN_DEFAULTS, parsePlanNumber } from '../../lib/plan.js'
 import { FIELD_PAGES, PLAN_GROUPS, requestedGroup } from '../../lib/planForm.js'
 
 const { t } = useI18n()
-const { ready, base, current, sheet, trial, set, setTrial, followSheet, keepTrial, dropTrial, error } = usePlan()
+const { ready, current: plan, sheet, set, followSheet, error } = usePlan()
 const { expenses, fromBudget } = useExpenses()
 const { dates } = usePlanFlows()
 
@@ -161,22 +148,6 @@ async function reveal() {
 }
 onMounted(reveal)
 watch([requestedGroup, ready], reveal)
-
-/* ---------- Essai : dans toute la rubrique, sans enregistrer ---------- */
-
-const asked = ref(false)
-const trying = computed(() => asked.value || Boolean(trial.value))
-
-async function keep() {
-  if (await keepTrial()) asked.value = false
-}
-function stop() {
-  dropTrial()
-  asked.value = false
-}
-
-const plan = computed(() => (trying.value ? current.value : base.value))
-const put = (key, value) => (trying.value ? setTrial(key, value) : set(key, value))
 
 /* ---------- Champs ---------- */
 
@@ -210,43 +181,31 @@ function planHint(key) {
 function actionsOf(key) {
   const out = []
   const solved = plan.value.origin[key] === 'solved'
-  if (['amount', 'date', 'monthly'].includes(key) && !solved) out.push({ key: 'solve', label: t('planBar.solve'), run: () => put(key, null) })
+  if (['amount', 'date', 'monthly'].includes(key) && !solved) out.push({ key: 'solve', label: t('planBar.solve'), run: () => set(key, null) })
   const proposed = key === 'monthly' ? sheet.value.average : key === 'start' ? sheet.value.start : null
-  if (proposed !== null && plan.value.origin[key] !== 'sheet' && !trying.value) {
+  if (proposed !== null && plan.value.origin[key] !== 'sheet') {
     out.push({ key: 'sheet', label: t(`planBar.follow.${key}`, { amount: formatAmount(proposed) }), run: () => followSheet(key) })
   }
   return out
 }
 
-const TEXT = {
-  amount: formatAmount,
-  start: formatAmount,
-  monthly: formatAmount,
-  date: (value) => (value ? formatMonthYear(value) : t('planBar.unreachable')),
-  inflation: (value) => `${formatDecimal(value)} %`,
-  withdrawalRate: (value) => `${formatDecimal(value)} %`,
-}
-
 /** Champ du plan : un champ laissé vide montre en gris la valeur utilisée (calculée, lue dans ta feuille ou par défaut). */
 function planField(key, label, { step, round = step } = {}) {
   const value = plan.value.origin[key] === 'mine' ? plan.value[key] : ''
-  const changed = Boolean(trial.value) && current.value[key] !== base.value[key]
   const common = {
     id: `plan-${key}`,
     label,
     solved: plan.value.solved === key && !plan.value.unreachable,
     value,
-    trialable: true,
     hint: planHint(key),
     actions: actionsOf(key),
-    instead: changed ? t('planBar.instead', { value: TEXT[key](base.value[key]) }) : '',
   }
   if (key === 'date') {
     // Une année à moitié tapée (« 0020 ») ou une date passée : on attend la suite
-    const change = (raw) => (raw === '' || raw > sheet.value.from) && put('date', raw || null)
+    const change = (raw) => (raw === '' || raw > sheet.value.from) && set('date', raw || null)
     return { ...common, type: 'date', min: `${thisYear}-01-01`, max: '2150-12-31', set: change }
   }
-  return { ...common, min: GOAL_LIMITS[key].min, max: GOAL_LIMITS[key].max, step, placeholder: String(plan.value[key]), set: (raw) => put(key, parsePlanNumber(key, raw, round)) }
+  return { ...common, min: GOAL_LIMITS[key].min, max: GOAL_LIMITS[key].max, step, placeholder: String(plan.value[key]), set: (raw) => set(key, parsePlanNumber(key, raw, round)) }
 }
 
 /** Champ gardé avec FIRE (sur ton compte). */
@@ -313,7 +272,7 @@ const fields = computed(() => {
         id: 'plan-source',
         label: t('testedPortfolio.source.label'),
         select: true,
-        set: (value) => put('source', value === 'today' ? null : value),
+        set: (value) => set('source', value === 'today' ? null : value),
         hint: t(`testedPortfolio.source.${plan.value.source === 'today' ? 'todayHint' : plan.value.source === 'target' ? 'targetHint' : 'modelHint'}`),
       },
   ]

@@ -5,7 +5,6 @@
   (trait plein) et ce total placé au fur et à mesure au rendement choisi (pointillés). Au-dessus, une case à cocher par
   âge : tous affichés au départ, les âges décochés sont gardés sur ton compte (pensionHidden). Dessous, replié, le
   tableau : total à l'âge de fin, placé, et l'âge où chaque départ rattrape le plus jeune (lib/firePensions.js).
-  `disabled` : pendant un essai.
 -->
 <template>
   <section v-if="isChartVisible('models-fire-pensions')" aria-labelledby="titre-cumul-pensions" class="border-t border-line pt-4" data-testid="fire-pensions">
@@ -13,7 +12,7 @@
     <div class="mt-4 grid gap-4 sm:grid-cols-3">
       <div>
         <label for="fire-depart" class="block text-sm text-ink-2">{{ t('firePensions.start') }}</label>
-        <input id="fire-depart" type="month" :value="start" :class="[INPUT, 'mt-1 w-full']" :disabled="disabled" aria-describedby="fire-depart-aide" @change="setStart($event.target.value)" />
+        <input id="fire-depart" type="month" :value="start" :class="[INPUT, 'mt-1 w-full']" aria-describedby="fire-depart-aide" @change="setStart($event.target.value)" />
         <p id="fire-depart-aide" class="mt-1 text-xs text-ink-3">{{ t('firePensions.startHint', { age: firstAge }) }}</p>
       </div>
       <div>
@@ -24,7 +23,7 @@
           step="0.5"
           :value="fireSettings.pensionYield ?? ''"
           :placeholder="String(PENSION_DEFAULTS.yield)"
-          :class="[INPUT, 'mt-1 w-full']" :disabled="disabled"
+          :class="[INPUT, 'mt-1 w-full']"
           aria-describedby="fire-rendement-pension-aide"
           @change="setNumber('pensionYield', $event.target.value, 0.1)"
         />
@@ -38,7 +37,7 @@
           step="1"
           :value="fireSettings.pensionHorizon ?? ''"
           :placeholder="String(PENSION_DEFAULTS.horizon)"
-          :class="[INPUT, 'mt-1 w-full']" :disabled="disabled"
+          :class="[INPUT, 'mt-1 w-full']"
           aria-describedby="fire-horizon-aide"
           @change="setNumber('pensionHorizon', $event.target.value, 1)"
         />
@@ -110,12 +109,10 @@ import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { retirement } from '../../lib/lifePlan.js'
 import { chartInk, seriesColor } from '../../lib/palette.js'
 
-defineProps({ disabled: { type: Boolean, default: false } })
-
 const { t } = useI18n()
 const theme = useTheme()
 
-const INPUT = 'rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50'
+const INPUT = 'rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 const pensions = computed(() => fireSettings.value.pensions ?? {})
 const filled = computed(() => Object.keys(pensions.value).map(Number).filter((age) => pensions.value[age] > 0).sort((a, b) => a - b))
 const firstAge = computed(() => (filled.value.length ? Math.min(...filled.value) : retirement(fireSettings.value).age))

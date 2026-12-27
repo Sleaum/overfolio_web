@@ -6,7 +6,6 @@
 //   calcul prend donc le rendement réel, (1 + rendement) / (1 + inflation) − 1 (realRate de lib/fire.js).
 // - Départ : ton patrimoine financier net (sans ta résidence ni ta voiture, lib/usageWealth.js ; dettes déduites).
 // - Montant, date et versement sont liés : celui que tu laisses vide (`solve`) se calcule avec les deux autres.
-// - Un essai change une ou plusieurs valeurs sur une seule page, sans toucher au plan (composables/usePlan.js).
 // Fonctions pures, testées dans tests/plan.test.js ; `unit` (monnaie d'aujourd'hui ou courante) est un choix du navigateur.
 
 import { ref } from 'vue'
@@ -93,7 +92,7 @@ const finite = (...values) => values.find((value) => typeof value === 'number' &
 /**
  * Le plan en vigueur.
  * @param {object} o
- * @param {object} o.goal ce que tu as réglé (profil, plus un éventuel essai : mergeGoal)
+ * @param {object} o.goal ce que tu as réglé (profil)
  * @param {object} [o.legacy] anciens réglages d'une seule page, lus en secours : { inflation, withdrawalRate, monthly, date }
  * @param {string} o.currency devise d'affichage
  * @param {object} o.sheet ta feuille : { start: patrimoine financier net | null, average: versement moyen de inout | null,
