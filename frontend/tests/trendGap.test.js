@@ -40,12 +40,41 @@ describe('trendGaps', () => {
     const result = trendGaps(table, ['Residence'])
     expect(result.total).toBe(1000)
     expect(result.covered).toBe(500)
-    expect(result.missing).toEqual(['Compte', 'Fonds fermé'])
+    expect(result.missing).toEqual(['Fonds fermé']) // les liquidités ne sont pas nommées
   })
 
   it('deux titres de même nom portent leur ticker', () => {
     const twice = { ...table, rows: [...rows, row('2027-01-01', 'public equity', 'ETF', 'Monde', 'PEA', 'EPA:BBB', 50)], price_trends: { ...table.price_trends, 'monde|pea||bbb': trend('BBB.PA', 2) } }
     expect(trendGaps(twice, []).items.map((item) => item.name)).toEqual(['Pièce', 'Monde (BBB)', 'Monde (AAA)'])
+  })
+})
+
+describe('titres cotés depuis trop peu de temps', () => {
+  const young = { ...trend('NEW', null, null, null), average: null, line: null, sigma: null, price: 12 }
+  const recent = { ...table, rows: [...rows, row('2027-01-01', 'public equity', 'stock', 'Nouvelle', 'CTO', 'NEW', 70)], price_trends: { ...table.price_trends, 'nouvelle|cto||new': young } }
+
+  it('gardés en bas, sans barre, dans les deux lectures', () => {
+    for (const mode of ['average', 'regression']) {
+      setTrendMode(mode)
+      const model = spec.build(recent)
+      expect(model.option.series[0].data.map((item) => item.value)).toHaveLength(3)
+      expect(model.option.series[0].data.at(-1).value).toBeNull()
+      expect(model.option.yAxis.axisLabel.formatter('NEW')).toContain('pas assez de cours')
+      expect(model.option.tooltip.formatter([{ dataIndex: 2 }])).toContain('pas assez de cours')
+      expect(model.table.rows.at(-1)).toHaveLength(model.table.columns.length)
+      expect(model.note).toContain('9 mois) : Nouvelle.')
+      expect(model.note).not.toMatch(/(Sans cours connu|Sans droite).*Nouvelle/)
+    }
+  })
+
+  it('aucun autre titre : le dit au lieu d’un graphique vide', () => {
+    expect(spec.build({ ...recent, price_trends: { 'nouvelle|cto||new': young } }).empty).toContain('Nouvelle')
+  })
+
+  it('deux noms pour un même cours : les deux', () => {
+    const gold = { ...table, rows: [...rows, row('2027-01-01', 'commodity', 'gold', 'Pièces', '', '20 f', 60), row('2027-01-01', 'commodity', 'gold', 'Lingot', '', 'un lingot', 40)] }
+    gold.price_trends = { ...table.price_trends, 'pièces|||20 f': trend('GC=F', 3), 'lingot|||un lingot': trend('GC=F', 3) }
+    expect(trendGaps(gold, ['Residence']).items.find((item) => item.symbol === 'GC=F')).toMatchObject({ name: 'Pièces, Lingot', amount: 100 })
   })
 })
 

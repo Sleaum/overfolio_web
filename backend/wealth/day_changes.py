@@ -21,8 +21,9 @@ de Snapshot, période « 1 jour »).
 Coupé par le réglage BENCHMARKS_FETCH (False dans les tests), comme les ETF de comparaison.
 """
 import logging
+import re
 import threading
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
 
 from django.conf import settings
 from django.core.cache import cache
@@ -30,6 +31,7 @@ from django.db import connection
 
 from benchmarks.models import DayQuote
 from benchmarks.yahoo import SPARK_BATCH, fetch_quotes, pause_if_limited, paused
+from fx.rates import ISO_CODES
 from googlesheet.models import SheetTable
 from googlesheet.schema import normalize_rows
 
@@ -47,18 +49,22 @@ EXCHANGE_SUFFIXES = {
     "EPA": ".PA", "AMS": ".AS", "EBR": ".BR", "ELI": ".LS", "ETR": ".DE", "XETRA": ".DE", "FRA": ".F",
     "BIT": ".MI", "MIL": ".MI", "BME": ".MC", "SWX": ".SW", "VTX": ".SW", "LON": ".L", "LSE": ".L",
     "STO": ".ST", "CPH": ".CO", "HEL": ".HE", "OSL": ".OL", "VIE": ".VI", "TSE": ".TO", "TYO": ".T",
-    "HKG": ".HK", "ASX": ".AX",
+    "HKG": ".HK", "ASX": ".AX", "KRX": ".KS", "KOSDAQ": ".KQ", "TSX": ".TO", "TSXV": ".V", "CVE": ".V", "NEO": ".NE",
+    "TPE": ".TW", "SHA": ".SS", "SHE": ".SZ", "NSE": ".NS", "BOM": ".BO", "SGX": ".SI", "BKK": ".BK", "WSE": ".WA",
+    "JSE": ".JO", "BVMF": ".SA", "TLV": ".TA",
+    # Suffixe Yahoo écrit devant : « AS:WKL », « DE:UETW »
+    "PA": ".PA", "AS": ".AS", "BR": ".BR", "LS": ".LS", "DE": ".DE", "MI": ".MI", "MC": ".MC", "SW": ".SW", "L": ".L",
+    "ST": ".ST", "CO": ".CO", "HE": ".HE", "OL": ".OL", "VI": ".VI", "TO": ".TO", "KS": ".KS", "HK": ".HK", "AX": ".AX",
 }
 CRYPTO = ("BTC", "ETH", "SOL", "XRP", "ADA", "DOGE", "DOT", "LTC", "BNB")
 
 
 def yahoo_symbol(ticker) -> Optional[str]:
     """Symbole Yahoo Finance d'un Ticker de la feuille, ou None s'il ne se traduit pas."""
-    text = str(ticker or "").strip().upper().replace(" ", "")
-    if not text:
-        return None
+    text = str(ticker or "").strip().upper()
     if ":" not in text:
-        return text
+        return text if text and " " not in text else None  # « 20 francs » : un nom, pas une cotation
+    text = text.replace(" ", "")
     prefix, code = text.split(":", 1)
     if not code:
         return None
@@ -69,17 +75,47 @@ def yahoo_symbol(ticker) -> Optional[str]:
     return None if suffix is None else f"{code.replace('.', '-') if suffix == '' else code}{suffix}"
 
 
+# Métaux détenus en pièces ou en lingots, sans cotation : cours de l'once (contrat à terme, en dollars)
+METALS = ((re.compile(r"\b(gold|or)\b"), "GC=F"), (re.compile(r"\b(silver|argent)\b"), "SI=F"))
+METAL_TICKERS = {"", "XAU", "XAG", "GOLD", "SILVER", "OR", "ARGENT"}
+
+
+def line_symbol(row) -> Optional[Tuple[str, str]]:
+    """
+    (symbole Yahoo, devise de cotation attendue ou '') d'une ligne, ou None. Dans l'ordre : la colonne Yahoo ; une crypto
+    écrite par son code (« BTC » est aussi un ETF américain) : son cours en dollars, ou dans la devise de la ligne ; un
+    métal précieux sans cotation : le cours de l'once ; sinon le Ticker traduit.
+    """
+    currency = str(row.get("Currency Price") or "").strip().upper()
+    currency = currency if len(currency) == 3 and currency.isalpha() else ""  # « CA$ », « € » : pas un code
+    written = str(row.get("Yahoo") or "").strip().upper()
+    if written:
+        return written, currency
+    ticker = str(row.get("Ticker") or "").strip().upper()
+    asset = str(row.get("Asset") or "").strip().lower()
+    if asset.startswith("crypto") and ticker.isascii() and ticker.isalnum():
+        quote = currency or "USD"
+        return f"{ticker}-{quote}", quote
+    unquoted = ticker in METAL_TICKERS or (":" not in ticker and (" " in ticker or ticker in ISO_CODES or not ticker.isascii() or ticker == "$"))
+    if unquoted:
+        kind = f"{asset} {str(row.get('Sub Asset') or '').strip().lower()}"
+        for words, symbol in METALS:
+            if words.search(kind):
+                return symbol, ""
+    symbol = yahoo_symbol(ticker)
+    return (symbol, currency) if symbol else None
+
+
 def portfolio_symbols(table: SheetTable) -> Dict[str, tuple]:
-    """{ligne de portfolio: (symbole Yahoo, devise de cotation de la feuille ou '')} ; colonne Yahoo d'abord, sinon Ticker."""
+    """{ligne de portfolio: (symbole Yahoo, devise de cotation de la feuille ou '')} ; voir line_symbol."""
     rows = normalize_rows(PORTFOLIO_TABLE, table.columns or [], table.rows.values_list("data", flat=True)).rows
     found = {}
     for row in rows:
         if not str(row.get("Instrument") or "").strip():
             continue
-        symbol = str(row.get("Yahoo") or "").strip().upper() or yahoo_symbol(row.get("Ticker"))
+        symbol = line_symbol(row)
         if symbol:
-            currency = str(row.get("Currency Price") or "").strip().upper()
-            found.setdefault(line_key(row), (symbol, currency if len(currency) == 3 else ""))
+            found.setdefault(line_key(row), symbol)
     return found
 
 

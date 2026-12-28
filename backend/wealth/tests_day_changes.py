@@ -11,7 +11,7 @@ import requests
 from benchmarks.yahoo import PAUSE_KEY, fetch_quotes, parse_quote, paused, update_benchmarks
 from googlesheet.models import SheetTable
 
-from .day_changes import day_changes, portfolio_symbols, refresh_day_quotes, start_refresh, yahoo_symbol
+from .day_changes import day_changes, line_symbol, portfolio_symbols, refresh_day_quotes, start_refresh, yahoo_symbol
 
 UTC = datetime.timezone.utc
 
@@ -51,10 +51,28 @@ class SymbolTests(TestCase):
         cases = {
             "EPA:CW8": "CW8.PA", "NASDAQ:AAPL": "AAPL", "NYSE:BRK.B": "BRK-B", "LON:IWDA": "IWDA.L", "ETR:SAP": "SAP.DE",
             "CURRENCY:BTCEUR": "BTC-EUR", "CURRENCY:EURUSD": "EURUSD=X", "cw8.pa": "CW8.PA", "BTC-EUR": "BTC-EUR",
+            "AS:ABC": "ABC.AS", "DE:ABCD": "ABCD.DE", "KRX:000123": "000123.KS", "EPA: CW8": "CW8.PA", "20 francs": None,
             "XYZ:ABC": None, "": None, None: None,
         }
         for ticker, expected in cases.items():
             self.assertEqual(yahoo_symbol(ticker), expected, ticker)
+
+    def test_symbol_of_a_line(self):
+        def symbol(asset="", sub="", ticker="", currency="", yahoo=""):
+            return line_symbol({"Asset": asset, "Sub Asset": sub, "Ticker": ticker, "Currency Price": currency, "Yahoo": yahoo})
+
+        self.assertEqual(symbol("crypto", "bitcoin", "BTC", "$"), ("BTC-USD", "USD"))  # « BTC » seul est un ETF
+        self.assertEqual(symbol("Crypto", "", "eth", "EUR"), ("ETH-EUR", "EUR"))
+        self.assertEqual(symbol("crypto", "", "BTC-EUR"), ("BTC-EUR", ""))
+        self.assertEqual(symbol("public equity", "etf", "BTC"), ("BTC", ""))
+        self.assertEqual(symbol("public equity", "stock", "TSE:ABC", "CA$"), ("ABC.TO", ""))  # « CA$ » n'est pas un code
+        self.assertEqual(symbol("public equity", "stock", "TSE:ABC", "CAD"), ("ABC.TO", "CAD"))
+        self.assertEqual(symbol("commodity", "gold", "20 francs", "EUR"), ("GC=F", ""))  # pièces : cours de l'once
+        self.assertEqual(symbol("métal", "argent", ""), ("SI=F", ""))
+        self.assertEqual(symbol("commodity", "gold", "EPA:GOLD"), ("GOLD.PA", ""))  # un fonds coté garde son cours
+        self.assertEqual(symbol("commodity", "gold", "pièce", yahoo="XYZ"), ("XYZ", ""))
+        self.assertIsNone(symbol("exotic", "collectible", "une carte"))
+        self.assertIsNone(symbol("private equity", "fund", ""))
 
 
 def spark(symbols, currencies):
