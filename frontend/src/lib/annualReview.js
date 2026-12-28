@@ -14,6 +14,7 @@
 import { findColumn, requireColumns, rowsOf, toNumber } from './aggregate.js'
 import { amountTotals } from './amounts.js'
 import { recordRows } from './charts/flowData.js'
+import { usageFlowTest } from './flowWealth.js'
 import { computeReturns, periodPoints, readFlows, readWealth } from './returns.js'
 import { splitUsage } from './usageWealth.js'
 
@@ -67,12 +68,19 @@ export function wealthAt(history, iso, usageNames = []) {
   return { gross: assets, net: assets + debts, financial: split ? split.financial : null }
 }
 
-/** Versements, retraits et impôts de inout entre `fromIso` (exclu) et `toIso` (inclus), en valeurs positives. */
+/**
+ * Versements, retraits et impôts de inout entre `fromIso` (exclu) et `toIso` (inclus), en valeurs positives. Si inout dit
+ * à quel patrimoine va chaque ligne (colonne Wealth, lib/flowWealth.js), `split` : les mêmes sommes pour 'financial' et
+ * 'usage'.
+ */
 export function yearFlows(inout, fromIso, toIso) {
   if (!inout) return null
   const cols = requireColumns(inout, { date: ['Date'], inflow: ['In'], outflow: ['Out'] })
   const tax = findColumn(inout.columns, ['Tax'])
-  const sums = { inflows: 0, outflows: 0, taxes: 0, count: 0 }
+  const isUsage = usageFlowTest(inout)
+  const empty = () => ({ inflows: 0, outflows: 0, taxes: 0 })
+  const split = isUsage ? { financial: empty(), usage: empty() } : null
+  const sums = { ...empty(), count: 0, ...(split && { split }) }
   for (const row of rowsOf(inout)) {
     const iso = row[cols.date]
     if (!iso || iso <= fromIso || iso > toIso) continue
@@ -80,12 +88,22 @@ export function yearFlows(inout, fromIso, toIso) {
     const outflow = Math.abs(toNumber(row[cols.outflow]))
     const paid = tax ? Math.abs(toNumber(row[tax])) : 0
     if (!inflow && !outflow && !paid) continue
-    sums.inflows += inflow
-    sums.outflows += outflow
-    sums.taxes += paid
+    for (const target of [sums, split?.[isUsage?.(row) ? 'usage' : 'financial']]) {
+      if (!target) continue
+      target.inflows += inflow
+      target.outflows += outflow
+      target.taxes += paid
+    }
     sums.count += 1
   }
   return sums
+}
+
+/** Versements nets (yearFlows) de chaque patrimoine : { financial, usage }, ou null si inout ne les distingue pas. */
+export function netSplit(flows) {
+  if (!flows?.split) return null
+  const net = (side) => side.inflows - side.outflows - side.taxes
+  return { financial: net(flows.split.financial), usage: net(flows.split.usage) }
 }
 
 /**
@@ -94,7 +112,8 @@ export function yearFlows(inout, fromIso, toIso) {
  * steps, returns }. `history` : avec les positions actuelles (projection) ; `inout` facultative (null : versements et
  * gain ne sont pas séparés) ; `usageNames` : sous-types du patrimoine d'usage (profil).
  * `dates` : les relevés de la période, du départ à l'arrivée (frais de l'année : lib/fees.js).
- * `steps` : barres du pont (components/MonthBridge.vue) : in, out, tax, gain, puis change (la variation).
+ * `steps` : barres du pont (components/MonthBridge.vue) : in, out, tax, gain, puis change (la variation) ; `split` d'une
+ * barre in, out ou tax : sa part financière et sa part d'usage, si inout les distingue.
  */
 export function periodReview(history, inout, points, usageNames = []) {
   const start = points[0]
@@ -112,11 +131,13 @@ export function periodReview(history, inout, points, usageNames = []) {
   const gain = flows ? change - flows.inflows + flows.outflows + flows.taxes : change
 
   let running = 0
+  const splitOf = (name, sign) =>
+    flows.split && { split: { financial: sign * flows.split.financial[name], usage: sign * flows.split.usage[name] } }
   const parts = flows
     ? [
-        { key: 'in', amount: flows.inflows },
-        { key: 'out', amount: -flows.outflows },
-        { key: 'tax', amount: -flows.taxes },
+        { key: 'in', amount: flows.inflows, ...splitOf('inflows', 1) },
+        { key: 'out', amount: -flows.outflows, ...splitOf('outflows', -1) },
+        { key: 'tax', amount: -flows.taxes, ...splitOf('taxes', -1) },
         { key: 'gain', amount: gain },
       ].filter((part) => part.key === 'gain' || part.amount !== 0)
     : []

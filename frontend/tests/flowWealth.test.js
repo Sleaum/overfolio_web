@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { usageFlowTest } from '../src/lib/flowWealth.js'
+import { afterEach, describe, expect, it } from 'vitest'
+import { netSplit, periodReview, yearFlows } from '../src/lib/annualReview.js'
+import inoutChart from '../src/lib/charts/inout.js'
+import { splitText, usageFlowTest } from '../src/lib/flowWealth.js'
+import { flowSummary } from '../src/lib/flowSummary.js'
+import { inoutScope } from '../src/lib/inoutScope.js'
 import { computeReturns, readFlows, scopeFlows } from '../src/lib/returns.js'
 import { averageContribution } from '../src/lib/simulation.js'
 
@@ -80,5 +84,66 @@ describe('averageContribution avec la colonne', () => {
   it('que de l’usage : zéro ; colonne sans réponse : toutes les lignes', () => {
     expect(averageContribution(table([['2026-03-05', 900, 'usage']]), '2026-04-10')).toBe(0)
     expect(averageContribution(table([['2026-03-05', 900, '']]), '2026-04-10')).toBe(900)
+  })
+})
+
+describe('Entrées, sorties et impôts : un seul patrimoine', () => {
+  afterEach(() => (inoutScope.value = 'all'))
+  const totals = (source) => {
+    const model = inoutChart.build(source)
+    return { toggle: model.toggle, months: model.table.rows.length, total: model.table.rows.at(-1)[1].replace(/\s/g, ' ') }
+  }
+
+  it('ne garde que les lignes choisies, sur les mêmes mois', () => {
+    expect(totals(inout)).toEqual({ toggle: true, months: 3, total: '2 300 €' })
+    inoutScope.value = 'financial'
+    expect(totals(inout)).toEqual({ toggle: true, months: 3, total: '500 €' })
+    inoutScope.value = 'usage'
+    expect(totals(inout)).toEqual({ toggle: true, months: 3, total: '1 800 €' })
+  })
+
+  it('aucune ligne pour ce patrimoine : le graphique reste affiché, pour pouvoir changer', () => {
+    inoutScope.value = 'usage'
+    const model = inoutChart.build(table([['2026-02-05', 300, 'financier']]))
+    expect(model.empty).toBeUndefined()
+    expect(model.toggle).toBe(true)
+  })
+
+  it('sans la colonne : tout, sans choix', () => {
+    inoutScope.value = 'usage'
+    expect(totals({ ...inout, columns: ['Date', 'In', 'Out'] })).toEqual({ toggle: false, months: 3, total: '2 300 €' })
+  })
+})
+
+describe('part de chaque patrimoine', () => {
+  const rows = [['2026-02-05', 300, 'financier'], ['2026-02-06', 900, 'usage'], ['2026-02-07', 0, '', -50]]
+  const history = {
+    name: 'history',
+    columns: ['Date', 'Asset', 'Instrument', 'Assets Master Currency'],
+    rows: [
+      { Date: '2026-01-31', Asset: 'fiat', Instrument: 'Livret', 'Assets Master Currency': 1000 },
+      { Date: '2026-02-28', Asset: 'fiat', Instrument: 'Livret', 'Assets Master Currency': 2200 },
+    ],
+  }
+  const points = [{ iso: '2026-01-31', key: '2026-01', value: 1000 }, { iso: '2026-02-28', key: '2026-02', value: 2200 }]
+
+  it('dans les sommes, les barres du pont et les chiffres clés de Flow', () => {
+    const flows = yearFlows(table(rows), '2026-01-31', '2026-02-28')
+    expect(flows).toMatchObject({ inflows: 1200, outflows: 50, split: { financial: { inflows: 300, outflows: 50 }, usage: { inflows: 900, outflows: 0 } } })
+    expect(netSplit(flows)).toEqual({ financial: 250, usage: 900 })
+    const steps = periodReview(history, table(rows), points).steps
+    expect(steps.find((step) => step.key === 'in').split).toEqual({ financial: 300, usage: 900 })
+    expect(steps.find((step) => step.key === 'gain').split).toBeUndefined()
+    expect(flowSummary(history, table(rows)).split).toEqual({ financial: 250, usage: 900 })
+  })
+
+  it('rien sans la colonne ; une part nulle n’est pas écrite', () => {
+    const plain = table(rows, ['Date', 'In', 'Out'])
+    expect(netSplit(yearFlows(plain, '2026-01-31', '2026-02-28'))).toBeNull()
+    expect(flowSummary(history, plain).split).toBeNull()
+    expect(flowSummary(history, null).split).toBeNull()
+    expect(splitText(null)).toBe('')
+    expect(splitText({ financial: 300, usage: 0 }).replace(/\s/g, ' ')).toBe('financier +300 €')
+    expect(splitText({ financial: -50, usage: 900 })).toContain(' · usage')
   })
 })

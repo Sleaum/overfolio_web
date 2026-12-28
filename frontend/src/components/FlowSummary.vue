@@ -1,6 +1,7 @@
 <!--
   Flow, en tête de page : chiffres clés de la période choisie (lib/flowSummary.js), en net comme Performance.
-  Quatre cases : patrimoine au début, patrimoine à la fin (et l'écart), versements nets (versements, retraits et impôts),
+  Quatre cases : patrimoine au début, patrimoine à la fin (et l'écart), versements nets (versements, retraits et impôts ;
+  part financière et part d'usage si inout les distingue),
   gain de tes placements (et la performance, versements mis à part). Montants masqués par Privacy (lib/format.js).
 -->
 <template>
@@ -24,6 +25,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import KeyFigures from './KeyFigures.vue'
 import { flowSummary } from '../lib/flowSummary.js'
+import { splitText } from '../lib/flowWealth.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatMonthKey } from '../lib/format.js'
 
 const { t } = useI18n()
@@ -58,7 +60,7 @@ const kpis = computed(() => {
       label: t('flowSummary.netFlows'),
       value: s.flowsKnown ? formatAmountChange(s.netFlows) : '–',
       hint: s.flowsKnown
-        ? t('flowSummary.flowsHint', { in: formatAmountChange(s.inflows), out: formatAmountChange(-s.outflows) })
+        ? [t('flowSummary.flowsHint', { in: formatAmountChange(s.inflows), out: formatAmountChange(-s.outflows) }), splitText(s.split)].filter(Boolean).join(' · ')
         : t('flowSummary.flowsUnknown'),
     },
     {

@@ -49,7 +49,7 @@
               <!-- Choix propre au graphique, gardé hors de la page (spec.toggle : valeur en ref, set pour la changer), juste
                    à gauche de Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
               <SegmentedControl
-                v-if="spec.toggle && status === 'ready'"
+                v-if="spec.toggle && model?.toggle !== false && status === 'ready'"
                 class="sm:ml-auto"
                 :model-value="spec.toggle.value.value"
                 :options="spec.toggle.options"

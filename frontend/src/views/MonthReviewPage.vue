@@ -146,6 +146,8 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatMonthKey } from '../lib/format.js'
 import { monthReview, reviewMonths } from '../lib/monthReview.js'
 import { exportPage, pdfExport } from '../lib/pdfExport.js'
+import { netSplit } from '../lib/annualReview.js'
+import { splitText } from '../lib/flowWealth.js'
 import { readWealth } from '../lib/returns.js'
 import { usageSubtypes } from '../lib/usageWealth.js'
 
@@ -213,11 +215,11 @@ const monthFigures = computed(() => {
         key: 'flows',
         label: t('annualReview.figures.flows'),
         value: formatAmountChange(r.flows.inflows - r.flows.outflows - r.flows.taxes),
-        hint: t('annualReview.figures.flowsHint', {
+        hint: [t('annualReview.figures.flowsHint', {
           inflows: formatAmount(r.flows.inflows),
           outflows: formatAmount(r.flows.outflows),
           taxes: formatAmount(r.flows.taxes),
-        }),
+        }), splitText(netSplit(r.flows))].filter(Boolean).join(' · '),
       },
       {
         key: 'gain',

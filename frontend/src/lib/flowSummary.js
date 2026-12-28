@@ -9,13 +9,15 @@
 // - versements, retraits et impôts : les lignes de inout entre les deux (readFlows, computeReturns) ;
 // - gain : le reste ; performance : rendement pondéré dans le temps (TWR), versements mis à part.
 
+import { netSplit, yearFlows } from './annualReview.js'
 import { computeReturns, periodPoints, readFlows, readWealth } from './returns.js'
 
 /**
  * `period` : { year } (« 2026 ») ou { from, to } (« 2026-03 », « 2026-09 ») ou rien (toute la période).
  * `inout` null : versements inconnus (`flowsKnown` faux), seul l'écart entre le début et la fin est donné.
  * Renvoie null avec moins de deux relevés, sinon
- * { start: { iso, value }, end: { iso, value }, change, flowsKnown, inflows, outflows, netFlows, gain, twr }.
+ * { start: { iso, value }, end: { iso, value }, change, flowsKnown, inflows, outflows, netFlows, split, gain, twr } ; `split` : versements
+ * nets de chaque patrimoine ({ financial, usage }), null si inout ne les distingue pas (colonne Wealth).
  */
 export function flowSummary(history, inout, period = {}) {
   if (!history) return null
@@ -34,6 +36,7 @@ export function flowSummary(history, inout, period = {}) {
     inflows: result.inflows,
     outflows: result.outflows,
     netFlows: result.netFlows,
+    split: netSplit(yearFlows(inout, start.iso, end.iso)),
     gain: result.gain,
     twr: inout ? result.twr : null, // sans inout, la performance compterait les versements comme du gain
   }

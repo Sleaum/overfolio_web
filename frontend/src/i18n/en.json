@@ -360,7 +360,8 @@
       "explain": [
         "For each month, the blue bar totals the money paid into your investments (in), pointing up; the red bar the money withdrawn (out) and the orange bar the taxes (tax), pointing down. Months without movements show as zero.",
         "The scale is a square root: a bar twice as tall is worth four times as much. A large deposit therefore doesn’t flatten ordinary months, and medium and large amounts stay easy to tell apart. That is why the gridlines are unevenly spaced; the tooltip and the table view give the actual amounts.",
-        "The month’s net (inflows minus outflows and taxes) is shown in the tooltip and in the table view. It explains the part of the monthly change that doesn’t come from the market."
+        "The month’s net (inflows minus outflows and taxes) is shown in the tooltip and in the table view. It explains the part of the monthly change that doesn’t come from the market.",
+        "If inout has a wealth column (“financial” or “usage”), the choice above the chart keeps only the lines of one part of your wealth: your deposits without your home loan, for example."
       ]
     },
     "trend": {
@@ -853,6 +854,14 @@
     "monthsNote": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole period.",
     "monthsNoteYear": "Only records and movements from {from} to {to} are shown: the change for the first month isn’t calculated, as the period has no record for the month before. Wealth and trend keeps the whole of {year}.",
     "singleCurrency": "With a single currency, this chart would repeat “Wealth and trend”. Tick or add a second currency, or pick an asset, to show it."
+  },
+  "flowSplit": {
+    "label": "Deposits shown",
+    "all": "All",
+    "financial": "Financial",
+    "usage": "Personal use",
+    "financialPart": "financial {amount}",
+    "usagePart": "personal use {amount}"
   },
   "flowSummary": {
     "title": "Key figures for the period",
