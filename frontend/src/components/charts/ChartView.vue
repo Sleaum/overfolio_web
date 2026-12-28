@@ -29,6 +29,7 @@
                 :more="model.currencies.more"
                 @changed="reload"
               />
+              <AssetLinePicker v-if="model?.lines" :lines="model.lines" />
               <AssetPicker v-if="model?.assets" :currency="model.assets.currency" :from="model.assets.from" />
               <WindowsPicker
                 v-if="spec.windows"
@@ -144,6 +145,7 @@
 </template>
 
 <script setup>
+import AssetLinePicker from './AssetLinePicker.vue'
 import AssetPicker from './AssetPicker.vue'
 import ChartRecap from './ChartRecap.vue'
 import CurrencyPicker from './CurrencyPicker.vue'

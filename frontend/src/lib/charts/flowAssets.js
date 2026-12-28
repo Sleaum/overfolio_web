@@ -1,15 +1,17 @@
-// Portfolio Flow 3 : montant de chaque type d'actif mois par mois, un petit graphique par type (sa propre échelle).
-// Table `history`, colonnes Date, Asset et Assets Master Currency.
+// Portfolio Flow 3 : montant de chaque type d'actif mois par mois, sur un seul graphique, avec les types et sous-types
+// choisis au-dessus (lib/assetLines.js). Table `history`, colonnes Date, Asset, Sub Asset et Assets Master Currency.
+// Aussi : les petits graphiques à échelle propre de « Tes crédits » (assetsPanelsOption, flowDebts.js).
 
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis, zoomSlider } from '../chartTheme.js'
 import { axisAmountFormatter, formatAmount, formatMonthKey, formatMonthKeyTiny, percent } from '../format.js'
 import { chartInk } from '../palette.js'
 import { PANELS } from '../phoneLayout.js'
-import { assetMonthlyNote, assetMonthlyTable, historyAssetMonthly, monthsSubtitle } from './flowData.js'
+import { assetLines, selectedLines } from '../assetLines.js'
+import { assetMonthlyNote, assetMonthlyTable, monthsSubtitle } from './flowData.js'
 import { t, tList } from '../../i18n/index.js'
 
-// Petits graphiques : un par type d'actif, chacun avec sa propre échelle, pour que l'immobilier n'écrase plus les
-// autres types. Deux colonnes (une sur téléphone), du type le plus gros au dernier mois au plus petit.
+// Petits graphiques (« Tes crédits ») : un par série, chacun avec sa propre échelle. Deux colonnes (une sur téléphone),
+// de la plus grosse au dernier mois à la plus petite.
 const COLUMNS = 2
 const PANEL = 130 // hauteur de la courbe d'un type
 const TITLE = 30 // place du nom du type, au-dessus de sa courbe
@@ -91,16 +93,19 @@ export function assetsPanelsOption(model) {
   }
 }
 
-/** Une courbe par série sur une même échelle (Envelopes : évolution par enveloppe, lib/charts/envelopes.js). */
-export function assetsLinesOption(model) {
-  const { months, series, values, totals } = model
+/**
+ * Une courbe par série sur une même échelle : types et sous-types (en tirets, `serie.sub`), et enveloppes
+ * (lib/charts/envelopes.js). `shares` : la part du total de chaque montant, dans l'infobulle.
+ */
+export function assetsLinesOption(model, { legend = true } = {}) {
+  const { months, series, values, totals, shares = false } = model
   const zoom = months.length > 30
   const max = Math.max(...values.flat())
 
   return {
     ...baseOption(),
-    grid: { left: 4, right: 16, top: 56, bottom: zoom ? 44 : 8, containLabel: true },
-    legend: legendTop(series.map((serie) => serie.label), { line: true }),
+    grid: { left: 4, right: 16, top: legend ? 56 : 12, bottom: zoom ? 44 : 8, containLabel: true },
+    legend: legend ? legendTop(series.map((serie) => serie.label), { line: true }) : { show: false },
     tooltip: tooltipBox({
       trigger: 'axis',
       axisPointer: { type: 'line', lineStyle: { width: 1, type: 'solid' } },
@@ -112,7 +117,7 @@ export function assetsLinesOption(model) {
           .map((serie, s) => ({ serie, value: values[s][m] }))
           .filter((item) => item.value > 0)
           .sort((a, b) => b.value - a.value)
-          .map((item) => ({ color: item.serie.color, label: item.serie.label, value: formatAmount(item.value) }))
+          .map((item) => ({ color: item.serie.color, label: item.serie.label, value: shares && totals[m] > 0 ? `${formatAmount(item.value)} · ${percent(item.value / totals[m])}` : formatAmount(item.value) }))
         rows.push({ label: t('chart.total'), value: formatAmount(totals[m]), strong: true })
         return tooltipHtml(formatMonthKey(months[m].key), rows)
       },
@@ -127,7 +132,7 @@ export function assetsLinesOption(model) {
       showSymbol: false,
       symbol: 'circle',
       symbolSize: 8,
-      lineStyle: { width: 2, color: serie.color },
+      lineStyle: { width: 2, color: serie.color, type: serie.sub ? [6, 4] : 'solid' },
       itemStyle: { color: serie.color, borderColor: chartInk().surface, borderWidth: 2 }, // point cerclé du fond
       emphasis: { focus: 'series', lineStyle: { width: 3 } },
     })),
@@ -153,23 +158,25 @@ export default {
   },
 
   build(table) {
-    const model = historyAssetMonthly(table)
-    if (model.months.length < 2) return { empty: t('errors.twoMonths', { table: 'history' }) }
+    const { months, totals, series: types, skipped, lines } = assetLines(table)
+    if (months.length < 2) return { empty: t('errors.twoMonths', { table: 'history' }) }
 
-    const last = model.months.length - 1
+    const last = months.length - 1
+    const shown = selectedLines(lines)
+    const model = { months, totals, skipped, series: shown, values: shown.map((line) => line.values), shares: true }
     return {
-      subtitle: monthsSubtitle(model.months, table),
-      summary:
-        t('charts.assets.a11y', {
-          count: model.series.length,
-          from: formatMonthKey(model.months[0].key),
-          to: formatMonthKey(model.months[last].key),
-          total: formatAmount(model.totals[last]),
-        }),
-      option: assetsPanelsOption(model),
-      height: panelsHeight(assetPanels(model).length),
+      subtitle: monthsSubtitle(months, table),
+      summary: t('charts.assets.a11y', {
+        count: shown.length,
+        from: formatMonthKey(months[0].key),
+        to: formatMonthKey(months[last].key),
+        total: formatAmount(totals[last]),
+      }),
+      lines, // choix des courbes, qui sert aussi de légende (AssetLinePicker.vue)
+      option: assetsLinesOption(model, { legend: false }),
+      height: 380,
       table: assetMonthlyTable(model, (s, m) => formatAmount(model.values[s][m])),
-      note: assetMonthlyNote(model),
+      note: assetMonthlyNote({ series: types, skipped }),
     }
   },
 }
