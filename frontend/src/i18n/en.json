@@ -1278,7 +1278,7 @@
     },
     "hints": {
       "monthly": "It rises with inflation. Negative: a withdrawal.",
-      "monthlySheet": "Average of your last 12 months (inout tab). It rises with inflation.",
+      "monthlySheet": "Average of your last 12 months (inout tab), without the “usage” lines. It rises with inflation.",
       "monthlyNone": "No readable inout tab: set your contribution.",
       "inflation": "Empty: {value}%, the ECB’s goal.",
       "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn per year; it gives your FIRE number.",
@@ -2370,11 +2370,13 @@
     "settings": "Page period",
     "scope": {
       "all": "All your wealth",
+      "financialSplitNote": "Financial wealth only: your investments and your cash. Your deposits and withdrawals are the inout lines marked “financial” in the wealth column (an empty cell counts as financial), on their own date. Before the first inout line, your buys and sells are read from history. A deposit missing from inout counts as a gain.",
+      "usageSplitNote": "Personal-use assets only: the value of the things you use, minus their loans. The inout lines marked “usage” in the wealth column (loan payments, down payment…) are set aside: the capital you repay isn’t a gain, and interest is a cost. Before the first inout line, every change counts as a gain or a loss.",
       "hint": "Your personal-use assets are the things you use (home, car…), with their loans; you choose what belongs there below the Charts menu: {choice}. The whole page follows this choice.",
-      "financialNote": "Financial wealth only: your investments and your cash. Your deposits (inout) don’t say what goes to this part of your wealth (your home loan, savings accounts…), so your buys and sells are read from history, line by line. From one record to the next, units bought or sold, at the record’s price, count as deposits and withdrawals; only the price of the units already held makes your gain. A line without a quantity (cash, savings accounts) earns nothing here, and a dividend paid in cash isn’t counted.",
-      "usageNote": "Personal-use assets only: the value of the things you use, minus their loans. Your deposits (inout) do not go to them: they are not set aside, and every change counts as a gain or a loss, loan repayments and purchases included. Performance (TWR), annual return (IRR), Invested, Gain and risk measure here the change in value of these assets, not a return.",
+      "financialNote": "Financial wealth only: your investments and your cash. Your deposits (inout) don’t say what goes to this part of your wealth (your home loan, savings accounts…), so your buys and sells are read from history, line by line. From one record to the next, units bought or sold, at the record’s price, count as deposits and withdrawals; only the price of the units already held makes your gain. A line without a quantity (cash, savings accounts) earns nothing here, and a dividend paid in cash isn’t counted. To set your deposits apart, add a wealth column to inout: “financial” or “usage” on each line.",
+      "usageNote": "Personal-use assets only: the value of the things you use, minus their loans. Your deposits (inout) do not go to them: they are not set aside, and every change counts as a gain or a loss, loan repayments and purchases included. Performance (TWR), annual return (IRR), Invested, Gain and risk measure here the change in value of these assets, not a return. To set your deposits apart, add a wealth column to inout: “financial” or “usage” on each line.",
       "empty": "Not enough records for this part of your wealth: at least two are needed. Choose all your wealth, or check what counts as personal-use assets below the Charts menu.",
-      "financialInoutNote": "Financial wealth only: your investments and your cash. Without a Quantity column in history, your deposits (inout) are still set aside, as for all your wealth. A transfer to your personal-use assets (buying a property, a down payment, paying off your loan) counts here as a loss, and selling that asset as a gain."
+      "financialInoutNote": "Financial wealth only: your investments and your cash. Without a Quantity column in history, your deposits (inout) are still set aside, as for all your wealth. A transfer to your personal-use assets (buying a property, a down payment, paying off your loan) counts here as a loss, and selling that asset as a gain. To set your deposits apart, add a wealth column to inout: “financial” or “usage” on each line."
     },
     "loading": "Calculating your performance…",
     "notEnough": "At least two records in the history tab are needed to measure performance.",
@@ -3209,6 +3211,7 @@
       "in": "Money added to your wealth that month: contributions, savings.",
       "out": "Money taken out that month.",
       "tax": "Taxes paid on your investments that month.",
+      "wealth": "Where the line’s money goes: “financial” (investments, savings accounts) or “usage” (your home’s loan or down payment, car…). Performance then separates the two parts of your wealth, and Plan keeps only the financial part in your monthly contribution. Empty: financial. Patrimoine works too.",
       "source": "Where the money comes from: Salary, Rent received…",
       "destination": "Where it goes: Housing, Food, Savings…",
       "value": "Amount of the flow over the month.",
