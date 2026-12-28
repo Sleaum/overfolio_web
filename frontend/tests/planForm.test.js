@@ -189,7 +189,7 @@ describe('page « Your plan » et synthèse', () => {
     expect(estateSettings.value.lifestyle ?? null).toBeNull()
   })
 
-  it('montre la vie du plan : les chiffres, les repères ①②③ au clavier et la dépense tenable à appliquer', async () => {
+  it('montre la vie du plan : les chiffres, les repères ①②③④ au clavier et la dépense tenable à appliquer', async () => {
     fireSettings.value = { expenses: 40000, birthYear: thisYear - 40, pensions: { 64: 1000 } }
     const wrapper = render()
     await flushPromises()
@@ -203,6 +203,13 @@ describe('page « Your plan » et synthèse', () => {
     const before = year('monthlyEnd')
     await wrapper.find('[data-testid="marker-monthlyEnd"]').trigger('keydown', { key: 'ArrowLeft' })
     expect(modelTarget.value.monthlyEnd).toBe(before - 1)
+    // ④ : 95 ans tant que le champ est vide, puis l'âge choisi, repris par son champ et le chiffre du haut
+    expect(year('death')).toBe(thisYear + 55)
+    await wrapper.find('[data-testid="marker-death"]').trigger('keydown', { key: 'PageDown' })
+    expect(modelTarget.value.lastAge).toBe(90)
+    expect(year('death')).toBe(thisYear + 50)
+    expect(wrapper.find('#cible-lastAge').element.value).toBe('90')
+    expect(wrapper.find('[data-testid="life-sustainable"]').text()).toContain('90 ans')
     await wrapper.find('[data-testid="life-apply"]').trigger('click')
     expect(fireSettings.value.expenses).not.toBe(40000)
   })

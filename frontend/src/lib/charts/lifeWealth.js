@@ -1,7 +1,7 @@
 // Plan > Your plan, « Ton patrimoine financier, année par année » : en haut le patrimoine (scénario central et, en
 // pointillés, les marchés mauvais de Monte Carlo) sur ses phases ; en bas, ce qui entre et ce qui sort chaque année :
-// versements au-dessus de zéro ; en dessous, ce que tu prends sur ton patrimoine et ce que ta pension paie. Les trois
-// repères ①②③ se déplacent sur la piste au-dessus (components/plan/PlanMarkers.vue), alignée sur les mêmes marges.
+// versements au-dessus de zéro ; en dessous, ce que tu prends sur ton patrimoine et ce que ta pension paie. Les
+// repères ①②③④ se déplacent sur la piste au-dessus (components/plan/PlanMarkers.vue), alignée sur les mêmes marges.
 // Données : projectTotals() de lib/target.js.
 
 import { baseOption, categoryAxis, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
@@ -12,7 +12,7 @@ import { t } from '../../i18n/index.js'
 /** Marges gauche et droite des deux grilles (px) : la piste des repères les reprend. */
 export const CHART_SIDES = { left: 64, right: 16 }
 
-export const MARKER_SIGNS = ['①', '②', '③']
+export const MARKER_SIGNS = ['①', '②', '③', '④']
 
 const PHASE_COLORS = { saving: BLUE, pause: CONTEXT, capital: NEGATIVE_2, withdrawals: NEGATIVE_2, retirement: PENSION }
 
@@ -30,9 +30,10 @@ export function markerLines(markers, ink, { labels = true } = {}) {
 
 /**
  * `path` : projectTotals() ; `bad` : les marchés mauvais, un montant par année (ou null) ; `phases` : lifePhases ;
+ * `axis` : les années de l'axe (axisYears), plus longues que `path` après le décès ;
  * `markers` : [{ n, year }] ; `birthYear` : pour les âges ; `exhausted` : année où l'argent manque (ou null).
  */
-export function lifeWealthOption({ path, bad = null, phases = [], markers = [], birthYear = null, exhausted = null }, ink = chartInk()) {
+export function lifeWealthOption({ path, axis = path.map((point) => point.year), bad = null, phases = [], markers = [], birthYear = null, exhausted = null }, ink = chartInk()) {
   const names = {
     wealth: t('lifePlan.series.wealth'),
     bad: t('lifePlan.series.bad'),
@@ -40,7 +41,7 @@ export function lifeWealthOption({ path, bad = null, phases = [], markers = [], 
     withdrawals: t('lifePlan.series.withdrawals'),
     pension: t('lifePlan.series.pension'),
   }
-  const years = path.map((point) => String(point.year))
+  const years = axis.map(String)
   const ageOf = (year) => t('lifePlan.age', { age: Number(year) - birthYear })
   const top = Math.max(...path.map((point) => point.total), 1)
   const flow = Math.max(...path.map((point) => Math.max(point.contribution, point.withdrawal + point.pension)), 1)
@@ -64,6 +65,7 @@ export function lifeWealthOption({ path, bad = null, phases = [], markers = [], 
       formatter: (params) => {
         const i = params[0]?.dataIndex ?? 0
         const point = path[i]
+        if (!point) return tooltipHtml(birthYear ? `${axis[i]} · ${ageOf(axis[i])}` : String(axis[i]), []) // après le décès
         return tooltipHtml(birthYear ? `${point.year} · ${ageOf(point.year)}` : String(point.year), [
           { color: BLUE, label: names.wealth, value: formatAmount(point.total), strong: true },
           ...(bad ? [{ label: names.bad, value: formatAmount(bad[i]) }] : []),

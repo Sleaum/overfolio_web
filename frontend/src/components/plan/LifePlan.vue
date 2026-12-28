@@ -1,6 +1,6 @@
 <!--
   Your plan, en haut : trois chiffres (capital au début de la retraite, jusqu'à quand dure ton argent, dépense tenable),
-  le patrimoine année par année avec ses repères ①②③ (lib/charts/lifeWealth.js) et, dessous, d'où vient l'argent
+  le patrimoine année par année avec ses repères ①②③④ (lib/charts/lifeWealth.js) et, dessous, d'où vient l'argent
   (lib/charts/targetGrowth.js). La projection : composables/usePlanFlows.js puis lib/target.js ; les marchés mauvais :
   Monte Carlo dans un Web Worker (lib/lifePlan.js).
   Masquables pour tous par le propriétaire (Visibility).
@@ -41,7 +41,7 @@
     <section v-if="isChartVisible('plan-life-wealth')" class="mt-4 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-vie">
       <h2 id="titre-vie" class="text-h3 text-ink">{{ t('lifePlan.title') }}</h2>
       <p class="mt-1 text-sm text-ink-3">{{ t('lifePlan.lead') }}</p>
-      <PlanMarkers class="mt-3" :markers="markers" :years="years" :no-birth-year="!birthYear" @move="move" />
+      <PlanMarkers class="mt-3" :markers="markers" :years="axis" :no-birth-year="!birthYear" @move="move" />
       <BaseChart :option="wealthChart" :height="560" :label="summary" />
       <p v-if="badYear" class="mt-2 text-xs text-ink-3" data-testid="life-bad">{{ t('lifePlan.badExhausted', { year: badYear }) }}</p>
     </section>
@@ -69,7 +69,7 @@ import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
 import { fireSettings, updateFire } from '../../lib/fireSettings.js'
 import { formatAmount } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
-import { badMarketLine, badMarketParams, exhaustion, lifePhases, sustainableSpending } from '../../lib/lifePlan.js'
+import { axisYears, badMarketLine, badMarketParams, exhaustion, lifePhases, sustainableSpending } from '../../lib/lifePlan.js'
 import { modelTarget, updateTarget } from '../../lib/modelTarget.js'
 import { savedSimulation } from '../../lib/monteCarloSettings.js'
 import { chartInk } from '../../lib/palette.js'
@@ -88,6 +88,7 @@ const span = computed(() => ({ fromYear: thisYear, toYear: dates.value.lastYear,
 const run = (extra = {}) => projectTotals({ today: today.value, ...flows.value, ...extra, ...span.value })
 const path = computed(() => run())
 const years = computed(() => path.value.map((point) => point.year))
+const axis = computed(() => axisYears(years.value, birthYear.value))
 const exhausted = computed(() => exhaustion(path.value))
 const sustainable = computed(() => sustainableSpending((amount) => run({ withdrawal: amount })))
 
@@ -130,6 +131,16 @@ const markers = computed(() => {
   const { year } = retired.value
   if (year !== null) {
     list.push({ key: 'retirement', n: 3, label: t('lifePlan.markers.retirement'), year, min: Math.max(thisYear, birthYear.value + 40), max: Math.min(lastYear, birthYear.value + 80) })
+    // Fin du plan : l'âge estimé au décès (95 ans si le champ est vide)
+    list.push({
+      key: 'death',
+      n: 4,
+      label: t('lifePlan.markers.death'),
+      year: lastYear,
+      min: Math.max(thisYear + 2, withdrawalStart + 1, birthYear.value + 50),
+      max: axis.value[axis.value.length - 1],
+      note: t('lifePlan.age', { age: lastYear - birthYear.value }),
+    })
   }
   return list
 })
@@ -138,6 +149,7 @@ const lines = computed(() => markers.value.filter((marker) => years.value.includ
 
 function move(key, year) {
   if (key === 'retirement') updateFire({ pensionAge: year - birthYear.value })
+  else if (key === 'death') updateTarget({ lastAge: year - birthYear.value })
   else updateTarget({ [key]: year })
 }
 
@@ -170,6 +182,7 @@ const wealthChart = computed(() =>
   lifeWealthOption(
     {
       path: path.value,
+      axis: axis.value,
       bad: badLine.value,
       phases: lifePhases({ thisYear, ...dates.value, retirementYear: retired.value.year }),
       markers: lines.value,

@@ -2,10 +2,10 @@
   Page « Your plan » : en haut, ton plan sur toute la vie (LifePlan.vue) ; puis tout ce que Plan demande, saisi ici une
   seule fois, en cartes (lib/planForm.js) : objectif, hypothèses de marché, capitalisation, retrait et retraite. Les
   champs liés sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
-  (FIELD_PAGES). Les champs ① et ② portent la pastille de leur repère et mènent au graphique (lib/planJump.js).
+  (FIELD_PAGES). Les champs ①, ② et ④ portent la pastille de leur repère et mènent au graphique (lib/planJump.js).
   - valeurs du plan (composables/usePlan.js), sur ton compte ; montant, date ou versement laissé vide : calculé ;
   - dépenses, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
-  - fin des versements, parts par actif, début des retraits, âge à tenir (lib/modelTarget.js), sur ton compte ;
+  - fin des versements, parts par actif, début des retraits, âge estimé au décès (lib/modelTarget.js), sur ton compte ;
   - hausse du versement, prêt (lib/monteCarloSettings.js), dans ce navigateur.
   « Essayer » : les valeurs du plan changent dans toute la rubrique sans être enregistrées ; les autres sont grisées.
   Montants des résultats avec formatAmount (masqués par Privacy).
@@ -76,7 +76,7 @@
                 @change="field.set($event.target.value)"
               />
               <p :id="`${field.id}-aide`" class="mt-1 text-xs text-ink-3">{{ field.hint }}</p>
-              <div v-if="FIELD_MARKERS[field.id] && charted">
+              <div v-if="FIELD_MARKERS[field.id] && charted && (field.id !== 'cible-lastAge' || fireSettings.birthYear)">
                 <ChartJump :marker="FIELD_MARKERS[field.id].key" />
               </div>
               <div v-if="field.actions?.length">

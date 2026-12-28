@@ -1,7 +1,7 @@
 <!--
-  Les repères ①②③ de Your plan : leurs années écrites, puis une piste chacun au-dessus du graphique (mêmes marges, lib/charts/lifeWealth.js) : on les
+  Les repères ①②③④ de Your plan : leurs années écrites, puis une piste chacun au-dessus du graphique (mêmes marges, lib/charts/lifeWealth.js) : on les
   fait glisser à la souris ou au doigt, ou avec les flèches du clavier ; l'année est gardée quand on lâche.
-  `markers` : [{ key, n, label, year, min, max, solved? }] ; solved : année calculée, champ vide ; `years` : les années
+  `markers` : [{ key, n, label, year, min, max, solved?, note? }] ; solved : année calculée, champ vide ; note : texte après l'année ; `years` : les années
   de l'axe ; `noBirthYear` : pas de repère ③ sans année de naissance, un lien vers ce champ à la place. Émet `move` (key, année).
   Un clic sur le nom d'un repère mène à son champ (lib/planJump.js) ; le rond, lui, ne fait que glisser.
 -->
@@ -14,6 +14,7 @@
           <span class="font-medium text-accent group-hover:underline">{{ marker.label }}</span>
           <span class="font-semibold tabular-nums text-ink">{{ yearOf(marker) }}</span>
           <span v-if="marker.solved && held?.key !== marker.key" class="text-xs text-ink-3">({{ t('planBar.solved') }})</span>
+          <span v-else-if="marker.note && held?.key !== marker.key" class="text-xs text-ink-3">({{ marker.note }})</span>
         </button>
       </li>
       <li v-if="noBirthYear">

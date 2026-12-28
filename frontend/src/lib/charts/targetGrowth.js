@@ -1,7 +1,7 @@
 // Graphique « D'où vient ton argent » de Plan > Your plan : ton patrimoine total chaque année,
 // d'aujourd'hui à la fin du plan, en barres empilées : ce que tu as aujourd'hui (gris), tes versements cumulés (bleu)
 // et les intérêts composés cumulés (bleu nuit) au-dessus de zéro ; les retraits cumulés (rouge) en dessous, s'il y en
-// a. La ligne « capital restant » est le total de l'année ; les traits ①②③, les repères du graphique du dessus.
+// a. La ligne « capital restant » est le total de l'année ; les traits ①②③④, les repères du graphique du dessus.
 // Données : projectTotals() de lib/target.js.
 
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'

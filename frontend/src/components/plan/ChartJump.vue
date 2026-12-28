@@ -1,4 +1,4 @@
-<!-- « Voir sur le graphique », sous un champ de Your plan : mène à son repère ①②③ (lib/planJump.js). `marker` : clé du repère. -->
+<!-- « Voir sur le graphique », sous un champ de Your plan : mène à son repère ①②③④ (lib/planJump.js). `marker` : clé du repère. -->
 <template>
   <button
     type="button"

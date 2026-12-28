@@ -6,7 +6,7 @@ import { assumptionFor } from './simulation.js'
 import { monthlyFlows } from './target.js'
 import { FIRE_DEFAULTS } from './fire.js'
 
-/** Âge jusqu'auquel l'argent doit durer ; sans année de naissance, durée des retraits projetée. */
+/** Âge estimé au décès, jusqu'auquel l'argent doit durer ; sans année de naissance, durée des retraits projetée. */
 export const LIFE_DEFAULTS = { lastAge: 95, years: 30 }
 
 /** Âges de départ proposés dans le tableau des pensions. */
@@ -36,6 +36,17 @@ export function lifeDates({ target = {}, planYear, birthYear = null, thisYear })
   const lastAge = target.lastAge ?? LIFE_DEFAULTS.lastAge
   const lastYear = Math.max(birthYear ? birthYear + lastAge : withdrawalStart + LIFE_DEFAULTS.years, withdrawalStart + 1, thisYear + 2)
   return { monthlyEnd, withdrawalStart, lastAge, lastYear }
+}
+
+/** Dernier âge possible, et années laissées après le décès sur le graphique : la place de repousser le repère ④. */
+export const MAX_LAST_AGE = 120
+export const YEARS_AFTER_DEATH = 5
+
+/** Années de l'axe : celles de la projection, puis quelques-unes, vides, après le décès (rien sans année de naissance). */
+export function axisYears(years, birthYear) {
+  const last = years[years.length - 1]
+  const extra = birthYear ? Math.max(0, Math.min(YEARS_AFTER_DEATH, birthYear + MAX_LAST_AGE - last)) : 0
+  return [...years, ...Array.from({ length: extra }, (_, i) => last + 1 + i)]
 }
 
 /** Première année où le patrimoine ne suffit plus, ou null. */
