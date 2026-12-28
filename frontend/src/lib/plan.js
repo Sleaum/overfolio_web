@@ -18,7 +18,7 @@ import { readPreference, writePreference } from './preferences.js'
 import { monthlyFlows, projectTotals } from './target.js'
 
 /** Valeurs d'un champ vide, les mêmes sur toutes les pages (rendement, inflation et retrait en % ; horizon en années). */
-export const PLAN_DEFAULTS = { rate: 5, inflation: 2, withdrawalRate: 4, source: 'today', years: 15 }
+export const PLAN_DEFAULTS = { rate: 5, inflation: 2, source: 'today', years: 15 }
 
 /* ---------- Unité d'affichage des projections ---------- */
 
@@ -44,7 +44,7 @@ const finite = (...values) => values.find((value) => typeof value === 'number' &
  * Le plan en vigueur.
  * @param {object} o
  * @param {object} o.goal ce que tu as réglé (profil)
- * @param {object} [o.legacy] anciens réglages d'une seule page, lus en secours : { inflation, withdrawalRate, monthly }
+ * @param {object} [o.legacy] anciens réglages d'une seule page, lus en secours : { inflation, monthly }
  * @param {string} o.currency devise d'affichage
  * @param {object} o.sheet ta feuille : { start: patrimoine financier net | null, average: versement moyen de inout | null,
  *   rate: rendement moyen net de frais | null, mix: tes actifs [{ weight, share, rate }] | null }
@@ -52,7 +52,7 @@ const finite = (...values) => values.find((value) => typeof value === 'number' &
  * @param {number} [o.thisYear] année en cours
  * @param {{ target?: object, fire?: object, need?: number }} [o.life] ta cible (fin des versements, début des retraits),
  *   ta retraite (lib/fireSettings.js) et tes dépenses par an
- * Renvoie { monthly, rate, inflation, withdrawalRate, start, source, real (rendement réel en %), dates (lifeDates),
+ * Renvoie { monthly, rate, inflation, start, source, real (rendement réel en %), dates (lifeDates),
  *   retired (retirement), need, date et amount (début de la phase Consommation, et ton patrimoine à ce moment, en monnaie
  *   d'aujourd'hui), months (jusqu'à cette date ; 0 si elle est passée), flows (versements et retraits de chaque mois de la
  *   projection, monthlyFlows), origin : d'où vient chaque valeur ('mine', 'sheet', 'default') }.
@@ -73,7 +73,6 @@ export function resolvePlan({ goal = {}, legacy = {}, currency = 'EUR', sheet = 
   // Le rendement moyen ne se saisit plus : il vient de tes hypothèses de marché (lib/market.js)
   const rate = pick('rate', null, sheet.rate, PLAN_DEFAULTS.rate)
   const inflation = pick('inflation', finite(goal.inflation, legacy.inflation), null, PLAN_DEFAULTS.inflation)
-  const withdrawalRate = pick('withdrawalRate', finite(goal.withdrawalRate, legacy.withdrawalRate), null, PLAN_DEFAULTS.withdrawalRate)
   const source = pick('source', goal.source, null, PLAN_DEFAULTS.source)
   const start = Math.max(0, Math.round(pick('start', mine.start, sheet.start, 0)))
   const monthly = Math.round(pick('monthly', mine.monthly ?? legacy.monthly, sheet.average, 0))
@@ -105,7 +104,7 @@ export function resolvePlan({ goal = {}, legacy = {}, currency = 'EUR', sheet = 
   const horizon = Math.max(12, months || PLAN_DEFAULTS.years * 12)
   const until = addMonths(from, horizon)
   const flows = monthlyFlows({ ...options, toYear: Number(until.slice(0, 4)), end: until })
-  return { amount, date: `${dates.consumption}-01-01`, months, monthly, rate, inflation, withdrawalRate, start, source, real, dates, retired, need, flows, origin }
+  return { amount, date: `${dates.consumption}-01-01`, months, monthly, rate, inflation, start, source, real, dates, retired, need, flows, origin }
 }
 
 /** Ce qui entre (positif) ou sort (négatif) chaque mois, en monnaie d'aujourd'hui ; `growth` : hausse du versement par an, en plus des prix. */

@@ -25,7 +25,6 @@ export const FIELD_PAGES = {
   'cible-withdrawalStart': names('yourPlan', 'projection', 'flow', 'annualReview'),
   'cible-lastAge': names('yourPlan'),
   'fire-depenses': names('yourPlan', 'projection', 'flow', 'annualReview'),
-  'plan-withdrawalRate': names('yourPlan'),
   'fire-naissance': names('yourPlan', 'projection', 'flow', 'annualReview'),
   split: names('yourPlan', 'projection', 'flow', 'annualReview'),
   pensions: names('yourPlan', 'projection', 'flow', 'annualReview'),

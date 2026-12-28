@@ -5,6 +5,6 @@ describe('briques du calcul', () => {
   it('rendement réel et valeurs par défaut', () => {
     expect(realRate(5, 2)).toBeCloseTo(2.941, 3)
     expect(realRate(2, 2)).toBeCloseTo(0, 10)
-    expect(FIRE_DEFAULTS).toMatchObject({ withdrawalRate: 4, inflation: 2, pensionAge: 64 })
+    expect(FIRE_DEFAULTS).toMatchObject({ inflation: 2, pensionAge: 64 })
   })
 })

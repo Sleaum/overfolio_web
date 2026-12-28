@@ -1283,7 +1283,6 @@
     "fields": {
       "monthly": "Monthly contribution ({currency})",
       "inflation": "Inflation",
-      "withdrawalRate": "Withdrawal rate",
       "start": "Start ({currency})",
       "debtPayment": "Loan principal repaid ({currency} / month)"
     },
@@ -1292,7 +1291,6 @@
       "monthlySheet": "Average of your last 12 months (inout tab), without the “usage” lines. It rises with inflation.",
       "monthlyNone": "No readable inout tab: set your contribution.",
       "inflation": "Empty: {value}%, the ECB’s goal.",
-      "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn per year; it gives your FIRE number.",
       "start": "Set by hand, instead of your sheet.",
       "startSheet": "Your net financial wealth, read from your sheet: without your home or car.",
       "startNone": "Your sheet can’t be read: set the starting amount."
@@ -1321,8 +1319,6 @@
       "goal": "Depends on your starting amount and contributions, but also on returns, inflation and each asset’s share. Consumption starts at your retirement (③), or at your withdrawals (②) if they start later. It is the goal used by Projection, Flow and Annual review.",
       "returns": "The plan counts in today’s money: inflation is removed from the average return worked out above.",
       "realReturn": "Real return: {rate}% a year",
-      "fire": "Your spending divided by the withdrawal rate gives the capital you need.",
-      "fireNumber": "FIRE number: {amount}",
       "goalResult": "At the start of consumption ({year}): {amount} in today’s money"
     },
     "short": {
@@ -1333,7 +1329,6 @@
       "inflation": "Inflation",
       "source": "Portfolio",
       "expenses": "Spending / year",
-      "withdrawalRate": "Withdrawal rate",
       "birthYear": "Born",
       "pensionAge": "Retiring at",
       "allocation": "Allocation",
@@ -2551,7 +2546,7 @@
       "forYou": {
         "none": "No known inflation yet for the area of your display currency.",
         "cash": "Your cash ({cash}) loses about {loss} of purchasing power a year at the current pace ({rate}, {zone}), if it earns nothing.",
-        "fireLow": "Your inflation assumption in {fire} ({mine}) is below the average of the last 10 years ({average}, {zone}): your FIRE number may be too optimistic.",
+        "fireLow": "Your inflation assumption in {fire} ({mine}) is below the average of the last 10 years ({average}, {zone}): your plan may be too optimistic.",
         "fireHigh": "Your inflation assumption in {fire} ({mine}) is above the average of the last 10 years ({average}, {zone}): a safety margin.",
         "fireClose": "Your inflation assumption in {fire} ({mine}) is close to the average of the last 10 years ({average}, {zone}).",
         "doubling": "At {rate} a year, prices double in about {years} years."
@@ -4036,7 +4031,7 @@
       "title": "The limits",
       "text": "The past guarantees nothing, and a sharp market fall just after you stop working weighs far more than a later one. Also think about taxes on withdrawals, health, housing and your pension: stopping early reduces it, but one day it will ease your withdrawals. Your home and your car do not count in the capital: they pay you nothing. This page explains an idea, it is not advice."
     },
-    "yours": "Your figures (spending, withdrawal rate, FIRE number, year your money runs out) are in Your plan."
+    "yours": "Your figures (spending, sustainable spending, year your money runs out) are in Your plan."
   },
   "estateSoon": {
     "badge": "Coming soon",

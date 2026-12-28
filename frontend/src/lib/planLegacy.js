@@ -12,7 +12,6 @@ export function legacyPlan() {
   const target = modelTarget.value
   return {
     inflation: fire.inflation ?? target.usageInflation,
-    withdrawalRate: fire.withdrawalRate,
     monthly: target.monthly,
   }
 }

@@ -34,7 +34,7 @@ export function createPlan() {
   /** Enregistre le plan `goal`. Les anciennes valeurs d'une seule page qu'il remplace (`keys`) ne reviendront plus. */
   function save(goal, keys) {
     const saves = [goalSetting.set(goal)]
-    const fire = keys.filter((key) => ['inflation', 'withdrawalRate'].includes(key) && fireSettings.value[key] !== undefined)
+    const fire = keys.filter((key) => key === 'inflation' && fireSettings.value[key] !== undefined)
     if (fire.length) saves.push(updateFire(Object.fromEntries(fire.map((key) => [key, null]))))
     const old = { inflation: 'usageInflation', monthly: 'monthly' }
     const target = keys.map((key) => old[key]).filter((key) => key && modelTarget.value[key] !== null)

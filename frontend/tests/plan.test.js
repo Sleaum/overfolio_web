@@ -21,14 +21,14 @@ describe('resolvePlan : une seule lecture du plan', () => {
   it('prend ce que tu as réglé, puis ta feuille, puis les mêmes valeurs par défaut partout', () => {
     const plan = resolve({ monthly: 800, currency: 'EUR' })
     expect(plan).toMatchObject({ monthly: 800, start: 100000, source: 'today' })
-    expect(plan).toMatchObject({ rate: PLAN_DEFAULTS.rate, inflation: PLAN_DEFAULTS.inflation, withdrawalRate: PLAN_DEFAULTS.withdrawalRate })
+    expect(plan).toMatchObject({ rate: PLAN_DEFAULTS.rate, inflation: PLAN_DEFAULTS.inflation })
     expect(plan.origin).toMatchObject({ monthly: 'mine', start: 'sheet', rate: 'default', date: 'default' })
     expect(resolve({}).monthly).toBe(700) // moyenne de inout
   })
 
   it('lit les anciens réglages de FIRE et de Target tant que le plan ne les a pas', () => {
-    const legacy = { inflation: 3, withdrawalRate: 3.5, monthly: 900 }
-    expect(resolve({}, { legacy })).toMatchObject({ inflation: 3, withdrawalRate: 3.5, monthly: 900 })
+    const legacy = { inflation: 3, monthly: 900 }
+    expect(resolve({}, { legacy })).toMatchObject({ inflation: 3, monthly: 900 })
     expect(resolve({ inflation: 1 }, { legacy })).toMatchObject({ inflation: 1 })
   })
 
@@ -81,7 +81,7 @@ describe('l’objectif : le début de la phase Consommation', () => {
   it('parsePlanNumber : vide, virgule, bornes', () => {
     expect(parsePlanNumber('rate', '')).toBeNull()
     expect(parsePlanNumber('rate', '4,25', 0.1)).toBe(4.3)
-    expect(parsePlanNumber('withdrawalRate', '40', 0.1)).toBe(10)
+    expect(parsePlanNumber('inflation', '40', 0.1)).toBe(20)
   })
 })
 
