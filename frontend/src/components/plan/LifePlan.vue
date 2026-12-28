@@ -64,7 +64,6 @@ import { usePlan } from '../../composables/usePlan.js'
 import { useTheme } from '../../composables/useTheme.js'
 import { lifeWealthOption } from '../../lib/charts/lifeWealth.js'
 import { targetGrowthOption } from '../../lib/charts/targetGrowth.js'
-import { displayCurrency } from '../../lib/displayCurrency.js'
 import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
 import { fireSettings, updateFire } from '../../lib/fireSettings.js'
 import { formatAmount } from '../../lib/format.js'
@@ -161,7 +160,7 @@ const bad = useSimulationWorker('fan', () => ({
     flows: { ...flows.value, indexation: current.value.inflation },
     span: span.value,
     inflation: current.value.inflation,
-    risks: savedSimulation(displayCurrency.value).assets,
+    risks: savedSimulation().assets,
   }),
 }))
 const badLine = computed(() => {

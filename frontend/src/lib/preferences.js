@@ -10,7 +10,7 @@ export const writeListeners = new Set()
 export const PREFERENCES = {
   theme: 'overfolio-theme', // 'light' | 'dark' ; absente = suivre le système
   locale: 'overfolio-locale', // code de langue (lib/language.js ; profil aussi pour un compte connecté) ; absente = langue du navigateur
-  simulation: 'overfolio.simulation.v1', // réglages avancés de Monte Carlo : frais, prêt, hypothèses par type d'actif… (JSON ; le plan partagé est sur le compte, lib/goal.js)
+  simulation: 'overfolio.simulation.v1', // réglages avancés de Monte Carlo : hypothèses par type d'actif… (JSON ; le plan partagé est sur le compte, lib/goal.js)
   planUnit: 'overfolio-plan-unit', // 'nominal' : projections en monnaie courante (lib/plan.js) ; absente = monnaie d'aujourd'hui
   backtest: 'overfolio.backtest.v1', // choix de la page Risk > Backtesting : période, courbe (JSON)
   scenarios: 'overfolio.scenarios.v1', // choix de la page Projection > Scenarios : rendements saisis (JSON)

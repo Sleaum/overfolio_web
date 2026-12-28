@@ -48,7 +48,7 @@ class Profile(models.Model):
     # et de Plan > Allocation. null = pas encore choisis : le site prend sa liste par défaut (lib/usageWealth.js) ;
     # [] = aucun. Validés par _clean_usage (views.py).
     usage_subtypes = models.JSONField(null=True, blank=True, default=None)
-    # Ton plan, un seul pour tout le site (bandeau « Ton plan » de Plan) : {"monthly": versement mensuel, "rate": rendement moyen en % par an,
+    # Ton plan, un seul pour tout le site (bandeau « Ton plan » de Plan) : {"monthly": versement mensuel, "monthlyGrowth": sa hausse en % par an en plus de l'inflation (null = 0), "rate": rendement moyen en % par an,
     # "inflation": % par an (null = 2), "withdrawalRate": taux de retrait en % (d'autrefois, plus lu), "start": patrimoine de départ
     # (null = ton patrimoine financier net, lu dans la feuille), "source": portefeuille testé ("today", "target" ou
     # "model:<clé>"), "currency": devise des montants ; "amount", "date" et "solve" : objectif d'autrefois, plus lu} (chaque valeur peut manquer ou être null) ; vide = rien de réglé (frontend/src/lib/plan.js).

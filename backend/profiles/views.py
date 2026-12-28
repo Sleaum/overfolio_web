@@ -126,6 +126,7 @@ PLAN_SOLVE = ("amount", "date", "monthly")
 GOAL_NUMBERS = {
     "amount": (0, GOAL_AMOUNT),
     "monthly": (-GOAL_MONTHLY, GOAL_MONTHLY),
+    "monthlyGrowth": (-20, 30),
     "rate": GOAL_RATE,
     "inflation": (-5, 20),
     "withdrawalRate": (1, 10),
@@ -134,7 +135,7 @@ GOAL_NUMBERS = {
 
 
 def _clean_goal(value):
-    """Plan reçu -> {amount, date, monthly, rate, inflation, withdrawalRate, start, source, solve, currency} (clés
+    """Plan reçu -> {amount, date, monthly, monthlyGrowth, rate, inflation, withdrawalRate, start, source, solve, currency} (clés
     présentes seulement) ; {} l'efface ; None si non valable."""
     if not isinstance(value, dict) or not value.keys() <= {*GOAL_NUMBERS, "date", "source", "solve", "currency"}:
         return None

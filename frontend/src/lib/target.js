@@ -165,27 +165,29 @@ function projectionSteps({ fromYear, toYear, start = null, end = null }) {
 }
 
 /** Rendement d'un mois : `rate` (% par an) réparti sur douze mois, intérêts composés. */
-const monthlyGrowth = (rate) => (1 + (Number(rate) || 0) / 100) ** (1 / 12)
+const monthRate = (rate) => (1 + (Number(rate) || 0) / 100) ** (1 / 12)
 
 /**
  * Les mois de la projection, avec leurs montants : [{ year, contribution, drain, need, pension, paid }] (projectionSteps,
- * yearFlows). Le versement suit les prix (`indexation`, % par an) ; avec `indexed`, le besoin et la pension sont en
+ * yearFlows). Le versement suit les prix (`indexation`, % par an) et, en plus, augmente de
+ * `monthlyGrowth` % chaque douzième mois ; avec `indexed`, le besoin et la pension sont en
  * monnaie d'aujourd'hui et les suivent aussi, mois après mois.
  */
-export function monthlyFlows({ monthly = 0, monthlyEnd = null, indexation = 0, withdrawal = 0, withdrawalStart = null, withdrawalGrowth = null, pension = 0, pensionStart = null, indexed = false, fromYear, toYear, start = null, end = null }) {
+export function monthlyFlows({ monthly = 0, monthlyGrowth = 0, monthlyEnd = null, indexation = 0, withdrawal = 0, withdrawalStart = null, withdrawalGrowth = null, pension = 0, pensionStart = null, indexed = false, fromYear, toYear, start = null, end = null }) {
   const options = { monthly, monthlyEnd, withdrawal, withdrawalStart, withdrawalGrowth, pension, pensionStart, fromYear }
-  const index = monthlyGrowth(indexation)
+  const index = monthRate(indexation)
   let prices = 1
   const list = []
   for (const { year, months } of projectionSteps({ fromYear, toYear, start, end })) {
     for (const calendar of months) {
       const flows = yearFlows(options, calendar)
       prices *= index
+      const paidIn = prices * (1 + monthlyGrowth / 100) ** Math.floor(list.length / 12)
       const at = indexed ? prices : 1
       list.push({
         year,
-        contribution: (flows.contribution / 12) * prices,
-        drain: (flows.drain / 12) * prices,
+        contribution: (flows.contribution / 12) * paidIn,
+        drain: (flows.drain / 12) * paidIn,
         need: (flows.need / 12) * at,
         pension: (flows.pension / 12) * at,
         paid: (flows.paid / 12) * at,
@@ -206,7 +208,7 @@ export function monthlyFlows({ monthly = 0, monthlyEnd = null, indexation = 0, w
  */
 export function projectTotals({ today, rate = 0, mix = null, fromYear, toYear, ...rest }) {
   const flows = { ...rest, fromYear, toYear }
-  const buckets = (mix?.length ? mix : [{ weight: 1, share: 1, rate }]).map((bucket) => ({ value: today * bucket.weight, share: bucket.share, growth: monthlyGrowth(bucket.rate) }))
+  const buckets = (mix?.length ? mix : [{ weight: 1, share: 1, rate }]).map((bucket) => ({ value: today * bucket.weight, share: bucket.share, growth: monthRate(bucket.rate) }))
   const empty = () => ({ total: today, contributions: 0, withdrawals: 0, interest: 0, withdrawal: 0, contribution: 0, need: 0, pension: 0, paid: 0, shortfall: 0 })
   const points = [{ year: fromYear, ...empty() }]
   let total = today

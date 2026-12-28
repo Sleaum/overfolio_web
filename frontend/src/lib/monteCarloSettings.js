@@ -5,16 +5,12 @@
 //
 // - monteCarloStart : point de départ (montants par type d'actif et dettes), au patrimoine de départ du plan ;
 // - monteCarloDefaults : réglages avancés proposés pour ce point de départ ;
-// - loadMonteCarloSettings : ces réglages, remplacés par ceux retenus par le navigateur (montant du prêt converti au
-//   dernier taux s'il était dans une autre devise) ;
+// - loadMonteCarloSettings : ces réglages, remplacés par ceux retenus par le navigateur ;
 // - monteCarloParams : paramètres de simulate() (lib/simulation.js) pour un point de départ, des réglages et un plan.
 
-import { recordChange } from './planHistory.js'
-import { ref } from 'vue'
-import { convertLatest } from './displayCurrency.js'
 import { PARAM_SERIES, seriesStats } from './parametric.js'
 import { PLAN_DEFAULTS, planSchedule, priceLevel } from './plan.js'
-import { readPreference, writePreference } from './preferences.js'
+import { readPreference } from './preferences.js'
 import { assumptionFor } from './simulation.js'
 
 /** Nombre de trajectoires tirées (Monte Carlo et Annual review). */
@@ -57,53 +53,21 @@ export function monteCarloStart({ plan, positions, tested = null, from }) {
   return { assets: positions.assets.map((asset) => ({ ...asset, amount: asset.amount * scale })), debt: positions.debt * scale, date: from }
 }
 
-/** Réglages de la simulation saisis dans « Ton plan » (components/plan/PlanForm.vue), et non sur la page Monte Carlo. */
-export const COMMON_SETTINGS = ['extraGrowth', 'debtPayment']
-
-/** Change à chaque saisie depuis le formulaire : les pages ouvertes relisent leurs réglages (useMonteCarlo). */
-export const simulationVersion = ref(0)
-
-/** Ce qui est gardé, montant du prêt ramené dans la devise d'affichage ; {} sans rien de lisible. */
-export function savedSimulation(currency) {
+/** Ce que le navigateur a retenu, ou {}. */
+export function savedSimulation() {
   try {
     const saved = JSON.parse(readPreference('simulation') ?? 'null')
-    if (!saved || typeof saved !== 'object') return {}
-    const from = typeof saved.currency === 'string' ? saved.currency : 'EUR'
-    if (from !== currency && saved.debtPayment !== undefined) {
-      const value = convertLatest(saved.debtPayment, from, currency)
-      if (value === null) delete saved.debtPayment
-      else saved.debtPayment = Math.round(value)
-    }
-    return { ...saved, currency }
+    return saved && typeof saved === 'object' ? saved : {}
   } catch {
-    // stockage indisponible ou illisible : valeurs proposées
-    return {}
+    return {} // stockage indisponible ou illisible : valeurs proposées
   }
 }
 
-/** Garde un réglage saisi dans « Ton plan » ; null : la valeur proposée. */
-export function saveSimulationSetting(key, value, currency) {
-  const before = savedSimulation(currency)
-  const saved = { ...before, currency }
-  if (value === null) delete saved[key]
-  else saved[key] = value
-  const restore = (next) => {
-    writePreference('simulation', JSON.stringify(next))
-    simulationVersion.value += 1
-    return Promise.resolve(true)
-  }
-  const done = restore(saved)
-  if ((before[key] ?? null) !== value) recordChange({ field: 'simulation', before, after: saved, read: () => savedSimulation(currency), restore, done })
-}
-
-/** Réglages avancés proposés pour le point de départ `start` ; `currency` : devise du remboursement de prêt. */
-export function monteCarloDefaults(start, currency) {
+/** Réglages avancés proposés pour le point de départ `start`. */
+export function monteCarloDefaults(start) {
   return {
-    extraGrowth: 0, // hausse annuelle du versement en plus de l'inflation (%)
-    debtPayment: 0,
     fees: 0.3,
     fatTails: true,
-    currency, // devise de debtPayment
     assets: Object.fromEntries(
       start.assets.map((asset) => {
         const a = asset.assumption ?? assumptionFor(asset.name)
@@ -114,11 +78,11 @@ export function monteCarloDefaults(start, currency) {
 }
 
 /** Réglages avancés, remplacés par ceux retenus par le navigateur (préférence `simulation`) quand il y en a. */
-export function loadMonteCarloSettings(start, currency) {
-  const base = monteCarloDefaults(start, currency)
-  const saved = savedSimulation(currency)
+export function loadMonteCarloSettings(start) {
+  const base = monteCarloDefaults(start)
+  const saved = savedSimulation()
   // Les frais ne se saisissent plus ici : ceux de tes actifs sont dans tes hypothèses de marché (rendement déjà net)
-  for (const key of Object.keys(base)) if (!['assets', 'currency', 'fees'].includes(key) && saved[key] !== undefined) base[key] = saved[key]
+  for (const key of Object.keys(base)) if (!['assets', 'fees'].includes(key) && saved[key] !== undefined) base[key] = saved[key]
   const fromMarket = new Set(start.assets.filter((asset) => asset.assumption?.market).map((asset) => asset.name))
   for (const name of Object.keys(base.assets)) {
     if (!saved.assets?.[name]) continue
@@ -149,10 +113,9 @@ export function monteCarloParams(start, settings, plan, runs = RUNS) {
         fees: Boolean(a.fees),
       }
     }),
-    debt: start.debt,
-    debtPayment: Math.max(0, settings.debtPayment || 0),
+    debt: start.debt, // déduite du patrimoine, à montant constant
     // Versements et retraits de ton plan, mois par mois : ils suivent les prix
-    schedule: planSchedule(plan.flows, (settings.extraGrowth || 0) / 100).map((amount, i) => amount * priceLevel(plan.inflation, i + 1)),
+    schedule: planSchedule(plan.flows).map((amount, i) => amount * priceLevel(plan.inflation, i + 1)),
     fees: Math.max(0, settings.fees || 0) / 100,
     inflation,
     years: horizon / 12,

@@ -44,7 +44,6 @@ import { useSimulationWorker } from '../../composables/useMonteCarlo.js'
 import { usePlan } from '../../composables/usePlan.js'
 import { useProjection } from '../../composables/useProjection.js'
 import { useTestedPortfolio } from '../../composables/useTestedPortfolio.js'
-import { displayCurrency } from '../../lib/displayCurrency.js'
 import { formatAmount, formatMonthYear, percent } from '../../lib/format.js'
 import { loadMonteCarloSettings, monteCarloParams, monteCarloStart } from '../../lib/monteCarloSettings.js'
 import { planUnit } from '../../lib/plan.js'
@@ -82,7 +81,7 @@ const input = computed(() => {
   const testable = tested.value.status === 'ready' ? tested.value.testable : null
   const start = monteCarloStart({ plan: current.value, positions: sheet.value.positions, tested: testable, from: sheet.value.from })
   return {
-    monteCarlo: start ? monteCarloParams(start, loadMonteCarloSettings(start, displayCurrency.value), current.value) : null,
+    monteCarlo: start ? monteCarloParams(start, loadMonteCarloSettings(start), current.value) : null,
     tested: testable,
     options: projection.options.value,
     block: saved('bootstrap').block,

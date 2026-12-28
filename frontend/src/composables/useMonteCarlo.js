@@ -9,22 +9,12 @@
 
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { t } from '../i18n/index.js'
-import { displayCurrency } from '../lib/displayCurrency.js'
-import { COMMON_SETTINGS, loadMonteCarloSettings, monteCarloParams, monteCarloStart, savedSimulation, simulationVersion } from '../lib/monteCarloSettings.js'
-import { readPreference, writePreference } from '../lib/preferences.js'
+import { loadMonteCarloSettings, monteCarloParams, monteCarloStart, savedSimulation } from '../lib/monteCarloSettings.js'
+import { writePreference } from '../lib/preferences.js'
 import { usePlan } from './usePlan.js'
 import { useTestedPortfolio } from './useTestedPortfolio.js'
 
 const SHEET_LINK = () => ({ to: '/googlesheet', label: t('chartUi.openSheet') })
-
-/** Hypothèses déjà retenues, pour ne pas perdre celles d'un autre portefeuille testé. */
-function savedAssets() {
-  try {
-    return JSON.parse(readPreference('simulation') ?? 'null')?.assets ?? {}
-  } catch {
-    return {}
-  }
-}
 
 export function useMonteCarlo() {
   const { ready, portfolio, sheet, current } = usePlan()
@@ -52,20 +42,18 @@ export function useMonteCarlo() {
   const settings = reactive({ assets: {} })
   // Relus quand les actifs simulés changent : autre portefeuille testé, feuille actualisée
   const names = computed(() => start.value?.assets.map((asset) => `${asset.name}:${asset.assumption?.mu ?? ''}`).join('|') ?? '')
-  const load = () => start.value && Object.assign(settings, loadMonteCarloSettings(start.value, displayCurrency.value))
-  watch([names, simulationVersion], load, { immediate: true })
+  const load = () => start.value && Object.assign(settings, loadMonteCarloSettings(start.value))
+  watch(names, load, { immediate: true })
   watch(
     settings,
     (value) => {
-      if (names.value) writePreference('simulation', JSON.stringify({ ...value, assets: { ...savedAssets(), ...value.assets } }))
+      // Avec les hypothèses déjà retenues pour un autre portefeuille testé
+      if (names.value) writePreference('simulation', JSON.stringify({ ...value, assets: { ...savedSimulation().assets, ...value.assets } }))
     },
     { deep: true },
   )
-  // Réinitialise les réglages de la page ; ceux de « Ton plan » (frais, prêt…) restent
   function reset() {
-    const saved = savedSimulation(displayCurrency.value)
-    const common = Object.fromEntries(COMMON_SETTINGS.filter((key) => saved[key] !== undefined).map((key) => [key, saved[key]]))
-    writePreference('simulation', Object.keys(common).length ? JSON.stringify({ ...common, currency: displayCurrency.value }) : null)
+    writePreference('simulation', null)
     load()
   }
 

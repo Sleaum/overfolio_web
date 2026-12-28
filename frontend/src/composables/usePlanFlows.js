@@ -6,7 +6,7 @@
 //
 //   const { year, flows, span, lifeSpan, lifePath, amounts, dates, retired, need } = usePlanFlows()
 //   year      première année de la phase Consommation
-//   flows     { monthly, monthlyEnd, rate, indexation, mix, withdrawal, withdrawalStart, withdrawalGrowth, indexed,
+//   flows     { monthly, monthlyGrowth, monthlyEnd, rate, indexation, mix, withdrawal, withdrawalStart, withdrawalGrowth, indexed,
 //               pension, pensionStart }
 //   span      { fromYear, toYear, start, end }
 //   lifeSpan  la même, jusqu'à la fin du plan (le décès estimé)
@@ -36,11 +36,12 @@ export function usePlanFlows() {
   const need = computed(() => current.value.need)
 
   const flows = computed(() => {
-    const { monthly, rate, real, inflation } = current.value
+    const { monthly, monthlyGrowth, rate, real, inflation } = current.value
     const inReal = planUnit.value === 'real'
     const mix = sheet.value.mix?.map((bucket) => ({ weight: bucket.weight, share: bucket.share, rate: inReal ? realRate(bucket.rate, inflation) : bucket.rate }))
     return {
       monthly,
+      monthlyGrowth,
       monthlyEnd: dates.value.monthlyEnd,
       rate: inReal ? real : rate,
       indexation: inReal ? 0 : inflation,

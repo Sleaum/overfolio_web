@@ -1152,8 +1152,6 @@
     "fanHelp": "The blue line is the median: one path in two ends above it. The dark band holds half the paths (25 to 75%), the light band 8 in 10 (10 to 90%).",
     "startPoint": "Starting point: your record of {date}. Changes are remembered by this browser.",
     "reset": "Back to default values",
-    "contributionGrowth": "Contribution increase on top of inflation",
-    "contributionGrowthHint": "The contribution already follows inflation. Add your pay rises, for example.",
     "perYear": "% a year",
     "perMonth": "{currency} / month",
     "fatTails": "Crashes more frequent than a normal distribution",
@@ -1193,10 +1191,6 @@
       "p25": "25%",
       "p75": "75%",
       "good": "Good (90%)"
-    },
-    "hint": {
-      "debt": "Current debt: {amount}. Enter the principal part of your monthly payments.",
-      "noDebt": "No debt in the portfolio table."
     },
     "advanced": "Advanced settings",
     "show": "Show",
@@ -1284,9 +1278,10 @@
       "monthly": "Monthly contribution ({currency})",
       "inflation": "Inflation",
       "start": "Start ({currency})",
-      "debtPayment": "Loan principal repaid ({currency} / month)"
+      "monthlyGrowth": "Contribution increase (% / year)"
     },
     "hints": {
+      "monthlyGrowth": "Empty: {value}%. On top of inflation, which the contribution already follows: your pay rises, for example.",
       "monthly": "It rises with inflation. Negative: a withdrawal.",
       "monthlySheet": "Average of your last 12 months (inout tab), without the “usage” lines. It rises with inflation.",
       "monthlyNone": "No readable inout tab: set your contribution.",
@@ -1322,6 +1317,7 @@
       "goalResult": "At the start of consumption ({year}): {amount} in today’s money"
     },
     "short": {
+      "monthlyGrowth": "Increase / year",
       "amount": "Wealth by then",
       "monthly": "Monthly",
       "start": "Start",
