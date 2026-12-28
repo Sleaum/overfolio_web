@@ -1,7 +1,7 @@
 <!--
   Page « Your plan » : en haut, ton plan sur toute la vie (LifePlan.vue) ; puis tout ce que Plan demande, saisi ici une
-  seule fois, en cartes (lib/planForm.js) : hypothèses de marché, portefeuille, capitalisation, retrait et retraite. Les
-  champs liés sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
+  seule fois, en cartes (lib/planForm.js) : hypothèses de marché, portefeuille, capitalisation, retrait et retraite. Sous
+  les champs qui se combinent, ce qu'ils donnent et comment (`result`, `explain`) ; chaque champ dit quelles pages l'utilisent
   (FIELD_PAGES). Les champs ①, ② et ④ portent la pastille de leur repère et mènent au graphique (lib/planJump.js).
   - valeurs du plan (composables/usePlan.js), sur ton compte ;
   - dépenses, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
@@ -32,10 +32,7 @@
       <div class="space-y-4 p-4 sm:p-6">
         <template v-for="block in card.blocks" :key="block.key">
         <component :is="BOXES[block.box]" v-if="block.box" v-bind="block.box === 'pensions' ? { charted } : {}" />
-        <div v-else :class="block.link ? 'rounded-lg border-l-4 border-accent bg-accent-wash p-3 sm:p-4' : ''" :data-testid="block.link ? `plan-linked-${block.key}` : undefined">
-          <p v-if="block.link" class="mb-3 text-sm text-ink-2">
-            <span class="mr-2 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.linked') }}</span>{{ block.link }}
-          </p>
+        <div v-else :class="block.explain ? 'border-b border-line pb-5 last:border-b-0 last:pb-0' : ''" :data-testid="`plan-block-${block.key}`">
           <div class="grid gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
             <div v-for="field in block.fields" :key="field.id" class="flex flex-col" :class="spotlight === field.id ? SPOTLIGHT_CLASS : ''">
               <label :for="field.id" class="text-sm font-medium text-ink">
@@ -93,7 +90,10 @@
               <p class="mt-auto pt-2 text-xs text-ink-3" :data-testid="`${field.id}-pages`">{{ t('planBar.usedBy') }} <span class="font-semibold text-ink-2">{{ FIELD_PAGES[field.id].join(' · ') }}</span></p>
             </div>
           </div>
-          <p v-if="block.result" class="mt-3 text-sm font-semibold tabular-nums text-ink" :data-testid="`plan-result-${block.key}`">{{ block.result }}</p>
+          <div v-if="block.explain" class="mt-4">
+            <p v-if="block.result" class="text-base font-semibold tabular-nums text-ink" :data-testid="`plan-result-${block.key}`">= {{ block.result }}</p>
+            <p class="mt-1 text-xs text-ink-3">{{ block.explain }}</p>
+          </div>
         </div>
         </template>
       </div>
@@ -268,7 +268,7 @@ const fields = computed(() => {
   return Object.fromEntries(byId.map((field) => [field.id, field]))
 })
 
-/* ---------- Cartes : les champs liés ensemble ---------- */
+/* ---------- Cartes : les champs, et ce qu'ils donnent ensemble ---------- */
 
 const cards = computed(() => {
   const pick = (...ids) => ids.map((id) => fields.value[id])
@@ -277,13 +277,13 @@ const cards = computed(() => {
   const layout = {
     assumptions: [
       { key: 'market', box: 'market' },
-      { key: 'returns', link: t('planBar.links.returns'), result: t('planBar.links.realReturn', { rate: formatDecimal(real) }), fields: pick('plan-inflation') },
+      { key: 'returns', explain: t('planBar.links.returns'), result: t('planBar.links.realReturn', { rate: formatDecimal(real) }), fields: pick('plan-inflation') },
     ],
     portfolio: [{ key: 'portfolio', fields: pick('plan-source') }],
     savings: [
       {
         key: 'goal',
-        link: t('planBar.links.goal'),
+        explain: t('planBar.links.goal'),
         result: t('planBar.links.goalResult', { year: dates.value.consumption, amount: formatAmount(plan.value.amount) }),
         fields: pick('plan-start', 'plan-monthly', 'cible-monthlyEnd'),
       },
@@ -291,14 +291,14 @@ const cards = computed(() => {
       { key: 'split', box: 'split' },
     ],
     lifestyle: [
-      { key: 'need', fields: pick('fire-depenses', 'cible-withdrawalStart', 'cible-lastAge') },
-      { key: 'table', box: 'need' },
       {
         key: 'fire',
-        link: t('planBar.links.fire'),
+        explain: t('planBar.links.fire'),
         result: spending > 0 && withdrawalRate > 0 ? t('planBar.links.fireNumber', { amount: formatAmount((spending * 100) / withdrawalRate) }) : '',
-        fields: pick('plan-withdrawalRate'),
+        fields: pick('fire-depenses', 'plan-withdrawalRate'),
       },
+      { key: 'dates', fields: pick('cible-withdrawalStart', 'cible-lastAge') },
+      { key: 'table', box: 'need' },
     ],
     you: [
       { key: 'retirement', fields: pick('fire-naissance') },

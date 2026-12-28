@@ -1316,10 +1316,9 @@
       "reach": "Atteint en",
       "note": "Mauvais et bon cas : 10 % des tirages sont en dessous, 10 % au-dessus. Scenarios : pessimiste, central, optimiste."
     },
-    "linked": "Liés",
     "usedBy": "Utilisé par :",
     "links": {
-      "goal": "Le départ et les versements donnent ton patrimoine au début de la phase « Consommation » : ta retraite (③), ou tes retraits (②) s’ils commencent après. C’est l’objectif de Projection, Flow et Annual review.",
+      "goal": "Dépend du départ et des versements, mais aussi des rendements, de l’inflation et de la part de chaque actif. La consommation commence à ta retraite (③), ou à tes retraits (②) s’ils commencent après. C’est l’objectif de Projection, Flow et Annual review.",
       "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement moyen calculé ci-dessus.",
       "realReturn": "Rendement réel : {rate} % par an",
       "fire": "Tes dépenses divisées par le taux de retrait donnent le capital qu’il te faut.",
@@ -1373,7 +1372,7 @@
     "inputs": {
       "title": "Ton plan",
       "question": "Sur quoi reposent tes calculs ?",
-      "lead": "Tout ce que Plan te demande est ici. Les champs liés sont encadrés ensemble, et chacun dit quelles pages l’utilisent. En bas : ta cible et sa comparaison avec aujourd’hui. Chaque changement est enregistré aussitôt ; « Annuler », en bas de l’écran, revient en arrière."
+      "lead": "Tout ce que Plan te demande est ici. Chaque champ dit quelles pages l’utilisent, et ce que les champs donnent ensemble est écrit dessous. En bas : ta cible et sa comparaison avec aujourd’hui. Chaque changement est enregistré aussitôt ; « Annuler », en bas de l’écran, revient en arrière."
     }
   },
   "projectionInputs": {
