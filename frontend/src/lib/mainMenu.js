@@ -2,7 +2,6 @@
 // téléphones (components/BottomBar.vue).
 // Noms toujours en anglais (i18n/menu.js), non traduits.
 // `under` : adresses qui font partie de la rubrique (anciennes adresses : router/legacyPaths.js, redirigées)
-// `beta` : rubrique encore en bêta, mention « Bêta » à côté de son nom
 // `icon` : tracé de l'icône, dans la barre du bas et l'en-tête (components/MenuIcon.vue ; viewBox 24 × 24, au trait)
 import { MENU_NAMES } from '../i18n/menu.js'
 import { sheetPath } from './access.js'
@@ -33,7 +32,6 @@ export const MAIN_MENU = [
       return explorePath(session)
     },
     under: ['/macro', '/explore', '/resources'],
-    beta: true,
     icon: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM15.5 8.5l-2 5-5 2 2-5z',
   },
 ]
