@@ -6,6 +6,7 @@
   Props :
   - title : nom du menu (MENU_NAMES, toujours en anglais), affiché au-dessus des entrées et lu par les lecteurs d'écran ;
   - items : [{ key, to, title, beta?, section?, sectionBeta? }] ; beta : pastille « Bêta » à droite du titre ;
+    l'icône de chaque entrée vient de sa clé (lib/menuIcons.js) ;
     section : titre d'un groupe d'entrées, posé avant celle-ci ; sur mobile, un trait ; sectionBeta : pastille « Bêta » à côté de ce titre ;
   - activeKey : clé de l'entrée active, si la rubrique la calcule elle-même ; sans elle, l'entrée dont `to` est
     l'adresse de la page ;
@@ -43,6 +44,7 @@
                 "
               >
                 <span class="hidden h-5 w-1 rounded-full lg:block" :class="isActive(item) ? 'bg-accent' : 'bg-transparent'" aria-hidden="true" />
+                <MenuIcon v-if="MENU_ICONS[item.key]" :icon="MENU_ICONS[item.key]" class="h-[1.125rem] w-[1.125rem]" />
                 <span class="flex-1">{{ item.title }}</span>
                 <span v-if="item.beta" :class="BETA_CLASSES">{{ t('nav.beta') }}</span>
               </router-link>
@@ -63,7 +65,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import MenuIcon from './MenuIcon.vue'
 import { BETA_CLASSES } from '../lib/betaBadge.js'
+import { MENU_ICONS } from '../lib/menuIcons.js'
 
 const { t } = useI18n()
 
