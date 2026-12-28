@@ -1,13 +1,17 @@
-// Your plan : aller du repère ①②③ du graphique à son champ, et du champ au repère (components/plan/PlanMarkers.vue,
+// Your plan : aller du repère ①②③④ du graphique à son champ, et du champ au repère (components/plan/PlanMarkers.vue,
 // PlanForm.vue, PensionTable.vue). L'arrivée est amenée au milieu de l'écran, prend le focus et reste encadrée 2 s.
 
 import { ref } from 'vue'
 
 /** Repère -> identifiant de son champ dans la page. ③ : la ligne de l'âge choisi, dans le tableau des pensions. */
-export const MARKER_FIELDS = { monthlyEnd: 'cible-monthlyEnd', withdrawalStart: 'cible-withdrawalStart', retirement: 'plan-retirement-age' }
+export const MARKER_FIELDS = { monthlyEnd: 'cible-monthlyEnd', withdrawalStart: 'cible-withdrawalStart', retirement: 'plan-retirement-age', death: 'cible-lastAge' }
 export const BIRTH_YEAR_FIELD = 'fire-naissance'
 /** Le contraire, pour les champs de PlanForm.vue : identifiant -> { key, n }. */
-export const FIELD_MARKERS = { 'cible-monthlyEnd': { key: 'monthlyEnd', n: 1 }, 'cible-withdrawalStart': { key: 'withdrawalStart', n: 2 } }
+export const FIELD_MARKERS = {
+  'cible-monthlyEnd': { key: 'monthlyEnd', n: 1 },
+  'cible-withdrawalStart': { key: 'withdrawalStart', n: 2 },
+  'cible-lastAge': { key: 'death', n: 4 }, // sur le graphique avec une année de naissance seulement
+}
 
 /** Identifiant du rond d'un repère, au-dessus du graphique. */
 export const markerId = (key) => `plan-marker-${key}`

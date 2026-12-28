@@ -6,7 +6,7 @@
 // Forme : { year, basis: 'types' | 'classes', types: { type: % }, classes: { classe: % }, monthly: nombre | null,
 //          rate: rendement annuel moyen en % (intérêts composés) | null, monthlyEnd: dernière année de versements | null,
 //          withdrawalStart: première année de retrait | null, split: { type: % des versements } (vide : la cible),
-//          lastAge: âge jusqu'auquel l'argent doit durer | null (95), usageTargets: { type: montant } (patrimoine
+//          lastAge: âge estimé au décès, jusqu'auquel l'argent doit durer | null (95), usageTargets: { type: montant } (patrimoine
 //          d'usage visé, en monnaie d'aujourd'hui ; absent : celui d'aujourd'hui), usageInflation: % par an | null
 //          (aucune), usageYear: année cible de l'usage | null (celle de la cible) }.
 

@@ -3899,7 +3899,7 @@
   },
   "lifePlan": {
     "title": "Your financial wealth, year by year",
-    "lead": "Move the ①②③ markers: everything is recalculated. Click a name to open its field.",
+    "lead": "Move the ①②③④ markers: everything is recalculated. Click a name to open its field.",
     "flowsTitle": "Each year: what comes in, what goes out",
     "growthTitle": "Where your money comes from, year by year",
     "age": "age {age}",
@@ -3948,6 +3948,7 @@
       "monthlyEnd": "End of contributions",
       "withdrawalStart": "Withdrawals start",
       "retirement": "Retirement",
+      "death": "Estimated death",
       "open": "Open the field",
       "show": "See on the chart",
       "noBirthYear": "Retirement: enter your birth year"
@@ -3957,8 +3958,8 @@
       "monthlyEndHint": "Empty: the year before withdrawals.",
       "withdrawalStart": "Withdrawals start",
       "withdrawalStartHint": "Empty: the year after your plan date.",
-      "lastAge": "Money must last until (age)",
-      "lastAgeHint": "Empty: 95."
+      "lastAge": "Estimated age at death",
+      "lastAgeHint": "Empty: 95. End of the plan: your money must last until then."
     },
     "split": {
       "mine": "Your shares by asset. Enter the share or the amount: the other is worked out.",
