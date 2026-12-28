@@ -35,8 +35,8 @@ const PAGES = [
       { key: 'parametric', slug: 'parametric', titleKey: 'simMethods.parametric.title' },
     ],
   },
-  { key: 'fire', guide: true, methods: [{ key: 'fire', titleKey: 'pages.fire' }] },
-  { key: 'estate', guide: true, methods: [{ key: 'estate', titleKey: 'pages.estate' }] },
+  { key: 'fire', guide: true, beta: true, methods: [{ key: 'fire', titleKey: 'pages.fire' }] },
+  { key: 'estate', guide: true, beta: true, methods: [{ key: 'estate', titleKey: 'pages.estate' }] },
 ]
 
 /** Les quatre pages : [{ key, to, title, guide, beta, methods: [{ key, to, title, titleKey, units }] }], dans l'ordre du menu. */
