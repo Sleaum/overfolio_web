@@ -6,7 +6,7 @@
 
 import { baseOption, categoryAxis, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, formatAmount } from '../format.js'
-import { BLUE, CONTEXT, NEGATIVE, NEGATIVE_2, PENSION, chartInk } from '../palette.js'
+import { BLUE, CONTEXT, NEGATIVE, PENSION, chartInk } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
 /** Marges gauche et droite des grilles (px), reprises par la piste des repères et par « D'où vient ton argent ». */
@@ -16,7 +16,7 @@ export const CHART_GRID = { ...CHART_SIDES, outerBoundsMode: 'none' }
 
 export const MARKER_SIGNS = ['①', '②', '③', '④']
 
-const PHASE_COLORS = { saving: BLUE, pause: CONTEXT, capital: NEGATIVE_2, withdrawals: NEGATIVE_2, retirement: PENSION }
+const PHASE_COLORS = { saving: BLUE, pause: CONTEXT, consumption: PENSION }
 
 /** Libellés de l'axe des années : l'année et, dessous, ton âge si ton année de naissance est connue. */
 export const yearLabel = (birthYear) => (year) => (birthYear ? `${year}\n${t('lifePlan.age', { age: Number(year) - birthYear })}` : String(year))

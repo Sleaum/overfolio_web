@@ -49,12 +49,11 @@ export function usePlanSummary() {
         row('monthly', formatAmount(plan.monthly)),
         ...(plan.monthlyGrowth ? [row('monthlyGrowth', `${plan.monthlyGrowth > 0 ? '+' : ''}${formatDecimal(plan.monthlyGrowth)} %`)] : []),
         row('monthlyEnd', String(dates.value.monthlyEnd)),
-        row('consumption', String(dates.value.consumption)),
+        row('consumption', String(dates.value.withdrawalStart)),
         row('amount', formatAmount(plan.amount), t('planBar.solved')),
       ],
       lifestyle: [
         row('expenses', expenses.value.value > 0 ? formatAmount(expenses.value.value) : '–'),
-        row('withdrawalStart', String(dates.value.withdrawalStart)),
       ],
       you: [row('birthYear', birthYear ? String(birthYear) : '–'), row('pensionAge', String(pensionAge ?? FIRE_DEFAULTS.pensionAge))],
     }

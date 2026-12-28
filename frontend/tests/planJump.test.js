@@ -9,7 +9,7 @@ import { jumpTo, markerId, spotlight } from '../src/lib/planJump.js'
 
 const markers = [
   { key: 'monthlyEnd', n: 1, label: 'Fin des versements', year: 2041, min: 2026, max: 2080, solved: true },
-  { key: 'withdrawalStart', n: 2, label: 'Début des retraits', year: 2042, min: 2027, max: 2080, solved: false },
+  { key: 'withdrawalStart', n: 2, label: 'Début de la consommation', year: 2042, min: 2027, max: 2080, solved: false },
 ]
 const render = (props = {}) =>
   mount(PlanMarkers, { props: { markers, years: [2026, 2027, 2041, 2042], ...props }, global: { plugins: [i18n] }, attachTo: document.body })

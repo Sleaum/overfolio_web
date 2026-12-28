@@ -11,7 +11,7 @@
 //   span      { fromYear, toYear, start, end }
 //   lifeSpan  la même, jusqu'à la fin du plan (le décès estimé)
 //   lifePath  ton patrimoine année par année jusque-là (projectTotals) : Your plan et Estate
-//   dates     { monthlyEnd, withdrawalStart, consumption, lastAge, lastYear } (lib/lifePlan.js)
+//   dates     { monthlyEnd, withdrawalStart, lastAge, lastYear } (lib/lifePlan.js)
 //   retired   { age, year, monthly } : ta retraite
 //   need      dépenses par an, en monnaie d'aujourd'hui (0 : inconnues, rien n'est retiré)
 //   amounts(montants)   montants par catégorie, ramenés au départ du plan si tu l'as changé
@@ -28,7 +28,7 @@ export function usePlanFlows() {
   const { sheet, current } = usePlan()
 
   // L'objectif : le 1er janvier de la première année de consommation, donc la fin de l'année d'avant
-  const year = computed(() => current.value.dates.consumption)
+  const year = computed(() => current.value.dates.withdrawalStart)
   const span = computed(() => ({ fromYear: thisYear, toYear: year.value - 1, start: sheet.value.from, end: `${year.value - 1}-12-31` }))
 
   const retired = computed(() => current.value.retired)

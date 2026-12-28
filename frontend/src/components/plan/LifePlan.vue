@@ -9,7 +9,7 @@
   <div v-if="current.origin.start !== 'default'" class="mt-6" data-testid="life-plan">
     <div class="grid gap-3 md:grid-cols-3" aria-live="polite">
       <div class="rounded-xl border border-line bg-paper p-4 shadow-soft" data-testid="life-capital">
-        <p class="text-sm text-ink-2">{{ t(retired.year === startYear ? 'lifePlan.tiles.capital' : 'lifePlan.tiles.capitalWithdrawals', { year: startYear }) }}</p>
+        <p class="text-sm text-ink-2">{{ t('lifePlan.tiles.capital', { year: startYear }) }}</p>
         <p class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ formatAmount(capital) }}</p>
         <p class="mt-1 text-xs text-ink-3">{{ t(`lifePlan.unit.${planUnit}`) }}</p>
       </div>
@@ -91,7 +91,7 @@ const sustainable = computed(() => sustainableSpending((amount) => run({ withdra
 /* ---------- Chiffres ---------- */
 
 // Le début de la phase Consommation : l'objectif de Projection, Flow et Annual review (lib/plan.js)
-const startYear = computed(() => dates.value.consumption)
+const startYear = computed(() => dates.value.withdrawalStart)
 // Au début de l'année du départ : la fin de la précédente
 const capital = computed(() => (path.value.filter((point) => point.year < startYear.value).pop() ?? path.value[0]).total)
 
@@ -180,7 +180,7 @@ const wealthChart = computed(() =>
     {
       path: path.value,
       bad: badLine.value,
-      phases: lifePhases({ thisYear, ...dates.value, retirementYear: retired.value.year }),
+      phases: lifePhases({ thisYear, ...dates.value }),
       markers: lines.value,
       birthYear: birthYear.value,
       exhausted: need.value > 0 ? exhausted.value : null,

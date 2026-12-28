@@ -55,19 +55,19 @@ describe('l’objectif : le début de la phase Consommation', () => {
     expect(resolve({}).date).toBe('2041-01-01')
   })
 
-  it('compte la fin des versements, et les retraits pris avant la retraite', () => {
+  it('commence au repère ②, même avant la retraite, et compte la fin des versements', () => {
     const life = { fire, target: { monthlyEnd: 2027, withdrawalStart: 2048 }, need: 120 }
     const plan = resolve({ inflation: 0 }, { sheet: zero, life })
-    // 23 versements jusqu'à la fin de 2027, puis deux ans de dépenses
-    expect(plan.amount).toBe(1000 + 23 * 100 - 2 * 120)
+    // 23 versements jusqu'à la fin de 2027, et pas encore de dépenses
+    expect(plan).toMatchObject({ date: '2048-01-01', amount: 1000 + 23 * 100 })
     const schedule = planSchedule(plan.flows)
-    expect(schedule).toHaveLength(287)
-    expect([schedule[22], schedule[23], schedule[286]]).toEqual([100, 0, -10])
+    expect(schedule).toHaveLength(263)
+    expect([schedule[22], schedule[23], schedule[262]]).toEqual([100, 0, 0])
     // Hausse du versement : tous les douze mois, dans le montant du plan aussi
     const rising = resolve({ inflation: 0, monthlyGrowth: 10 }, { sheet: zero, life })
     expect(planSchedule(rising.flows)[11]).toBeCloseTo(100)
     expect(planSchedule(rising.flows)[12]).toBeCloseTo(110)
-    expect(rising.amount).toBe(1000 + 12 * 100 + 11 * 110 - 2 * 120)
+    expect(rising.amount).toBe(1000 + 12 * 100 + 11 * 110)
     // Les méthodes de Projection avancent avec les mêmes montants
     expect(projectPath(() => 0, { start: plan.start, contribution: schedule, months: plan.months }).final).toBeCloseTo(plan.amount, 6)
   })
