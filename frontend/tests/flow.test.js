@@ -40,22 +40,21 @@ describe('Flow lit les lignes propres', () => {
     expect(text(model.table.rows.at(-1))).toBe('Total | 21 200 € | 7 800 € | 700 € | 12 700 €')
   })
 
-  it('entrées, sorties et impôts : échelle log, entrées vers le haut, sorties et impôts vers le bas', () => {
+  it('entrées, sorties et impôts : échelle en racine carrée, entrées vers le haut, sorties et impôts vers le bas', () => {
     const model = buildChart(chart('inflows-outflows'), inoutCleanTable())
     const [inflow, outflow, tax] = model.option.series
     const august = 0 // premier mois de la table : août 2026
-    expect(inflow.data[august]).toBeCloseTo(Math.log10(4001), 9)
-    expect(outflow.data[august]).toBeCloseTo(-Math.log10(2501), 9)
-    expect(tax.data[august]).toBeCloseTo(-Math.log10(301), 9)
-    // Bornes : la plus grosse entrée et la plus grosse sortie du mois, pas la décade suivante
+    expect(inflow.data[august]).toBeCloseTo(Math.sqrt(4000), 9)
+    expect(outflow.data[august]).toBeCloseTo(-Math.sqrt(2500), 9)
+    expect(tax.data[august]).toBeCloseTo(-Math.sqrt(300), 9)
+    // Bornes : la plus grosse entrée et la plus grosse sortie du mois
     const inflows = model.table.rows.slice(0, -1).map((row) => Number(row[1].replace(/\D/g, '')))
     const outflows = model.table.rows.slice(0, -1).flatMap((row) => [Number(row[2].replace(/\D/g, '')), Number(row[3].replace(/\D/g, ''))])
-    expect(model.option.yAxis.max).toBeCloseTo(Math.log10(1 + Math.max(...inflows)), 9)
-    expect(model.option.yAxis.min).toBeCloseTo(-Math.log10(1 + Math.max(...outflows)), 9)
-    expect(model.option.yAxis.interval).toBe(1)
+    expect(model.option.yAxis.max).toBeCloseTo(Math.sqrt(Math.max(...inflows)), 9)
+    expect(model.option.yAxis.min).toBeCloseTo(-Math.sqrt(Math.max(...outflows)), 9)
     expect(model.option.yAxis.axisLabel.formatter(model.option.yAxis.max).replace(/\s/g, ' ')).toBe(`${Math.max(...inflows).toLocaleString('fr-FR').replace(/\s/g, ' ')} €`)
-    expect(model.option.yAxis.axisLabel.formatter(3).replace(/\s/g, ' ')).toBe('1 000 €')
-    expect(model.option.yAxis.axisLabel.formatter(-2).replace(/\s/g, ' ')).toBe('-100 €')
+    expect(model.option.yAxis.axisLabel.formatter(Math.sqrt(1000)).replace(/\s/g, ' ')).toBe('1 000 €')
+    expect(model.option.yAxis.axisLabel.formatter(-10).replace(/\s/g, ' ')).toBe('-100 €')
   })
 })
 
