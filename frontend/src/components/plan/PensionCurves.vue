@@ -1,6 +1,7 @@
 <!--
-  Your plan, carte Retraite (sous PensionTable.vue) : « Ce que tu toucherais au total, mois après mois », d'après tes
-  estimations d'info-retraite.fr, saisies dans le tableau au-dessus (profil fire : pensions, pensionStart, pensionYield,
+  Your plan, carte Retraite (sous PensionTable.vue) : une simulation pour choisir l'âge de départ, qui ne change pas le
+  plan. « Ce que tu toucherais au total, mois après mois », d'après tes
+  estimations d'info-retraite.fr, saisies dans le tableau au-dessus (profil fire : pensions, pensionYield,
   pensionHorizon). Le graphique (lib/charts/firePensions.js) : mois par mois, le total touché depuis chaque âge de départ
   (trait plein) et ce total placé au fur et à mesure au rendement choisi (pointillés). Au-dessus, une case à cocher par
   âge : tous affichés au départ, les âges décochés sont gardés sur ton compte (pensionHidden). Dessous, replié, le
@@ -8,13 +9,9 @@
 -->
 <template>
   <section v-if="isChartVisible('models-fire-pensions')" aria-labelledby="titre-cumul-pensions" class="border-t border-line pt-4" data-testid="fire-pensions">
-    <h3 id="titre-cumul-pensions" class="text-sm font-semibold text-ink">{{ t('firePensions.chart.title') }}</h3>
-    <div class="mt-4 grid gap-4 sm:grid-cols-3">
-      <div>
-        <label for="fire-depart" class="block text-sm text-ink-2">{{ t('firePensions.start') }}</label>
-        <input id="fire-depart" type="month" :value="start" :class="[INPUT, 'mt-1 w-full']" aria-describedby="fire-depart-aide" @change="setStart($event.target.value)" />
-        <p id="fire-depart-aide" class="mt-1 text-xs text-ink-3">{{ t('firePensions.startHint', { age: firstAge }) }}</p>
-      </div>
+    <h3 id="titre-cumul-pensions" class="text-sm font-semibold text-ink">{{ t('firePensions.title') }}</h3>
+    <p class="mt-1 text-sm text-ink-2" data-testid="fire-pensions-lead">{{ t('firePensions.lead') }}</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
       <div>
         <label for="fire-rendement-pension" class="block text-sm text-ink-2">{{ t('firePensions.yield') }}</label>
         <input
@@ -48,7 +45,8 @@
     <p v-if="!data" class="mt-4 rounded-lg bg-wash p-4 text-sm text-ink-2">{{ start ? t('firePensions.needAmounts') : t('firePensions.needStart') }}</p>
     <template v-else>
       <div class="mt-4">
-        <p class="text-sm text-ink-3">{{ t('firePensions.chart.lead', { rate: formatDecimal(yieldRate) }) }}</p>
+        <h4 class="text-sm font-semibold text-ink">{{ t('firePensions.chart.title') }}</h4>
+        <p class="mt-1 text-sm text-ink-3">{{ t('firePensions.chart.lead', { rate: formatDecimal(yieldRate) }) }}</p>
         <!-- Âges affichés : tous cochés au départ, choix gardé sur ton compte (profil fire.pensionHidden) -->
         <fieldset class="mt-3" data-testid="fire-pensions-shown">
           <legend class="sr-only">{{ t('firePensions.chart.show') }}</legend>
@@ -116,8 +114,8 @@ const INPUT = 'rounded-lg border border-line-strong bg-paper px-3 py-2 tabular-n
 const pensions = computed(() => fireSettings.value.pensions ?? {})
 const filled = computed(() => Object.keys(pensions.value).map(Number).filter((age) => pensions.value[age] > 0).sort((a, b) => a - b))
 const firstAge = computed(() => (filled.value.length ? Math.min(...filled.value) : retirement(fireSettings.value).age))
-// Premier départ : celui réglé, sinon janvier de l'année où tu as cet âge
-const start = computed(() => fireSettings.value.pensionStart ?? (fireSettings.value.birthYear ? `${fireSettings.value.birthYear + firstAge.value}-01` : ''))
+// Premier départ : janvier de l'année où tu as cet âge
+const start = computed(() => fireSettings.value.birthYear ? `${fireSettings.value.birthYear + firstAge.value}-01` : '')
 const yieldRate = computed(() => fireSettings.value.pensionYield ?? PENSION_DEFAULTS.yield)
 const horizon = computed(() => Math.max(firstAge.value + 1, fireSettings.value.pensionHorizon ?? PENSION_DEFAULTS.horizon))
 
@@ -150,9 +148,6 @@ function catchUpText(row) {
 
 /* ---------- Réglages (profil fire) ---------- */
 
-function setStart(value) {
-  updateFire({ pensionStart: /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : null })
-}
 function setNumber(key, raw, step) {
   const text = String(raw).trim()
   const value = Number(text.replace(',', '.'))

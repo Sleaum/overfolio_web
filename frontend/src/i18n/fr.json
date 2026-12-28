@@ -2330,13 +2330,13 @@
     }
   },
   "firePensions": {
-    "start": "Premier départ possible",
-    "startHint": "Le mois de ton départ à {age} ans (« Votre 1er âge de départ est… »). Vide : janvier de cette année-là.",
+    "title": "Simulation : à quel âge partir ?",
+    "lead": "Compare ce que tu toucherais au total selon ton âge de départ, pour t’aider à choisir l’année de ta retraite (③), au-dessus. Les réglages ci-dessous ne changent que cette simulation, pas ton plan.",
     "yield": "Rendement des sommes placées (% par an)",
     "yieldHint": "Vide : {rate} %. Au-delà de l’inflation : les montants sont en valeur d’aujourd’hui.",
     "horizon": "Jusqu’à quel âge",
     "horizonHint": "Vide : {age} ans.",
-    "needStart": "Indique ton année de naissance, ou ton premier départ possible, pour voir les courbes.",
+    "needStart": "Indique ton année de naissance pour voir les courbes.",
     "needAmounts": "Indique au moins une pension dans le tableau ci-dessus pour voir les courbes.",
     "chart": {
       "title": "Ce que tu toucherais au total, mois après mois",
