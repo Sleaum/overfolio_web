@@ -1,6 +1,7 @@
 <!--
   Les repères ①②③④ de Your plan : leurs années écrites, puis une piste chacun au-dessus du graphique (mêmes marges, lib/charts/lifeWealth.js) : on les
   fait glisser à la souris ou au doigt, ou avec les flèches du clavier ; l'année est gardée quand on lâche.
+  L'axe finit au décès : pour le repousser, on tire ④ au-delà du bord droit (jusqu'à `max`), son année s'écrit au-dessus.
   `markers` : [{ key, n, label, year, min, max, solved?, note? }] ; solved : année calculée, champ vide ; note : texte après l'année ; `years` : les années
   de l'axe ; `noBirthYear` : pas de repère ③ sans année de naissance, un lien vers ce champ à la place. Émet `move` (key, année).
   Un clic sur le nom d'un repère mène à son champ (lib/planJump.js) ; le rond, lui, ne fait que glisser.

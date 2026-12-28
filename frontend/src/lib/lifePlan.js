@@ -41,16 +41,8 @@ export function lifeDates({ target = {}, retirementYear = null, birthYear = null
   return { monthlyEnd, withdrawalStart, consumption, lastAge, lastYear }
 }
 
-/** Dernier âge possible, et années laissées après le décès sur le graphique : la place de repousser le repère ④. */
+/** Dernier âge possible au décès : la limite du repère ④. */
 export const MAX_LAST_AGE = 120
-export const YEARS_AFTER_DEATH = 5
-
-/** Années de l'axe : celles de la projection, puis quelques-unes, vides, après le décès (rien sans année de naissance). */
-export function axisYears(years, birthYear) {
-  const last = years[years.length - 1]
-  const extra = birthYear ? Math.max(0, Math.min(YEARS_AFTER_DEATH, birthYear + MAX_LAST_AGE - last)) : 0
-  return [...years, ...Array.from({ length: extra }, (_, i) => last + 1 + i)]
-}
 
 /** Première année où le patrimoine ne suffit plus, ou null. */
 export const exhaustion = (path) => path.find((point) => point.shortfall > 1)?.year ?? null

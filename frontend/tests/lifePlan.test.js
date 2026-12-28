@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { badMarketParams, exhaustion, lifeDates, axisYears, lifePhases, needTable, pensionAt, retirement, sustainableSpending } from '../src/lib/lifePlan.js'
+import { badMarketParams, exhaustion, lifeDates, lifePhases, needTable, pensionAt, retirement, sustainableSpending } from '../src/lib/lifePlan.js'
 import { resolvePlan } from '../src/lib/plan.js'
 import { assetMix } from '../src/lib/planSheet.js'
 import { simulate } from '../src/lib/simulation.js'
@@ -90,14 +90,5 @@ describe('ton plan sur toute la vie', () => {
     expect(result.years).toHaveLength(central.length - 1)
     expect(last(result.years).nominal[0]).toBeCloseTo(last(central).total, 0)
     expect(badMarketParams({ mix: null, start: 5000, flows, span, inflation: 0 })).toBeNull()
-  })
-})
-
-describe('axe du graphique après le décès', () => {
-  it('laisse cinq années vides, sans dépasser 120 ans, et rien sans année de naissance', () => {
-    expect(axisYears([2084, 2085], 1990)).toEqual([2084, 2085, 2086, 2087, 2088, 2089, 2090])
-    expect(axisYears([2107, 2108], 1990)).toEqual([2107, 2108, 2109, 2110])
-    expect(axisYears([2110], 1990)).toEqual([2110])
-    expect(axisYears([2055, 2056], null)).toEqual([2055, 2056])
   })
 })
