@@ -103,7 +103,8 @@ export function resolvePlan({ goal = {}, legacy = {}, currency = 'EUR', sheet = 
   const path = projectTotals({ today: start, rate: real, mix, ...options, toYear: dates.consumption - 1, end: eve })
   const amount = Math.round(path[path.length - 1].total)
   const horizon = Math.max(12, months || PLAN_DEFAULTS.years * 12)
-  const flows = monthlyFlows({ ...options, end: addMonths(from, horizon) })
+  const until = addMonths(from, horizon)
+  const flows = monthlyFlows({ ...options, toYear: Number(until.slice(0, 4)), end: until })
   return { amount, date: `${dates.consumption}-01-01`, months, monthly, rate, inflation, withdrawalRate, start, source, real, dates, retired, need, flows, origin }
 }
 

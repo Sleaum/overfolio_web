@@ -13,8 +13,6 @@
 // Pas de rééquilibrage, pas d'impôt à la sortie : ce sont des limites assumées et écrites sur la page.
 
 import { buildInOut, findColumn, latestDate, requireColumns, rowsOf, toLabel, toNumber } from './aggregate.js'
-import { displayCurrency } from './displayCurrency.js'
-import { currencyColumn } from './charts/flowData.js'
 
 export { monthsBetween } from './dates.js'
 
