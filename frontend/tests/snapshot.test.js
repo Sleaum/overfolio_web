@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DataError, collectDropped } from '../src/lib/aggregate.js'
-import { buildSnapshot, customChange, detailTable, dayBreakdown, dayChange, periodChanges, sinceYesterday } from '../src/lib/snapshot.js'
-import { cleanSince } from '../src/lib/snapshotSince.js'
+import { buildSnapshot, detailTable, dayBreakdown, dayChange, periodChanges, sinceYesterday } from '../src/lib/snapshot.js'
 import { historyCleanTable, portfolioCleanTable } from './fixtures/index.js'
 
 // Fixture portfolio : 303 000 d'actifs, 162 000 de dettes (prêt maison 150 000 dans real estate, prêt auto 12 000 dans
@@ -96,7 +95,7 @@ describe('buildSnapshot sans history', () => {
   it('sans previous_day, la variation sur 24 h est vide aussi', () => {
     const portfolio = portfolioCleanTable()
     portfolio.previous_day = null
-    expect(buildSnapshot(portfolio, null).changes).toEqual({ year: null, month: null, day: null, dayDetail: null, custom: null })
+    expect(buildSnapshot(portfolio, null).changes).toEqual({ year: null, month: null, day: null, dayDetail: null })
   })
 })
 
@@ -156,40 +155,6 @@ describe('dayChange', () => {
   it('renvoie null sans relevé ou avec une base nulle ou négative', () => {
     expect(dayChange(null, 'gross', 1)).toBeNull()
     expect(dayChange({ date: 'x', assets: 100, liabilities: -200 }, 'net', 1)).toBeNull()
-  })
-})
-
-describe('customChange : variation depuis une date choisie', () => {
-  it('part du dernier relevé de ce jour-là ou d’avant', () => {
-    expect(customChange(historyCleanTable(), '2026-11-14', 303000, '2025-12-31')).toEqual({ fraction: (303000 - 250000) / 250000, amount: 53000, since: '2025-12-31' })
-    expect(customChange(historyCleanTable(), '2026-11-14', 303000, '2026-06-15')).toEqual({ fraction: (303000 - 250000) / 250000, amount: 53000, since: '2025-12-31' })
-  })
-
-  it('prend le premier relevé d’après si la date précède tout l’historique', () => {
-    expect(customChange(historyCleanTable(), '2026-11-14', 300000, '2020-01-01')?.since).toBe('2025-11-30')
-  })
-
-  it('renvoie null sans date, avec une date pas antérieure aux positions, ou sans historique', () => {
-    expect(customChange(historyCleanTable(), '2026-11-14', 1, '')).toBeNull()
-    expect(customChange(historyCleanTable(), '2026-11-14', 1, '2026-11-14')).toBeNull()
-    expect(customChange({ columns: ['Autre'], rows: [] }, '2026-11-14', 1, '2026-01-01')).toBeNull()
-  })
-
-  it('suit le bouton Brut / Net dans buildSnapshot', () => {
-    const gross = buildSnapshot(portfolioCleanTable(), historyCleanTable(), '2000-01-01', 'gross', '2026-10-31')
-    expect(gross.changes.custom).toEqual({ fraction: (303000 - 290000) / 290000, amount: 13000, since: '2026-10-31' })
-    const net = buildSnapshot(portfolioCleanTable(), historyCleanTable(), '2000-01-01', 'net', '2026-10-31')
-    expect(net.changes.custom).toEqual({ fraction: (141000 - 125000) / 125000, amount: 16000, since: '2026-10-31' })
-    expect(buildSnapshot(portfolioCleanTable(), historyCleanTable()).changes.custom).toBeNull()
-  })
-})
-
-describe('cleanSince : date gardée pour « Depuis une date »', () => {
-  it('garde une vraie date, vide pour aucune, null sinon', () => {
-    expect(cleanSince('2026-03-01')).toBe('2026-03-01')
-    expect(cleanSince(null)).toBe('')
-    expect(cleanSince('')).toBe('')
-    for (const raw of ['2026-02-30', '01/03/2026', '1800-01-01', 20260301]) expect(cleanSince(raw)).toBeNull()
   })
 })
 

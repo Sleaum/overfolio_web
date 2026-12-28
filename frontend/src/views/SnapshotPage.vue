@@ -2,8 +2,8 @@
   Page « Portfolio Snapshot » (/charts/snapshot) : où en est ton patrimoine aujourd'hui.
   Haut : le triangle rendement, sécurité, liquidité (TriangleCard.vue), puis « Ton patrimoine » : en tête, patrimoine financier et patrimoine d'usage (UsageSummary.vue), anneau des types
   d'actifs (ou, au choix, des sous-types : colonne Sub Asset, en nuances de la couleur de leur type), puis un anneau pour le financier et un pour l'usage, par type ou par sous-type comme celui du bloc (UsageSplit.vue) ; en sous-type, la dette d'un bien (son prêt) le suit par le compte commun (lib/snapshot.js) ; le choix des sous-types d'usage est sous le menu de Charts (UsageMenuSettings.vue) ;
-  puis « Variation du patrimoine » : l'année, le mois, 24 h et
-  depuis une date choisie (en % et en montant), avec sous l'anneau le total des plus-values latentes si la feuille donne
+  puis, sur petit écran et dans le PDF, « Variation du patrimoine » : l'année, le mois et 24 h (en % et en montant ; sur
+  grand écran, dans le menu : lib/sideFigures.js), avec sous l'anneau le total des plus-values latentes si la feuille donne
   la colonne Invested (le détail dans Envelopes) ;
   puis la variation par sous-type sur les périodes choisies
   (lib/charts/subAssetPerformance.js).
@@ -101,29 +101,16 @@
         </p>
       </section>
 
-      <!-- Variation du patrimoine : l'année, le mois, 24 h et depuis une date choisie ; en % et en montant -->
-      <section aria-labelledby="titre-variations" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
+      <!-- Variation du patrimoine : l'année, le mois et 24 h, en % et en montant ; sur grand écran, dans le menu -->
+      <section aria-labelledby="titre-variations" class="mt-10 rounded-xl border border-line bg-paper shadow-soft" :class="inMenuClass">
         <div class="border-b border-line px-4 py-4 sm:px-6">
           <h2 id="titre-variations" class="text-h3 text-ink">{{ t('snapshotPage.wealthChanges') }}</h2>
           <!-- Brut ou net, selon le bouton du menu de Charts -->
           <p class="mt-1 text-sm text-ink-2">{{ changesLead }}</p>
         </div>
-        <dl class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-4" data-testid="snapshot-changes">
-          <div v-for="kpi in kpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4" :class="kpi.key === 'custom' ? '' : inMenuClass">
-            <dt class="text-sm text-ink-2">
-              <label v-if="kpi.key === 'custom'" for="snapshot-since">{{ kpi.label }}</label>
-              <template v-else>{{ kpi.label }}</template>
-            </dt>
-            <dd v-if="kpi.key === 'custom'" class="mt-1">
-              <input
-                id="snapshot-since"
-                :value="snapshotSince"
-                type="date"
-                :max="model.asOf"
-                class="w-full rounded-lg border border-line-strong bg-paper px-2 py-1 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                @change="snapshotSinceSetting.set($event.target.value)"
-              />
-            </dd>
+        <dl class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-3 sm:p-6" data-testid="snapshot-changes">
+          <div v-for="kpi in kpis" :key="kpi.key" class="rounded-lg border border-line bg-wash p-4">
+            <dt class="text-sm text-ink-2">{{ kpi.label }}</dt>
             <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ kpi.value }}</dd>
             <dd v-if="kpi.amount" class="text-sm font-semibold tabular-nums text-ink-2">{{ kpi.amount }}</dd>
             <dd class="mt-1 text-sm text-ink-3">{{ kpi.hint }}</dd>
@@ -136,9 +123,6 @@
             </dd>
           </div>
         </dl>
-        <p v-if="snapshotSinceSetting.error.value" class="px-4 pb-4 text-sm text-danger sm:px-6" role="alert">
-          {{ snapshotSinceSetting.error.value }}
-        </p>
       </section>
 
       <!-- Variation par sous-type (stock, bitcoin, gold, ETF…), périodes en jours au choix -->
@@ -180,7 +164,6 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong } from '../lib/format.js'
 import { unrealizedGains } from '../lib/unrealized.js'
 import { buildSnapshot, detailTable, signedAmount, signedPercent2, sinceYesterday } from '../lib/snapshot.js'
-import { snapshotSince, snapshotSinceSetting } from '../lib/snapshotSince.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
 
 const { t } = useI18n()
@@ -213,7 +196,7 @@ const { status, model, error, missingTable, tables, reload } = usePageModel({
   optional: [{ name: 'history', projection: true }],
   build: ({ portfolio, history }) => {
     const [result, dropped] = collectDropped(() =>
-      buildSnapshot(portfolio, history, undefined, amountMode.value, snapshotSince.value),
+      buildSnapshot(portfolio, history, undefined, amountMode.value),
     )
     return { ...result, dropped }
   },
@@ -242,8 +225,7 @@ const changesLead = computed(() =>
 const dayLabel = (m) =>
   !m.changes.day || sinceYesterday(m.changes.day, m.asOf) ? t('snapshotPage.sinceYesterday') : t('snapshotPage.sinceLastSync')
 
-// Quatre repères jusqu'aux positions de portfolio : depuis le début de l'année, du mois, sur 24 h et depuis la date
-// choisie (lib/snapshotSince.js) ; chacun en pourcentage et en montant
+// Trois repères jusqu'aux positions de portfolio : depuis le début de l'année, du mois et sur 24 h ; chacun en pourcentage et en montant
 const kpis = computed(() => {
   if (status.value !== 'ready') return []
   const m = model.value
@@ -258,13 +240,6 @@ const kpis = computed(() => {
     : history.loading.value
       ? t('snapshotPage.loadingShort')
       : t('snapshotPage.noHistory')
-  // Date choisie : pas encore choisie, pas avant les positions, ou sans relevé utilisable
-  const customHint = () => {
-    if (m.changes.custom) return since(m.changes.custom)
-    if (!snapshotSince.value) return t('snapshotPage.pickDate')
-    if (snapshotSince.value >= m.asOf) return t('snapshotPage.dateTooLate', { date: formatDateLong(m.asOf) })
-    return missing
-  }
   return [
     {
       key: 'year',
@@ -290,12 +265,6 @@ const kpis = computed(() => {
           ]
         : [],
     },
-    {
-      key: 'custom',
-      label: t('snapshotPage.sinceDate'),
-      ...figures(m.changes.custom),
-      hint: customHint(),
-    },
   ]
 })
 
@@ -303,9 +272,7 @@ useSideFigures(() => {
   if (status.value !== 'ready') return null
   const net = amountMode.value === 'net'
   const { assets, debts } = amountTotals(portfolio.data.value)
-  const changes = kpis.value
-    .filter((kpi) => kpi.key !== 'custom')
-    .flatMap((kpi) => [
+  const changes = kpis.value.flatMap((kpi) => [
       { key: kpi.key, label: kpi.label, value: kpi.amount || '–', negative: kpi.amount.startsWith('−'), hint: kpi.hint },
       ...(kpi.amount ? [{ key: `${kpi.key}-pct`, label: '', value: kpi.value, negative: kpi.amount.startsWith('−'), sub: true }] : []),
       ...(kpi.details ?? []).map((line, i) => ({ key: `${kpi.key}-${i}`, label: line.label, value: line.amount, sub: true })),

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { annualReview, wealthAt } from '../src/lib/annualReview.js'
 import { monthlyRows, recordRows } from '../src/lib/charts/flowData.js'
 import { computeReturns, readWealth } from '../src/lib/returns.js'
-import { customChange, periodChanges } from '../src/lib/snapshot.js'
+import { periodChanges } from '../src/lib/snapshot.js'
 
 // Données inventées : un ETF (60 000) et un livret (40 000), 100 000 en tout à chaque relevé.
 const COLUMNS = ['Date', 'Asset', 'Instrument', 'Quantity', 'Assets Master Currency', 'Liabilities Master Currency']
@@ -61,7 +61,6 @@ describe('Un relevé étalé sur plusieurs jours compte en entier', () => {
 
   it('Snapshot : « Cette année » et « Depuis une date » partent du relevé entier', () => {
     expect(periodChanges(spread, '2026-01-20', 100000).year).toEqual({ fraction: 0, amount: 0, since: '2025-12-05' })
-    expect(customChange(spread, '2026-01-20', 100000, '2025-06-10')).toEqual({ fraction: 0, amount: 0, since: '2025-06-05' })
   })
 
   it('Annual review : patrimoine d’arrivée entier', () => {
