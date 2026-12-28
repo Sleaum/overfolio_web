@@ -64,7 +64,7 @@ beforeEach(() => {
   modelTarget.value = modelTarget.value && { ...modelTarget.value, monthlyEnd: null, withdrawalStart: null, split: {}, lastAge: null }
   market.value = {}
   saved.length = 0
-  profileGoal.value = { amount: 400000, date: '2045-12-31', monthly: 800, currency: 'EUR' }
+  profileGoal.value = { monthly: 800, currency: 'EUR' }
 })
 afterEach(() => {
   clearHistory()
@@ -94,8 +94,8 @@ describe('page « Your plan » et synthèse', () => {
     const wrapper = render()
     const ids = wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select').map((field) => field.attributes('id'))
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ['plan-amount', 'plan-source', 'fire-depenses', 'fire-naissance', 'plan-monthly', 'cible-monthlyEnd', 'cible-withdrawalStart', 'cible-lastAge']) expect(ids).toContain(id)
-    for (const id of ['plan-rate', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension', 'sim-duree', 'fire-temps-partiel']) expect(ids).not.toContain(id)
+    for (const id of ['plan-source', 'fire-depenses', 'fire-naissance', 'plan-monthly', 'cible-monthlyEnd', 'cible-withdrawalStart', 'cible-lastAge']) expect(ids).toContain(id)
+    for (const id of ['plan-rate', 'plan-date', 'plan-amount', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension', 'sim-duree', 'fire-temps-partiel']) expect(ids).not.toContain(id)
   })
 
   it('finit par ta cible puis la comparaison avec aujourd’hui ; la synthèse reprend la cible', () => {
@@ -110,7 +110,7 @@ describe('page « Your plan » et synthèse', () => {
     fireSettings.value = { expenses: 20000 }
     const wrapper = render()
     const goal = wrapper.find('[data-testid="plan-group-savings"] [data-testid="plan-linked-goal"]')
-    for (const id of ['plan-start', 'plan-monthly', 'plan-date', 'plan-amount']) expect(goal.find(`#${id}`).exists()).toBe(true)
+    for (const id of ['plan-start', 'plan-monthly', 'cible-monthlyEnd']) expect(goal.find(`#${id}`).exists()).toBe(true)
     expect(wrapper.find('[data-testid="plan-linked-fire"] #plan-withdrawalRate').exists()).toBe(true)
     expect(button(wrapper, 'plan-result-fire').text()).toMatch(/500.000/)
     expect(button(wrapper, 'sim-hausse-pages').text()).toContain('Monte Carlo')
@@ -154,13 +154,6 @@ describe('page « Your plan » et synthèse', () => {
     expect(button(wrapper, 'plan-undo-bar').exists()).toBe(false)
   })
 
-  it('« Calculer » vide un champ : le site trouve sa valeur', async () => {
-    const wrapper = render()
-    await button(wrapper, 'plan-monthly-solve').trigger('click')
-    await flushPromises()
-    expect(plan.current.value.solved).toBe('monthly')
-  })
-
   it('la hausse du versement est gardée dans le navigateur', async () => {
     const wrapper = render()
     await type(wrapper, 'sim-hausse', '2')
@@ -194,10 +187,15 @@ describe('page « Your plan » et synthèse', () => {
     const wrapper = render()
     await flushPromises()
     expect(wrapper.find('[data-testid="life-lasts"]').text()).toMatch(/ans/)
-    // Vides : retraits l'année qui suit la date du plan, versements jusqu'à la veille, retraite à 64 ans
+    // Vides : retraits à la retraite (64 ans), versements jusqu'à la veille
     const year = (key) => Number(wrapper.find(`[data-testid="marker-${key}"]`).attributes('aria-valuenow'))
     expect(year('withdrawalStart')).toBe(year('monthlyEnd') + 1)
     expect(year('retirement')).toBe(thisYear + 24)
+    expect(year('withdrawalStart')).toBe(thisYear + 24)
+    // L'objectif : le capital au début de la consommation, le même en haut, dans sa carte et dans la synthèse
+    const amount = wrapper.find('[data-testid="life-capital"] p:nth-child(2)').text()
+    expect(button(wrapper, 'plan-result-goal').text()).toContain(`(${thisYear + 24}) : ${amount}`)
+    expect(button(wrapper, 'plan-summary-savings').text()).toContain(amount)
     await wrapper.find('[data-testid="marker-retirement"]').trigger('keydown', { key: 'ArrowRight' })
     expect(fireSettings.value.pensionAge).toBe(65)
     const before = year('monthlyEnd')

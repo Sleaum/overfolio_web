@@ -1,8 +1,8 @@
-// Ce que ta feuille apporte à ton plan (lib/plan.js) : patrimoine financier net d'aujourd'hui, versement moyen, prochaine
-// ligne d'objectif. Utilisé par composables/usePlan.js (Plan) et Annual review.
+// Ce que ta feuille apporte à ton plan (lib/plan.js) : patrimoine financier net d'aujourd'hui, versement moyen, tes
+// actifs et leurs rendements. Utilisé par lib/accountPlan.js (Plan, Annual review et Flow).
 
 import { averageNet, marketRows } from './market.js'
-import { assumptionFor, averageContribution, readGoals, readPortfolio } from './simulation.js'
+import { assumptionFor, averageContribution, readPortfolio } from './simulation.js'
 import { financialShares } from './target.js'
 import { withoutUsage } from './usageWealth.js'
 
@@ -38,11 +38,11 @@ export function assetMix(rows, shares = null, split = null) {
 /**
  * Lecture des tables (null si absentes) ; `usage` : sous-types d'usage choisis, `today` : AAAA-MM-JJ.
  * Renvoie { positions: { assets, debt, date } de ton patrimoine financier | null, from: date des positions, start:
- * patrimoine financier net | null, average: versement moyen | null, goal: { iso, amount } | null, rate: rendement moyen
+ * patrimoine financier net | null, average: versement moyen | null, rate: rendement moyen
  * net de frais | null, mix, mixBasis (assetMix) }. `market` : tes hypothèses (lib/market.js) ; `target` : ta cible (lib/modelTarget.js). Chaque actif
  * des positions porte ses hypothèses (`assumption`), pour Monte Carlo.
  */
-export function readPlanSheet({ portfolio = null, inout = null, history = null, usage = [], market = {}, target = null, today }) {
+export function readPlanSheet({ portfolio = null, inout = null, usage = [], market = {}, target = null, today }) {
   const positions = portfolio ? attempt(() => readPortfolio(withoutUsage(portfolio, usage))) : null
   // Sans aucune ligne financière, la date reste celle des positions
   const from = positions?.date || attempt(() => readPortfolio(portfolio).date) || today
@@ -63,6 +63,5 @@ export function readPlanSheet({ portfolio = null, inout = null, history = null, 
     from,
     start: positions ? positions.assets.reduce((sum, asset) => sum + asset.amount, 0) - positions.debt : null,
     average: inout ? attempt(() => averageContribution(inout, today)) : null,
-    goal: history ? (attempt(() => readGoals(history, from)[0]) ?? null) : null,
   }
 }

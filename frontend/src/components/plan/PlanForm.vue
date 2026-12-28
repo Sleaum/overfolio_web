@@ -1,9 +1,9 @@
 <!--
   Page « Your plan » : en haut, ton plan sur toute la vie (LifePlan.vue) ; puis tout ce que Plan demande, saisi ici une
-  seule fois, en cartes (lib/planForm.js) : hypothèses de marché, portefeuille, capitalisation (objectif compris), retrait et retraite. Les
+  seule fois, en cartes (lib/planForm.js) : hypothèses de marché, portefeuille, capitalisation, retrait et retraite. Les
   champs liés sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
   (FIELD_PAGES). Les champs ①, ② et ④ portent la pastille de leur repère et mènent au graphique (lib/planJump.js).
-  - valeurs du plan (composables/usePlan.js), sur ton compte ; montant, date ou versement laissé vide : calculé ;
+  - valeurs du plan (composables/usePlan.js), sur ton compte ;
   - dépenses, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
   - fin des versements, parts par actif, début des retraits, âge estimé au décès (lib/modelTarget.js), sur ton compte ;
   - hausse du versement, prêt (lib/monteCarloSettings.js), dans ce navigateur.
@@ -41,7 +41,6 @@
               <label :for="field.id" class="text-sm font-medium text-ink">
                 <MarkerBadge v-if="FIELD_MARKERS[field.id]" :n="FIELD_MARKERS[field.id].n" class="mr-1 align-text-bottom" />
                 {{ field.label }}
-                <span v-if="field.solved" class="ml-1 rounded-full bg-paper px-2 py-0.5 text-xs font-semibold text-accent">{{ t('planBar.solved') }}</span>
               </label>
               <AppSelect
                 v-if="field.select"
@@ -124,7 +123,7 @@ import { MODEL_CHOICES } from '../../lib/backtest.js'
 import { displayCurrency } from '../../lib/displayCurrency.js'
 import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
 import { FIRE_LIMITS, fireError, fireSettings, updateFire } from '../../lib/fireSettings.js'
-import { currencyLabel, currencySymbol, formatAmount, formatDecimal, formatMonthYear } from '../../lib/format.js'
+import { currencyLabel, currencySymbol, formatAmount, formatDecimal } from '../../lib/format.js'
 import { GOAL_LIMITS } from '../../lib/goal.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { modelTarget, targetError, updateTarget } from '../../lib/modelTarget.js'
@@ -169,29 +168,16 @@ function parse(raw, { min, max, step = 1 }) {
   return Math.min(max, Math.max(min, Math.round(Math.round(value / step) * step * 1e6) / 1e6))
 }
 
-const solvedHint = (key) => {
-  if (key !== 'date') return t(`planBar.hints.${key}Solved`)
-  return plan.value.unreachable ? t('planBar.hints.dateNever') : t('planBar.hints.dateSolved', { date: formatMonthYear(plan.value.date) })
-}
-
 function planHint(key) {
   const origin = plan.value.origin[key]
-  if (origin === 'solved') return solvedHint(key)
-  if (key === 'date') {
-    if (origin === 'sheet') return t('planBar.hints.dateSheet')
-    const years = Math.round(plan.value.months / 12)
-    return origin === 'default' ? t('planBar.hints.dateDefault', { years }) : t('planBar.hints.date', { years }, years)
-  }
   if (key === 'inflation' || key === 'withdrawalRate') return t(`planBar.hints.${key}`, { value: formatDecimal(PLAN_DEFAULTS[key]) })
   if (origin === 'mine') return t(`planBar.hints.${key}`)
   return t(`planBar.hints.${key}${origin === 'sheet' ? 'Sheet' : 'None'}`)
 }
 
-/** Boutons sous un champ : le faire calculer, ou reprendre ce que propose ta feuille. */
+/** Bouton sous un champ : reprendre ce que propose ta feuille. */
 function actionsOf(key) {
   const out = []
-  const solved = plan.value.origin[key] === 'solved'
-  if (['amount', 'date', 'monthly'].includes(key) && !solved) out.push({ key: 'solve', label: t('planBar.solve'), run: () => set(key, null) })
   const proposed = key === 'monthly' ? sheet.value.average : key === 'start' ? sheet.value.start : null
   if (proposed !== null && plan.value.origin[key] !== 'sheet') {
     out.push({ key: 'sheet', label: t(`planBar.follow.${key}`, { amount: formatAmount(proposed) }), run: () => followSheet(key) })
@@ -199,21 +185,15 @@ function actionsOf(key) {
   return out
 }
 
-/** Champ du plan : un champ laissé vide montre en gris la valeur utilisée (calculée, lue dans ta feuille ou par défaut). */
+/** Champ du plan : un champ laissé vide montre en gris la valeur utilisée (lue dans ta feuille ou par défaut). */
 function planField(key, label, { step, round = step } = {}) {
   const value = plan.value.origin[key] === 'mine' ? plan.value[key] : ''
   const common = {
     id: `plan-${key}`,
     label,
-    solved: plan.value.solved === key && !plan.value.unreachable,
     value,
     hint: planHint(key),
     actions: actionsOf(key),
-  }
-  if (key === 'date') {
-    // Une année à moitié tapée (« 0020 ») ou une date passée : on attend la suite
-    const change = (raw) => (raw === '' || raw > sheet.value.from) && set('date', raw || null)
-    return { ...common, type: 'date', min: `${thisYear}-01-01`, max: '2150-12-31', set: change }
   }
   return { ...common, min: GOAL_LIMITS[key].min, max: GOAL_LIMITS[key].max, step, placeholder: String(plan.value[key]), set: (raw) => set(key, parsePlanNumber(key, raw, round)) }
 }
@@ -254,7 +234,6 @@ const fields = computed(() => {
   const money = currencyLabel()
   const debt = sheet.value.positions?.debt
   const byId = [
-    planField('amount', t('planBar.fields.amount', { currency: money }), { step: 1000, round: 1 }), planField('date', t('planBar.fields.date')),
       planField('start', t('planBar.fields.start', { currency: money }), { step: 1000, round: 1 }),
       planField('monthly', t('planBar.fields.monthly', { currency: money }), { step: 50, round: 1 }),
       targetField('monthlyEnd', t('lifePlan.fields.monthlyEnd'), {
@@ -302,8 +281,13 @@ const cards = computed(() => {
     ],
     portfolio: [{ key: 'portfolio', fields: pick('plan-source') }],
     savings: [
-      { key: 'goal', link: t('planBar.links.goal'), fields: pick('plan-start', 'plan-monthly', 'plan-date', 'plan-amount') },
-      { key: 'growth', fields: pick('cible-monthlyEnd', 'sim-hausse', 'sim-pret') },
+      {
+        key: 'goal',
+        link: t('planBar.links.goal'),
+        result: t('planBar.links.goalResult', { year: dates.value.consumption, amount: formatAmount(plan.value.amount) }),
+        fields: pick('plan-start', 'plan-monthly', 'cible-monthlyEnd'),
+      },
+      { key: 'growth', fields: pick('sim-hausse', 'sim-pret') },
       { key: 'split', box: 'split' },
     ],
     lifestyle: [

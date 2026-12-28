@@ -4,7 +4,7 @@
 
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { formatAmount, formatDecimal, formatMonthYear } from '../lib/format.js'
+import { formatAmount, formatDecimal } from '../lib/format.js'
 import { FIRE_DEFAULTS } from '../lib/fire.js'
 import { fireSettings } from '../lib/fireSettings.js'
 import { modelTarget } from '../lib/modelTarget.js'
@@ -38,24 +38,23 @@ export function usePlanSummary() {
 
   return computed(() => {
     const plan = current.value
-    const solved = (key) => (plan.solved === key && !plan.unreachable ? t('planBar.solved') : '')
-    /** Une ligne : libellé, valeur ; `key` d'une valeur du plan pour la signaler calculée. */
-    const row = (label, value, key = '') => ({ label: t(`planBar.short.${label}`), value, note: key ? solved(key) : '', key: label })
+    /** Une ligne : libellé, valeur ; `note` : calculée. */
+    const row = (label, value, note = '') => ({ label: t(`planBar.short.${label}`), value, note, key: label })
     const { birthYear, pensionAge } = fireSettings.value
     const rows = {
-      assumptions: [row('rate', `${formatDecimal(plan.rate)} %`, 'rate'), row('inflation', `${formatDecimal(plan.inflation)} %`, 'inflation')],
-      portfolio: [row('source', sourceName(plan.source), 'source')],
+      assumptions: [row('rate', `${formatDecimal(plan.rate)} %`), row('inflation', `${formatDecimal(plan.inflation)} %`)],
+      portfolio: [row('source', sourceName(plan.source))],
       savings: [
-        row('start', formatAmount(plan.start), 'start'),
-        row('monthly', formatAmount(plan.monthly), 'monthly'),
+        row('start', formatAmount(plan.start)),
+        row('monthly', formatAmount(plan.monthly)),
         row('monthlyEnd', String(dates.value.monthlyEnd)),
-        row('date', plan.date ? formatMonthYear(plan.date) : t('planBar.unreachable'), 'date'),
-        row('amount', formatAmount(plan.amount), 'amount'),
+        row('consumption', String(dates.value.consumption)),
+        row('amount', formatAmount(plan.amount), t('planBar.solved')),
       ],
       lifestyle: [
         row('expenses', expenses.value.value > 0 ? formatAmount(expenses.value.value) : '–'),
         row('withdrawalStart', String(dates.value.withdrawalStart)),
-        row('withdrawalRate', `${formatDecimal(plan.withdrawalRate)} %`, 'withdrawalRate'),
+        row('withdrawalRate', `${formatDecimal(plan.withdrawalRate)} %`),
       ],
       you: [row('birthYear', birthYear ? String(birthYear) : '–'), row('pensionAge', String(pensionAge ?? FIRE_DEFAULTS.pensionAge))],
     }

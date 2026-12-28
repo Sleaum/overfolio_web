@@ -5,38 +5,32 @@
 // avance au rendement réel ; en monnaie courante, au rendement affiché, et les montants suivent l'inflation (planUnit).
 //
 //   const { year, flows, span, amounts, dates, retired, need } = usePlanFlows()
-//   year      année du plan (dans 15 ans si sa date est hors d'atteinte)
+//   year      première année de la phase Consommation
 //   flows     { monthly, monthlyEnd, rate, indexation, mix, withdrawal, withdrawalStart, withdrawalGrowth, indexed,
 //               pension, pensionStart }
 //   span      { fromYear, toYear, start, end }
-//   dates     { monthlyEnd, withdrawalStart, lastAge, lastYear } (lib/lifePlan.js)
+//   dates     { monthlyEnd, withdrawalStart, consumption, lastAge, lastYear } (lib/lifePlan.js)
 //   retired   { age, year, monthly } : ta retraite
 //   need      dépenses par an, en monnaie d'aujourd'hui (0 : inconnues, rien n'est retiré)
 //   amounts(montants)   montants par catégorie, ramenés au départ du plan si tu l'as changé
 
 import { computed } from 'vue'
-import { addMonths } from '../lib/dates.js'
 import { realRate } from '../lib/fire.js'
-import { fireSettings } from '../lib/fireSettings.js'
-import { lifeDates, retirement } from '../lib/lifePlan.js'
-import { modelTarget } from '../lib/modelTarget.js'
-import { PLAN_DEFAULTS, planUnit } from '../lib/plan.js'
-import { useExpenses } from './useExpenses.js'
+import { planUnit } from '../lib/plan.js'
 import { usePlan } from './usePlan.js'
 
 const thisYear = Number(new Date().toISOString().slice(0, 4))
 
 export function usePlanFlows() {
   const { sheet, current } = usePlan()
-  const { expenses } = useExpenses()
 
-  const end = computed(() => current.value.date ?? addMonths(sheet.value.from, PLAN_DEFAULTS.years * 12))
-  const year = computed(() => Number(end.value.slice(0, 4)))
-  const span = computed(() => ({ fromYear: thisYear, toYear: year.value, start: sheet.value.from, end: end.value }))
+  // L'objectif : le 1er janvier de la première année de consommation, donc la fin de l'année d'avant
+  const year = computed(() => current.value.dates.consumption)
+  const span = computed(() => ({ fromYear: thisYear, toYear: year.value - 1, start: sheet.value.from, end: `${year.value - 1}-12-31` }))
 
-  const retired = computed(() => retirement(fireSettings.value))
-  const dates = computed(() => lifeDates({ target: modelTarget.value, planYear: year.value, birthYear: fireSettings.value.birthYear ?? null, thisYear }))
-  const need = computed(() => Math.max(0, expenses.value.value ?? 0))
+  const retired = computed(() => current.value.retired)
+  const dates = computed(() => current.value.dates)
+  const need = computed(() => current.value.need)
 
   const flows = computed(() => {
     const { monthly, rate, real, inflation } = current.value

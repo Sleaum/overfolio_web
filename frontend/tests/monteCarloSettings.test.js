@@ -9,7 +9,7 @@ import { simulate } from '../src/lib/simulation.js'
 const from = '2026-01-15'
 const positions = { date: from, debt: 10000, assets: [{ name: 'public equity', amount: 80000 }, { name: 'fiat', amount: 20000 }] }
 const planOf = (goal) =>
-  resolvePlan({ goal: { amount: 300000, date: '2036-01-15', monthly: 1000, ...goal }, currency: 'EUR', sheet: { start: 90000, average: null, goal: null }, from })
+  resolvePlan({ goal: { monthly: 1000, ...goal }, currency: 'EUR', sheet: { start: 90000, average: null }, from, life: { target: { withdrawalStart: 2036 } } })
 
 afterEach(() => writePreference('simulation', null))
 
@@ -41,20 +41,22 @@ describe('réglages de Monte Carlo partagés avec Annual review', () => {
     expect(settings).toMatchObject({ fees: 0.3 })
     expect(settings.assets.fiat.mu).toBe(1)
     for (const key of ['contribution', 'goalAmount', 'inflation', 'withdrawalRate']) expect(settings).not.toHaveProperty(key)
-    expect(monteCarloParams(start, settings, plan)).toMatchObject({ contribution: 1000, inflation: 0.02 })
+    expect(monteCarloParams(start, settings, plan)).toMatchObject({ inflation: 0.02 })
   })
 
   it('un versement changé dans le plan arrive tout de suite', () => {
     const settings = loadMonteCarloSettings(start, 'EUR')
-    expect(monteCarloParams(start, settings, planOf({ monthly: 1500 })).contribution).toBe(1500)
+    expect(monteCarloParams(start, settings, planOf({ monthly: 1500 })).schedule[11]).toBeCloseTo(1500 * 1.02)
   })
 
   it('donnent les mêmes paramètres, donc la même chance, d’une page à l’autre', () => {
     const params = monteCarloParams(start, monteCarloDefaults(start, 'EUR'), plan, 400)
-    expect(params).toMatchObject({ runs: 400, seed: SEED, debt: 10000, contribution: 1000, indexation: 0.02 })
-    // Montant visé en monnaie d'aujourd'hui : il suit les prix jusqu'à sa date
-    expect(params.goal.months).toBe(120)
-    expect(params.goal.amount).toBeCloseTo(300000 * 1.02 ** 10)
+    expect(params).toMatchObject({ runs: 400, seed: SEED, debt: 10000 })
+    // Le versement suit les prix, mois après mois
+    expect(params.schedule[11]).toBeCloseTo(1000 * 1.02)
+    // Objectif en monnaie d'aujourd'hui : il suit les prix jusqu'au début de la phase Consommation
+    expect(params.goal.months).toBe(119)
+    expect(params.goal.amount).toBeCloseTo(plan.amount * 1.02 ** (119 / 12))
     expect(simulate(params).goalChance).toBe(simulate({ ...params }).goalChance)
     expect(RUNS).toBe(5000)
     expect(monteCarloParams(null, monteCarloDefaults(start, 'EUR'), plan)).toBeNull()
