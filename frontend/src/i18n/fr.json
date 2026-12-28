@@ -1293,7 +1293,7 @@
     "editIn": "Modifier dans Ton plan : {group}",
     "groups": {
       "savings": "Phase de capitalisation",
-      "lifestyle": "Phase de retrait",
+      "lifestyle": "Phase de consommation",
       "assumptions": "Hypothèses de marché",
       "you": "Retraite",
       "portfolio": "Portefeuille"
@@ -1311,7 +1311,7 @@
     },
     "usedBy": "Utilisé par :",
     "links": {
-      "goal": "Dépend du départ et des versements, mais aussi des rendements, de l’inflation et de la part de chaque actif. La consommation commence à ta retraite (③), ou à tes retraits (②) s’ils commencent après. C’est l’objectif de Projection, Flow et Annual review.",
+      "goal": "Dépend du départ et des versements, mais aussi des rendements, de l’inflation et de la part de chaque actif. C’est l’objectif de Projection, Flow et Annual review, au début de la consommation (②).",
       "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement moyen calculé ci-dessus.",
       "realReturn": "Rendement réel : {rate} % par an",
       "goalResult": "Au début de la consommation ({year}) : {amount} en monnaie d’aujourd’hui"
@@ -1330,7 +1330,6 @@
       "allocation": "Répartition",
       "total": "Total",
       "monthlyEnd": "Versements jusqu’en",
-      "withdrawalStart": "Retraits dès",
       "consumption": "Consommation dès"
     },
     "undo": {
@@ -2293,7 +2292,7 @@
         "usageGap": "Écart",
         "usageInflated": "Visé en {year}, inflation comprise"
       },
-      "moveHint": "Montant cible : ta part cible × la somme finale de {year}, c'est-à-dire ton patrimoine financier d'aujourd'hui plus tes versements jusque-là ({monthly} par mois, soit {added}) et les intérêts composés, moins tes retraits. « À investir ou vendre » : montant cible moins montant d'aujourd'hui, + à investir, − à vendre.",
+      "moveHint": "Montant cible : ta part cible × la somme finale de {year}, c'est-à-dire ton patrimoine financier d'aujourd'hui plus tes versements jusque-là ({monthly} par mois, soit {added}) et les intérêts composés, moins ta consommation. « À investir ou vendre » : montant cible moins montant d'aujourd'hui, + à investir, − à vendre.",
       "total": "Total",
       "totalFinancial": "Total financier",
       "sides": {
@@ -2312,7 +2311,7 @@
       "contributions": "Versements cumulés",
       "interest": "Intérêts cumulés",
       "total": "Total",
-      "withdrawals": "Retraits cumulés",
+      "withdrawals": "Consommation cumulée",
       "left": "Capital restant"
     }
   },
@@ -2863,7 +2862,7 @@
       "monthly": "Versement mensuel supposé",
       "monthlyHint": "Celui de ton plan",
       "fromProfile": "Montant en valeur d’aujourd’hui. Ton plan se règle dans",
-      "proposed": "Ton plan n’a ni année de naissance, ni début des retraits : une consommation dans 15 ans est supposée. Règle-le dans"
+      "proposed": "Ton plan n’a ni année de naissance, ni début de la consommation : une consommation dans 15 ans est supposée. Règle-le dans"
     },
     "notes": {
       "title": "Tes décisions pour {year}",
@@ -3909,13 +3908,12 @@
       "nominal": "en monnaie courante"
     },
     "tiles": {
-      "capital": "Capital au début de la retraite ({year})",
-      "capitalWithdrawals": "Capital au début des retraits ({year})",
+      "capital": "Capital au début de la consommation ({year})",
       "lasts": "Ton argent dure jusqu’en",
       "until": "{year} · {age} ans",
       "beyondAge": "Au-delà de {age} ans",
       "beyondYear": "Au-delà de {year}",
-      "noSpending": "Indique tes dépenses par an (phase de retrait) pour le savoir.",
+      "noSpending": "Indique tes dépenses par an (phase de consommation) pour le savoir.",
       "noBirthYear": "Indique ton année de naissance pour voir ton âge.",
       "missing": "objectif : {age} ans → il manque {years} an | objectif : {age} ans → il manque {years} ans",
       "reached": "objectif de {age} ans atteint",
@@ -3929,7 +3927,7 @@
       "wealth": "Patrimoine (scénario central)",
       "bad": "Marchés mauvais (1 cas sur 10)",
       "contributions": "Versements",
-      "withdrawals": "Retrait sur ton patrimoine",
+      "withdrawals": "Pris sur ton patrimoine",
       "pension": "Ta pension"
     },
     "tooltip": {
@@ -3938,13 +3936,11 @@
     "phases": {
       "saving": "Accumulation",
       "pause": "Pause",
-      "capital": "Sur le\ncapital",
-      "retirement": "Consommation",
-      "withdrawals": "Retraits"
+      "consumption": "Consommation"
     },
     "markers": {
       "monthlyEnd": "Fin des versements",
-      "withdrawalStart": "Début des retraits",
+      "withdrawalStart": "Début de la consommation",
       "retirement": "Retraite",
       "death": "Décès estimé",
       "open": "Ouvrir le champ",
@@ -3953,8 +3949,8 @@
     },
     "fields": {
       "monthlyEnd": "Dernière année de versement",
-      "monthlyEndHint": "Vide : l’année d’avant les retraits.",
-      "withdrawalStart": "Début des retraits",
+      "monthlyEndHint": "Vide : l’année d’avant la consommation.",
+      "withdrawalStart": "Début de la consommation",
       "withdrawalStartHint": "Vide : l’année de ta retraite (③), ou dans 15 ans sans année de naissance.",
       "lastAge": "Âge estimé au décès",
       "lastAgeHint": "Vide : 95 ans. Fin du plan : ton argent doit durer jusque-là."
@@ -3975,14 +3971,14 @@
       "need": "Besoin",
       "pension": "Pension",
       "taken": "Pris sur ton capital",
-      "note": "En monnaie courante, après inflation. Les impôts sur les retraits ne sont pas comptés."
+      "note": "En monnaie courante, après inflation. Les impôts sur ce que tu prends ne sont pas comptés."
     },
     "pensions": {
       "lead": "Choisis ton âge de départ (③) et note la pension nette par mois estimée par",
       "age": "Départ",
       "monthly": "Pension / mois ({currency})",
       "yearly": "Total / an",
-      "rule": "Ta pension est versée dès l’année de ta retraite (③). Dès le début des retraits (②), ton capital la complète jusqu’à tes dépenses par an (phase de retrait).",
+      "rule": "Ta pension est versée dès l’année de ta retraite (③). Dès le début de la consommation (②), ton capital la complète jusqu’à tes dépenses par an.",
       "a11y": "Pension par mois au départ à {age} ans"
     }
   },

@@ -1,11 +1,11 @@
 <!--
   Page « Your plan » : en haut, ton plan sur toute la vie (LifePlan.vue) ; puis tout ce que Plan demande, saisi ici une
-  seule fois, en cartes (lib/planForm.js) : hypothèses de marché, portefeuille, capitalisation, retrait et retraite. Sous
+  seule fois, en cartes (lib/planForm.js) : hypothèses de marché, portefeuille, capitalisation, consommation et retraite. Sous
   les champs qui se combinent, ce qu'ils donnent et comment (`result`, `explain`) ; chaque champ dit quelles pages l'utilisent
   (FIELD_PAGES). Les champs ①, ② et ④ portent la pastille de leur repère et mènent au graphique (lib/planJump.js).
   - valeurs du plan (composables/usePlan.js), sur ton compte ;
   - dépenses, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
-  - fin des versements, parts par actif, début des retraits, âge estimé au décès (lib/modelTarget.js), sur ton compte.
+  - fin des versements, parts par actif, début de la consommation, âge estimé au décès (lib/modelTarget.js), sur ton compte.
   « Essayer » : les valeurs du plan changent dans toute la rubrique sans être enregistrées ; les autres sont grisées.
   Montants des résultats avec formatAmount (masqués par Privacy).
 -->
@@ -200,7 +200,7 @@ function fireField(id, key, label, { hint, placeholder = '', step = 1, min = FIR
   return { id, label, hint, placeholder, step, min, max, value, set: (raw) => updateFire({ [key]: parse(raw, { min, max }) }) }
 }
 
-/** Champ gardé avec ta cible : fin des versements et retraits avant la date. */
+/** Champ gardé avec ta cible : fin des versements, début de la consommation, âge au décès. */
 function targetField(key, label, { min, max, step, round, placeholder, hint }) {
   return { id: `cible-${key}`, label, min, max, step, placeholder, hint, value: modelTarget.value[key], set: (raw) => updateTarget({ [key]: parse(raw, { min, max, step: round }) }) }
 }
@@ -266,7 +266,7 @@ const cards = computed(() => {
       {
         key: 'goal',
         explain: t('planBar.links.goal'),
-        result: t('planBar.links.goalResult', { year: dates.value.consumption, amount: formatAmount(plan.value.amount) }),
+        result: t('planBar.links.goalResult', { year: dates.value.withdrawalStart, amount: formatAmount(plan.value.amount) }),
         fields: pick('plan-start', 'plan-monthly', 'plan-monthlyGrowth', 'cible-monthlyEnd'),
       },
       { key: 'split', box: 'split' },

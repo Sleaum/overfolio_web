@@ -1,5 +1,5 @@
 <!--
-  Your plan, phase de retrait : quelques années du besoin en monnaie courante (après inflation), ce que la pension en paie
+  Your plan, phase de consommation : quelques années du besoin en monnaie courante (après inflation), ce que la pension en paie
   et ce qui est pris sur ton capital (needTable de lib/lifePlan.js).
 -->
 <template>

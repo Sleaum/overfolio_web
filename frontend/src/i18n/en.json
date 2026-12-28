@@ -1293,7 +1293,7 @@
     "editIn": "Edit in Your plan: {group}",
     "groups": {
       "savings": "Saving phase",
-      "lifestyle": "Withdrawal phase",
+      "lifestyle": "Consumption phase",
       "assumptions": "Market assumptions",
       "you": "Retirement",
       "portfolio": "Portfolio"
@@ -1311,7 +1311,7 @@
     },
     "usedBy": "Used by:",
     "links": {
-      "goal": "Depends on your starting amount and contributions, but also on returns, inflation and each asset’s share. Consumption starts at your retirement (③), or at your withdrawals (②) if they start later. It is the goal used by Projection, Flow and Annual review.",
+      "goal": "Depends on your starting amount and contributions, but also on returns, inflation and each asset’s share. It is the goal used by Projection, Flow and Annual review, at the start of consumption (②).",
       "returns": "The plan counts in today’s money: inflation is removed from the average return worked out above.",
       "realReturn": "Real return: {rate}% a year",
       "goalResult": "At the start of consumption ({year}): {amount} in today’s money"
@@ -1330,7 +1330,6 @@
       "allocation": "Allocation",
       "total": "Total",
       "monthlyEnd": "Contributions until",
-      "withdrawalStart": "Withdrawals from",
       "consumption": "Consumption from"
     },
     "undo": {
@@ -2293,7 +2292,7 @@
         "usageGap": "Gap",
         "usageInflated": "Target in {year}, with inflation"
       },
-      "moveHint": "Target amount: your target share × the final sum of {year}, that is your financial wealth today plus your contributions until then ({monthly} a month, {added} in total) and the compound interest, minus your withdrawals. “To invest or sell”: target amount minus today's amount, + to invest, − to sell.",
+      "moveHint": "Target amount: your target share × the final sum of {year}, that is your financial wealth today plus your contributions until then ({monthly} a month, {added} in total) and the compound interest, minus your consumption. “To invest or sell”: target amount minus today's amount, + to invest, − to sell.",
       "total": "Total",
       "totalFinancial": "Financial total",
       "sides": {
@@ -2312,7 +2311,7 @@
       "contributions": "Cumulative contributions",
       "interest": "Cumulative interest",
       "total": "Total",
-      "withdrawals": "Cumulative withdrawals",
+      "withdrawals": "Cumulative consumption",
       "left": "Capital left"
     }
   },
@@ -2863,7 +2862,7 @@
       "monthly": "Assumed monthly contribution",
       "monthlyHint": "The one in your plan",
       "fromProfile": "Amount in today’s value. Set your plan in",
-      "proposed": "Your plan has no birth year and no withdrawal start: consumption in 15 years is assumed. Set it in"
+      "proposed": "Your plan has no birth year and no start of consumption: consumption in 15 years is assumed. Set it in"
     },
     "notes": {
       "title": "Your decisions for {year}",
@@ -3909,13 +3908,12 @@
       "nominal": "in future money"
     },
     "tiles": {
-      "capital": "Capital at the start of retirement ({year})",
-      "capitalWithdrawals": "Capital when withdrawals start ({year})",
+      "capital": "Capital at the start of consumption ({year})",
       "lasts": "Your money lasts until",
       "until": "{year} · age {age}",
       "beyondAge": "Beyond age {age}",
       "beyondYear": "Beyond {year}",
-      "noSpending": "Enter your yearly spending (withdrawal phase) to find out.",
+      "noSpending": "Enter your yearly spending (consumption phase) to find out.",
       "noBirthYear": "Enter your birth year to see your age.",
       "missing": "goal: age {age} → {years} year short | goal: age {age} → {years} years short",
       "reached": "goal of age {age} reached",
@@ -3938,13 +3936,11 @@
     "phases": {
       "saving": "Accumulation",
       "pause": "Pause",
-      "capital": "On your\ncapital",
-      "retirement": "Consumption",
-      "withdrawals": "Withdrawals"
+      "consumption": "Consumption"
     },
     "markers": {
       "monthlyEnd": "End of contributions",
-      "withdrawalStart": "Withdrawals start",
+      "withdrawalStart": "Start of consumption",
       "retirement": "Retirement",
       "death": "Estimated death",
       "open": "Open the field",
@@ -3953,8 +3949,8 @@
     },
     "fields": {
       "monthlyEnd": "Last year of contributions",
-      "monthlyEndHint": "Empty: the year before withdrawals.",
-      "withdrawalStart": "Withdrawals start",
+      "monthlyEndHint": "Empty: the year before consumption.",
+      "withdrawalStart": "Start of consumption",
       "withdrawalStartHint": "Empty: the year you retire (③), or in 15 years without a birth year.",
       "lastAge": "Estimated age at death",
       "lastAgeHint": "Empty: 95. End of the plan: your money must last until then."
@@ -3975,14 +3971,14 @@
       "need": "Need",
       "pension": "Pension",
       "taken": "Taken from capital",
-      "note": "In future money, after inflation. Taxes on withdrawals are not counted."
+      "note": "In future money, after inflation. Taxes on what you take are not counted."
     },
     "pensions": {
       "lead": "Pick your retirement age (③) and note the net monthly pension estimated by",
       "age": "Retire at",
       "monthly": "Pension / month ({currency})",
       "yearly": "Total / year",
-      "rule": "Your pension is paid from the year you retire (③). Once withdrawals start (②), your capital tops it up to your expenses per year (withdrawal phase).",
+      "rule": "Your pension is paid from the year you retire (③). Once consumption starts (②), your capital tops it up to your expenses per year.",
       "a11y": "Monthly pension when retiring at {age}"
     }
   },

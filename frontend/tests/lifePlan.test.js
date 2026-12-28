@@ -9,17 +9,16 @@ const span = { fromYear: 2026, toYear: 2036 }
 const last = (path) => path[path.length - 1]
 
 describe('ton plan sur toute la vie', () => {
-  it('commence les retraits à la retraite, et les versements s’arrêtent la veille', () => {
-    expect(lifeDates({ retirementYear: 2054, birthYear: 1990, defaultStart: 2041, thisYear: 2026 })).toEqual({ monthlyEnd: 2053, withdrawalStart: 2054, consumption: 2054, lastAge: 95, lastYear: 2085 })
-    expect(lifeDates({ target: { withdrawalStart: 2030, monthlyEnd: 2028, lastAge: 80 }, defaultStart: 2041, thisYear: 2026 })).toMatchObject({ monthlyEnd: 2028, withdrawalStart: 2030, consumption: 2030, lastYear: 2060 })
+  it('commence la consommation à la retraite, et les versements s’arrêtent la veille', () => {
+    expect(lifeDates({ retirementYear: 2054, birthYear: 1990, defaultStart: 2041, thisYear: 2026 })).toEqual({ monthlyEnd: 2053, withdrawalStart: 2054, lastAge: 95, lastYear: 2085 })
+    expect(lifeDates({ target: { withdrawalStart: 2030, monthlyEnd: 2028, lastAge: 80 }, defaultStart: 2041, thisYear: 2026 })).toMatchObject({ monthlyEnd: 2028, withdrawalStart: 2030, lastYear: 2060 })
     expect(retirement({ birthYear: 1990, pensionAge: 66, pensions: { 66: 1500 }, pension: 900 })).toEqual({ age: 66, year: 2056, monthly: 1500 })
     expect(pensionAt({ pension: 900 }, 62)).toBe(900)
     expect(retirement({})).toEqual({ age: 64, year: null, monthly: 0 })
-    expect(lifePhases({ thisYear: 2026, monthlyEnd: 2030, withdrawalStart: 2033, retirementYear: 2035, lastYear: 2040 }).map((p) => [p.key, p.from, p.to])).toEqual([
+    expect(lifePhases({ thisYear: 2026, monthlyEnd: 2030, withdrawalStart: 2033, lastYear: 2040 }).map((p) => [p.key, p.from, p.to])).toEqual([
       ['saving', 2026, 2030],
       ['pause', 2031, 2032],
-      ['capital', 2033, 2034],
-      ['retirement', 2035, 2040],
+      ['consumption', 2033, 2040],
     ])
   })
 

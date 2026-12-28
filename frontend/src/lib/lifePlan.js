@@ -1,4 +1,4 @@
-// Ton plan sur toute la vie (Plan > Your plan) : les années clés (fin des versements, début des retraits, retraite),
+// Ton plan sur toute la vie (Plan > Your plan) : les années clés (fin des versements, début de la consommation, retraite),
 // la pension selon l'âge de départ, quand l'argent manque et ce que tu peux dépenser sans qu'il manque. Fonctions pures,
 // testées dans tests/lifePlan.test.js ; la projection année par année est celle de lib/target.js (projectTotals).
 
@@ -6,7 +6,7 @@ import { assumptionFor } from './simulation.js'
 import { monthlyFlows } from './target.js'
 import { FIRE_DEFAULTS } from './fire.js'
 
-/** Âge estimé au décès, jusqu'auquel l'argent doit durer ; sans année de naissance, durée des retraits projetée. */
+/** Âge estimé au décès, jusqu'auquel l'argent doit durer ; sans année de naissance, durée de la consommation projetée. */
 export const LIFE_DEFAULTS = { lastAge: 95, years: 30 }
 
 /** Âges de départ proposés dans le tableau des pensions. */
@@ -22,9 +22,9 @@ export function retirement(fire = {}) {
 }
 
 /**
- * Les années du plan. Vides, les retraits commencent l'année de la retraite (sans année de naissance : `defaultStart`) et
- * les versements s'arrêtent l'année d'avant. `consumption` : première année de la phase Consommation, celle de la
- * retraite, ou des retraits s'ils commencent après. Renvoie { monthlyEnd, withdrawalStart, consumption, lastAge, lastYear }.
+ * Les années du plan. Vides, la consommation commence l'année de la retraite (sans année de naissance : `defaultStart`) et
+ * les versements s'arrêtent l'année d'avant. `withdrawalStart` : première année de la phase
+ * Consommation (②). Renvoie { monthlyEnd, withdrawalStart, lastAge, lastYear }.
  * @param {object} o
  * @param {{ monthlyEnd?: number | null, withdrawalStart?: number | null, lastAge?: number | null }} [o.target] ta cible
  * @param {number | null} [o.retirementYear]
@@ -35,10 +35,9 @@ export function retirement(fire = {}) {
 export function lifeDates({ target = {}, retirementYear = null, birthYear = null, defaultStart, thisYear }) {
   const withdrawalStart = target?.withdrawalStart ?? Math.max(retirementYear ?? defaultStart, thisYear + 1)
   const monthlyEnd = target?.monthlyEnd ?? withdrawalStart - 1
-  const consumption = Math.max(retirementYear ?? withdrawalStart, withdrawalStart)
   const lastAge = target?.lastAge ?? LIFE_DEFAULTS.lastAge
   const lastYear = Math.max(birthYear ? birthYear + lastAge : withdrawalStart + LIFE_DEFAULTS.years, withdrawalStart + 1, thisYear + 2)
-  return { monthlyEnd, withdrawalStart, consumption, lastAge, lastYear }
+  return { monthlyEnd, withdrawalStart, lastAge, lastYear }
 }
 
 /** Dernier âge possible au décès : la limite du repère ④. */
@@ -115,19 +114,17 @@ export function badMarketLine(result, { start, unit }) {
   return [start, ...result.years.map((point) => (unit === 'real' ? point.real : point.nominal)[0])]
 }
 
-/** Phases du graphique, années comprises : [{ key: 'saving' | 'pause' | 'capital' | 'retirement' | 'withdrawals', from, to }]. */
-export function lifePhases({ thisYear, monthlyEnd, withdrawalStart, retirementYear, lastYear }) {
-  const retired = retirementYear === null ? null : Math.max(retirementYear, withdrawalStart)
+/** Phases du graphique, années comprises : [{ key: 'saving' | 'pause' | 'consumption', from, to }]. */
+export function lifePhases({ thisYear, monthlyEnd, withdrawalStart, lastYear }) {
   const list = [
     { key: 'saving', from: thisYear, to: Math.min(monthlyEnd, withdrawalStart - 1) },
     { key: 'pause', from: monthlyEnd + 1, to: withdrawalStart - 1 },
-    { key: retired === null ? 'withdrawals' : 'capital', from: withdrawalStart, to: retired === null ? lastYear : retired - 1 },
-    ...(retired === null ? [] : [{ key: 'retirement', from: retired, to: lastYear }]),
+    { key: 'consumption', from: withdrawalStart, to: lastYear },
   ]
   return list.map((phase) => ({ ...phase, from: Math.max(phase.from, thisYear), to: Math.min(phase.to, lastYear) })).filter((phase) => phase.to >= phase.from)
 }
 
-/** Quelques années du besoin, en monnaie courante : [{ year, need, pension, taken }] ; avant les retraits, la pension seule. */
+/** Quelques années du besoin, en monnaie courante : [{ year, need, pension, taken }] ; avant la consommation, la pension seule. */
 export function needTable({ need, pensionYearly, withdrawalStart, retirementYear, lastYear, thisYear, inflation }) {
   const retired = retirementYear === null ? withdrawalStart : Math.max(retirementYear, withdrawalStart)
   const years = [...new Set([...(retirementYear !== null && pensionYearly > 0 && retirementYear < withdrawalStart ? [Math.max(retirementYear, thisYear)] : []), withdrawalStart, retired, retired + 10])].filter((year) => year <= lastYear).sort((a, b) => a - b)
