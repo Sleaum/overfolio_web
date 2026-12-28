@@ -239,9 +239,12 @@ describe('page « Your plan » et synthèse', () => {
     await wrapper.find('[data-testid="pension-amount-64"]').setValue('1000')
     await wrapper.find('[data-testid="pension-amount-66"]').setValue('1200')
     expect(box.find('.chart').exists()).toBe(true)
-    expect(box.findAll('[data-testid="fire-pensions-table"] tbody tr')).toHaveLength(2)
+    // Deux âges : la phrase dit quand leurs courbes se croisent ; un seul : comment le voir
+    const crossing = () => box.find('[data-testid="fire-pensions-crossing"]').text()
+    expect(crossing()).toContain('à 76 ans pour le total touché')
     await box.find('[data-testid="fire-pensions-shown"] input').setValue(false)
     expect(fireSettings.value.pensionHidden).toEqual([64])
+    expect(crossing()).toContain('deux âges')
   })
 
   it('un titre de la synthèse demande son groupe à la page', async () => {

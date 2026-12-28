@@ -2349,20 +2349,13 @@
       "show": "Âges affichés sur le graphique",
       "noneShown": "Coche au moins un âge pour voir ses courbes."
     },
-    "table": {
-      "caption": "Pour chaque âge de départ : montant par mois, départ, total touché, total placé et âge où il rattrape le plus jeune départ",
-      "age": "Départ",
-      "monthly": "Par mois",
-      "start": "À partir de",
-      "total": "Touché à {age} ans",
-      "invested": "Placé à {rate} %",
-      "catchUp": "Rattrape le départ à {age} ans",
-      "catchUpRow": "{total} · placé : {invested}",
-      "atAge": "à {age} ans",
-      "atAgeMonths": "à {age} ans et {months} mois",
+    "crossing": {
+      "ageMonths": "{age} ans et {months} mois",
+      "at": "à {age}",
       "never": "pas avant {age} ans",
-      "note": "Partir plus tard paie plus chaque mois, mais commence plus tard : l’âge de rattrapage dit à partir de quand le départ tardif a touché davantage. Placées, les premières pensions d’un départ plus jeune ont plus de temps pour fructifier : le rattrapage arrive plus tard. Estimations en valeur d’aujourd’hui, sans impôt ni revalorisation.",
-      "open": "Voir le détail et l’âge de rattrapage"
+      "text": "Un départ à {late} ans rattrape un départ à {early} ans {total} pour le total touché (trait plein), et {invested} si les sommes sont placées (pointillés).",
+      "pickTwo": "Ne coche que deux âges pour voir quand leurs courbes se croisent.",
+      "note": "Estimations en valeur d’aujourd’hui, sans impôt ni revalorisation."
     }
   },
   "performancePage": {

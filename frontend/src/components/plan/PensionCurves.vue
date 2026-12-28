@@ -4,8 +4,8 @@
   estimations d'info-retraite.fr, saisies dans le tableau au-dessus (profil fire : pensions, pensionYield,
   pensionHorizon). Le graphique (lib/charts/firePensions.js) : mois par mois, le total touché depuis chaque âge de départ
   (trait plein) et ce total placé au fur et à mesure au rendement choisi (pointillés). Au-dessus, une case à cocher par
-  âge : tous affichés au départ, les âges décochés sont gardés sur ton compte (pensionHidden). Dessous, replié, le
-  tableau : total à l'âge de fin, placé, et l'âge où chaque départ rattrape le plus jeune (lib/firePensions.js).
+  âge : tous affichés au départ, les âges décochés sont gardés sur ton compte (pensionHidden). Deux
+  âges cochés : l'âge où leurs courbes se croisent, sur le graphique et dans une phrase dessous.
 -->
 <template>
   <section v-if="isChartVisible('models-fire-pensions')" aria-labelledby="titre-cumul-pensions" class="border-t border-line pt-4" data-testid="fire-pensions">
@@ -60,36 +60,9 @@
         </fieldset>
         <p v-if="!shownCount" class="mt-4 rounded-lg bg-wash p-4 text-sm text-ink-2">{{ t('firePensions.chart.noneShown') }}</p>
         <BaseChart v-else class="mt-2" :option="option" :height="380" :min-width="560" :label="summaryText" />
+        <p v-if="crossingText" class="mt-2 text-sm text-ink-2" data-testid="fire-pensions-crossing">{{ crossingText }}</p>
+        <p class="mt-1 text-xs text-ink-3">{{ t('firePensions.crossing.note') }}</p>
       </div>
-      <details class="mt-4">
-        <summary class="cursor-pointer text-sm font-semibold text-accent">{{ t('firePensions.table.open') }}</summary>
-      <div class="mt-2 overflow-x-auto">
-        <table class="w-full min-w-[46rem] border-collapse text-sm" data-testid="fire-pensions-table">
-          <caption class="sr-only">{{ t('firePensions.table.caption') }}</caption>
-          <thead>
-            <tr class="border-b border-line-strong text-left text-xs font-semibold text-ink-3">
-              <th scope="col" class="px-4 py-3 sm:px-6">{{ t('firePensions.table.age') }}</th>
-              <th scope="col" class="px-3 py-3 text-right">{{ t('firePensions.table.monthly') }}</th>
-              <th scope="col" class="px-3 py-3">{{ t('firePensions.table.start') }}</th>
-              <th scope="col" class="px-3 py-3 text-right">{{ t('firePensions.table.total', { age: horizon }) }}</th>
-              <th scope="col" class="px-3 py-3 text-right">{{ t('firePensions.table.invested', { rate: formatDecimal(yieldRate) }) }}</th>
-              <th scope="col" class="px-4 py-3 text-right sm:px-6">{{ t('firePensions.table.catchUp', { age: data.firstAge }) }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in data.summary" :key="row.age" class="border-b border-line last:border-b-0">
-              <th scope="row" class="px-4 py-2.5 text-left font-medium text-ink sm:px-6">{{ t('firePensions.chart.age', { age: row.age }) }}</th>
-              <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.monthly) }}</td>
-              <td class="px-3 py-2.5 text-ink-2">{{ formatMonthKey(row.start) }}</td>
-              <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.total) }}</td>
-              <td class="px-3 py-2.5 text-right tabular-nums text-ink">{{ formatAmount(row.invested) }}</td>
-              <td class="px-4 py-2.5 text-right text-ink-2 sm:px-6">{{ row.age === data.firstAge ? '–' : catchUpText(row) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="mt-2 text-xs text-ink-3">{{ t('firePensions.table.note') }}</p>
-      </details>
     </template>
   </section>
 </template>
@@ -99,10 +72,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseChart from '../charts/BaseChart.vue'
 import { useTheme } from '../../composables/useTheme.js'
-import { firePensionsOption, pensionColors } from '../../lib/charts/firePensions.js'
+import { ageText, firePensionsOption, pensionColors, pensionCrossings } from '../../lib/charts/firePensions.js'
 import { PENSION_DEFAULTS, pensionCurves } from '../../lib/firePensions.js'
 import { fireSettings, updateFire } from '../../lib/fireSettings.js'
-import { formatAmount, formatDecimal, formatMonthKey } from '../../lib/format.js'
+import { formatDecimal } from '../../lib/format.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { retirement } from '../../lib/lifePlan.js'
 import { chartInk, seriesColor } from '../../lib/palette.js'
@@ -135,16 +108,15 @@ const option = computed(() =>
 )
 const summaryText = computed(() => t('firePensions.chart.summary', { count: shownCount.value, age: horizon.value, rate: formatDecimal(yieldRate.value) }))
 
-/** « à 79 ans et 8 mois » ; « pas avant 90 ans ». */
-function catchUpText(row) {
-  const text = (value) => {
-    if (value === null) return t('firePensions.table.never', { age: horizon.value })
-    const years = Math.floor(value)
-    const months = Math.round((value - years) * 12)
-    return months ? t('firePensions.table.atAgeMonths', { age: years, months }) : t('firePensions.table.atAge', { age: years })
-  }
-  return t('firePensions.table.catchUpRow', { total: text(row.catchUp), invested: text(row.catchUpInvested) })
-}
+/** Sous le graphique : l'âge où le départ tardif rattrape l'autre, ou l'invitation à ne cocher que deux âges. */
+const crossingText = computed(() => {
+  if (!data.value || data.value.curves.length < 2 || !shownCount.value) return ''
+  const crossings = pensionCrossings(data.value, hidden.value)
+  if (!crossings) return t('firePensions.crossing.pickTwo')
+  const at = (crossing) => (crossing ? t('firePensions.crossing.at', { age: ageText(crossing.age) }) : t('firePensions.crossing.never', { age: horizon.value }))
+  const [early, late] = crossings.ages
+  return t('firePensions.crossing.text', { early, late, total: at(crossings.total), invested: at(crossings.invested) })
+})
 
 /* ---------- Réglages (profil fire) ---------- */
 

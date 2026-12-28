@@ -2349,20 +2349,13 @@
       "show": "Ages shown on the chart",
       "noneShown": "Tick at least one age to see its curves."
     },
-    "table": {
-      "caption": "For each retirement age: amount per month, start, total received, total invested and the age it catches up with the earliest retirement",
-      "age": "Retirement at",
-      "monthly": "Per month",
-      "start": "From",
-      "total": "Received by {age}",
-      "invested": "Invested at {rate}%",
-      "catchUp": "Catches up with retiring at {age}",
-      "catchUpRow": "{total} · invested: {invested}",
-      "atAge": "at {age}",
-      "atAgeMonths": "at {age} and {months} months",
+    "crossing": {
+      "ageMonths": "{age} and {months} months",
+      "at": "at {age}",
       "never": "not before {age}",
-      "note": "Retiring later pays more each month but starts later: the catch-up age says from when the later retirement has received more. Invested, the first pensions of an earlier retirement have more time to grow: catching up comes later. Estimates in today’s value, without tax or indexation.",
-      "open": "See the details and the catch-up age"
+      "text": "Retiring at {late} catches up with retiring at {early} {total} for the total received (solid line), and {invested} if the amounts are invested (dashed).",
+      "pickTwo": "Tick only two ages to see when their curves cross.",
+      "note": "Estimates in today’s value, without tax or indexation."
     }
   },
   "performancePage": {
