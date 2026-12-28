@@ -15,7 +15,7 @@
             </p>
 
             <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <AppButton :to="{ name: 'SheetPage' }">{{ t('home.start') }}</AppButton>
+              <AppButton :to="startPath" data-testid="home-start">{{ t('home.start') }}</AppButton>
             </div>
 
             <p class="mt-6 max-w-md text-sm text-ink-3">
@@ -37,12 +37,18 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '../components/ui/AppButton.vue'
 import BenefitsSection from '../components/landing/BenefitsSection.vue'
 import FaqSection from '../components/landing/FaqSection.vue'
 import HeroPreview from '../components/landing/HeroPreview.vue'
 import ProcedureSection from '../components/landing/ProcedureSection.vue'
+import { session } from '../lib/auth.js'
+import { DEMO_PATH } from '../lib/demo.js'
 
 const { t } = useI18n()
+
+// « Commencer » : Demo pour un visiteur (essayer sans compte), Connection pour un compte connecté
+const startPath = computed(() => (session.authenticated ? '/googlesheet' : DEMO_PATH))
 </script>
