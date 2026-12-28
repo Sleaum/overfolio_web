@@ -4018,7 +4018,12 @@
   },
   "estateSoon": {
     "badge": "À venir",
-    "text": "Cette page t’aidera à préparer la transmission de ton patrimoine. À partir de ta feuille et de ta famille, elle dira ce que recevraient tes proches et les droits qu’ils auraient à payer, puis montrera comment les réduire : donations étalées dans le temps, assurance vie, démembrement. Elle comptera tout ton patrimoine, résidence comprise, et t’aidera à réunir ce que tes proches devront trouver le jour venu. Elle donnera des repères, pas un conseil : un notaire restera nécessaire."
+    "text": "Cette page t’aidera à préparer la transmission de ton patrimoine. À partir de ta feuille et de ta famille, elle dira ce que recevraient tes proches et les droits qu’ils auraient à payer, puis montrera comment les réduire : donations étalées dans le temps, assurance vie, démembrement. Elle comptera tout ton patrimoine, résidence comprise, et t’aidera à réunir ce que tes proches devront trouver le jour venu. Elle donnera des repères, pas un conseil : un notaire restera nécessaire.",
+    "estimate": "D’après ton plan, tu laisserais environ {amount} de patrimoine financier en {year}, à {age} ans ({unit}).",
+    "exhausted": "D’après ton plan, ton patrimoine financier serait épuisé en {exhausted}, avant ton décès estimé en {year}, à {age} ans.",
+    "noBirthYear": "Indique ton année de naissance pour estimer la date et le montant que tu laisserais.",
+    "noSpending": "Indique tes dépenses par an pour estimer le montant que tu laisserais.",
+    "source": "Résidence et droits de succession non comptés. À régler dans"
   },
   "legal": {
     "updated": "À jour au {date}",
