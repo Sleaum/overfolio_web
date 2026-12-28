@@ -2330,13 +2330,13 @@
     }
   },
   "firePensions": {
-    "start": "Earliest retirement date",
-    "startHint": "The month you can retire at {age}. Empty: January of that year.",
+    "title": "Simulation: at what age should you retire?",
+    "lead": "Compare what you would receive in total for each retirement age, to help you choose your retirement year (③), above. The settings below only change this simulation, not your plan.",
     "yield": "Return on the amounts invested (% a year)",
     "yieldHint": "Empty: {rate}%. Above inflation: amounts are in today’s value.",
     "horizon": "Up to what age",
     "horizonHint": "Empty: {age}.",
-    "needStart": "Enter your birth year, or your first possible retirement date, to see the curves.",
+    "needStart": "Enter your birth year to see the curves.",
     "needAmounts": "Enter at least one pension in the table above to see the curves.",
     "chart": {
       "title": "What you would receive in total, month after month",
