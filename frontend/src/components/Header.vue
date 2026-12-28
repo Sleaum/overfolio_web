@@ -3,6 +3,7 @@
   (lib/portfolioDate.js), suivie du bouton « Actualiser » si elle est plus ancienne que le jour (relit le GoogleSheet en base, sur place) ; menu à droite, puis, tout à droite, le bouton du compte (AccountMenu.vue) : « Connexion »
   ou la photo du compte. Il ouvre le menu des réglages : devise, langue, mode sombre, Privacy, PDF de tout le site
   (AccountSettings.vue), et Se connecter / Se déconnecter.
+  Chaque rubrique porte l'icône de la barre du bas des téléphones (MenuIcon.vue, `icon` de lib/mainMenu.js).
   Mobile : bouton burger accessible (clavier, aria-expanded, libellé qui change, Échap, fermeture au clic extérieur).
   Explore (Macro et Resources, lib/explore.js) porte la mention « Bêta » (`beta` de LINKS) : en exposant dans le menu de
   l'ordinateur (sans largeur en plus), à côté du nom dans le menu mobile. Pendant la démo de Charts (lib/demo.js), ces
@@ -61,6 +62,7 @@
           <li v-for="link in LINKS" :key="link.to">
             <!-- Rubrique fermée pendant la démo : grisée, sans lien -->
             <span v-if="isLocked(link)" :class="[linkClasses, LOCKED_CLASSES]" aria-disabled="true" :title="lockedTitle" :data-testid="`nav-locked-${link.to.slice(1)}`">
+              <MenuIcon :icon="link.icon" class="h-[1.125rem] w-[1.125rem]" />
               {{ link.label }}
               <span class="sr-only">{{ t('demo.locked.short') }}</span>
               <span v-if="link.beta" :class="['pointer-events-none absolute -top-1.5 right-0.5', BETA_CLASSES]">{{ t('nav.beta') }}</span>
@@ -71,6 +73,7 @@
               :class="[linkClasses, isActive(link) ? '!text-ink after:!bg-accent' : '']"
               :aria-current="isActive(link) ? 'page' : undefined"
             >
+              <MenuIcon :icon="link.icon" class="h-[1.125rem] w-[1.125rem]" />
               {{ link.label }}
               <!-- En exposant, au-dessus de la fin du nom : aucune largeur en plus (à 1024 px, le menu tient tout juste) -->
               <span v-if="link.beta" :class="['pointer-events-none absolute -top-1.5 right-0.5', BETA_CLASSES]">{{ t('nav.beta') }}</span>
@@ -114,6 +117,7 @@
         <li v-for="link in LINKS" :key="link.to">
           <!-- Rubrique fermée pendant la démo : grisée, sans lien, avec la raison -->
           <span v-if="isLocked(link)" class="flex min-h-12 flex-wrap items-center gap-x-2 rounded-lg px-3 py-2 text-base font-medium" :class="LOCKED_CLASSES" aria-disabled="true">
+            <MenuIcon :icon="link.icon" class="mr-1 h-5 w-5" />
             {{ link.label }}
             <span v-if="link.beta" :class="['inline-block', BETA_CLASSES]">{{ t('nav.beta') }}</span>
             <span class="basis-full text-xs font-normal">{{ t('demo.locked.short') }}</span>
@@ -125,6 +129,7 @@
             :class="isActive(link) ? 'bg-accent-wash !text-accent' : ''"
             :aria-current="isActive(link) ? 'page' : undefined"
           >
+            <MenuIcon :icon="link.icon" class="mr-1 h-5 w-5" />
             {{ link.label }}
             <span v-if="link.beta" :class="['ml-2 inline-block', BETA_CLASSES]">{{ t('nav.beta') }}</span>
           </router-link>
@@ -141,6 +146,7 @@ import { useI18n } from 'vue-i18n'
 import { BETA_CLASSES } from '../lib/betaBadge.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import AccountMenu from './AccountMenu.vue'
+import MenuIcon from './MenuIcon.vue'
 import { MAIN_MENU, isMenuActive, isMenuLocked } from '../lib/mainMenu.js'
 import { formatDateShort } from '../lib/format.js'
 import { loadPortfolioDate, portfolioDate, portfolioStale, refreshError, refreshing, refreshSheet } from '../lib/portfolioDate.js'
@@ -160,7 +166,7 @@ const isActive = (link) => isMenuActive(link, route.path)
 
 // Lien actif : trait d'accent sous le texte, collé au bord bas de l'en-tête
 const linkClasses =
-  'relative block rounded-md px-3 py-2 text-[0.9375rem] font-medium text-ink-2 transition-colors hover:text-ink ' +
+  'relative flex items-center gap-1.5 rounded-md px-3 py-2 text-[0.9375rem] font-medium text-ink-2 transition-colors hover:text-ink ' +
   'after:absolute after:inset-x-3 after:-bottom-[11px] after:h-0.5 after:rounded-full after:bg-transparent'
 
 const route = useRoute()

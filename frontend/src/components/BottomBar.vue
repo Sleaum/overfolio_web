@@ -38,9 +38,7 @@
             @click="close()"
           >
             <span :class="[ICON, isActive(link) ? 'bg-accent-wash' : '']">
-              <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path :d="link.icon" />
-              </svg>
+              <MenuIcon :icon="link.icon" class="h-6 w-6" />
               <span v-if="link.beta" :class="['pointer-events-none absolute -top-1 left-9', BETA_CLASSES]">{{ t('nav.beta') }}</span>
             </span>
             {{ link.label }}
@@ -79,6 +77,7 @@ import { session } from '../lib/auth.js'
 import { BETA_CLASSES } from '../lib/betaBadge.js'
 import { MAIN_MENU, isMenuActive, isMenuLocked } from '../lib/mainMenu.js'
 import AccountMenu from './AccountMenu.vue'
+import MenuIcon from './MenuIcon.vue'
 
 const ITEM = 'flex h-full w-full flex-col items-center justify-center gap-0.5 px-0.5 text-xs max-[359px]:text-[0.625rem]'
 const ICON = 'relative flex rounded-full px-4 py-0.5'
