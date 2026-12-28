@@ -1,6 +1,6 @@
 // Réglages propres à la simulation de Monte-Carlo (page Monte Carlo), partagés avec Annual review (chance d'atteindre ton
 // objectif) : les mêmes réglages, le même nombre de tirages et la même graine donnent la même chance sur les deux pages.
-// Montant visé, date, versement, inflation, départ et portefeuille testé viennent de ton plan (lib/plan.js) ; ici ne
+// Objectif (début de la phase Consommation), versements, retraits, inflation, départ et portefeuille testé viennent de ton plan (lib/plan.js) ; ici ne
 // restent que les réglages avancés, retenus par le navigateur (préférence `simulation`).
 //
 // - monteCarloStart : point de départ (montants par type d'actif et dettes), au patrimoine de départ du plan ;
@@ -13,7 +13,7 @@ import { recordChange } from './planHistory.js'
 import { ref } from 'vue'
 import { convertLatest } from './displayCurrency.js'
 import { PARAM_SERIES, seriesStats } from './parametric.js'
-import { PLAN_DEFAULTS, priceLevel } from './plan.js'
+import { PLAN_DEFAULTS, planSchedule, priceLevel } from './plan.js'
 import { readPreference, writePreference } from './preferences.js'
 import { assumptionFor } from './simulation.js'
 
@@ -151,9 +151,8 @@ export function monteCarloParams(start, settings, plan, runs = RUNS) {
     }),
     debt: start.debt,
     debtPayment: Math.max(0, settings.debtPayment || 0),
-    contribution: plan.monthly,
-    contributionGrowth: (settings.extraGrowth || 0) / 100,
-    indexation: inflation, // le versement garde son pouvoir d'achat
+    // Versements et retraits de ton plan, mois par mois : ils suivent les prix
+    schedule: planSchedule(plan.flows, (settings.extraGrowth || 0) / 100).map((amount, i) => amount * priceLevel(plan.inflation, i + 1)),
     fees: Math.max(0, settings.fees || 0) / 100,
     inflation,
     years: horizon / 12,

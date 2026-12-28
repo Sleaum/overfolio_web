@@ -9,9 +9,9 @@ const span = { fromYear: 2026, toYear: 2036 }
 const last = (path) => path[path.length - 1]
 
 describe('ton plan sur toute la vie', () => {
-  it('commence les retraits après la date du plan, et les versements s’arrêtent la veille', () => {
-    expect(lifeDates({ planYear: 2040, birthYear: 1990, thisYear: 2026 })).toEqual({ monthlyEnd: 2040, withdrawalStart: 2041, lastAge: 95, lastYear: 2085 })
-    expect(lifeDates({ target: { withdrawalStart: 2030, monthlyEnd: 2028, lastAge: 80 }, planYear: 2040, thisYear: 2026 })).toMatchObject({ monthlyEnd: 2028, withdrawalStart: 2030, lastYear: 2060 })
+  it('commence les retraits à la retraite, et les versements s’arrêtent la veille', () => {
+    expect(lifeDates({ retirementYear: 2054, birthYear: 1990, defaultStart: 2041, thisYear: 2026 })).toEqual({ monthlyEnd: 2053, withdrawalStart: 2054, consumption: 2054, lastAge: 95, lastYear: 2085 })
+    expect(lifeDates({ target: { withdrawalStart: 2030, monthlyEnd: 2028, lastAge: 80 }, defaultStart: 2041, thisYear: 2026 })).toMatchObject({ monthlyEnd: 2028, withdrawalStart: 2030, consumption: 2030, lastYear: 2060 })
     expect(retirement({ birthYear: 1990, pensionAge: 66, pensions: { 66: 1500 }, pension: 900 })).toEqual({ age: 66, year: 2056, monthly: 1500 })
     expect(pensionAt({ pension: 900 }, 62)).toBe(900)
     expect(retirement({})).toEqual({ age: 64, year: null, monthly: 0 })
@@ -73,11 +73,10 @@ describe('ton plan sur toute la vie', () => {
     expect(assetMix([]).mix).toBeNull()
   })
 
-  it('le champ laissé vide se calcule avec tes actifs', () => {
+  it('l’objectif se calcule avec tes actifs', () => {
     const sheet = { start: 1000, average: 100, rate: 5, mix: [{ weight: 1, share: 0, rate: 0 }, { weight: 0, share: 1, rate: 0 }] }
-    const plan = resolvePlan({ goal: { inflation: 0, date: '2028-01-01' }, sheet, from: '2026-01-01' })
+    const plan = resolvePlan({ goal: { inflation: 0 }, sheet, from: '2025-12-31', life: { target: { withdrawalStart: 2028 } } })
     expect(plan.amount).toBe(1000 + 24 * 100)
-    expect(resolvePlan({ goal: { inflation: 0, solve: 'date', amount: 2200 }, sheet, from: '2026-01-01' }).months).toBe(12)
   })
 
   it('les marchés mauvais suivent les mêmes mois que le scénario central', () => {

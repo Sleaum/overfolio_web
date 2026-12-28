@@ -14,7 +14,6 @@
 
 import { buildInOut, findColumn, latestDate, requireColumns, rowsOf, toLabel, toNumber } from './aggregate.js'
 import { displayCurrency } from './displayCurrency.js'
-import { splitGoals } from './charts/flowTrend.js'
 import { currencyColumn } from './charts/flowData.js'
 
 export { monthsBetween } from './dates.js'
@@ -80,18 +79,6 @@ export function averageContribution(table, today = new Date().toISOString().slic
   const recent = months.filter((month) => index(current) - index(month.key) <= count)
   if (!recent.length) return null
   return recent.reduce((sum, month) => sum + month.inflow - month.outflow - month.tax, 0) / count
-}
-
-/** Objectifs de `history` (lignes sans Asset ni Instrument) postérieurs à `fromIso` : [{ iso, amount }]. */
-export function readGoals(table, fromIso) {
-  if (!table) return []
-  const date = findColumn(table.columns, ['Date'])
-  const value = currencyColumn(table, displayCurrency.value) ?? findColumn(table.columns, ['Assets Master Currency'])
-  if (!date || !value) return []
-  const labels = [findColumn(table.columns, ['Asset']), findColumn(table.columns, ['Instrument'])].filter(Boolean)
-  return splitGoals(rowsOf(table), date, value, labels)
-    .goals.map(([ts, amount]) => ({ iso: new Date(ts).toISOString().slice(0, 10), amount }))
-    .filter((goal) => goal.iso > fromIso)
 }
 
 /* ---------- Tirages ---------- */

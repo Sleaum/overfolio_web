@@ -1,92 +1,81 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
 import { addMonths } from '../src/lib/dates.js'
-import { mergeGoal } from '../src/lib/goal.js'
-import { PLAN_DEFAULTS, futureValue, neededMonthly, parsePlanNumber, planPatch, priceLevel, resolvePlan } from '../src/lib/plan.js'
+import { PLAN_DEFAULTS, parsePlanNumber, planSchedule, priceLevel, resolvePlan } from '../src/lib/plan.js'
 import { projectPath, projectRuns } from '../src/lib/projection.js'
 import { simulate } from '../src/lib/simulation.js'
 import { projectTotals } from '../src/lib/target.js'
 
 const from = '2026-01-15'
-const sheet = { start: 100000, average: 700, goal: null }
+const sheet = { start: 100000, average: 700 }
 const resolve = (goal, more = {}) => resolvePlan({ goal, currency: 'EUR', sheet, from, ...more })
+
+/** Départ et versement au rendement `rate` (% par an) après `months` mois : la formule, pour vérifier les projections. */
+function futureValue({ start, monthly, rate, months }) {
+  const r = (1 + rate / 100) ** (1 / 12) - 1
+  const growth = (1 + r) ** months
+  return start * growth + (monthly * (growth - 1)) / r
+}
 
 describe('resolvePlan : une seule lecture du plan', () => {
   it('prend ce que tu as réglé, puis ta feuille, puis les mêmes valeurs par défaut partout', () => {
-    const plan = resolve({ amount: 400000, date: '2040-06-30', monthly: 800, currency: 'EUR' })
-    expect(plan).toMatchObject({ amount: 400000, date: '2040-06-30', monthly: 800, start: 100000, source: 'today', solved: null })
+    const plan = resolve({ monthly: 800, currency: 'EUR' })
+    expect(plan).toMatchObject({ monthly: 800, start: 100000, source: 'today' })
     expect(plan).toMatchObject({ rate: PLAN_DEFAULTS.rate, inflation: PLAN_DEFAULTS.inflation, withdrawalRate: PLAN_DEFAULTS.withdrawalRate })
-    expect(plan.origin).toMatchObject({ amount: 'mine', start: 'sheet', rate: 'default' })
-    expect(resolve({ amount: 400000 }).monthly).toBe(700) // moyenne de inout
+    expect(plan.origin).toMatchObject({ monthly: 'mine', start: 'sheet', rate: 'default', date: 'default' })
+    expect(resolve({}).monthly).toBe(700) // moyenne de inout
   })
 
   it('lit les anciens réglages de FIRE et de Target tant que le plan ne les a pas', () => {
-    const legacy = { inflation: 3, withdrawalRate: 3.5, rate: 6, monthly: 900, date: '2045-12-31' }
-    expect(resolve({}, { legacy })).toMatchObject({ inflation: 3, withdrawalRate: 3.5, monthly: 900, date: '2045-12-31' })
+    const legacy = { inflation: 3, withdrawalRate: 3.5, monthly: 900 }
+    expect(resolve({}, { legacy })).toMatchObject({ inflation: 3, withdrawalRate: 3.5, monthly: 900 })
     expect(resolve({ inflation: 1 }, { legacy })).toMatchObject({ inflation: 1 })
   })
 
   it('prend le rendement moyen dans tes hypothèses de marché, plus dans un ancien réglage', () => {
     expect(resolve({ rate: 9 }, { sheet: { ...sheet, rate: 4.2 } })).toMatchObject({ rate: 4.2 })
-    expect(resolve({ rate: 9 }, { legacy: { rate: 6 } }).rate).toBe(5)
+    expect(resolve({ rate: 9 }).rate).toBe(5)
   })
 
-  it('ignore les montants gardés dans une autre devise et une date passée', () => {
-    const plan = resolve({ amount: 400000, monthly: 800, start: 5, date: '2020-01-01', currency: 'USD' })
-    expect(plan).toMatchObject({ monthly: 700, start: 100000, date: '2041-01-15' })
-  })
-
-  it('ramène une ligne d’objectif de history à sa valeur d’aujourd’hui', () => {
-    const plan = resolve({}, { sheet: { ...sheet, goal: { iso: '2036-01-15', amount: 300000 } } })
-    expect(plan.date).toBe('2036-01-15')
-    expect(plan.amount).toBe(Math.round(300000 / 1.02 ** 10))
-    expect(plan.origin.amount).toBe('sheet')
+  it('ignore les montants gardés dans une autre devise', () => {
+    expect(resolve({ monthly: 800, start: 5, currency: 'USD' })).toMatchObject({ monthly: 700, start: 100000 })
   })
 })
 
-describe('le champ laissé vide', () => {
-  const base = { amount: 400000, date: '2040-12-31', monthly: 800, rate: 5, inflation: 2, currency: 'EUR' }
+describe('l’objectif : le début de la phase Consommation', () => {
+  const fire = { birthYear: 1986, pensionAge: 64 } // retraite en 2050
+  const zero = { start: 1000, average: 100, rate: 0 }
 
-  it('montant : ce que donnent le départ et les versements au rendement réel', () => {
-    const plan = resolve({ ...base, amount: undefined, solve: 'amount' })
-    const path = projectTotals({ today: 100000, monthly: 800, rate: plan.real, fromYear: 2026, toYear: 2040, start: from, end: '2040-12-31' })
-    expect(plan.solved).toBe('amount')
-    expect(plan.amount).toBeCloseTo(path.at(-1).total, -1) // la même somme que Target
+  it('à la retraite, le montant du graphique ; sans année de naissance, dans 15 ans', () => {
+    const plan = resolve({}, { life: { fire } })
+    expect(plan).toMatchObject({ date: '2050-01-01', months: 287 })
+    expect(plan.origin.date).toBe('mine')
+    const path = projectTotals({ today: 100000, monthly: 700, rate: plan.real, fromYear: 2026, toYear: 2080, start: from })
+    expect(plan.amount).toBe(Math.round(path.find((point) => point.year === 2049).total))
+    expect(resolve({}).date).toBe('2041-01-01')
   })
 
-  it('versement et date se retrouvent l’un l’autre', () => {
-    const monthly = resolve({ ...base, solve: 'monthly' })
-    expect(monthly.origin.monthly).toBe('solved')
-    const date = resolve({ ...base, monthly: monthly.monthly, solve: 'date' })
-    expect(date.date.slice(0, 7)).toBe('2040-12')
+  it('compte la fin des versements, et les retraits pris avant la retraite', () => {
+    const life = { fire, target: { monthlyEnd: 2027, withdrawalStart: 2048 }, need: 120 }
+    const plan = resolve({ inflation: 0 }, { sheet: zero, life })
+    // 23 versements jusqu'à la fin de 2027, puis deux ans de dépenses
+    expect(plan.amount).toBe(1000 + 23 * 100 - 2 * 120)
+    const schedule = planSchedule(plan.flows)
+    expect(schedule).toHaveLength(287)
+    expect([schedule[22], schedule[23], schedule[286]]).toEqual([100, 0, -10])
+    expect(planSchedule(plan.flows, 0.1)[12]).toBeCloseTo(110)
+    // Les méthodes de Projection avancent avec les mêmes montants
+    expect(projectPath(() => 0, { start: plan.start, contribution: schedule, months: plan.months }).final).toBeCloseTo(plan.amount, 6)
   })
 
-  it('versement nul quand le départ suffit ; pas de date quand 100 ans ne suffisent pas', () => {
-    expect(resolve({ ...base, amount: 50000, solve: 'monthly' }).monthly).toBe(0)
-    const never = resolve({ ...base, amount: 1e9, monthly: 0, solve: 'date' })
-    expect(never).toMatchObject({ date: null, unreachable: true, months: 0 })
+  it('des retraits qui commencent après la retraite : la consommation commence avec eux', () => {
+    expect(resolve({}, { life: { fire, target: { withdrawalStart: 2055 } } }).date).toBe('2055-01-01')
   })
 
-  it('sans montant visé nulle part, le montant se calcule', () => {
-    expect(resolve({ monthly: 800 }).solved).toBe('amount')
-    expect(resolve({}, { sheet: { start: null, average: null, goal: null } })).toMatchObject({ solved: 'amount', amount: 0, start: 0 })
-  })
-
-  it('planPatch : vider un champ le fait calculer, et fige celui qui l’était', () => {
-    const goal = { ...base, amount: undefined, solve: 'amount' }
-    const plan = resolve(goal)
-    const next = mergeGoal(goal, planPatch(goal, plan, 'monthly', null), 'EUR')
-    expect(next).toMatchObject({ amount: plan.amount, solve: 'monthly' })
-    expect(next.monthly).toBeUndefined()
-    expect(planPatch(goal, plan, 'amount', 500000)).toEqual({ amount: 500000, solve: null })
-    expect(planPatch(goal, plan, 'rate', null)).toEqual({ rate: null })
-  })
-
-  it('futureValue et neededMonthly sont inverses, rendement nul compris', () => {
-    for (const rate of [0, 3, -2]) {
-      const monthly = neededMonthly({ start: 1000, amount: 50000, rate, months: 120 })
-      expect(futureValue({ start: 1000, monthly, rate, months: 120 })).toBeCloseTo(50000, 4)
-    }
+  it('phase déjà commencée : plus d’objectif, et 15 ans de projection', () => {
+    const plan = resolve({}, { life: { fire: { birthYear: 1950 }, target: { withdrawalStart: 2020 } } })
+    expect(plan).toMatchObject({ months: 0, amount: 100000 })
+    expect(plan.flows).toHaveLength(180)
   })
 
   it('parsePlanNumber : vide, virgule, bornes', () => {

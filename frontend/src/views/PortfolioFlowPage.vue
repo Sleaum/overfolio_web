@@ -48,15 +48,18 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import ChartGroup from '../components/charts/ChartGroup.vue'
 import FlowSummary from '../components/FlowSummary.vue'
 import CreditDetails from '../components/CreditDetails.vue'
 import PeriodPicker from '../components/PeriodPicker.vue'
 import { usePeriod } from '../composables/usePeriod.js'
+import { useTable } from '../composables/useTable.js'
+import { accountPlan, accountSheet } from '../lib/accountPlan.js'
 import { filterByMonths, filterByYear, monthsOf, yearsOf } from '../lib/charts/flowData.js'
 import { FLOW_CHARTS } from '../lib/charts/index.js'
 import { formatMonthKey } from '../lib/format.js'
+import { planGoal, planGoalOf } from '../lib/planGoal.js'
 
 const { t } = useI18n()
 const group = ref(null)
@@ -66,6 +69,17 @@ const history = computed(() => group.value?.tableOf('history')?.data?.value)
 const years = computed(() => yearsOf(history.value))
 // inout, lue par « Entrées, sorties et impôts » : versements des chiffres clés
 const inout = computed(() => group.value?.tableOf('inout')?.data?.value ?? null)
+
+// Objectif de « Patrimoine et tendance » : ton patrimoine prévu au début de la phase Consommation de ton plan
+const portfolio = useTable('portfolio')
+const budget = useTable('budget') // facultative : dépenses, si tes retraits commencent avant la retraite
+const today = new Date().toISOString().slice(0, 10)
+watchEffect(() => {
+  const sheet = portfolio.data.value ? accountSheet({ portfolio: portfolio.data.value, inout: inout.value }, today) : null
+  planGoal.value = sheet ? planGoalOf(accountPlan(sheet, { budget: budget.data.value, today })) : null
+})
+onBeforeUnmount(() => (planGoal.value = null))
+
 const { year, months, range, setYear, setMonths } = usePeriod({
   years: () => years.value,
   monthsOf: (chosen) => monthsOf(history.value, chosen),

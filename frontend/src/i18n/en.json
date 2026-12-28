@@ -381,7 +381,7 @@
         "The diamonds are your goals: in the history table, they are the rows that have only a date and an amount (no asset type, no instrument). The trend is extended as a dotted line to the last goal: if it passes above a diamond, your current pace is enough to reach it.",
         "Goals stretch the time axis: the slider at the bottom lets you zoom in on the records."
       ],
-      "goalProfile": "The triangle is your plan’s target amount (Plan section), adjusted for inflation up to its date.",
+      "goalProfile": "The triangle is your projected wealth at the start of your plan’s “Consumption” phase (Plan section), adjusted for inflation up to its date.",
       "planGoal": "Plan goal"
     },
     "envelopes": {
@@ -1249,7 +1249,6 @@
     "loading": "Reading your sheet…",
     "saveError": "Your plan could not be saved: {message}",
     "solved": "calculated",
-    "unreachable": "not within 100 years",
     "unit": "Unit of the amounts",
     "units": {
       "real": "Today’s value",
@@ -1259,14 +1258,11 @@
       "real": "Inflation removed ({inflation}% a year): what these amounts would buy today.",
       "nominal": "Inflation included ({inflation}% a year): the amounts you would read on that date."
     },
-    "solve": "Work it out",
     "follow": {
       "monthly": "Use your average ({amount})",
       "start": "Use your sheet ({amount})"
     },
     "fields": {
-      "amount": "Target amount (today’s {currency})",
-      "date": "Target date",
       "monthly": "Monthly contribution ({currency})",
       "inflation": "Inflation",
       "withdrawalRate": "Withdrawal rate",
@@ -1274,18 +1270,9 @@
       "debtPayment": "Loan principal repaid ({currency} / month)"
     },
     "hints": {
-      "amount": "What this amount buys today.",
-      "amountSheet": "Your next goal from the history tab, in today’s value.",
-      "amountSolved": "Calculated: what your start and contributions give by that date.",
-      "date": "In {years} year. | In {years} years.",
-      "dateSheet": "The date of your next goal in the history tab.",
-      "dateDefault": "No date set: in {years} years.",
-      "dateSolved": "Calculated: {date}, at your plan’s return.",
-      "dateNever": "Not within 100 years with this contribution and this return.",
       "monthly": "It rises with inflation. Negative: a withdrawal.",
       "monthlySheet": "Average of your last 12 months (inout tab). It rises with inflation.",
       "monthlyNone": "No readable inout tab: set your contribution.",
-      "monthlySolved": "Calculated: what to invest each month to reach this amount by that date.",
       "inflation": "Empty: {value}%, the ECB’s goal.",
       "withdrawalRate": "Empty: {value}%. Share of your capital withdrawn per year; it gives your FIRE number.",
       "start": "Set by hand, instead of your sheet.",
@@ -1303,7 +1290,7 @@
     "compare": {
       "title": "The five methods side by side",
       "goal": "Goal: {amount} in {date}.",
-      "noGoal": "Set an amount and a date in Your plan to see the chance.",
+      "noGoal": "Your consumption phase has already started: no goal to reach.",
       "chance": "Chance",
       "bad": "Bad case",
       "median": "Median",
@@ -1314,15 +1301,15 @@
     "linked": "Linked",
     "usedBy": "Used by:",
     "links": {
-      "goal": "Your starting amount and contribution give the amount at the target date. Leave the amount, the date or the contribution empty: it is worked out from the other three and the assumptions.",
+      "goal": "Your starting amount and contributions give your wealth at the start of the “Consumption” phase: your retirement (③), or your withdrawals (②) if they start later. It is the goal used by Projection, Flow and Annual review.",
       "returns": "The plan counts in today’s money: inflation is removed from the average return worked out above.",
       "realReturn": "Real return: {rate}% a year",
       "fire": "Your spending divided by the withdrawal rate gives the capital you need.",
-      "fireNumber": "FIRE number: {amount}"
+      "fireNumber": "FIRE number: {amount}",
+      "goalResult": "At the start of consumption ({year}): {amount} in today’s money"
     },
     "short": {
-      "amount": "Target",
-      "date": "Target date",
+      "amount": "Wealth by then",
       "monthly": "Monthly",
       "start": "Start",
       "rate": "Return",
@@ -1335,7 +1322,8 @@
       "allocation": "Allocation",
       "total": "Total",
       "monthlyEnd": "Contributions until",
-      "withdrawalStart": "Withdrawals from"
+      "withdrawalStart": "Withdrawals from",
+      "consumption": "Consumption from"
     },
     "undo": {
       "saving": "Saving…",
@@ -2856,7 +2844,7 @@
     },
     "goal": {
       "title": "Your goal",
-      "lead": "The Monte Carlo simulation of your plan ({runs} paths), on your net financial wealth: the same chance as on its page.",
+      "lead": "Your projected wealth at the start of your plan’s “Consumption” phase, and the Monte Carlo simulation ({runs} paths): the same chance as on its page.",
       "chance": "Chance of reaching your goal",
       "chanceHint": "{amount} by {date}",
       "goal": "Goal",
@@ -2865,7 +2853,7 @@
       "monthly": "Assumed monthly contribution",
       "monthlyHint": "The one in your plan",
       "fromProfile": "Amount in today’s value. Set your plan in",
-      "proposed": "Your plan has no amount and date of your own yet: values are suggested. Set them in"
+      "proposed": "Your plan has no birth year and no withdrawal start: consumption in 15 years is assumed. Set it in"
     },
     "notes": {
       "title": "Your decisions for {year}",
@@ -3956,7 +3944,7 @@
       "monthlyEnd": "Last year of contributions",
       "monthlyEndHint": "Empty: the year before withdrawals.",
       "withdrawalStart": "Withdrawals start",
-      "withdrawalStartHint": "Empty: the year after the target date.",
+      "withdrawalStartHint": "Empty: the year you retire (③), or in 15 years without a birth year.",
       "lastAge": "Estimated age at death",
       "lastAgeHint": "Empty: 95. End of the plan: your money must last until then."
     },

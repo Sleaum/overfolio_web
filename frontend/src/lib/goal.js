@@ -1,18 +1,16 @@
-// Ton plan tel qu'il est gardé sur ton compte (profil `goal`, PUT /api/profile/) : montant visé (en monnaie
-// d'aujourd'hui), date, versement mensuel, rendement moyen, inflation, taux de retrait, patrimoine de départ, portefeuille
-// testé, et la devise de ses montants. Un seul pour tout le site, retrouvé sur tous tes appareils.
-// Ce module lit et enregistre ; lib/plan.js y ajoute ta feuille et les valeurs par défaut, et calcule le champ laissé vide ;
+// Ton plan tel qu'il est gardé sur ton compte (profil `goal`, PUT /api/profile/) : versement mensuel, rendement moyen,
+// inflation, taux de retrait, patrimoine de départ, portefeuille testé, et la devise de ses montants. Le montant visé, sa
+// date et le champ calculé (`amount`, `date`, `solve`) d'autrefois sont ignorés : ils viennent de la phase Consommation. Un seul pour tout le site, retrouvé sur tous tes appareils.
+// Ce module lit et enregistre ; lib/plan.js y ajoute ta feuille et les valeurs par défaut ;
 // composables/usePlan.js le donne aux pages. Fonctions pures testées dans tests/goal.test.js.
 
 import { recordChange } from './planHistory.js'
 import { createProfileSetting } from './profileSetting.js'
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const number = (value, low, high) => typeof value === 'number' && Number.isFinite(value) && value >= low && value <= high
 
 /** Bornes de chaque nombre du plan (les mêmes que GOAL_NUMBERS côté serveur). */
 export const GOAL_LIMITS = {
-  amount: { min: 0, max: 1e11 },
   monthly: { min: -1e9, max: 1e9 },
   rate: { min: -20, max: 50 },
   inflation: { min: -5, max: 20 },
@@ -21,10 +19,7 @@ export const GOAL_LIMITS = {
 }
 
 /** Montants du plan : dans la devise où ils ont été gardés (`currency`). */
-const MONEY = ['amount', 'monthly', 'start']
-
-/** Ce que le site sait calculer à partir du reste, quand tu le laisses vide. */
-export const SOLVABLE = ['amount', 'date', 'monthly']
+const MONEY = ['monthly', 'start']
 
 /** Portefeuille testé : ta répartition d'aujourd'hui, ta cible, ou un portefeuille modèle. */
 const SOURCE = /^(today|target|model:[A-Za-z0-9_-]{1,40})$/
@@ -40,17 +35,9 @@ export function cleanGoal(raw) {
     if (!number(raw[key], min, max)) return null
     goal[key] = raw[key]
   }
-  if (has('date')) {
-    if (typeof raw.date !== 'string' || !ISO_DATE.test(raw.date)) return null
-    goal.date = raw.date
-  }
   if (has('source')) {
     if (typeof raw.source !== 'string' || !SOURCE.test(raw.source)) return null
     goal.source = raw.source
-  }
-  if (has('solve')) {
-    if (!SOLVABLE.includes(raw.solve)) return null
-    goal.solve = raw.solve
   }
   if (raw.currency) {
     if (typeof raw.currency !== 'string') return null
@@ -65,16 +52,13 @@ export const goalSetting = createProfileSetting({ field: 'goal', default: () => 
 export const profileGoal = goalSetting.value
 
 /**
- * Ce qui est utilisable du plan gardé `goal` dans la devise d'affichage `currency` : { amount, iso, monthly, rate, start },
+ * Ce qui est utilisable du plan gardé `goal` dans la devise d'affichage `currency` : { monthly, start },
  * null pour ce qui manque. Montants seulement dans la devise où ils ont été gardés.
  */
 export function goalFor(goal, currency) {
   const sameCurrency = !goal?.currency || goal.currency === currency
   return {
-    amount: sameCurrency && goal?.amount > 0 ? goal.amount : null,
-    iso: goal?.date ?? null,
     monthly: sameCurrency && Number.isFinite(goal?.monthly) ? goal.monthly : null,
-    rate: Number.isFinite(goal?.rate) ? goal.rate : null,
     start: sameCurrency && Number.isFinite(goal?.start) ? goal.start : null,
   }
 }

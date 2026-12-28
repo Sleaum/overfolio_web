@@ -18,7 +18,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Carte de Your plan de chaque valeur (planBar.groups, `target` : ta cible). */
 const GROUPS = {
-  goal: { amount: 'savings', date: 'savings', start: 'savings', monthly: 'savings', source: 'portfolio', inflation: 'assumptions', rate: 'assumptions', withdrawalRate: 'lifestyle', solve: 'savings' },
+  goal: { start: 'savings', monthly: 'savings', source: 'portfolio', inflation: 'assumptions', rate: 'assumptions', withdrawalRate: 'lifestyle' },
   fire: { expenses: 'lifestyle', withdrawalRate: 'lifestyle', inflation: 'assumptions' },
   model_target: { monthlyEnd: 'savings', monthly: 'savings', split: 'savings', withdrawalStart: 'lifestyle', lastAge: 'lifestyle' },
 }

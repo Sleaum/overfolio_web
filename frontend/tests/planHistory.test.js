@@ -87,7 +87,7 @@ describe('annuler un changement du plan', () => {
   })
 
   it('dit dans quelle carte de Your plan', () => {
-    expect(groupOf('goal', { monthly: 1, currency: 'EUR' }, { solve: 'monthly', currency: 'USD' })).toBe('savings')
+    expect(groupOf('goal', { monthly: 1, currency: 'EUR' }, { start: 5, currency: 'USD' })).toBe('savings')
     expect(groupOf('fire', {}, { expenses: 1 })).toBe('lifestyle')
     expect(groupOf('fire', {}, { pensions: { 64: 1 } })).toBe('you')
     expect(groupOf('model_target', { types: {} }, { types: { or: 1 } })).toBe('target')

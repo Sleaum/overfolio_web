@@ -5,13 +5,13 @@
 //   const projection = useProjection()
 //   projection.ready       tables lues (ou en erreur)
 //   projection.startDate   date des positions
-//   projection.months      horizon en mois : jusqu'à la date du plan (15 ans si elle est passée ou hors d'atteinte)
+//   projection.months      horizon en mois : jusqu'à la phase Consommation (15 ans si elle a commencé)
 //   projection.options     { start, contribution, months, goal, inflation } pour lib/projection.js
 //   projection.goal        { amount (dans l'unité affichée), iso, months } ou null
 //   projection.show(montant, mois)   montant d'aujourd'hui -> unité affichée à ce mois (lib/plan.js, planUnit)
 
 import { computed } from 'vue'
-import { PLAN_DEFAULTS, planUnit, priceLevel } from '../lib/plan.js'
+import { PLAN_DEFAULTS, planSchedule, planUnit, priceLevel } from '../lib/plan.js'
 import { usePlan } from './usePlan.js'
 
 export function useProjection() {
@@ -27,7 +27,7 @@ export function useProjection() {
   )
   const options = computed(() => ({
     start: current.value.start,
-    contribution: current.value.monthly,
+    contribution: planSchedule(current.value.flows), // mois par mois : fin des versements et retraits avant la retraite compris
     months: months.value,
     goal: target.value,
     inflation: current.value.inflation / 100,

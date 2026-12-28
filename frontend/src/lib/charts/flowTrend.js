@@ -3,8 +3,8 @@
 // sinon Assets Master Currency.
 // Une ligne sans type d'actif ni instrument (seulement une date et un montant) est un objectif, pas un relevé :
 // elle est tracée à part (points reliés en pointillés) et n'entre ni dans les barres ni dans la tendance.
-// Axe du temps : de la première date de history à la plus tardive entre sa dernière date et la date visée de ton plan,
-// dont le montant (un triangle) rejoint la ligne des objectifs. Une année choisie sur Flow reste dans cette année.
+// Axe du temps : de la première date de history à la plus tardive entre sa dernière date et le début de la phase
+// Consommation de ton plan, dont le montant (un triangle) rejoint la ligne des objectifs. Une année choisie sur Flow reste dans cette année.
 
 import { DataError, columnNames, findColumn, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
 import { displayCurrency } from '../displayCurrency.js'
@@ -13,7 +13,7 @@ import { axisAmountFormatter, currencyLabel, formatAmount, formatDateLong, forma
 import { NAVY, PALE_BLUE, GOAL } from '../palette.js'
 import { isoToTimestamp, monthsBetween } from '../dates.js'
 import { currencyColumn, linearTrend, monthlyRows, recordsUntil } from './flowData.js'
-import { goalFor, profileGoal } from '../goal.js'
+import { planGoal } from '../planGoal.js'
 import { priceLevel } from '../plan.js'
 import { planInflation } from '../planLegacy.js'
 import { t, tList } from '../../i18n/index.js'
@@ -25,7 +25,7 @@ const TREND = () => t('charts.trend.trend')
 const GOALS = () => t('charts.trend.goals')
 const PLAN = () => t('charts.trend.planGoal')
 
-/** Montant visé du plan, en monnaie de sa date. */
+/** Objectif du plan, en monnaie de sa date. */
 function goalAtDate({ amount, iso }) {
   const today = new Date().toISOString().slice(0, 10)
   return Math.round(amount * priceLevel(planInflation(), Math.max(0, monthsBetween(today, iso))))
@@ -223,11 +223,11 @@ export default {
     const labelColumns = [findColumn(table.columns, ['Asset']), findColumn(table.columns, ['Instrument'])].filter(Boolean)
     const split = splitGoals(monthlyRows(rowsOf(table), cols.date), cols.date, valueColumn, labelColumns)
     const { totals, goals } = split
-    // Le montant visé de ton plan (lib/goal.js), s'il a une date, en plus des lignes d'objectif de history. Le plan est en
+    // Ton patrimoine prévu au début de la phase Consommation (lib/planGoal.js), en plus des lignes d'objectif de history. Le plan est en
     // monnaie d'aujourd'hui et ce graphique en monnaie de chaque date : le montant grossit avec l'inflation du plan.
     // Une année choisie (table.year, filterByYear) ne montre que le plan qui y tombe
-    const mine = goalFor(profileGoal.value, displayCurrency.value)
-    const planned = mine.amount && mine.iso && (!table.year || mine.iso.startsWith(`${table.year}-`))
+    const mine = planGoal.value
+    const planned = mine && (!table.year || mine.iso.startsWith(`${table.year}-`))
     const plan = planned ? [isoToTimestamp(mine.iso), goalAtDate(mine)] : null
     const points = [...totals.entries()]
       .filter(([, value]) => value > 0)

@@ -11,7 +11,7 @@
   5. Les frais de tes placements (components/AnnualFees.vue, colonne facultative Fees) : estimés relevé par relevé.
   6. Ta performance de l'année : TWR, IRR, perte maximale, et l'ETF de comparaison choisi sur Performance
      (composables/useBenchmarkReturn.js).
-  7. Ton objectif (lib/goal.js) et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
+  7. Ton objectif, le début de la phase Consommation de ton plan (lib/plan.js), et la chance de l'atteindre : la simulation de Monte Carlo avec les réglages de sa page
      (lib/monteCarloSettings.js : mêmes tirages, même graine, donc la même chance), calculée dans un Web Worker.
   8. Tes décisions pour l'année suivante : une note par année, gardée sur ton profil (lib/annualNotes.js), enregistrée
      peu après la frappe et en quittant le champ.
@@ -153,8 +153,8 @@
           testid="annual-goal"
         >
           <p class="px-4 pb-4 text-sm text-ink-3 sm:px-6">
-            {{ profileHasGoal ? t('annualReview.goal.fromProfile') : t('annualReview.goal.proposed') }}
-            <router-link to="/plan/projection" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.monteCarlo }}</router-link>
+            {{ datesAreMine ? t('annualReview.goal.fromProfile') : t('annualReview.goal.proposed') }}
+            <router-link to="/plan/your-plan" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ MENU_NAMES.yourPlan }}</router-link>
           </p>
         </KeyFigures>
 
@@ -203,19 +203,14 @@ import PeriodWealth from '../components/PeriodWealth.vue'
 import { useBenchmarkReturn } from '../composables/useBenchmarkReturn.js'
 import { usePageModel } from '../composables/usePageModel.js'
 import { MENU_NAMES } from '../i18n/menu.js'
+import { accountPlan, accountSheet } from '../lib/accountPlan.js'
 import { annualReview, defaultYear, reviewYears } from '../lib/annualReview.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { budgetSavings } from '../lib/budgetSavings.js'
 import { fireSettings } from '../lib/fireSettings.js'
 import { freedomMonths } from '../lib/freedomMonths.js'
-import { profileGoal } from '../lib/goal.js'
 import { RUNS, loadMonteCarloSettings, monteCarloParams, monteCarloStart } from '../lib/monteCarloSettings.js'
-import { resolvePlan } from '../lib/plan.js'
-import { legacyPlan } from '../lib/planLegacy.js'
-import { market } from '../lib/market.js'
-import { modelTarget } from '../lib/modelTarget.js'
-import { readPlanSheet } from '../lib/planSheet.js'
 import { MAX_NOTE_LENGTH, annualNotes, annualNotesError, saveNote } from '../lib/annualNotes.js'
 import { readWealth } from '../lib/returns.js'
 import { exportPage, pdfExport } from '../lib/pdfExport.js'
@@ -366,18 +361,12 @@ const returnFigures = computed(() => {
 // 8. Ton objectif : la simulation de Monte Carlo de ton plan (lib/plan.js), sur ta répartition d'aujourd'hui, avec les
 // réglages avancés de sa page
 const planSheet = computed(() =>
-  status.value === 'ready' && portfolio.data.value
-    ? readPlanSheet({ portfolio: portfolio.data.value, inout: inout.data.value, history: history.data.value, usage: usageSubtypes.value, market: market.value, target: modelTarget.value, today })
-    : null,
+  status.value === 'ready' && portfolio.data.value ? accountSheet({ portfolio: portfolio.data.value, inout: inout.data.value }, today) : null,
 )
-const plan = computed(() =>
-  planSheet.value
-    ? resolvePlan({ goal: { ...profileGoal.value, source: 'today' }, legacy: legacyPlan(), currency: displayCurrency.value, sheet: planSheet.value, from: planSheet.value.from })
-    : null,
-)
+const plan = computed(() => (planSheet.value ? accountPlan(planSheet.value, { budget: budget.data.value, today, changes: { source: 'today' } }) : null))
 const simStart = computed(() => (plan.value ? monteCarloStart({ plan: plan.value, positions: planSheet.value.positions, from: planSheet.value.from }) : null))
 const simSettings = computed(() => (simStart.value ? loadMonteCarloSettings(simStart.value, displayCurrency.value) : null))
-const profileHasGoal = computed(() => Boolean(profileGoal.value?.amount && profileGoal.value?.date))
+const datesAreMine = computed(() => plan.value?.origin.date === 'mine')
 const simulation = ref(null)
 let worker = null
 let lastId = 0

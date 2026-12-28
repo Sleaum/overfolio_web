@@ -22,20 +22,23 @@ export function retirement(fire = {}) {
 }
 
 /**
- * Les années du plan. Vides, les retraits commencent l'année qui suit la date du plan (`planYear`) et les versements
- * s'arrêtent l'année d'avant les retraits. Renvoie { monthlyEnd, withdrawalStart, lastAge, lastYear }.
+ * Les années du plan. Vides, les retraits commencent l'année de la retraite (sans année de naissance : `defaultStart`) et
+ * les versements s'arrêtent l'année d'avant. `consumption` : première année de la phase Consommation, celle de la
+ * retraite, ou des retraits s'ils commencent après. Renvoie { monthlyEnd, withdrawalStart, consumption, lastAge, lastYear }.
  * @param {object} o
  * @param {{ monthlyEnd?: number | null, withdrawalStart?: number | null, lastAge?: number | null }} [o.target] ta cible
- * @param {number} o.planYear
+ * @param {number | null} [o.retirementYear]
  * @param {number | null} [o.birthYear]
+ * @param {number} o.defaultStart
  * @param {number} o.thisYear
  */
-export function lifeDates({ target = {}, planYear, birthYear = null, thisYear }) {
-  const withdrawalStart = target.withdrawalStart ?? Math.max(planYear, thisYear) + 1
-  const monthlyEnd = target.monthlyEnd ?? withdrawalStart - 1
-  const lastAge = target.lastAge ?? LIFE_DEFAULTS.lastAge
+export function lifeDates({ target = {}, retirementYear = null, birthYear = null, defaultStart, thisYear }) {
+  const withdrawalStart = target?.withdrawalStart ?? Math.max(retirementYear ?? defaultStart, thisYear + 1)
+  const monthlyEnd = target?.monthlyEnd ?? withdrawalStart - 1
+  const consumption = Math.max(retirementYear ?? withdrawalStart, withdrawalStart)
+  const lastAge = target?.lastAge ?? LIFE_DEFAULTS.lastAge
   const lastYear = Math.max(birthYear ? birthYear + lastAge : withdrawalStart + LIFE_DEFAULTS.years, withdrawalStart + 1, thisYear + 2)
-  return { monthlyEnd, withdrawalStart, lastAge, lastYear }
+  return { monthlyEnd, withdrawalStart, consumption, lastAge, lastYear }
 }
 
 /** Dernier âge possible, et années laissées après le décès sur le graphique : la place de repousser le repère ④. */

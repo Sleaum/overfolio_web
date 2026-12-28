@@ -381,7 +381,7 @@
         "Les losanges sont tes objectifs : dans la table history, ce sont les lignes qui n’ont qu’une date et un montant (ni type d’actif, ni instrument). La tendance est prolongée en pointillés jusqu’au dernier objectif : si elle passe au-dessus d’un losange, ton rythme actuel suffit pour l’atteindre.",
         "Les objectifs étirent l’axe du temps : le curseur du bas permet de zoomer sur les relevés."
       ],
-      "goalProfile": "Le triangle est le montant visé de ton plan (rubrique Plan), ajusté de l’inflation jusqu’à sa date.",
+      "goalProfile": "Le triangle est ton patrimoine prévu au début de la phase « Consommation » de ton plan (rubrique Plan), ajusté de l’inflation jusqu’à sa date.",
       "planGoal": "Objectif du plan"
     },
     "envelopes": {
@@ -1249,7 +1249,6 @@
     "loading": "Lecture de ta feuille…",
     "saveError": "Ton plan n’a pas pu être enregistré : {message}",
     "solved": "calculé",
-    "unreachable": "pas avant 100 ans",
     "unit": "Unité des montants",
     "units": {
       "real": "Valeur d’aujourd’hui",
@@ -1259,14 +1258,11 @@
       "real": "Inflation déduite ({inflation} % par an) : ce que ces montants achèteraient aujourd’hui.",
       "nominal": "Inflation comprise ({inflation} % par an) : les montants que tu lirais à cette date."
     },
-    "solve": "Calculer",
     "follow": {
       "monthly": "Reprendre ta moyenne ({amount})",
       "start": "Reprendre ta feuille ({amount})"
     },
     "fields": {
-      "amount": "Montant visé ({currency} d’aujourd’hui)",
-      "date": "Date de l’objectif",
       "monthly": "Versement mensuel ({currency})",
       "inflation": "Inflation",
       "withdrawalRate": "Taux de retrait",
@@ -1274,18 +1270,9 @@
       "debtPayment": "Capital de prêt remboursé ({currency} / mois)"
     },
     "hints": {
-      "amount": "Ce que ce montant achète aujourd’hui.",
-      "amountSheet": "Ton prochain objectif de l’onglet history, ramené à sa valeur d’aujourd’hui.",
-      "amountSolved": "Calculé : ce que donnent ton départ et tes versements à cette date.",
-      "date": "Dans {years} an. | Dans {years} ans.",
-      "dateSheet": "Celle de ton prochain objectif de l’onglet history.",
-      "dateDefault": "Pas de date réglée : dans {years} ans.",
-      "dateSolved": "Calculé : {date}, au rendement de ton plan.",
-      "dateNever": "Pas avant 100 ans avec ce versement et ce rendement.",
       "monthly": "Il augmente avec l’inflation. Négatif : un retrait.",
       "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout). Il augmente avec l’inflation.",
       "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
-      "monthlySolved": "Calculé : ce qu’il faut verser pour atteindre ce montant à cette date.",
       "inflation": "Vide : {value} %, ce que vise la BCE.",
       "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an ; elle donne ton nombre FIRE.",
       "start": "Réglé à la main, à la place de ta feuille.",
@@ -1303,7 +1290,7 @@
     "compare": {
       "title": "Les cinq méthodes côte à côte",
       "goal": "Objectif : {amount} en {date}.",
-      "noGoal": "Règle un montant et une date dans Ton plan pour voir la chance.",
+      "noGoal": "Ta phase de consommation a déjà commencé : pas d’objectif à atteindre.",
       "chance": "Chance",
       "bad": "Mauvais cas",
       "median": "Médiane",
@@ -1314,15 +1301,15 @@
     "linked": "Liés",
     "usedBy": "Utilisé par :",
     "links": {
-      "goal": "Le départ et le versement donnent le montant à la date de l’objectif. Laisse vide le montant, la date ou le versement : il est calculé avec les trois autres et les hypothèses.",
+      "goal": "Le départ et les versements donnent ton patrimoine au début de la phase « Consommation » : ta retraite (③), ou tes retraits (②) s’ils commencent après. C’est l’objectif de Projection, Flow et Annual review.",
       "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement moyen calculé ci-dessus.",
       "realReturn": "Rendement réel : {rate} % par an",
       "fire": "Tes dépenses divisées par le taux de retrait donnent le capital qu’il te faut.",
-      "fireNumber": "Nombre FIRE : {amount}"
+      "fireNumber": "Nombre FIRE : {amount}",
+      "goalResult": "Au début de la consommation ({year}) : {amount} en monnaie d’aujourd’hui"
     },
     "short": {
-      "amount": "Montant visé",
-      "date": "Date de l’objectif",
+      "amount": "Patrimoine alors",
       "monthly": "Versement / mois",
       "start": "Départ",
       "rate": "Rendement",
@@ -1335,7 +1322,8 @@
       "allocation": "Répartition",
       "total": "Total",
       "monthlyEnd": "Versements jusqu’en",
-      "withdrawalStart": "Retraits dès"
+      "withdrawalStart": "Retraits dès",
+      "consumption": "Consommation dès"
     },
     "undo": {
       "saving": "Enregistrement…",
@@ -2856,7 +2844,7 @@
     },
     "goal": {
       "title": "Ton objectif",
-      "lead": "La simulation de Monte Carlo de ton plan ({runs} trajectoires), sur ton patrimoine financier net : la même chance que sur sa page.",
+      "lead": "Ton patrimoine prévu au début de la phase « Consommation » de ton plan, et la simulation de Monte Carlo ({runs} trajectoires) : la même chance que sur sa page.",
       "chance": "Chance d’atteindre ton objectif",
       "chanceHint": "{amount} au {date}",
       "goal": "Objectif",
@@ -2865,7 +2853,7 @@
       "monthly": "Versement mensuel supposé",
       "monthlyHint": "Celui de ton plan",
       "fromProfile": "Montant en valeur d’aujourd’hui. Ton plan se règle dans",
-      "proposed": "Ton plan n’a pas encore de montant et de date à toi : des valeurs sont proposées. Règle-les dans"
+      "proposed": "Ton plan n’a ni année de naissance, ni début des retraits : une consommation dans 15 ans est supposée. Règle-le dans"
     },
     "notes": {
       "title": "Tes décisions pour {year}",
@@ -3956,7 +3944,7 @@
       "monthlyEnd": "Dernière année de versement",
       "monthlyEndHint": "Vide : l’année d’avant les retraits.",
       "withdrawalStart": "Début des retraits",
-      "withdrawalStartHint": "Vide : l’année qui suit la date de l’objectif.",
+      "withdrawalStartHint": "Vide : l’année de ta retraite (③), ou dans 15 ans sans année de naissance.",
       "lastAge": "Âge estimé au décès",
       "lastAgeHint": "Vide : 95 ans. Fin du plan : ton argent doit durer jusque-là."
     },

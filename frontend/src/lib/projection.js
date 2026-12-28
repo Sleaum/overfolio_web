@@ -16,7 +16,7 @@ export const PERCENTILES = [0.1, 0.25, 0.5, 0.75, 0.9]
 
 /**
  * Valeurs d'une trajectoire en fin de chaque année et au dernier mois : [{ month, value }], plus le premier mois où
- * l'objectif est atteint (`reached`, ou null). `yearReturn(k)` : rendement de l'année k (0 = la première) ; `inflation` :
+ * l'objectif est atteint (`reached`, ou null). `contribution` : par mois, un montant ou une liste (négatif : un retrait). `yearReturn(k)` : rendement de l'année k (0 = la première) ; `inflation` :
  * par an (0.02), pour un résultat en monnaie d'aujourd'hui.
  */
 export function projectPath(yearReturn, { start, contribution = 0, months, goal = null, inflation = 0 }) {
@@ -26,7 +26,7 @@ export function projectPath(yearReturn, { start, contribution = 0, months, goal 
   let factor = 1
   for (let m = 1; m <= months; m++) {
     if ((m - 1) % 12 === 0) factor = ((1 + yearReturn((m - 1) / 12)) / (1 + inflation)) ** (1 / 12)
-    value = Math.max(0, value * factor + contribution)
+    value = Math.max(0, value * factor + (Array.isArray(contribution) ? (contribution[m - 1] ?? 0) : contribution))
     if (reached === null && goal !== null && value >= goal) reached = m
     if (m % 12 === 0 || m === months) checkpoints.push({ month: m, value })
   }

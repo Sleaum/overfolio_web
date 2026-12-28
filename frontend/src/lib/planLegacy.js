@@ -5,7 +5,6 @@ import { fireSettings } from './fireSettings.js'
 import { profileGoal } from './goal.js'
 import { modelTarget } from './modelTarget.js'
 import { PLAN_DEFAULTS } from './plan.js'
-import { DEFAULT_YEAR } from './target.js'
 
 /** Anciens réglages d'une seule page (réactifs), pour qui ne les a pas encore dans son plan. */
 export function legacyPlan() {
@@ -14,9 +13,7 @@ export function legacyPlan() {
   return {
     inflation: fire.inflation ?? target.usageInflation,
     withdrawalRate: fire.withdrawalRate,
-    rate: target.rate,
     monthly: target.monthly,
-    date: target.year !== DEFAULT_YEAR ? `${target.year}-12-31` : null,
   }
 }
 
