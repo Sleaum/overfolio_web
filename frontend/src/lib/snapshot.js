@@ -132,21 +132,6 @@ export function periodChanges(history, asOfIso, currentTotal) {
 }
 
 /**
- * Variation depuis une date choisie (`sinceIso`, AAAA-MM-JJ) : départ au dernier relevé de `history` de ce jour-là ou
- * d'avant, sinon au premier relevé d'après (toujours avant la date des positions). Même calcul que l'année et le mois.
- * Renvoie { fraction, amount, since } ; null sans date, avec une date pas antérieure aux positions, ou sans relevé.
- */
-export function customChange(history, asOfIso, currentTotal, sinceIso) {
-  if (!sinceIso || !asOfIso || sinceIso >= asOfIso || !Number.isFinite(currentTotal)) return null
-  const records = recordTotals(history, asOfIso)
-  if (!records) return null
-  const { totals, dates } = records
-  const before = dates.filter((iso) => iso <= sinceIso)
-  const reference = before.length ? before[before.length - 1] : dates.find((iso) => iso > sinceIso)
-  return reference ? changeSince(totals.get(reference), reference, currentTotal) : null
-}
-
-/**
  * Variation sur 24 h : le patrimoine d'aujourd'hui (`currentTotal`) comparé au total de portfolio gardé par le serveur
  * le jour précédent (`previous` = champ `previous_day` de la table portfolio : { date, assets, liabilities }, déjà
  * dans la devise d'affichage). Renvoie { fraction, amount, since } ou null (premier jour, taux manquant…).
@@ -434,10 +419,7 @@ export function assetRing(portfolio, mode = 'gross') {
  * @param mode      'gross' ou 'net' (bouton Brut / Net de Charts, lib/amounts.js) : montants de l'anneau, de son
  *                  tableau et des variations (année, mois, 24 h).
  */
-/**
- * Instantané de la page Snapshot. `since` : date choisie pour la quatrième variation (AAAA-MM-JJ, '' = aucune).
- */
-export function buildSnapshot(portfolio, history = null, today = new Date().toISOString().slice(0, 10), mode = 'gross', since = '') {
+export function buildSnapshot(portfolio, history = null, today = new Date().toISOString().slice(0, 10), mode = 'gross') {
   const cols = requireColumns(portfolio, { asset: ['Asset'], value: ['Assets Master Currency'] })
   const rows = rowsOf(amountTable(portfolio, mode))
 
@@ -476,7 +458,6 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
       ...(history ? periodChanges(amountTable(history, mode), asOf, current) : { year: null, month: null }),
       day,
       dayDetail: dayBreakdown(portfolio, portfolio.previous_day, day, history), // détail du 24 h : prix des placements cotés et le reste
-      custom: history ? customChange(amountTable(history, mode), asOf, current, since) : null,
     },
   }
 }

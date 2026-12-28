@@ -945,7 +945,7 @@
       "gross": "Tes actifs d’aujourd’hui (brut) comparés à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent.",
       "net": "Ton patrimoine net d’aujourd’hui comparé à une date de départ, en pourcentage et en montant. Tes versements et retraits comptent."
     },
-    "footer": "Les variations comparent ton patrimoine d’aujourd’hui (positions de la table portfolio, brut ou net selon le bouton du menu de Charts) à un point de départ, en pourcentage et en montant. Pour l’année et le mois : le relevé de la table history qui clôt l’année ou le mois d’avant (daté du 1er au 15, il clôt le mois précédent : celui du 5 janvier ferme décembre). Pour la date que tu choisis : le dernier relevé de history de ce jour-là ou d’avant (la case dit lequel). Ces variations incluent tes versements et retraits. La variation sur 24 h compare au total de portfolio que le site enregistre à chaque synchronisation, celui du jour précédent. Sous elle, la part due aux prix des placements cotés (tes quantités d’aujourd’hui, au prix d’aujourd’hui et à celui gardé la veille, change compris : la même mesure que Variation par sous-type) et le reste : liquidités, immobilier, biens qui se déprécient, dettes, achats, ventes, versements et retraits. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
+    "footer": "Les variations comparent ton patrimoine d’aujourd’hui (positions de la table portfolio, brut ou net selon le bouton du menu de Charts) à un point de départ, en pourcentage et en montant. Pour l’année et le mois : le relevé de la table history qui clôt l’année ou le mois d’avant (daté du 1er au 15, il clôt le mois précédent : celui du 5 janvier ferme décembre). Ces variations incluent tes versements et retraits. La variation sur 24 h compare au total de portfolio que le site enregistre à chaque synchronisation, celui du jour précédent. Sous elle, la part due aux prix des placements cotés (tes quantités d’aujourd’hui, au prix d’aujourd’hui et à celui gardé la veille, change compris : la même mesure que Variation par sous-type) et le reste : liquidités, immobilier, biens qui se déprécient, dettes, achats, ventes, versements et retraits. Pour mettre les données à jour, utilise le bouton Tout actualiser de la page {sheet}.",
     "defaultSubtitle": "Ton patrimoine aujourd’hui, type d’actif par type d’actif.",
     "since": "Depuis le {date}",
     "notEnough": "Pas assez de relevés dans history",
@@ -958,9 +958,6 @@
     "noPreviousDay": "Disponible après la synchronisation de demain",
     "dayPrices": "Prix des placements cotés",
     "dayRest": "Liquidités, immobilier, achats et ventes",
-    "sinceDate": "Depuis une date",
-    "pickDate": "Choisis une date de départ",
-    "dateTooLate": "Choisis une date avant le {date}",
     "table": {
       "type": "Type d’actif",
       "sub": "Sous-type",

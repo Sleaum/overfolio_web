@@ -945,7 +945,7 @@
       "gross": "Your assets today (gross) compared with a start date, as a percentage and as an amount. Your deposits and withdrawals count.",
       "net": "Your net wealth today compared with a start date, as a percentage and as an amount. Your deposits and withdrawals count."
     },
-    "footer": "The changes compare your wealth today (positions in the portfolio table, gross or net depending on the button in the Charts menu) with a starting point, as a percentage and as an amount. For the year and the month: the record in the history table that closes the previous year or month (dated the 1st to the 15th, it closes the month before: the one of 5 January closes December). For the date you pick: the last history record on or before that day (the box says which one). These changes include your deposits and withdrawals. The 24 h change compares with the portfolio total the site saves at each sync, the one from the previous day. Below it, the part due to listed investment prices (today’s quantities, at today’s price and at the price kept the day before, exchange rate included: the same measure as Change by sub-type) and the rest: cash, real estate, depreciating goods, debts, purchases, sales, deposits and withdrawals. To update the data, use the Refresh all button on the {sheet} page.",
+    "footer": "The changes compare your wealth today (positions in the portfolio table, gross or net depending on the button in the Charts menu) with a starting point, as a percentage and as an amount. For the year and the month: the record in the history table that closes the previous year or month (dated the 1st to the 15th, it closes the month before: the one of 5 January closes December). These changes include your deposits and withdrawals. The 24 h change compares with the portfolio total the site saves at each sync, the one from the previous day. Below it, the part due to listed investment prices (today’s quantities, at today’s price and at the price kept the day before, exchange rate included: the same measure as Change by sub-type) and the rest: cash, real estate, depreciating goods, debts, purchases, sales, deposits and withdrawals. To update the data, use the Refresh all button on the {sheet} page.",
     "defaultSubtitle": "Your wealth today, asset type by asset type.",
     "since": "Since {date}",
     "notEnough": "Not enough records in history",
@@ -958,9 +958,6 @@
     "noPreviousDay": "Available after tomorrow’s sync",
     "dayPrices": "Listed investment prices",
     "dayRest": "Cash, real estate, purchases and sales",
-    "sinceDate": "Since a date",
-    "pickDate": "Pick a start date",
-    "dateTooLate": "Pick a date before {date}",
     "table": {
       "type": "Asset type",
       "sub": "Sub-type",
