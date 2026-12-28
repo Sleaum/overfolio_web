@@ -10,7 +10,10 @@
 // - une barre = un symbole, toutes enveloppes confondues, montants additionnés ;
 // - deux lectures au choix (`toggle`, lib/trendMode.js) : écart à la moyenne en %, ou écart à la droite de régression de
 //   20 ans (logarithme des cours), en écarts-types (σ), avec des repères à 1, 2 et 3 σ de chaque côté ;
-// - part du patrimoine financier couverte et placements sans moyenne (liquidités, fonds sans cotation…) dans la note.
+// - un titre coté depuis trop peu de temps (`pct` vide) garde sa ligne en bas du graphique, sans barre : « pas assez de
+//   cours » ;
+// - part du patrimoine financier couverte et placements sans cours (fonds sans cotation, objets…) dans la note ; les
+//   liquidités n'y sont pas nommées.
 
 import { findColumn, requireColumns, rowsOf, toLabel, toNumber } from '../aggregate.js'
 import { baseOption, categoryAxis, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
@@ -30,7 +33,8 @@ const lower = (text) => String(text ?? '').trim().toLowerCase()
 /**
  * { items : [{ symbol, name, asset, amount, gap (% ou σ selon `mode`), price, average, line, sigma, years, currency, date }] du
  *   plus bas au plus haut écart,
- *   missing : [noms, du plus gros au plus petit montant], total (patrimoine financier brut), covered (part des items) }.
+ *   recent : [mêmes champs, gap null] (cotés depuis trop peu de temps, du plus gros au plus petit montant),
+ *   missing : [noms sans cours, liquidités à part, du plus gros au plus petit montant], total (patrimoine financier brut), covered (part des items) }.
  */
 export function trendGaps(table, usageNames = usageSubtypes.value, mode = trendMode.value) {
   const field = mode === 'regression' ? 'sigmas' : 'pct'
@@ -47,6 +51,7 @@ export function trendGaps(table, usageNames = usageSubtypes.value, mode = trendM
   const trends = table?.price_trends ?? {}
   const matches = matchLines([...new Set(current.map(keyOf))], Object.keys(trends))
   const items = new Map()
+  const young = new Map()
   const others = new Map()
   let total = 0
   for (const row of current) {
@@ -55,25 +60,32 @@ export function trendGaps(table, usageNames = usageSubtypes.value, mode = trendM
     const type = asset ? toLabel(row[asset], '') : ''
     total += amount
     // Des liquidités ont parfois une devise pour Ticker (« USD » est aussi un ETF) : jamais de tendance
-    const trend = CASH.has(lower(type)) ? null : trends[matches.get(keyOf(row))]
-    if (!Number.isFinite(trend?.[field])) {
+    if (CASH.has(lower(type))) continue
+    const trend = trends[matches.get(keyOf(row))]
+    const recent = Boolean(trend) && trend.pct === null
+    if (!recent && !Number.isFinite(trend?.[field])) {
       others.set(name, (others.get(name) ?? 0) + amount)
       continue
     }
-    const item = items.get(trend.symbol)
-    if (item) item.amount += amount
-    else items.set(trend.symbol, { ...trend, gap: trend[field], name, ticker: ticker ? shortTicker(row[ticker]) : '', asset: type, amount })
+    const group = recent ? young : items
+    const item = group.get(trend.symbol)
+    if (item) {
+      item.amount += amount
+      // Deux noms pour un même cours (pièces d'or…) : les deux
+      if (!item.name.split(', ').some((known) => lower(known) === lower(name))) item.name += `, ${name}`
+    } else group.set(trend.symbol, { ...trend, gap: recent ? null : trend[field], name, ticker: ticker ? shortTicker(row[ticker]) : '', asset: type, amount })
   }
   // Deux titres de même nom : leur ticker les distingue
-  const list = [...items.values()]
+  const list = [...items.values(), ...young.values()]
   const count = (name) => list.filter((item) => lower(item.name) === lower(name)).length
-  const named = list.map(({ ticker: code, ...item }) => ({
+  const all = list.map(({ ticker: code, ...item }) => ({
     ...item,
     name: count(item.name) > 1 ? `${item.name} (${code || item.symbol})` : item.name,
   }))
-  named.sort((a, b) => a.gap - b.gap)
+  const named = all.filter((item) => item.gap !== null).sort((a, b) => a.gap - b.gap)
   return {
     items: named,
+    recent: all.filter((item) => item.gap === null).sort((a, b) => b.amount - a.amount),
     missing: [...others].sort((a, b) => b[1] - a[1]).map(([name]) => name),
     total,
     covered: named.reduce((sum, item) => sum + item.amount, 0),
@@ -175,7 +187,8 @@ function sigmaAxis(values) {
   })
 }
 
-export function trendGapOption({ items, total }, mode = trendMode.value) {
+export function trendGapOption({ items: measured, recent = [], total }, mode = trendMode.value) {
+  const items = [...measured, ...recent] // sans barre, en bas
   const regression = mode === 'regression'
   const { colors } = assignAssetColors([...new Set(items.map((item) => item.asset))])
   const types = [...colors.keys()]
@@ -195,16 +208,21 @@ export function trendGapOption({ items, total }, mode = trendMode.value) {
         const item = items[[].concat(params)[0]?.dataIndex]
         if (!item) return ''
         return tooltipHtml(item.name, [
-          ...readings(mode).map(([label, text], i) => ({ label, value: text(item), ...(i ? {} : { color: item.gap < 0 ? NEGATIVE : BLUE, strong: true }) })),
+          ...(item.gap === null
+            ? [
+                { label: t('charts.trendGap.tooRecent'), value: '' },
+                { label: t('charts.trendGap.price'), value: quote(item, item.price) },
+              ]
+            : readings(mode).map(([label, text], i) => ({ label, value: text(item), ...(i ? {} : { color: item.gap < 0 ? NEGATIVE : BLUE, strong: true }) }))),
           { label: t('charts.trendGap.weight'), value: `${percent(item.amount / total)} · ${formatAmount(item.amount)}` },
           ...(item.asset ? [{ color: colors.get(item.asset)?.color, label: t('charts.volatility.type'), value: item.asset }] : []),
         ])
       },
     }),
     xAxis: regression
-      ? sigmaAxis(items.map((item) => item.gap))
+      ? sigmaAxis(measured.map((item) => item.gap))
       : valueAxis(axisPercent, {
-          ...axisRange(items.map((item) => item.gap), 0.18),
+          ...axisRange(measured.map((item) => item.gap), 0.18),
           axisLabel: { ...valueAxis(axisPercent).axisLabel, showMinLabel: false, showMaxLabel: false, hideOverlap: true },
         }),
     yAxis: categoryAxis(
@@ -219,6 +237,7 @@ export function trendGapOption({ items, total }, mode = trendMode.value) {
             const item = items.find((entry) => entry.symbol === symbol)
             if (!item) return ''
             const name = `{name|${short(item.name).replace(/[{}|]/g, ' ')}} {dot${types.indexOf(item.asset)}|●}`
+            if (item.gap === null) return `${name}\n{short|${t('charts.trendGap.tooRecent')}}`
             const limit = regression ? shortHistory(item.years) : 0
             return limit ? `${name}\n{short|${t('charts.trendGap.under', { limit })}}` : name
           },
@@ -229,7 +248,7 @@ export function trendGapOption({ items, total }, mode = trendMode.value) {
       {
         type: 'bar',
         barMaxWidth: 16,
-        data: items.map((item) => ({
+        data: items.map((item) => item.gap === null ? { value: null } : ({
           value: Number(item.gap.toFixed(2)),
           itemStyle: {
             color: item.gap < 0 ? NEGATIVE : BLUE,
@@ -315,8 +334,9 @@ export default {
       mode = 'average'
       result = trendGaps(table, undefined, mode)
     }
-    const { items, missing, total, covered } = result
-    if (!items.length) return { empty: t('charts.trendGap.notYet') }
+    const { items, recent, missing, total, covered } = result
+    const recentNote = recent.length ? t('charts.trendGap.recent', { names: recent.map((item) => item.name).join(', ') }) : ''
+    if (!items.length) return { empty: recentNote || t('charts.trendGap.notYet') }
     const regression = mode === 'regression'
     const headline = pending ? t('charts.trendGap.regressionNotYet') : regression ? farHeadline(items) : aboveHeadline(items, covered)
     const lowest = items[0]
@@ -332,7 +352,7 @@ export default {
         highPct: gapText(highest, mode),
       })}`,
       option: trendGapOption(result, mode),
-      height: 48 + items.length * (regression ? 40 : 30),
+      height: 48 + (items.length + recent.length) * (regression || recent.length ? 40 : 30), // 40 : deux lignes de texte
       table: {
         columns: [
           t('charts.volatility.investment'),
@@ -342,10 +362,10 @@ export default {
           t('charts.trendGap.weight'),
         ],
         numeric: [false, false, ...readings(mode).map(() => true), true, true],
-        rows: items.map((item) => [
+        rows: [...items, ...recent].map((item) => [
           item.name,
           item.asset,
-          ...readings(mode).map(([, text]) => text(item)),
+          ...readings(mode).map(([, text], i) => (item.gap !== null ? text(item) : i ? '–' : t('charts.trendGap.tooRecent'))),
           formatAmount(item.amount),
           percent(item.amount / total),
         ]),
@@ -354,6 +374,7 @@ export default {
         regression ? t('charts.trendGap.noteRegression') : t('charts.trendGap.note'),
         ...(regression ? historyWarnings(items) : []),
         t('charts.trendGap.covered', { share: percent(covered / total) }),
+        recentNote,
         missing.length ? t(regression ? 'charts.trendGap.missingRegression' : 'charts.trendGap.missing', { names }) : '',
         t('charts.trendGap.asOf', { date: formatDateLong(dates[dates.length - 1]) }),
       ]

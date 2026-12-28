@@ -67,7 +67,8 @@ class TrendTests(TestCase):
 
     def test_recent_or_dead_listing_has_no_average(self):
         self.assertIsNone(trend_of([], TODAY))
-        self.assertIsNone(trend_of([(day, 1.0) for day in days(200)], TODAY))
+        recent = trend_of([(day, 1.0) for day in days(200)], TODAY)
+        self.assertEqual((recent["price"], recent["average"], recent["line"], recent["years"]), (1.0, None, None, None))
         self.assertIsNone(trend_of([(day, 1.0) for day in days(365, last=TODAY - datetime.timedelta(days=30))], TODAY))
 
     def test_closes_without_dividends(self):
@@ -117,6 +118,14 @@ class RefreshTests(TestCase):
         self.assertGreater(line["sigmas"], 3)
         self.assertEqual((line["symbol"], line["currency"], line["date"]), ("CW8.PA", "EUR", "2026-12-19"))
         self.assertIsNone(price_trends(SheetTable.objects.get(name="portfolio")))
+
+    def test_recent_listing_is_sent_without_average(self):
+        recent = lambda symbol, _days: ("EUR", [(day, 100.0) for day in days(60)])
+        with mock.patch("wealth.trends.fetch_closes", side_effect=recent):
+            refresh_trends(self.user, TODAY)
+        line = price_trends(self.history)["msci world|pea||cw8"]
+        self.assertEqual((line["price"], line["pct"], line["sigmas"]), (100.0, None, None))
+        self.assertIn("trop récent", str(PriceTrend.objects.get(symbol="CW8.PA")))
 
     def test_network_error_keeps_the_average_and_retries(self):
         PriceTrend.objects.create(symbol="CW8.PA", currency="EUR", price=90, average=100, last_date=TODAY)

@@ -61,7 +61,8 @@ class PriceTrend(models.Model):
     symbol = models.CharField(max_length=30, unique=True)
     currency = models.CharField(max_length=3)
     price = models.FloatField()  # dernier cours
-    average = models.FloatField()  # moyenne des clôtures de la période
+    # Moyenne des clôtures de la période ; vide : coté depuis trop peu de temps pour en avoir une
+    average = models.FloatField(null=True, blank=True)
     # Droite de régression du logarithme des clôtures : sa valeur au dernier jour (un cours), l'écart-type des
     # logarithmes autour d'elle et le nombre d'années de cours utilisées (20 au plus) ; vides pour un cours qui ne bouge
     # pas. `years` vide avec une droite : droite d'avant, sur 290 jours, ignorée jusqu'à la prochaine lecture
@@ -76,8 +77,8 @@ class PriceTrend(models.Model):
         verbose_name_plural = "tendances"
 
     @property
-    def gap_pct(self) -> float:
-        return (self.price / self.average - 1) * 100
+    def gap_pct(self) -> float | None:
+        return (self.price / self.average - 1) * 100 if self.average else None
 
     @property
     def gap_sigmas(self) -> float | None:
@@ -85,4 +86,4 @@ class PriceTrend(models.Model):
         return math.log(self.price / self.line) / self.sigma if self.sigma and self.years else None
 
     def __str__(self):
-        return f"{self.symbol} {self.price} {self.currency} ({self.gap_pct:+.2f} % de sa moyenne)"
+        return f"{self.symbol} {self.price} {self.currency} ({'trop récent' if self.gap_pct is None else f'{self.gap_pct:+.2f} % de sa moyenne'})"

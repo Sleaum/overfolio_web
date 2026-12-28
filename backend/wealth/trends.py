@@ -63,17 +63,20 @@ def regression(closes):
 
 
 def trend_of(closes, today: Optional[datetime.date] = None) -> Optional[dict]:
-    """[(jour, clôture)] triées -> {price, average, line, sigma, years, last_date}, ou None (trop récent, ou plus coté)."""
+    """
+    [(jour, clôture)] triées -> {price, average, line, sigma, years, last_date}, ou None (plus coté). Coté depuis trop peu
+    de temps : average, line, sigma et years vides.
+    """
     today = today or datetime.date.today()
     if not closes:
         return None
     last_date, price = closes[-1]
     start = last_date - datetime.timedelta(days=WINDOW_DAYS)
-    if (today - last_date).days > MAX_AGE or closes[0][0] > start + datetime.timedelta(days=START_MARGIN):
+    if (today - last_date).days > MAX_AGE:
         return None
     period = [(day, close) for day, close in closes if day > start]
-    if len(period) < MIN_CLOSES:
-        return None
+    if closes[0][0] > start + datetime.timedelta(days=START_MARGIN) or len(period) < MIN_CLOSES:
+        return {"years": None, "price": price, "average": None, "line": None, "sigma": None, "last_date": last_date}
     average = sum(close for _, close in period) / len(period)
     # Droite : 20 ans, ou tous les cours d'un titre plus récent
     line_start = last_date - datetime.timedelta(days=LINE_DAYS)
@@ -98,7 +101,7 @@ def refresh_trends(owner=None, today: Optional[datetime.date] = None) -> int:
             continue
         if paused():
             break
-        key = f"price-trend-20y-{symbol}"
+        key = f"price-trend-v2-{symbol}"
         if not cache.add(key, 1, REFRESH_EVERY):
             continue
         try:
@@ -154,7 +157,7 @@ def price_trends(history: SheetTable) -> Optional[dict]:
             continue  # pas de moyenne, ou un autre titre que celui de la feuille
         found[key] = {
             "symbol": symbol,
-            "pct": round(trend.gap_pct, 4),
+            "pct": None if trend.gap_pct is None else round(trend.gap_pct, 4),  # vide : coté depuis trop peu de temps
             "price": trend.price,
             "average": trend.average,
             "sigmas": None if trend.gap_sigmas is None else round(trend.gap_sigmas, 4),
