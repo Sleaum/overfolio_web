@@ -1278,7 +1278,7 @@
     },
     "hints": {
       "monthly": "Il augmente avec l’inflation. Négatif : un retrait.",
-      "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout). Il augmente avec l’inflation.",
+      "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout), sans les lignes « usage ». Il augmente avec l’inflation.",
       "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
       "inflation": "Vide : {value} %, ce que vise la BCE.",
       "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an ; elle donne ton nombre FIRE.",
@@ -2370,11 +2370,13 @@
     "settings": "Période de la page",
     "scope": {
       "all": "Tout ton patrimoine",
+      "financialSplitNote": "Patrimoine financier seulement : tes placements et tes liquidités. Tes versements et retraits sont les lignes de inout notées « financier » dans la colonne patrimoine (une case vide compte comme financier), à leur date. Avant la première ligne de inout, tes achats et tes ventes sont lus dans history. Un versement absent de inout compte comme un gain.",
+      "usageSplitNote": "Patrimoine d’usage seulement : la valeur de tes biens d’usage, moins leurs prêts. Les lignes de inout notées « usage » dans la colonne patrimoine (mensualités de prêt, apport…) sont mises à part : le capital remboursé n’est pas un gain, les intérêts sont un coût. Avant la première ligne de inout, chaque variation compte comme un gain ou une perte.",
       "hint": "Ton patrimoine d’usage, ce sont les biens que tu utilises (résidence, voiture…), avec leurs prêts ; tu choisis ce qui en fait partie sous le menu de Charts : {choice}. Toute la page suit ce choix.",
-      "financialNote": "Patrimoine financier seulement : tes placements et tes liquidités. Tes versements (inout) ne disent pas ce qui va à ce patrimoine (prêt de ta maison, livrets…) : tes achats et tes ventes sont lus dans history, ligne par ligne. D’un relevé à l’autre, les parts achetées ou vendues, au cours du relevé, comptent comme versements et retraits ; seul le cours des parts déjà là fait ton gain. Une ligne sans quantité (liquidités, livrets) ne rapporte rien ici, et un dividende versé en liquidités n’est pas compté.",
-      "usageNote": "Patrimoine d’usage seulement : la valeur de tes biens d’usage, moins leurs prêts. Tes versements (inout) ne vont pas à ces biens : ils ne sont pas mis à part, et chaque variation compte comme un gain ou une perte, remboursements de prêt et achats compris. Performance (TWR), Rendement annuel (IRR), Investi, Gain et risque mesurent ici la variation de valeur de ces biens, pas un rendement.",
+      "financialNote": "Patrimoine financier seulement : tes placements et tes liquidités. Tes versements (inout) ne disent pas ce qui va à ce patrimoine (prêt de ta maison, livrets…) : tes achats et tes ventes sont lus dans history, ligne par ligne. D’un relevé à l’autre, les parts achetées ou vendues, au cours du relevé, comptent comme versements et retraits ; seul le cours des parts déjà là fait ton gain. Une ligne sans quantité (liquidités, livrets) ne rapporte rien ici, et un dividende versé en liquidités n’est pas compté. Pour que tes versements soient séparés, ajoute à inout une colonne patrimoine : « financier » ou « usage » sur chaque ligne.",
+      "usageNote": "Patrimoine d’usage seulement : la valeur de tes biens d’usage, moins leurs prêts. Tes versements (inout) ne vont pas à ces biens : ils ne sont pas mis à part, et chaque variation compte comme un gain ou une perte, remboursements de prêt et achats compris. Performance (TWR), Rendement annuel (IRR), Investi, Gain et risque mesurent ici la variation de valeur de ces biens, pas un rendement. Pour que tes versements soient séparés, ajoute à inout une colonne patrimoine : « financier » ou « usage » sur chaque ligne.",
       "empty": "Pas assez de relevés pour ce patrimoine : il en faut au moins deux. Choisis tout ton patrimoine, ou vérifie ce qui compte comme patrimoine d’usage sous le menu de Charts.",
-      "financialInoutNote": "Patrimoine financier seulement : tes placements et tes liquidités. Sans colonne Quantity dans history, tes versements (inout) restent mis à part, comme pour tout ton patrimoine. Un transfert vers ton patrimoine d’usage (achat d’un bien, apport, remboursement de ton prêt) compte ici comme une perte, et une vente de ce bien comme un gain."
+      "financialInoutNote": "Patrimoine financier seulement : tes placements et tes liquidités. Sans colonne Quantity dans history, tes versements (inout) restent mis à part, comme pour tout ton patrimoine. Un transfert vers ton patrimoine d’usage (achat d’un bien, apport, remboursement de ton prêt) compte ici comme une perte, et une vente de ce bien comme un gain. Pour que tes versements soient séparés, ajoute à inout une colonne patrimoine : « financier » ou « usage » sur chaque ligne."
     },
     "loading": "Calcul de ta performance…",
     "notEnough": "Il faut au moins deux relevés dans l’onglet history pour mesurer une performance.",
@@ -3209,6 +3211,7 @@
       "in": "Argent ajouté ce mois-là à ton patrimoine : versements, épargne.",
       "out": "Argent retiré ce mois-là.",
       "tax": "Impôts et taxes payés sur tes placements ce mois-là.",
+      "wealth": "Où va l’argent de la ligne : « financier » (placements, livrets) ou « usage » (prêt ou apport de ta maison, voiture…). Performance sépare ainsi les deux patrimoines, et Plan ne garde que le financier dans ton versement mensuel. Vide : financier. S’appelle aussi Patrimoine.",
       "source": "D’où vient l’argent : Salary, Rent received…",
       "destination": "Où il va : Housing, Food, Savings…",
       "value": "Montant du flux sur le mois.",

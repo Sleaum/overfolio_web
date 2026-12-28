@@ -4,8 +4,8 @@
   Réglages sous le titre, comme sur Flow : année (?annee=2026) et mois de début et de fin (?de=2026-03&a=2026-09), puis
   le patrimoine suivi : tout, le financier seul ou l'usage seul (biens d'usage choisis dans Snapshot, lib/usageWealth.js ;
   choix gardé par le navigateur, proposé seulement si les relevés ont les deux). Toute la page suit ces réglages.
-  Tes versements (inout) sont mis à part pour tout le patrimoine. Pour le financier seul, ils ne disent pas ce qui va à ce
-  patrimoine : les achats et les ventes sont lus dans history, ligne par ligne (positionFlows de lib/returns.js ; sans
+  Tes versements (inout) sont mis à part pour tout le patrimoine. Pour le financier ou l'usage seul : les lignes de inout
+  de ce patrimoine, si sa colonne Wealth le dit (scopeFlows de lib/returns.js). Sans elle, pour le financier : les achats et les ventes sont lus dans history, ligne par ligne (positionFlows de lib/returns.js ; sans
   colonne Quantity, tes versements comme pour tout le patrimoine). Pour l'usage seul, rien n'est mis à part. La page dit
   ce que mesure chaque choix.
   Haut : Investi, Gain, Rendement annuel (IRR), Performance (TWR), puis du patrimoine de départ à celui d'arrivée
@@ -219,7 +219,7 @@ import { displayCurrency } from '../lib/displayCurrency.js'
 import { BENCHMARK_COLOR, BENCHMARK_DASHES } from '../lib/palette.js'
 import { currencyLabel, formatAmount, formatAmountChange, formatDateLong, formatDecimal, formatMonthKey, percent } from '../lib/format.js'
 import { readPreference, writePreference } from '../lib/preferences.js'
-import { MIN_RETURNS, SCOPES, computeReturns, hasUsageSplit, monthKeys, periodPoints, readFlows, readWealth } from '../lib/returns.js'
+import { MIN_RETURNS, SCOPES, computeReturns, hasUsageSplit, monthKeys, periodPoints, readFlows, readWealth, scopeFlows } from '../lib/returns.js'
 import { usageSubtypes } from '../lib/usageWealth.js'
 import { comparisonChart, drawdownChart, monthsChart, wealthChart, yearsChart } from '../lib/charts/returns.js'
 import { signedPercent2 } from '../lib/snapshot.js'
@@ -244,7 +244,7 @@ const { status, model, error, missingTable, reload } = usePageModel({
       if (!(err instanceof DataError)) throw err
       flowsProblem = err.message
     }
-    return { ...wealth, history, flows, hasInout: Boolean(inout), flowsProblem }
+    return { ...wealth, history, inout, flows, hasInout: Boolean(inout), flowsProblem }
   },
 })
 
@@ -279,18 +279,19 @@ const scoped = computed(() =>
 const points = computed(() => (status.value !== 'ready' ? [] : (scoped.value?.points ?? model.value.points)))
 // Moins de deux relevés pour ce patrimoine : rien à calculer, la page le dit
 const scopeEmpty = computed(() => status.value === 'ready' && scope.value !== 'all' && points.value.length < 2)
-// Argent mis ou retiré : tes versements (inout) pour tout le patrimoine ; pour le financier seul, les achats et les
-// ventes lus dans les lignes de history (positionFlows), car inout ne dit pas ce qui va à ce patrimoine (prêt de la
-// maison, livrets…) ; sans colonne Quantity, tes versements. L'usage seul : rien
-const positionsUsed = computed(() => scope.value === 'financial' && Boolean(scoped.value?.positionFlows))
-const flows = computed(() => {
-  if (status.value !== 'ready' || scope.value === 'usage') return []
-  return positionsUsed.value ? scoped.value.positionFlows : model.value.flows
+// Argent mis ou retiré : tes versements (inout) pour tout le patrimoine ; pour une partie, ses lignes de inout (colonne
+// Wealth), sinon ce que history permet de lire (scopeFlows). Colonnes de inout manquantes : la page le dit (flowsProblem)
+const scopedFlows = computed(() => {
+  if (status.value !== 'ready') return { flows: [], source: 'all' }
+  if (!scoped.value) return { flows: model.value.flows, source: 'all' }
+  return scopeFlows(scope.value, scoped.value, model.value.flowsProblem ? null : model.value.inout)
 })
+const flows = computed(() => scopedFlows.value.flows)
 // Ce que mesure la page quand elle ne suit qu'une partie du patrimoine
 const scopeNote = computed(() => {
   if (status.value !== 'ready' || scope.value === 'all' || scopeEmpty.value) return ''
-  if (scope.value === 'financial' && !positionsUsed.value) return t('performancePage.scope.financialInoutNote')
+  if (scopedFlows.value.source === 'inout') return t(`performancePage.scope.${scope.value}SplitNote`)
+  if (scopedFlows.value.source === 'all') return t('performancePage.scope.financialInoutNote')
   return t(`performancePage.scope.${scope.value}Note`)
 })
 const years = computed(() => [...new Set(points.value.map((p) => p.key.slice(0, 4)))].sort().reverse())
@@ -560,8 +561,8 @@ const compare = computed(() => {
 })
 
 const flowsWarning = computed(() => {
-  // inout ne sert ni à l'usage seul, ni au financier seul lu dans les lignes
-  if (status.value !== 'ready' || scope.value === 'usage' || positionsUsed.value) return ''
+  // Une partie du patrimoine sans besoin de inout (scopeFlows) : l'encadré au-dessus dit déjà d'où viennent les versements
+  if (status.value !== 'ready' || scopedFlows.value.source !== 'all') return ''
   if (model.value.flowsProblem) return t('performancePage.inoutProblem', { message: model.value.flowsProblem })
   return model.value.hasInout ? '' : t('performancePage.noInout')
 })

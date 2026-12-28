@@ -166,6 +166,11 @@ class ResolveColumnsTests(SimpleTestCase):
         self.assertEqual(resolved.types["USD"], AMOUNT)
         self.assertNotIn("USD", resolve_columns("inout", ["Date", "USD"]).types)
 
+    def test_inout_wealth_column(self):
+        resolved = resolve_columns("inout", ["date", "name", "in", "patrimoine"])
+        self.assertEqual(list(resolved.columns), ["Date", "name", "In", "Wealth"])
+        self.assertEqual(resolved.types["Wealth"], "text")
+
     def test_assets_currency_column_preferred(self):
         # La colonne d'actifs, même si elle vient après (choix qu'avait le site avant que le serveur lise la feuille)
         resolved = resolve_columns("history", ["Date", "Total USD", "Assets USD"])

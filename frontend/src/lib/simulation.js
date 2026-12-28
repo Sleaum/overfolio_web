@@ -13,6 +13,7 @@
 // Pas de rééquilibrage, pas d'impôt à la sortie : ce sont des limites assumées et écrites sur la page.
 
 import { buildInOut, findColumn, latestDate, requireColumns, rowsOf, toLabel, toNumber } from './aggregate.js'
+import { usageFlowTest } from './flowWealth.js'
 
 export { monthsBetween } from './dates.js'
 
@@ -63,7 +64,8 @@ export function readPortfolio(table) {
 /**
  * Versement net moyen des 12 derniers mois complets de `inout` (entrées - sorties - impôts), ou null sans ligne sur ces
  * mois. Un mois sans ligne compte pour zéro, jusqu'au dernier mois complet ; si la table commence depuis moins de 12 mois,
- * la moyenne part de son premier mois.
+ * la moyenne part de son premier mois. Les lignes d'usage (colonne Wealth, lib/flowWealth.js : le prêt de la maison…)
+ * comptent pour zéro : Plan ne projette que ton patrimoine financier.
  */
 export function averageContribution(table, today = new Date().toISOString().slice(0, 10)) {
   if (!table) return null
@@ -71,7 +73,9 @@ export function averageContribution(table, today = new Date().toISOString().slic
   const tax = findColumn(table.columns, ['Tax'])
   const current = today.slice(0, 7)
   const index = (key) => Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) // « 2026-11 » -> numéro de mois
-  const months = buildInOut(rowsOf(table), { ...cols, tax }).filter((month) => month.key < current)
+  const isUsage = usageFlowTest(table)
+  const rows = rowsOf(table).map((row) => (isUsage?.(row) ? { [cols.date]: row[cols.date] } : row))
+  const months = buildInOut(rows, { ...cols, tax }).filter((month) => month.key < current)
   if (!months.length) return null
   const count = Math.min(12, index(current) - index(months[0].key))
   const recent = months.filter((month) => index(current) - index(month.key) <= count)

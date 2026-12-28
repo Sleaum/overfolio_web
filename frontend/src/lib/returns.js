@@ -9,7 +9,9 @@
 //   des positions ;
 // - versements : table `inout`, une ligne = in - out - tax (sorties et impôts saisis en négatif comptés en valeur
 //   absolue), à sa date. Un versement positif fait monter le patrimoine sans être un gain ;
-// - patrimoine financier seul (réglage de la page) : tes versements ne disent pas ce qui va au financier (prêt de la
+// - patrimoine financier ou d'usage seul (réglage de la page) : si inout a une colonne Wealth (« Patrimoine »), les
+//   lignes de ce patrimoine (scopeFlows, lib/flowWealth.js) ;
+// - sans cette colonne, patrimoine financier seul : tes versements ne disent pas ce qui va au financier (prêt de la
 //   maison, bitcoin, livrets…). Les achats et les ventes se lisent alors dans history, ligne par ligne (positionFlows) :
 //   d'un relevé au suivant, la variation de quantité d'une ligne, au cours du relevé d'arrivée, est de l'argent mis ou
 //   retiré, pas un gain. Seul le cours des lignes avec une quantité fait la performance.
@@ -33,6 +35,7 @@ import { amountTable } from './amounts.js'
 import { recordRows } from './charts/flowData.js'
 import { splitGoals } from './charts/flowTrend.js'
 import { isoToTimestamp, monthClosings } from './dates.js'
+import { usageFlowTest } from './flowWealth.js'
 import { splitRatio } from './splits.js'
 import { usageTest } from './usageWealth.js'
 
@@ -177,6 +180,29 @@ export function readFlows(inout) {
     }))
     .filter((flow) => flow.iso && flow.amount !== 0)
     .sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0))
+}
+
+/**
+ * Argent mis ou retiré du patrimoine `scope` ('financial' ou 'usage') : { flows, source }, d'après `wealth` (readWealth de
+ * ce patrimoine) et `inout`. `source` :
+ * - 'inout' : inout dit à quel patrimoine va chaque ligne (usageFlowTest) ; ses lignes, à leur date. Avant sa première
+ *   ligne, rien n'est noté : pour le financier, les achats et les ventes lus dans history (positionFlows) en tiennent lieu ;
+ * - 'positions' : financier, lu dans history ;
+ * - 'all' : financier, sans colonne Quantity dans history : tous les versements ;
+ * - 'none' : usage, versements inconnus.
+ * Lève une DataError si inout doit être lue et n'a pas ses colonnes.
+ */
+export function scopeFlows(scope, wealth, inout) {
+  const positions = scope === 'financial' ? wealth.positionFlows : null
+  const isUsage = usageFlowTest(inout)
+  if (isUsage) {
+    const all = readFlows(inout)
+    const own = readFlows({ ...inout, rows: rowsOf(inout).filter((row) => isUsage(row) === (scope === 'usage')) })
+    const before = all.length ? (positions ?? []).filter((flow) => flow.iso < all[0].iso) : []
+    return { flows: [...before, ...own], source: 'inout' }
+  }
+  if (positions) return { flows: positions, source: 'positions' }
+  return scope === 'usage' ? { flows: [], source: 'none' } : { flows: readFlows(inout), source: 'all' }
 }
 
 /**

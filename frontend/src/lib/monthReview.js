@@ -18,7 +18,7 @@ import { periodReview, recordReader } from './annualReview.js'
 import { monthsBetween } from './dates.js'
 import { shortTicker } from './lineKeys.js'
 import { compareWithRecord, isCashAsset, suspectLines } from './recordCompare.js'
-import { computeReturns, periodPoints, readFlows, readWealth } from './returns.js'
+import { computeReturns, periodPoints, readFlows, readWealth, scopeFlows } from './returns.js'
 import { isCurrencyTicker, usageTest } from './usageWealth.js'
 
 const TOP = 3 // lignes au plus de « ce qui a aidé », « ce qui a pesé » et des lignes suspectes
@@ -125,13 +125,26 @@ function movesOf(tickers, minimum) {
 
 /**
  * Performance du mois `key` parmi tous les mois connus : { scope, rate, rank, count, average, earlier: [{ key, rate }]
- * (les mois d'avant, du plus ancien au plus récent), year: { rate, from } }, ou null. `scope` : 'financial' (achats et ventes lus dans les lignes, comme sur Performance), sinon 'all'.
+ * (les mois d'avant, du plus ancien au plus récent), year: { rate, from } }, ou null. `scope` : 'financial' (mêmes versements que Performance : scopeFlows), sinon 'all'.
  */
 function monthPerformance(history, inout, key, usageNames, split) {
   const own = split ? readWealth(history, { scope: 'financial', usageNames }) : null
-  const scope = own?.positionFlows ? 'financial' : 'all'
+  let scope = 'all'
+  let flows = []
+  if (own) {
+    let read
+    try {
+      read = scopeFlows('financial', own, inout)
+    } catch {
+      read = scopeFlows('financial', own, null) // colonnes de inout manquantes : lu dans history, comme sur Performance
+    }
+    // 'all' : tous les versements, prêt de la maison compris ; la mesure porte alors sur tout le patrimoine
+    if (read.source !== 'all') {
+      scope = 'financial'
+      flows = read.flows
+    }
+  }
   const points = scope === 'financial' ? own.points : readWealth(history).points
-  let flows = own?.positionFlows ?? []
   if (scope === 'all') {
     try {
       flows = readFlows(inout)

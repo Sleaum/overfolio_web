@@ -86,6 +86,9 @@ SCHEMAS: Dict[str, Tuple[Column, ...]] = {
         Column("In", AMOUNT, ("Entree", "Entrees")),
         Column("Out", AMOUNT, ("Sortie", "Sorties")),
         Column("Tax", AMOUNT, ("Taxe", "Taxes", "Impot", "Impots")),
+        # Patrimoine où va la ligne : « financier » ou « usage » (prêt de la maison…). Facultative : Performance et Plan
+        # (lib/flowWealth.js)
+        Column("Wealth", TEXT, ("Patrimoine", "Type de patrimoine", "Wealth type")),
     ),
     # Facultatif : une ligne par enveloppe (PEA, assurance vie, livrets…), pour les plafonds et les dates clés
     # d'Envelopes (date d'ouverture, versements cumulés ; plafond et type si le nom ne les dit pas)
