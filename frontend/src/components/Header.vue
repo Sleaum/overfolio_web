@@ -5,8 +5,7 @@
   (AccountSettings.vue), et Se connecter / Se déconnecter.
   Chaque rubrique porte l'icône de la barre du bas des téléphones (MenuIcon.vue, `icon` de lib/mainMenu.js).
   Mobile : bouton burger accessible (clavier, aria-expanded, libellé qui change, Échap, fermeture au clic extérieur).
-  Explore (Macro et Resources, lib/explore.js) porte la mention « Bêta » (`beta` de LINKS) : en exposant dans le menu de
-  l'ordinateur (sans largeur en plus), à côté du nom dans le menu mobile. Pendant la démo de Charts (lib/demo.js), ces
+  Pendant la démo de Charts (lib/demo.js), ces
   quatre rubriques sont fermées : grisées, sans lien, avec la raison (au survol, et lue par les lecteurs d'écran).
   Le menu de l'ordinateur (Sheet, Charts, Plan, Explore) n'apparaît qu'à partir de 1024 px ; en dessous, il est
   dans le menu burger. Sous 640 px, ni burger ni compte ici : la barre du bas (BottomBar.vue) les remplace. Le bouton Connexion ne
@@ -65,7 +64,6 @@
               <MenuIcon :icon="link.icon" class="h-[1.125rem] w-[1.125rem]" />
               {{ link.label }}
               <span class="sr-only">{{ t('demo.locked.short') }}</span>
-              <span v-if="link.beta" :class="['pointer-events-none absolute -top-1.5 right-0.5', BETA_CLASSES]">{{ t('nav.beta') }}</span>
             </span>
             <router-link
               v-else
@@ -75,8 +73,6 @@
             >
               <MenuIcon :icon="link.icon" class="h-[1.125rem] w-[1.125rem]" />
               {{ link.label }}
-              <!-- En exposant, au-dessus de la fin du nom : aucune largeur en plus (à 1024 px, le menu tient tout juste) -->
-              <span v-if="link.beta" :class="['pointer-events-none absolute -top-1.5 right-0.5', BETA_CLASSES]">{{ t('nav.beta') }}</span>
             </router-link>
           </li>
         </ul>
@@ -119,7 +115,6 @@
           <span v-if="isLocked(link)" class="flex min-h-12 flex-wrap items-center gap-x-2 rounded-lg px-3 py-2 text-base font-medium" :class="LOCKED_CLASSES" aria-disabled="true">
             <MenuIcon :icon="link.icon" class="mr-1 h-5 w-5" />
             {{ link.label }}
-            <span v-if="link.beta" :class="['inline-block', BETA_CLASSES]">{{ t('nav.beta') }}</span>
             <span class="basis-full text-xs font-normal">{{ t('demo.locked.short') }}</span>
           </span>
           <router-link
@@ -131,7 +126,6 @@
           >
             <MenuIcon :icon="link.icon" class="mr-1 h-5 w-5" />
             {{ link.label }}
-            <span v-if="link.beta" :class="['ml-2 inline-block', BETA_CLASSES]">{{ t('nav.beta') }}</span>
           </router-link>
         </li>
       </ul>
@@ -143,7 +137,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { BETA_CLASSES } from '../lib/betaBadge.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import AccountMenu from './AccountMenu.vue'
 import MenuIcon from './MenuIcon.vue'

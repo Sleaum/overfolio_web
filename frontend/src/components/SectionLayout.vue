@@ -5,8 +5,8 @@
 
   Props :
   - title : nom du menu (MENU_NAMES, toujours en anglais), affiché au-dessus des entrées et lu par les lecteurs d'écran ;
-  - items : [{ key, to, title, beta?, section? }] ; beta : pastille « Bêta » à droite du titre ;
-    section : titre d'un groupe d'entrées, posé avant celle-ci ; sur mobile, un trait ;
+  - items : [{ key, to, title, beta?, section?, sectionBeta? }] ; beta : pastille « Bêta » à droite du titre ;
+    section : titre d'un groupe d'entrées, posé avant celle-ci ; sur mobile, un trait ; sectionBeta : pastille « Bêta » à côté de ce titre ;
   - activeKey : clé de l'entrée active, si la rubrique la calcule elle-même ; sans elle, l'entrée dont `to` est
     l'adresse de la page ;
   - width : { column, content } : classes de largeur de la colonne (« lg:w-56 ») et du conteneur
@@ -29,6 +29,7 @@
             <li v-if="item.section" class="flex shrink-0 items-center lg:mt-4" data-testid="menu-section">
               <span class="h-6 w-px bg-line-strong lg:hidden" aria-hidden="true"></span>
               <span class="sr-only lg:not-sr-only lg:block lg:px-3 lg:text-xs lg:font-semibold lg:uppercase lg:tracking-wide lg:text-ink-3">{{ item.section }}</span>
+              <span v-if="item.sectionBeta" class="ml-2 lg:-ml-1" :class="BETA_CLASSES">{{ t('nav.beta') }}</span>
             </li>
             <li class="shrink-0">
               <router-link

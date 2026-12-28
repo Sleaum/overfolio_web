@@ -39,7 +39,6 @@
           >
             <span :class="[ICON, isActive(link) ? 'bg-accent-wash' : '']">
               <MenuIcon :icon="link.icon" class="h-6 w-6" />
-              <span v-if="link.beta" :class="['pointer-events-none absolute -top-1 left-9', BETA_CLASSES]">{{ t('nav.beta') }}</span>
             </span>
             {{ link.label }}
             <span v-if="isMenuLocked(link)" class="sr-only">{{ t('demo.locked.short') }}</span>
@@ -74,7 +73,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { session } from '../lib/auth.js'
-import { BETA_CLASSES } from '../lib/betaBadge.js'
 import { MAIN_MENU, isMenuActive, isMenuLocked } from '../lib/mainMenu.js'
 import AccountMenu from './AccountMenu.vue'
 import MenuIcon from './MenuIcon.vue'
