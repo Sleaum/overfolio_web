@@ -4,11 +4,13 @@
 // des versements et début des retraits : gardés avec ta cible (lib/modelTarget.js). En monnaie d'aujourd'hui, tout
 // avance au rendement réel ; en monnaie courante, au rendement affiché, et les montants suivent l'inflation (planUnit).
 //
-//   const { year, flows, span, amounts, dates, retired, need } = usePlanFlows()
+//   const { year, flows, span, lifeSpan, lifePath, amounts, dates, retired, need } = usePlanFlows()
 //   year      première année de la phase Consommation
 //   flows     { monthly, monthlyEnd, rate, indexation, mix, withdrawal, withdrawalStart, withdrawalGrowth, indexed,
 //               pension, pensionStart }
 //   span      { fromYear, toYear, start, end }
+//   lifeSpan  la même, jusqu'à la fin du plan (le décès estimé)
+//   lifePath  ton patrimoine année par année jusque-là (projectTotals) : Your plan et Estate
 //   dates     { monthlyEnd, withdrawalStart, consumption, lastAge, lastYear } (lib/lifePlan.js)
 //   retired   { age, year, monthly } : ta retraite
 //   need      dépenses par an, en monnaie d'aujourd'hui (0 : inconnues, rien n'est retiré)
@@ -17,6 +19,7 @@
 import { computed } from 'vue'
 import { realRate } from '../lib/fire.js'
 import { planUnit } from '../lib/plan.js'
+import { projectTotals } from '../lib/target.js'
 import { usePlan } from './usePlan.js'
 
 const thisYear = Number(new Date().toISOString().slice(0, 4))
@@ -52,11 +55,14 @@ export function usePlanFlows() {
     }
   })
 
+  const lifeSpan = computed(() => ({ fromYear: thisYear, toYear: dates.value.lastYear, start: sheet.value.from, end: `${dates.value.lastYear}-12-31` }))
+  const lifePath = computed(() => projectTotals({ today: current.value.start ?? 0, ...flows.value, ...lifeSpan.value }))
+
   function amounts(byCategory) {
     const total = Object.values(byCategory).reduce((sum, value) => sum + value, 0)
     if (current.value.origin.start !== 'mine' || !(total > 0)) return byCategory
     return Object.fromEntries(Object.entries(byCategory).map(([key, value]) => [key, (value / total) * current.value.start]))
   }
 
-  return { thisYear, year, flows, span, dates, retired, need, amounts }
+  return { thisYear, year, flows, span, lifeSpan, lifePath, dates, retired, need, amounts }
 }

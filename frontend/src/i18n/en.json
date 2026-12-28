@@ -4018,7 +4018,12 @@
   },
   "estateSoon": {
     "badge": "Coming soon",
-    "text": "This page will help you prepare the transfer of your wealth. From your sheet and your family, it will tell what your loved ones would receive and the inheritance tax they would pay, then show how to reduce it: gifts spread over time, life insurance, split ownership. It will count all your wealth, home included, and help you gather what your loved ones will need to find when the day comes. It will give reference points, not advice: a notary will still be needed."
+    "text": "This page will help you prepare the transfer of your wealth. From your sheet and your family, it will tell what your loved ones would receive and the inheritance tax they would pay, then show how to reduce it: gifts spread over time, life insurance, split ownership. It will count all your wealth, home included, and help you gather what your loved ones will need to find when the day comes. It will give reference points, not advice: a notary will still be needed.",
+    "estimate": "According to your plan, you would leave about {amount} of financial wealth in {year}, at age {age} ({unit}).",
+    "exhausted": "According to your plan, your financial wealth would run out in {exhausted}, before your estimated death in {year}, at age {age}.",
+    "noBirthYear": "Enter your birth year to estimate the date and the amount you would leave.",
+    "noSpending": "Enter your yearly spending to estimate the amount you would leave.",
+    "source": "Home and inheritance tax not included. Set it in"
   },
   "legal": {
     "updated": "Up to date as of {date}",

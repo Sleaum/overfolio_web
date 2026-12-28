@@ -79,14 +79,12 @@ import { projectTotals } from '../../lib/target.js'
 const { t } = useI18n()
 const theme = useTheme()
 const { current, sheet } = usePlan()
-const { thisYear, flows, dates, retired, need } = usePlanFlows()
+const { thisYear, flows, lifeSpan: span, lifePath: path, dates, retired, need } = usePlanFlows()
 
 const birthYear = computed(() => fireSettings.value.birthYear ?? null)
 const today = computed(() => current.value.start ?? 0)
-const span = computed(() => ({ fromYear: thisYear, toYear: dates.value.lastYear, start: sheet.value.from, end: `${dates.value.lastYear}-12-31` }))
 
 const run = (extra = {}) => projectTotals({ today: today.value, ...flows.value, ...extra, ...span.value })
-const path = computed(() => run())
 const years = computed(() => path.value.map((point) => point.year))
 const exhausted = computed(() => exhaustion(path.value))
 const sustainable = computed(() => sustainableSpending((amount) => run({ withdrawal: amount })))
