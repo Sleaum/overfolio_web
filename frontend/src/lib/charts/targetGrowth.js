@@ -1,17 +1,21 @@
 // Graphique « D'où vient ton argent » de Plan > Your plan : ton patrimoine total chaque année,
 // d'aujourd'hui à la fin du plan, en barres empilées : ce que tu as aujourd'hui (gris), tes versements cumulés (bleu)
 // et les intérêts composés cumulés (bleu nuit) au-dessus de zéro ; les retraits cumulés (rouge) en dessous, s'il y en
-// a. La ligne « capital restant » est le total de l'année ; les traits ①②③④, les repères du graphique du dessus.
+// a. La ligne « capital restant » est le total de l'année ; les traits ①②③④, les repères du graphique du dessus,
+// dont l'axe a les mêmes années et les mêmes marges : une année est au même endroit sur les deux.
 // Données : projectTotals() de lib/target.js.
 
-import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
+import { baseOption, categoryAxis, tooltipBox, tooltipHtml, valueAxis } from '../chartTheme.js'
 import { axisAmountFormatter, formatAmount } from '../format.js'
 import { BLUE, CONTEXT, NAVY, NEGATIVE, chartInk } from '../palette.js'
 import { t } from '../../i18n/index.js'
-import { markerLines } from './lifeWealth.js'
+import { CHART_GRID, markerLines, yearLabel } from './lifeWealth.js'
 
-/** `path` : [{ year, total, contributions, interest }] (projectTotals) ; `today` : patrimoine d'aujourd'hui. */
-export function targetGrowthOption(path, today, ink = chartInk(), { markers = [] } = {}) {
+/**
+ * `path` : [{ year, total, contributions, interest }] (projectTotals) ; `today` : patrimoine d'aujourd'hui ;
+ * `axis` : années de l'axe (axisYears), vides après le décès ; `birthYear` : pour les âges.
+ */
+export function targetGrowthOption(path, today, ink = chartInk(), { markers = [], axis = path.map((p) => p.year), birthYear = null } = {}) {
   const names = {
     today: t('targetPage.growth.today'),
     contributions: t('targetPage.growth.contributions'),
@@ -32,14 +36,17 @@ export function targetGrowthOption(path, today, ink = chartInk(), { markers = []
   })
   return {
     ...baseOption(),
-    grid: { left: 8, right: 16, top: 72, bottom: 8, containLabel: true }, // place pour la légende sur deux lignes (mobile)
-    legend: legendTop([names.today, names.contributions, names.interest, ...(hasWithdrawals ? [names.withdrawals] : []), names.left]),
+    grid: { ...CHART_GRID, top: 28, bottom: 116 }, // en haut, les numéros des repères ; en bas, la légende, sur plusieurs lignes au téléphone
+    legend: { bottom: 0, itemWidth: 14, itemGap: 10, data: [names.today, names.contributions, names.interest, ...(hasWithdrawals ? [names.withdrawals] : []), names.left] },
     tooltip: tooltipBox({
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
       formatter: (params) => {
-        const p = path[params[0]?.dataIndex ?? 0]
-        return tooltipHtml(String(p.year), [
+        const i = params[0]?.dataIndex ?? 0
+        const p = path[i]
+        const title = yearLabel(birthYear)(axis[i]).replace('\n', ' · ')
+        if (!p) return tooltipHtml(title, []) // après le décès
+        return tooltipHtml(title, [
           { label: t('targetPage.growth.total'), value: formatAmount(p.total), strong: true },
           { color: CONTEXT, label: names.today, value: formatAmount(today) },
           { color: BLUE, label: names.contributions, value: formatAmount(p.contributions) },
@@ -48,7 +55,7 @@ export function targetGrowthOption(path, today, ink = chartInk(), { markers = []
         ])
       },
     }),
-    xAxis: categoryAxis(path.map((p) => String(p.year))),
+    xAxis: { ...categoryAxis(axis.map(String)), axisLabel: { formatter: yearLabel(birthYear) } },
     yAxis: valueAxis(axisAmountFormatter(max)),
     series: [
       bar(names.today, CONTEXT, path.map(() => today)),
@@ -67,6 +74,6 @@ export function targetGrowthOption(path, today, ink = chartInk(), { markers = []
         markLine: markerLines(markers, ink),
       },
     ],
-    textStyle: { color: ink.ink2 },
+    textStyle: { ...baseOption().textStyle, color: ink.ink2 },
   }
 }
