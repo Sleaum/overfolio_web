@@ -9,12 +9,17 @@ import { axisAmountFormatter, formatAmount } from '../format.js'
 import { BLUE, CONTEXT, NEGATIVE, NEGATIVE_2, PENSION, chartInk } from '../palette.js'
 import { t } from '../../i18n/index.js'
 
-/** Marges gauche et droite des deux grilles (px) : la piste des repères les reprend. */
-export const CHART_SIDES = { left: 64, right: 16 }
+/** Marges gauche et droite des grilles (px), reprises par la piste des repères et par « D'où vient ton argent ». */
+export const CHART_SIDES = { left: 64, right: 24 }
+/** Bords d'une grille ; sans quoi ECharts la rétrécit de quelques pixels pour ses libellés, et les années se décalent. */
+export const CHART_GRID = { ...CHART_SIDES, outerBoundsMode: 'none' }
 
 export const MARKER_SIGNS = ['①', '②', '③', '④']
 
 const PHASE_COLORS = { saving: BLUE, pause: CONTEXT, capital: NEGATIVE_2, withdrawals: NEGATIVE_2, retirement: PENSION }
+
+/** Libellés de l'axe des années : l'année et, dessous, ton âge si ton année de naissance est connue. */
+export const yearLabel = (birthYear) => (year) => (birthYear ? `${year}\n${t('lifePlan.age', { age: Number(year) - birthYear })}` : String(year))
 
 /** Traits verticaux aux années des repères ; `labels` : avec leur numéro en tête. */
 export function markerLines(markers, ink, { labels = true } = {}) {
@@ -47,15 +52,15 @@ export function lifeWealthOption({ path, axis = path.map((point) => point.year),
   const flow = Math.max(...path.map((point) => Math.max(point.contribution, point.withdrawal + point.pension)), 1)
   const xAxis = (gridIndex, labels) => ({
     ...categoryAxis(years, { gridIndex }),
-    axisLabel: { show: labels, formatter: (year) => (birthYear ? `${year}\n${ageOf(year)}` : year) },
+    axisLabel: { show: labels, formatter: yearLabel(birthYear) },
   })
   const bar = (name, color, data) => ({ name, type: 'bar', xAxisIndex: 1, yAxisIndex: 1, stack: 'flow', barMaxWidth: 18, itemStyle: { color }, data })
 
   return {
     ...baseOption(),
     grid: [
-      { ...CHART_SIDES, top: 24, height: 260 },
-      { ...CHART_SIDES, top: 336, height: 100 },
+      { ...CHART_GRID, top: 24, height: 260 },
+      { ...CHART_GRID, top: 336, height: 100 },
     ],
     title: [{ text: t('lifePlan.flowsTitle'), left: 0, top: 304, textStyle: { fontSize: 13, color: ink.ink2 } }],
     legend: { bottom: 0, itemWidth: 14, itemGap: 10, data: [names.wealth, ...(bad ? [names.bad] : []), names.contributions, names.withdrawals, names.pension] },

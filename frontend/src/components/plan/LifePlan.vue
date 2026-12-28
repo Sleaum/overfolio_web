@@ -48,7 +48,7 @@
 
     <section v-if="isChartVisible('models-target-growth')" class="mt-4 rounded-xl border border-line bg-paper p-4 shadow-soft sm:p-6" aria-labelledby="titre-origine">
       <h2 id="titre-origine" class="text-h3 text-ink">{{ t('lifePlan.growthTitle') }}</h2>
-      <BaseChart class="mt-3" :option="growthChart" :height="380" :label="t('lifePlan.growthTitle')" />
+      <BaseChart class="mt-3" :option="growthChart" :height="410" :label="t('lifePlan.growthTitle')" />
     </section>
   </div>
 </template>
@@ -192,7 +192,7 @@ const wealthChart = computed(() =>
     ink.value,
   ),
 )
-const growthChart = computed(() => targetGrowthOption(path.value, today.value, ink.value, { markers: lines.value }))
+const growthChart = computed(() => targetGrowthOption(path.value, today.value, ink.value, { markers: lines.value, axis: axis.value, birthYear: birthYear.value }))
 const summary = computed(() =>
   t('lifePlan.summary', { capital: formatAmount(capital.value), year: startYear.value, lasts: need.value > 0 ? lastsText.value : '–' }),
 )
