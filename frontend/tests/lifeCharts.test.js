@@ -3,7 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { lifeWealthOption } from '../src/lib/charts/lifeWealth.js'
 import { targetGrowthOption } from '../src/lib/charts/targetGrowth.js'
 
-const path = [2026, 2027].map((year) => ({ year, total: 100, contributions: 0, interest: 0, withdrawals: 0, contribution: 0, withdrawal: 0, pension: 0, need: 0 }))
+const path = [2026, 2027].map((year) => ({ year, total: 100, contributions: 0, interest: 0, withdrawals: 0, contribution: 0, withdrawal: 0, pension: 0, paid: 0, need: 0 }))
+
+describe('pension avant les retraits', () => {
+  it('sa barre et sa ligne d’infobulle sont là dès la retraite', () => {
+    const option = lifeWealthOption({ path: [path[0], { ...path[1], paid: 1200 }], birthYear: 1990 })
+    expect(option.series.at(-1).data).toEqual([null, -1200])
+    expect(option.tooltip.formatter([{ dataIndex: 1 }])).toContain('Ta pension')
+    expect(option.tooltip.formatter([{ dataIndex: 0 }])).not.toContain('Ta pension')
+  })
+})
 
 describe('axe des graphiques de Your plan', () => {
   it('mêmes années, mêmes marges et mêmes libellés', () => {

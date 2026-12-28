@@ -1,6 +1,6 @@
 // Plan > Your plan, « Ton patrimoine financier, année par année » : en haut le patrimoine (scénario central et, en
 // pointillés, les marchés mauvais de Monte Carlo) sur ses phases ; en bas, ce qui entre et ce qui sort chaque année :
-// versements au-dessus de zéro ; en dessous, ce que tu prends sur ton patrimoine et ce que ta pension paie. Les
+// versements au-dessus de zéro ; en dessous, ta pension, dès l'année de ta retraite, et ce que tu prends sur ton patrimoine pour la compléter. Les
 // repères ①②③④ se déplacent sur la piste au-dessus (components/plan/PlanMarkers.vue), alignée sur les mêmes marges.
 // Données : projectTotals() de lib/target.js.
 
@@ -49,7 +49,7 @@ export function lifeWealthOption({ path, bad = null, phases = [], markers = [], 
   const years = axis.map(String)
   const ageOf = (year) => t('lifePlan.age', { age: Number(year) - birthYear })
   const top = Math.max(...path.map((point) => point.total), 1)
-  const flow = Math.max(...path.map((point) => Math.max(point.contribution, point.withdrawal + point.pension)), 1)
+  const flow = Math.max(...path.map((point) => Math.max(point.contribution, point.withdrawal + point.paid)), 1)
   const xAxis = (gridIndex, labels) => ({
     ...categoryAxis(years, { gridIndex }),
     axisLabel: { show: labels, formatter: yearLabel(birthYear) },
@@ -74,13 +74,9 @@ export function lifeWealthOption({ path, bad = null, phases = [], markers = [], 
           { color: BLUE, label: names.wealth, value: formatAmount(point.total), strong: true },
           ...(bad ? [{ label: names.bad, value: formatAmount(bad[i]) }] : []),
           ...(point.contribution > 0 ? [{ color: BLUE, label: names.contributions, value: formatAmount(point.contribution), gap: true }] : []),
-          ...(point.need > 0
-            ? [
-                { label: t('lifePlan.tooltip.need'), value: formatAmount(point.need), gap: true },
-                { color: PENSION, label: names.pension, value: formatAmount(point.pension), indent: true },
-                { color: NEGATIVE, label: names.withdrawals, value: formatAmount(point.withdrawal), indent: true },
-              ]
-            : []),
+          ...(point.need > 0 ? [{ label: t('lifePlan.tooltip.need'), value: formatAmount(point.need), gap: true }] : []),
+          ...(point.paid > 0 || point.need > 0 ? [{ color: PENSION, label: names.pension, value: formatAmount(point.paid), ...(point.need > 0 ? { indent: true } : { gap: true }) }] : []),
+          ...(point.need > 0 ? [{ color: NEGATIVE, label: names.withdrawals, value: formatAmount(point.withdrawal), indent: true }] : []),
         ])
       },
     }),
@@ -125,7 +121,7 @@ export function lifeWealthOption({ path, bad = null, phases = [], markers = [], 
         : []),
       { ...bar(names.contributions, BLUE, path.map((point) => point.contribution || null)), markLine: markerLines(markers, ink, { labels: false }) },
       bar(names.withdrawals, NEGATIVE, path.map((point) => (point.withdrawal ? -point.withdrawal : null))),
-      bar(names.pension, PENSION, path.map((point) => (point.pension ? -point.pension : null))),
+      bar(names.pension, PENSION, path.map((point) => (point.paid ? -point.paid : null))),
     ],
   }
 }

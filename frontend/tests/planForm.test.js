@@ -227,6 +227,8 @@ describe('page « Your plan » et synthèse', () => {
     await wrapper.find('[data-testid="pension-age-66"]').setValue(true)
     await wrapper.find('[data-testid="pension-amount-66"]').setValue('1500')
     expect(fireSettings.value).toMatchObject({ pensionAge: 66, pensions: { 66: 1500 } })
+    expect(wrapper.find('[data-testid="pension-yearly-66"]').text()).toMatch(/18.000/)
+    expect(wrapper.find('[data-testid="pension-yearly-62"]').text()).toBe('–')
   })
 
   it('montre dans la carte Retraite le total touché mois après mois, dès qu’une pension est saisie', async () => {

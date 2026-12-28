@@ -127,13 +127,13 @@ export function lifePhases({ thisYear, monthlyEnd, withdrawalStart, retirementYe
   return list.map((phase) => ({ ...phase, from: Math.max(phase.from, thisYear), to: Math.min(phase.to, lastYear) })).filter((phase) => phase.to >= phase.from)
 }
 
-/** Quelques années du besoin, en monnaie courante : [{ year, need, pension, taken }]. */
+/** Quelques années du besoin, en monnaie courante : [{ year, need, pension, taken }] ; avant les retraits, la pension seule. */
 export function needTable({ need, pensionYearly, withdrawalStart, retirementYear, lastYear, thisYear, inflation }) {
   const retired = retirementYear === null ? withdrawalStart : Math.max(retirementYear, withdrawalStart)
-  const years = [...new Set([withdrawalStart, retired, retired + 10])].filter((year) => year <= lastYear).sort((a, b) => a - b)
+  const years = [...new Set([...(retirementYear !== null && pensionYearly > 0 && retirementYear < withdrawalStart ? [Math.max(retirementYear, thisYear)] : []), withdrawalStart, retired, retired + 10])].filter((year) => year <= lastYear).sort((a, b) => a - b)
   return years.map((year) => {
     const factor = (1 + inflation / 100) ** (year - thisYear)
-    const wanted = need * factor
+    const wanted = year >= withdrawalStart ? need * factor : 0
     const pension = retirementYear !== null && year >= retirementYear ? pensionYearly * factor : 0
     return { year, need: wanted, pension, taken: Math.max(0, wanted - pension) }
   })

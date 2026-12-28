@@ -1,5 +1,5 @@
 <!--
-  Your plan, retraite : pour chaque âge de départ, son année et la pension nette par mois estimée (info-retraite.fr). L'âge
+  Your plan, retraite : pour chaque âge de départ, son année, la pension nette par mois estimée (info-retraite.fr) et son total par an (12 mois). L'âge
   choisi place le repère ③ : sa ligne en porte la pastille, et un lien mène au graphique (`charted` : il est dans la page). Gardés sur ton compte avec FIRE (pensionAge, pensions de lib/fireSettings.js).
 -->
 <template>
@@ -13,7 +13,8 @@
         <tr>
           <th scope="col" class="py-2 pr-2 text-left font-medium">{{ t('lifePlan.pensions.age') }}</th>
           <th scope="col" class="py-2 pr-2 text-right font-medium">{{ t('lifePlan.need.year') }}</th>
-          <th scope="col" class="py-2 text-right font-medium">{{ t('lifePlan.pensions.monthly', { currency: currencyLabel() }) }}</th>
+          <th scope="col" class="py-2 pr-2 text-right font-medium">{{ t('lifePlan.pensions.monthly', { currency: currencyLabel() }) }}</th>
+          <th scope="col" class="py-2 text-right font-medium">{{ t('lifePlan.pensions.yearly') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -25,14 +26,14 @@
           :class="[age === retired.age ? 'bg-accent-wash' : '', age === retired.age && spotlight === MARKER_FIELDS.retirement ? SPOTLIGHT_CLASS : '']"
         >
           <th scope="row" class="py-1.5 pr-2 text-left font-medium text-ink">
-            <label class="inline-flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 whitespace-nowrap sm:gap-2">
               <input type="radio" name="depart" class="accent-accent" :checked="age === retired.age" :data-testid="`pension-age-${age}`" @change="updateFire({ pensionAge: age })" />
               {{ t('lifePlan.age', { age }) }}
               <MarkerBadge v-if="age === retired.age" :n="3" />
             </label>
           </th>
           <td class="py-1.5 pr-2 text-right tabular-nums text-ink-2">{{ birthYear ? birthYear + age : '–' }}</td>
-          <td class="py-1.5 text-right">
+          <td class="py-1.5 pr-2 text-right">
             <span v-if="privacyMode" class="tabular-nums text-ink-2">{{ formatAmount(pensionAt(fireSettings, age)) }}</span>
             <input
               v-else
@@ -45,13 +46,15 @@
               :placeholder="fireSettings.pension ? String(fireSettings.pension) : ''"
               :aria-label="t('lifePlan.pensions.a11y', { age })"
               :data-testid="`pension-amount-${age}`"
-              class="w-24 rounded-md border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              class="w-20 rounded-md border border-line-strong bg-paper px-2 py-1 text-right tabular-nums text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-24"
               @change="setAmount(age, $event.target.value)"
             />
           </td>
+          <td class="py-1.5 text-right font-semibold tabular-nums text-ink" :data-testid="`pension-yearly-${age}`">{{ pensionAt(fireSettings, age) > 0 ? formatAmount(pensionAt(fireSettings, age) * 12) : '–' }}</td>
         </tr>
       </tbody>
     </table>
+    <p class="mt-2 text-xs text-ink-3">{{ t('lifePlan.pensions.rule') }}</p>
     <ChartJump v-if="charted && birthYear" marker="retirement" />
     <p class="mt-2 text-xs text-ink-3">{{ t('planBar.usedBy') }} <span class="font-semibold text-ink-2">{{ FIELD_PAGES.pensions.join(' · ') }}</span></p>
   </div>
