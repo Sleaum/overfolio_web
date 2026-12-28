@@ -17,9 +17,9 @@
         <tbody>
           <tr v-for="row in rows" :key="row.year" class="border-b border-line tabular-nums">
             <th scope="row" class="py-1.5 pr-2 text-left font-medium text-ink">{{ row.year }}</th>
-            <td class="py-1.5 pr-2 text-right text-ink-2">{{ formatAmount(row.need) }}</td>
+            <td class="py-1.5 pr-2 text-right text-ink-2">{{ row.need > 0 ? formatAmount(row.need) : '–' }}</td>
             <td class="py-1.5 pr-2 text-right text-ink-2">{{ row.pension > 0 ? formatAmount(row.pension) : '–' }}</td>
-            <td class="py-1.5 text-right font-semibold text-ink">{{ formatAmount(row.taken) }}</td>
+            <td class="py-1.5 text-right font-semibold text-ink">{{ row.need > 0 ? formatAmount(row.taken) : '–' }}</td>
           </tr>
         </tbody>
       </table>

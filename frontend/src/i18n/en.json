@@ -3939,7 +3939,7 @@
       "bad": "Bad markets (1 case in 10)",
       "contributions": "Contributions",
       "withdrawals": "Taken from your wealth",
-      "pension": "Paid by your pension"
+      "pension": "Your pension"
     },
     "tooltip": {
       "need": "Spending for the year"
@@ -3990,6 +3990,8 @@
       "lead": "Pick your retirement age (③) and note the net monthly pension estimated by",
       "age": "Retire at",
       "monthly": "Pension / month ({currency})",
+      "yearly": "Total / year",
+      "rule": "Your pension is paid from the year you retire (③). Once withdrawals start (②), your capital tops it up to your expenses per year (withdrawal phase).",
       "a11y": "Monthly pension when retiring at {age}"
     }
   },

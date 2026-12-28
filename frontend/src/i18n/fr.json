@@ -3939,7 +3939,7 @@
       "bad": "Marchés mauvais (1 cas sur 10)",
       "contributions": "Versements",
       "withdrawals": "Retrait sur ton patrimoine",
-      "pension": "Payé par ta pension"
+      "pension": "Ta pension"
     },
     "tooltip": {
       "need": "Dépense de l’année"
@@ -3990,6 +3990,8 @@
       "lead": "Choisis ton âge de départ (③) et note la pension nette par mois estimée par",
       "age": "Départ",
       "monthly": "Pension / mois ({currency})",
+      "yearly": "Total / an",
+      "rule": "Ta pension est versée dès l’année de ta retraite (③). Dès le début des retraits (②), ton capital la complète jusqu’à tes dépenses par an (phase de retrait).",
       "a11y": "Pension par mois au départ à {age} ans"
     }
   },

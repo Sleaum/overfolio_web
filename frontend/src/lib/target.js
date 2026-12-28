@@ -130,7 +130,8 @@ export const WITHDRAWAL_GROWTH = 3
  * - besoin (`need`) : `withdrawal` par an à partir de `withdrawalStart` (vide : l'année prochaine), qui augmente chaque
  *   année de `withdrawalGrowth` % (vide : WITHDRAWAL_GROWTH, 3 %) ;
  * - pension : à partir de l'année `pensionStart`, `pension` par an (dans les mêmes termes que `withdrawal`) couvre une
- *   part du besoin ; le retrait (`withdrawal`) est ce qui reste à prendre sur le patrimoine.
+ *   part du besoin ; le retrait (`withdrawal`) est ce qui reste à prendre sur le patrimoine. `paid` : la pension versée,
+ *   entière, même avant le début des retraits (elle n'est alors ni dépensée sur le patrimoine, ni placée).
  */
 export function yearFlows(options, year) {
   const { monthly, monthlyEnd, withdrawal, withdrawalStart, withdrawalGrowth, pension = 0, pensionStart = null, fromYear } = options
@@ -139,8 +140,9 @@ export function yearFlows(options, year) {
   const base = Math.max(0, Number(withdrawal) || 0)
   const growth = (1 + (withdrawalGrowth ?? WITHDRAWAL_GROWTH) / 100) ** (year - start)
   const need = base > 0 && year >= start ? base * growth : 0
-  const covered = need > 0 && pensionStart != null && year >= pensionStart ? Math.min(need, Math.max(0, Number(pension) || 0) * growth) : 0
-  return { contribution: Math.max(0, flow), drain: Math.max(0, -flow), need, pension: covered, withdrawal: need - covered }
+  const paid = pensionStart != null && year >= pensionStart ? Math.max(0, Number(pension) || 0) * growth : 0
+  const covered = Math.min(need, paid)
+  return { contribution: Math.max(0, flow), drain: Math.max(0, -flow), need, pension: covered, paid, withdrawal: need - covered }
 }
 
 const monthIndex = (iso) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1
@@ -166,7 +168,7 @@ function projectionSteps({ fromYear, toYear, start = null, end = null }) {
 const monthlyGrowth = (rate) => (1 + (Number(rate) || 0) / 100) ** (1 / 12)
 
 /**
- * Les mois de la projection, avec leurs montants : [{ year, contribution, drain, need, pension }] (projectionSteps,
+ * Les mois de la projection, avec leurs montants : [{ year, contribution, drain, need, pension, paid }] (projectionSteps,
  * yearFlows). Le versement suit les prix (`indexation`, % par an) ; avec `indexed`, le besoin et la pension sont en
  * monnaie d'aujourd'hui et les suivent aussi, mois après mois.
  */
@@ -186,6 +188,7 @@ export function monthlyFlows({ monthly = 0, monthlyEnd = null, indexation = 0, w
         drain: (flows.drain / 12) * prices,
         need: (flows.need / 12) * at,
         pension: (flows.pension / 12) * at,
+        paid: (flows.paid / 12) * at,
       })
     }
   }
@@ -197,14 +200,14 @@ export function monthlyFlows({ monthly = 0, monthlyEnd = null, indexation = 0, w
  * chaque actif grandit de son rendement (`mix` : [{ weight, share, rate }], part du patrimoine d'aujourd'hui, part des
  * versements et rendement annuel en % ; sans lui, tout au rendement `rate`), ce que la pension ne couvre pas du besoin
  * en sort, pris sur chaque actif selon son poids (jamais plus que le total), puis le versement y entre selon ses parts.
- * Renvoie [{ year, total, contributions, withdrawals, interest, withdrawal, contribution, need, pension, shortfall }] :
+ * Renvoie [{ year, total, contributions, withdrawals, interest, withdrawal, contribution, need, pension, paid, shortfall }] :
  * `contributions`, `withdrawals` et `interest` cumulés depuis aujourd'hui (total = aujourd'hui + versements − retraits +
  * intérêts) ; les autres sont ceux de l'année (`shortfall` : ce qu'il aurait fallu prendre et qui manque).
  */
 export function projectTotals({ today, rate = 0, mix = null, fromYear, toYear, ...rest }) {
   const flows = { ...rest, fromYear, toYear }
   const buckets = (mix?.length ? mix : [{ weight: 1, share: 1, rate }]).map((bucket) => ({ value: today * bucket.weight, share: bucket.share, growth: monthlyGrowth(bucket.rate) }))
-  const empty = () => ({ total: today, contributions: 0, withdrawals: 0, interest: 0, withdrawal: 0, contribution: 0, need: 0, pension: 0, shortfall: 0 })
+  const empty = () => ({ total: today, contributions: 0, withdrawals: 0, interest: 0, withdrawal: 0, contribution: 0, need: 0, pension: 0, paid: 0, shortfall: 0 })
   const points = [{ year: fromYear, ...empty() }]
   let total = today
   let contributions = 0
@@ -231,6 +234,7 @@ export function projectTotals({ today, rate = 0, mix = null, fromYear, toYear, .
     point.contribution += month.contribution
     point.need += month.need
     point.pension += month.pension
+    point.paid += month.paid
     point.shortfall += wanted - out
     Object.assign(point, { total, contributions, withdrawals, interest: total - today - contributions + withdrawals })
   }

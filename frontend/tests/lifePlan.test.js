@@ -54,6 +54,22 @@ describe('ton plan sur toute la vie', () => {
     expect(nominal.total / 1.02 ** 10).toBeCloseTo(real.total, 0)
   })
 
+  it('la pension est versée dès la retraite ; dès les retraits, le capital la complète jusqu’aux dépenses', () => {
+    const path = projectTotals({ today: 1000, monthly: 0, withdrawal: 120, withdrawalStart: 2030, withdrawalGrowth: 0, pension: 48, pensionStart: 2028, ...span, toYear: 2031 })
+    const row = (year) => path.find((point) => point.year === year)
+    expect(row(2027).paid).toBe(0)
+    expect(row(2028).paid).toBeCloseTo(48)
+    expect(row(2028)).toMatchObject({ need: 0, withdrawal: 0, total: 1000 })
+    expect(row(2030).paid).toBeCloseTo(48)
+    expect(row(2030).withdrawal).toBeCloseTo(72)
+    // Pension au-dessus des dépenses : versée en entier, rien n'est pris ni placé
+    const rich = projectTotals({ today: 1000, monthly: 0, withdrawal: 120, withdrawalStart: 2028, withdrawalGrowth: 0, pension: 240, pensionStart: 2028, ...span, toYear: 2028 }).at(-1)
+    expect(rich.paid).toBeCloseTo(240)
+    expect(rich).toMatchObject({ withdrawal: 0, total: 1000 })
+    const rows = needTable({ need: 120, pensionYearly: 48, withdrawalStart: 2030, retirementYear: 2028, lastYear: 2050, thisYear: 2026, inflation: 0 })
+    expect(rows).toEqual([{ year: 2028, need: 0, pension: 48, taken: 0 }, { year: 2030, need: 120, pension: 48, taken: 72 }, { year: 2040, need: 120, pension: 48, taken: 72 }])
+  })
+
   it('le tableau du besoin est en monnaie courante', () => {
     const rows = needTable({ need: 1000, pensionYearly: 400, withdrawalStart: 2027, retirementYear: 2030, lastYear: 2050, thisYear: 2026, inflation: 10 })
     expect(rows.map((row) => row.year)).toEqual([2027, 2030, 2040])
