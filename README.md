@@ -2205,10 +2205,9 @@ La rubrique Plan (lien de l'en-tête, `/plan`, `views/PlanLayout.vue`) réunit d
 
 | Carte | Champs (ceux liés en gras) | Gardés |
 |---|---|---|
-| Objectif | **départ, date, montant visé** (calculés avec le versement) | plan (`goal`) |
 | Hypothèses de marché | un tableau par actif (dépliable en sous-types) : rendement, frais, net de frais ; inflation | hypothèses (`market`) ; plan |
 | Portefeuille | portefeuille testé | plan |
-| Phase de capitalisation | **versement** par mois, ① dernière année de versement ; la **part de chaque actif** (saisie en % ou en montant) ; hausse du versement, prêt remboursé | plan ; cible (`model_target`) ; navigateur |
+| Phase de capitalisation | **départ, versement par mois, date de l'objectif, montant visé** (celui laissé vide se calcule) ; ① dernière année de versement ; la **part de chaque actif** (saisie en % ou en montant) ; hausse du versement, prêt remboursé | plan (`goal`) ; cible (`model_target`) ; navigateur |
 | Phase de retrait | dépenses par an, ② début des retraits, âge jusqu'auquel l'argent doit durer ; quelques années en monnaie courante (besoin, pension, pris sur ton capital) ; taux de retrait, qui donne ton nombre FIRE | FIRE (`fire`) ; cible ; plan |
 | Retraite | année de naissance ; la **pension par mois pour chaque âge de départ** (62 à 67 ans), l'âge choisi étant le repère ③ ; **ce que tu toucherais au total, mois après mois** (voir ci-dessous) | FIRE (`fire`) |
 

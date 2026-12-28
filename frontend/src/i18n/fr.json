@@ -1266,7 +1266,7 @@
     },
     "fields": {
       "amount": "Montant visé ({currency} d’aujourd’hui)",
-      "date": "Date",
+      "date": "Date de l’objectif",
       "monthly": "Versement mensuel ({currency})",
       "inflation": "Inflation",
       "withdrawalRate": "Taux de retrait",
@@ -1294,7 +1294,6 @@
     },
     "editIn": "Modifier dans Ton plan : {group}",
     "groups": {
-      "goal": "Objectif",
       "savings": "Phase de capitalisation",
       "lifestyle": "Phase de retrait",
       "assumptions": "Hypothèses de marché",
@@ -1315,7 +1314,7 @@
     "linked": "Liés",
     "usedBy": "Utilisé par :",
     "links": {
-      "goal": "Le départ et le versement (phase de capitalisation) donnent le montant à la date. Laisse vide le montant, la date ou le versement : il est calculé avec les trois autres et les hypothèses.",
+      "goal": "Le départ et le versement donnent le montant à la date de l’objectif. Laisse vide le montant, la date ou le versement : il est calculé avec les trois autres et les hypothèses.",
       "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement moyen calculé ci-dessus.",
       "realReturn": "Rendement réel : {rate} % par an",
       "fire": "Tes dépenses divisées par le taux de retrait donnent le capital qu’il te faut.",
@@ -1323,7 +1322,7 @@
     },
     "short": {
       "amount": "Montant visé",
-      "date": "Date",
+      "date": "Date de l’objectif",
       "monthly": "Versement / mois",
       "start": "Départ",
       "rate": "Rendement",
@@ -3957,7 +3956,7 @@
       "monthlyEnd": "Dernière année de versement",
       "monthlyEndHint": "Vide : l’année d’avant les retraits.",
       "withdrawalStart": "Début des retraits",
-      "withdrawalStartHint": "Vide : l’année qui suit la date de ton plan.",
+      "withdrawalStartHint": "Vide : l’année qui suit la date de l’objectif.",
       "lastAge": "Âge estimé au décès",
       "lastAgeHint": "Vide : 95 ans. Fin du plan : ton argent doit durer jusque-là."
     },
