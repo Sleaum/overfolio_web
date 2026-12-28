@@ -106,12 +106,14 @@ describe('page « Your plan » et synthèse', () => {
     expect(button(wrapper, 'plan-summary-target').text()).toContain('–')
   })
 
-  it('encadre ensemble les champs liés et dit quelles pages les utilisent', () => {
+  it('écrit le résultat sous les champs qui le donnent et dit quelles pages les utilisent', () => {
     fireSettings.value = { expenses: 20000 }
     const wrapper = render()
-    const goal = wrapper.find('[data-testid="plan-group-savings"] [data-testid="plan-linked-goal"]')
+    const goal = wrapper.find('[data-testid="plan-group-savings"] [data-testid="plan-block-goal"]')
     for (const id of ['plan-start', 'plan-monthly', 'cible-monthlyEnd']) expect(goal.find(`#${id}`).exists()).toBe(true)
-    expect(wrapper.find('[data-testid="plan-linked-fire"] #plan-withdrawalRate').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="plan-block-fire"] #fire-depenses').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="plan-block-fire"] #plan-withdrawalRate').exists()).toBe(true)
+    expect(wrapper.find('.bg-accent-wash[data-testid^="plan-block"]').exists()).toBe(false)
     expect(button(wrapper, 'plan-result-fire').text()).toMatch(/500.000/)
     expect(button(wrapper, 'sim-hausse-pages').text()).toContain('Monte Carlo')
     // Le tableau des hypothèses dit lui-même quelles pages l'utilisent

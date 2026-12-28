@@ -1316,10 +1316,9 @@
       "reach": "Reached in",
       "note": "Bad and good case: 10% of the draws are below, 10% above. Scenarios: pessimistic, central, optimistic."
     },
-    "linked": "Linked",
     "usedBy": "Used by:",
     "links": {
-      "goal": "Your starting amount and contributions give your wealth at the start of the “Consumption” phase: your retirement (③), or your withdrawals (②) if they start later. It is the goal used by Projection, Flow and Annual review.",
+      "goal": "Depends on your starting amount and contributions, but also on returns, inflation and each asset’s share. Consumption starts at your retirement (③), or at your withdrawals (②) if they start later. It is the goal used by Projection, Flow and Annual review.",
       "returns": "The plan counts in today’s money: inflation is removed from the average return worked out above.",
       "realReturn": "Real return: {rate}% a year",
       "fire": "Your spending divided by the withdrawal rate gives the capital you need.",
@@ -1373,7 +1372,7 @@
     "inputs": {
       "title": "Your plan",
       "question": "What are your figures built on?",
-      "lead": "Everything Plan asks you is here. Linked fields are framed together, and each one says which pages use it. At the bottom: your target and how it compares with today. Every change is saved right away; “Undo”, at the bottom of the screen, takes it back."
+      "lead": "Everything Plan asks you is here. Each field says which pages use it, and what the fields add up to is written below them. At the bottom: your target and how it compares with today. Every change is saved right away; “Undo”, at the bottom of the screen, takes it back."
     }
   },
   "projectionInputs": {
