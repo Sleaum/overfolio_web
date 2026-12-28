@@ -3,7 +3,7 @@
 // Noms toujours en anglais (i18n/menu.js), non traduits.
 // `under` : adresses qui font partie de la rubrique (anciennes adresses : router/legacyPaths.js, redirigées)
 // `beta` : rubrique encore en bêta, mention « Bêta » à côté de son nom
-// `icon` : tracé de l'icône de la barre du bas (viewBox 24 × 24, au trait)
+// `icon` : tracé de l'icône, dans la barre du bas et l'en-tête (components/MenuIcon.vue ; viewBox 24 × 24, au trait)
 import { MENU_NAMES } from '../i18n/menu.js'
 import { sheetPath } from './access.js'
 import { session } from './auth.js'
