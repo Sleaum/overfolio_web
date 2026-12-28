@@ -95,7 +95,7 @@ describe('page « Your plan » et synthèse', () => {
     const ids = wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select').map((field) => field.attributes('id'))
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ['plan-source', 'fire-depenses', 'fire-naissance', 'plan-monthly', 'cible-monthlyEnd', 'cible-withdrawalStart', 'cible-lastAge']) expect(ids).toContain(id)
-    for (const id of ['plan-rate', 'plan-date', 'plan-amount', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension', 'sim-duree', 'fire-temps-partiel']) expect(ids).not.toContain(id)
+    for (const id of ['plan-withdrawalRate', 'plan-rate', 'plan-date', 'plan-amount', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension', 'sim-duree', 'fire-temps-partiel']) expect(ids).not.toContain(id)
   })
 
   it('finit par ta cible puis la comparaison avec aujourd’hui ; la synthèse reprend la cible', () => {
@@ -111,10 +111,8 @@ describe('page « Your plan » et synthèse', () => {
     const wrapper = render()
     const goal = wrapper.find('[data-testid="plan-group-savings"] [data-testid="plan-block-goal"]')
     for (const id of ['plan-start', 'plan-monthly', 'cible-monthlyEnd']) expect(goal.find(`#${id}`).exists()).toBe(true)
-    expect(wrapper.find('[data-testid="plan-block-fire"] #fire-depenses').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="plan-block-fire"] #plan-withdrawalRate').exists()).toBe(true)
     expect(wrapper.find('.bg-accent-wash[data-testid^="plan-block"]').exists()).toBe(false)
-    expect(button(wrapper, 'plan-result-fire').text()).toMatch(/500.000/)
+    expect(button(wrapper, 'plan-result-goal').text()).toMatch(/^=/)
     expect(button(wrapper, 'sim-hausse-pages').text()).toContain('Monte Carlo')
     // Le tableau des hypothèses dit lui-même quelles pages l'utilisent
     expect(wrapper.find('[data-testid="plan-market"]').text()).toContain('Projection')

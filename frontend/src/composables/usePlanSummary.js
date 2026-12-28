@@ -54,7 +54,6 @@ export function usePlanSummary() {
       lifestyle: [
         row('expenses', expenses.value.value > 0 ? formatAmount(expenses.value.value) : '–'),
         row('withdrawalStart', String(dates.value.withdrawalStart)),
-        row('withdrawalRate', `${formatDecimal(plan.withdrawalRate)} %`),
       ],
       you: [row('birthYear', birthYear ? String(birthYear) : '–'), row('pensionAge', String(pensionAge ?? FIRE_DEFAULTS.pensionAge))],
     }

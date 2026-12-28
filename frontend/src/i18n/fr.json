@@ -1283,7 +1283,6 @@
     "fields": {
       "monthly": "Versement mensuel ({currency})",
       "inflation": "Inflation",
-      "withdrawalRate": "Taux de retrait",
       "start": "Départ ({currency})",
       "debtPayment": "Capital de prêt remboursé ({currency} / mois)"
     },
@@ -1292,7 +1291,6 @@
       "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout), sans les lignes « usage ». Il augmente avec l’inflation.",
       "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
       "inflation": "Vide : {value} %, ce que vise la BCE.",
-      "withdrawalRate": "Vide : {value} %. Part de ton capital retirée par an ; elle donne ton nombre FIRE.",
       "start": "Réglé à la main, à la place de ta feuille.",
       "startSheet": "Ton patrimoine financier net, lu dans ta feuille : sans ta résidence ni ta voiture.",
       "startNone": "Ta feuille n’est pas lisible : règle le montant de départ."
@@ -1321,8 +1319,6 @@
       "goal": "Dépend du départ et des versements, mais aussi des rendements, de l’inflation et de la part de chaque actif. La consommation commence à ta retraite (③), ou à tes retraits (②) s’ils commencent après. C’est l’objectif de Projection, Flow et Annual review.",
       "returns": "Le plan compte en monnaie d’aujourd’hui : l’inflation est retirée du rendement moyen calculé ci-dessus.",
       "realReturn": "Rendement réel : {rate} % par an",
-      "fire": "Tes dépenses divisées par le taux de retrait donnent le capital qu’il te faut.",
-      "fireNumber": "Nombre FIRE : {amount}",
       "goalResult": "Au début de la consommation ({year}) : {amount} en monnaie d’aujourd’hui"
     },
     "short": {
@@ -1333,7 +1329,6 @@
       "inflation": "Inflation",
       "source": "Portefeuille",
       "expenses": "Dépenses / an",
-      "withdrawalRate": "Taux de retrait",
       "birthYear": "Né en",
       "pensionAge": "Retraite à",
       "allocation": "Répartition",
@@ -2551,7 +2546,7 @@
       "forYou": {
         "none": "Pas encore d’inflation connue pour la zone de ta devise d’affichage.",
         "cash": "Tes liquidités ({cash}) perdent environ {loss} de pouvoir d’achat par an au rythme actuel ({rate}, {zone}), si elles ne rapportent rien.",
-        "fireLow": "Ton hypothèse d’inflation dans {fire} ({mine}) est sous la moyenne des 10 dernières années ({average}, {zone}) : ton nombre FIRE est peut-être trop optimiste.",
+        "fireLow": "Ton hypothèse d’inflation dans {fire} ({mine}) est sous la moyenne des 10 dernières années ({average}, {zone}) : ton plan est peut-être trop optimiste.",
         "fireHigh": "Ton hypothèse d’inflation dans {fire} ({mine}) est au-dessus de la moyenne des 10 dernières années ({average}, {zone}) : une marge de prudence.",
         "fireClose": "Ton hypothèse d’inflation dans {fire} ({mine}) est proche de la moyenne des 10 dernières années ({average}, {zone}).",
         "doubling": "À {rate} par an, les prix doublent en {years} ans environ."
@@ -4036,7 +4031,7 @@
       "title": "Les limites",
       "text": "Le passé ne garantit rien, et une forte baisse des marchés juste après l’arrêt du travail pèse beaucoup plus qu’une baisse plus tardive. Pense aussi aux impôts sur les retraits, à la santé, au logement, et à la pension : arrêter tôt la réduit, mais elle allégera un jour tes retraits. Ta résidence et ta voiture ne comptent pas dans le capital : elles ne te versent rien. Cette page explique une idée, ce n’est pas un conseil."
     },
-    "yours": "Tes chiffres (dépenses, taux de retrait, nombre FIRE, année où ton argent s’épuise) sont dans Your plan."
+    "yours": "Tes chiffres (dépenses, dépense tenable, année où ton argent s’épuise) sont dans Your plan."
   },
   "estateSoon": {
     "badge": "À venir",

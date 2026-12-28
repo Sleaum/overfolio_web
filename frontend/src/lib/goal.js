@@ -1,6 +1,6 @@
 // Ton plan tel qu'il est gardé sur ton compte (profil `goal`, PUT /api/profile/) : versement mensuel, rendement moyen,
-// inflation, taux de retrait, patrimoine de départ, portefeuille testé, et la devise de ses montants. Le montant visé, sa
-// date et le champ calculé (`amount`, `date`, `solve`) d'autrefois sont ignorés : ils viennent de la phase Consommation. Un seul pour tout le site, retrouvé sur tous tes appareils.
+// inflation, patrimoine de départ, portefeuille testé, et la devise de ses montants. Le montant visé, sa
+// date, le taux de retrait (gardé mais plus lu) et le champ calculé (`amount`, `date`, `solve`) d'autrefois sont ignorés : ils viennent de la phase Consommation. Un seul pour tout le site, retrouvé sur tous tes appareils.
 // Ce module lit et enregistre ; lib/plan.js y ajoute ta feuille et les valeurs par défaut ;
 // composables/usePlan.js le donne aux pages. Fonctions pures testées dans tests/goal.test.js.
 

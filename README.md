@@ -2208,14 +2208,14 @@ La rubrique Plan (lien de l'en-tête, `/plan`, `views/PlanLayout.vue`) réunit d
 
 ### Ton plan
 
-**Une information, un seul champ.** Tout ce que les pages de la rubrique te demandent se saisit sur **Plan > Your plan** (`/plan/your-plan`, `views/PlanInputsPage.vue`, `components/plan/PlanForm.vue`), en tête du menu. Sous les champs qui se combinent, une ligne « = » dit ce qu'ils donnent (rendement réel, patrimoine au début de la consommation, nombre FIRE) et comment, sans couleur ni cadre à part ; chaque champ dit **quelles pages l'utilisent** (`FIELD_PAGES` de `lib/planForm.js`, à tenir à jour avec les calculs).
+**Une information, un seul champ.** Tout ce que les pages de la rubrique te demandent se saisit sur **Plan > Your plan** (`/plan/your-plan`, `views/PlanInputsPage.vue`, `components/plan/PlanForm.vue`), en tête du menu. Sous les champs qui se combinent, une ligne « = » dit ce qu'ils donnent (rendement réel, patrimoine au début de la consommation) et comment, sans couleur ni cadre à part ; chaque champ dit **quelles pages l'utilisent** (`FIELD_PAGES` de `lib/planForm.js`, à tenir à jour avec les calculs).
 
 | Carte | Champs | Gardés |
 |---|---|---|
 | Hypothèses de marché | un tableau par actif (dépliable en sous-types) : rendement, frais, net de frais ; inflation | hypothèses (`market`) ; plan |
 | Portefeuille | portefeuille testé | plan |
 | Phase de capitalisation | départ, versement par mois, ① dernière année de versement, avec ce qu'ils donnent au début de la phase Consommation ; la **part de chaque actif** (saisie en % ou en montant) ; hausse du versement, prêt remboursé | plan (`goal`) ; cible (`model_target`) ; navigateur |
-| Phase de retrait | dépenses par an et taux de retrait, qui donnent ton nombre FIRE ; ② début des retraits, âge jusqu'auquel l'argent doit durer ; quelques années en monnaie courante (besoin, pension, pris sur ton capital) | FIRE (`fire`) ; cible ; plan |
+| Phase de retrait | dépenses par an, ② début des retraits, âge jusqu'auquel l'argent doit durer ; quelques années en monnaie courante (besoin, pension, pris sur ton capital) | FIRE (`fire`) ; cible ; plan |
 | Retraite | année de naissance ; la **pension par mois pour chaque âge de départ** (62 à 67 ans), avec son total par an, l'âge choisi étant le repère ③ ; **ce que tu toucherais au total, mois après mois** (voir ci-dessous) | FIRE (`fire`) |
 
 #### Ton plan sur toute la vie
@@ -2238,7 +2238,6 @@ Hors de Your plan, rien ne se saisit du plan. Sous le menu de Your plan, Project
 | Versement mensuel (négatif : un retrait) | La moyenne des 12 derniers mois complets de `inout` (`in - out - tax` ; un mois sans ligne compte pour zéro), sans les lignes d'usage si `inout` a une colonne `Wealth` (« Patrimoine ») : Plan ne projette que ton patrimoine financier |
 | Rendement moyen | Ne se saisit pas : moyenne nette de frais de tes hypothèses de marché (voir ci-dessous) ; 5 % sans feuille lisible |
 | Inflation | 2 % par an |
-| Taux de retrait | 4 % par an. Donne ton nombre FIRE dans Your plan |
 | Départ | Ton **patrimoine financier net** d'aujourd'hui |
 | Portefeuille testé | Ta répartition d'aujourd'hui ; sinon ta cible de Plan > Your plan ou un portefeuille modèle d’Explore > Classic |
 
@@ -2247,7 +2246,7 @@ Hors de Your plan, rien ne se saisit du plan. Sous le menu de Your plan, Project
 - **Monnaie d'aujourd'hui** : le versement et les dépenses suivent l'inflation ; les calculs prennent le rendement réel, (1 + rendement) / (1 + inflation) − 1. En haut du menu de Plan, à la place du bouton Brut / Net de Charts, un bouton (`components/plan/PlanUnitToggle.vue`) propose aussi la **valeur courante** (préférence `planUnit` du navigateur), pour Your plan et Projection ; sur Risk, qui ne projette rien, une phrase prend sa place, et FIRE et Estate, du texte seul, n'ont rien : les mêmes résultats, multipliés par la hausse des prix (`priceLevel`).
 - **L'objectif ne se saisit pas** (`resolvePlan` de `lib/plan.js`) : sa date est le début de la phase **Consommation** (le 1er janvier de l'année de ta retraite ③, ou des retraits ② s'ils commencent après) et son montant, ton patrimoine à ce moment dans le scénario central, le même que « Capital au début de la retraite ». Projection, Flow (le triangle, seulement avec une année de naissance ou un début des retraits à toi) et Annual review prennent cette date et ce montant. Leurs simulations avancent avec les mêmes versements et retraits, mois par mois (`planSchedule`) : fin des versements ① et dépenses prises avant la retraite ② comprises. La chance est donc celle de faire au moins aussi bien que le scénario central. Phase déjà commencée : pas d'objectif, et 15 ans de projection.
 - **Enregistré · Annuler** : chaque changement est enregistré aussitôt et recalcule Projection et Risk. Une barre en bas de l'écran (`components/plan/PlanUndo.vue`, `lib/planHistory.js`) le dit, avec la carte concernée, sur Your plan, Projection et Risk. « Annuler » remet et enregistre la valeur d'avant, un changement à la fois (50 au plus) ; un geste qui touche plusieurs réglages, ou un curseur déplacé, compte pour un seul. Un changement refusé par le serveur est signalé (« Pas enregistré ») et n'est pas à annuler. La liste est oubliée au rechargement du site, à la connexion et à la déconnexion. Tout réglage du plan y passe par l'option `record` de `lib/profileSetting.js`. Pour tester une idée : change la valeur, regarde l'effet, annule.
-- **Enregistrement** : sur le profil (`goal`, `lib/goal.js`), donc sur tous tes appareils. Versement et départ ne sont repris que dans la devise où ils ont été gardés. L'inflation et le taux de retrait réglés autrefois sur FIRE sont lus en secours (`lib/planLegacy.js`) tant que le plan ne les a pas.
+- **Enregistrement** : sur le profil (`goal`, `lib/goal.js`), donc sur tous tes appareils. Versement et départ ne sont repris que dans la devise où ils ont été gardés. L'inflation réglée autrefois sur FIRE est lue en secours (`lib/planLegacy.js`) tant que le plan ne l'a pas. Le taux de retrait (`withdrawalRate`), qui ne donnait que le nombre FIRE, ne se saisit plus et n'est plus lu ; l'API l'accepte encore.
 - **Trois niveaux de réglages** : Your plan, le choix propre à la page (une crise, une période, la taille des blocs), puis les réglages avancés, repliés.
 
 ### Projection et Risk

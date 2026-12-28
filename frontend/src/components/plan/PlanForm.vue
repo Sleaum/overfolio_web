@@ -170,7 +170,7 @@ function parse(raw, { min, max, step = 1 }) {
 
 function planHint(key) {
   const origin = plan.value.origin[key]
-  if (key === 'inflation' || key === 'withdrawalRate') return t(`planBar.hints.${key}`, { value: formatDecimal(PLAN_DEFAULTS[key]) })
+  if (key === 'inflation') return t(`planBar.hints.${key}`, { value: formatDecimal(PLAN_DEFAULTS[key]) })
   if (origin === 'mine') return t(`planBar.hints.${key}`)
   return t(`planBar.hints.${key}${origin === 'sheet' ? 'Sheet' : 'None'}`)
 }
@@ -246,7 +246,6 @@ const fields = computed(() => {
         min: 0, max: 1e9, step: 50, placeholder: '0', hint: debt > 0 ? t('simulationPage.hint.debt', { amount: formatAmount(debt) }) : t('simulationPage.hint.noDebt'),
       }),
       expensesField.value,
-      planField('withdrawalRate', t('planBar.fields.withdrawalRate'), { step: 0.1 }),
       targetField('withdrawalStart', t('lifePlan.fields.withdrawalStart'), {
         min: thisYear + 1, max: 2200, step: 1, round: 1, placeholder: String(dates.value.withdrawalStart), hint: t('lifePlan.fields.withdrawalStartHint'),
       }),
@@ -272,8 +271,7 @@ const fields = computed(() => {
 
 const cards = computed(() => {
   const pick = (...ids) => ids.map((id) => fields.value[id])
-  const { real, withdrawalRate } = plan.value
-  const spending = expenses.value.value
+  const { real } = plan.value
   const layout = {
     assumptions: [
       { key: 'market', box: 'market' },
@@ -291,13 +289,7 @@ const cards = computed(() => {
       { key: 'split', box: 'split' },
     ],
     lifestyle: [
-      {
-        key: 'fire',
-        explain: t('planBar.links.fire'),
-        result: spending > 0 && withdrawalRate > 0 ? t('planBar.links.fireNumber', { amount: formatAmount((spending * 100) / withdrawalRate) }) : '',
-        fields: pick('fire-depenses', 'plan-withdrawalRate'),
-      },
-      { key: 'dates', fields: pick('cible-withdrawalStart', 'cible-lastAge') },
+      { key: 'need', fields: pick('fire-depenses', 'cible-withdrawalStart', 'cible-lastAge') },
       { key: 'table', box: 'need' },
     ],
     you: [
