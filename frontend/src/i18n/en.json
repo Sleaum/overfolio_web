@@ -1266,7 +1266,7 @@
     },
     "fields": {
       "amount": "Target amount (today’s {currency})",
-      "date": "Date",
+      "date": "Target date",
       "monthly": "Monthly contribution ({currency})",
       "inflation": "Inflation",
       "withdrawalRate": "Withdrawal rate",
@@ -1294,7 +1294,6 @@
     },
     "editIn": "Edit in Your plan: {group}",
     "groups": {
-      "goal": "Goal",
       "savings": "Saving phase",
       "lifestyle": "Withdrawal phase",
       "assumptions": "Market assumptions",
@@ -1315,7 +1314,7 @@
     "linked": "Linked",
     "usedBy": "Used by:",
     "links": {
-      "goal": "Your starting amount and contribution (saving phase) give the amount at the date. Leave the amount, the date or the contribution empty: it is worked out from the other three and the assumptions.",
+      "goal": "Your starting amount and contribution give the amount at the target date. Leave the amount, the date or the contribution empty: it is worked out from the other three and the assumptions.",
       "returns": "The plan counts in today’s money: inflation is removed from the average return worked out above.",
       "realReturn": "Real return: {rate}% a year",
       "fire": "Your spending divided by the withdrawal rate gives the capital you need.",
@@ -1323,7 +1322,7 @@
     },
     "short": {
       "amount": "Target",
-      "date": "Date",
+      "date": "Target date",
       "monthly": "Monthly",
       "start": "Start",
       "rate": "Return",
@@ -3957,7 +3956,7 @@
       "monthlyEnd": "Last year of contributions",
       "monthlyEndHint": "Empty: the year before withdrawals.",
       "withdrawalStart": "Withdrawals start",
-      "withdrawalStartHint": "Empty: the year after your plan date.",
+      "withdrawalStartHint": "Empty: the year after the target date.",
       "lastAge": "Estimated age at death",
       "lastAgeHint": "Empty: 95. End of the plan: your money must last until then."
     },

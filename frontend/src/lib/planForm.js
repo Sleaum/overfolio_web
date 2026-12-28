@@ -7,7 +7,7 @@ import { MENU_NAMES } from '../i18n/menu.js'
 export const PLAN_INPUTS_PATH = '/plan/your-plan'
 
 /** Les groupes, dans l'ordre de la page et de la synthèse. */
-export const PLAN_GROUPS = ['goal', 'assumptions', 'portfolio', 'savings', 'lifestyle', 'you']
+export const PLAN_GROUPS = ['assumptions', 'portfolio', 'savings', 'lifestyle', 'you']
 
 const names = (...keys) => keys.map((key) => MENU_NAMES[key])
 

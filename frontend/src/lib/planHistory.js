@@ -18,7 +18,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Carte de Your plan de chaque valeur (planBar.groups, `target` : ta cible). */
 const GROUPS = {
-  goal: { amount: 'goal', date: 'goal', start: 'goal', monthly: 'savings', source: 'portfolio', inflation: 'assumptions', rate: 'assumptions', withdrawalRate: 'lifestyle', solve: 'goal' },
+  goal: { amount: 'savings', date: 'savings', start: 'savings', monthly: 'savings', source: 'portfolio', inflation: 'assumptions', rate: 'assumptions', withdrawalRate: 'lifestyle', solve: 'savings' },
   fire: { expenses: 'lifestyle', withdrawalRate: 'lifestyle', inflation: 'assumptions' },
   model_target: { monthlyEnd: 'savings', monthly: 'savings', split: 'savings', withdrawalStart: 'lifestyle', lastAge: 'lifestyle' },
 }
@@ -41,7 +41,7 @@ export function groupOf(field, before, after) {
   const rank = (key) => (keys.includes(key) ? keys.indexOf(key) : 0)
   const changed = changedPaths(before, after).map((path) => path.split('.')[0]).filter((key) => key !== 'currency')
   const [first] = changed.sort((x, y) => rank(x) - rank(y))
-  return GROUPS[field]?.[first] ?? OTHERS[field] ?? 'goal'
+  return GROUPS[field]?.[first] ?? OTHERS[field] ?? 'savings'
 }
 
 /** Changements, le plus ancien d'abord : [{ group, signature, at, parts: [{ field, before, read, restore }] }]. */

@@ -43,14 +43,15 @@ export function usePlanSummary() {
     const row = (label, value, key = '') => ({ label: t(`planBar.short.${label}`), value, note: key ? solved(key) : '', key: label })
     const { birthYear, pensionAge } = fireSettings.value
     const rows = {
-      goal: [
-        row('amount', formatAmount(plan.amount), 'amount'),
-        row('date', plan.date ? formatMonthYear(plan.date) : t('planBar.unreachable'), 'date'),
-        row('start', formatAmount(plan.start), 'start'),
-      ],
       assumptions: [row('rate', `${formatDecimal(plan.rate)} %`, 'rate'), row('inflation', `${formatDecimal(plan.inflation)} %`, 'inflation')],
       portfolio: [row('source', sourceName(plan.source), 'source')],
-      savings: [row('monthly', formatAmount(plan.monthly), 'monthly'), row('monthlyEnd', String(dates.value.monthlyEnd))],
+      savings: [
+        row('start', formatAmount(plan.start), 'start'),
+        row('monthly', formatAmount(plan.monthly), 'monthly'),
+        row('monthlyEnd', String(dates.value.monthlyEnd)),
+        row('date', plan.date ? formatMonthYear(plan.date) : t('planBar.unreachable'), 'date'),
+        row('amount', formatAmount(plan.amount), 'amount'),
+      ],
       lifestyle: [
         row('expenses', expenses.value.value > 0 ? formatAmount(expenses.value.value) : '–'),
         row('withdrawalStart', String(dates.value.withdrawalStart)),

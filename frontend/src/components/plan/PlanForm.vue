@@ -1,6 +1,6 @@
 <!--
   Page « Your plan » : en haut, ton plan sur toute la vie (LifePlan.vue) ; puis tout ce que Plan demande, saisi ici une
-  seule fois, en cartes (lib/planForm.js) : objectif, hypothèses de marché, capitalisation, retrait et retraite. Les
+  seule fois, en cartes (lib/planForm.js) : hypothèses de marché, portefeuille, capitalisation (objectif compris), retrait et retraite. Les
   champs liés sont encadrés ensemble, avec ce qui les relie et ce que cela donne ; chaque champ dit quelles pages l'utilisent
   (FIELD_PAGES). Les champs ①, ② et ④ portent la pastille de leur repère et mènent au graphique (lib/planJump.js).
   - valeurs du plan (composables/usePlan.js), sur ton compte ; montant, date ou versement laissé vide : calculé ;
@@ -296,16 +296,15 @@ const cards = computed(() => {
   const { real, withdrawalRate } = plan.value
   const spending = expenses.value.value
   const layout = {
-    goal: [{ key: 'goal', link: t('planBar.links.goal'), fields: pick('plan-start', 'plan-date', 'plan-amount') }],
     assumptions: [
       { key: 'market', box: 'market' },
       { key: 'returns', link: t('planBar.links.returns'), result: t('planBar.links.realReturn', { rate: formatDecimal(real) }), fields: pick('plan-inflation') },
     ],
     portfolio: [{ key: 'portfolio', fields: pick('plan-source') }],
     savings: [
-      { key: 'savings', fields: pick('plan-monthly', 'cible-monthlyEnd') },
+      { key: 'goal', link: t('planBar.links.goal'), fields: pick('plan-start', 'plan-monthly', 'plan-date', 'plan-amount') },
+      { key: 'growth', fields: pick('cible-monthlyEnd', 'sim-hausse', 'sim-pret') },
       { key: 'split', box: 'split' },
-      { key: 'growth', fields: pick('sim-hausse', 'sim-pret') },
     ],
     lifestyle: [
       { key: 'need', fields: pick('fire-depenses', 'cible-withdrawalStart', 'cible-lastAge') },
