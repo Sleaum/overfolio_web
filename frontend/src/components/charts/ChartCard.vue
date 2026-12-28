@@ -18,8 +18,10 @@
           @update:model-value="spec.toggle.set"
         />
       </template>
-      <!-- Périodes au choix (graphique de Snapshot, en jours), ou devises et actifs (« Patrimoine par devise ») : pastilles -->
-      <template v-if="spec.windows || model?.currencies" #below>
+      <!-- Périodes au choix (graphique de Snapshot, en jours), devises et actifs (« Patrimoine par devise »),
+           ou types et sous-types (« Évolution par type d'actif ») : pastilles -->
+      <template v-if="spec.windows || model?.currencies || model?.lines" #below>
+        <AssetLinePicker v-if="model?.lines" :lines="model.lines" />
         <CurrencyPicker
           v-if="model?.currencies"
           :available="model.currencies.available"
@@ -90,6 +92,7 @@ import { computed, ref, toRef } from 'vue'
 import { usePageModel } from '../../composables/usePageModel.js'
 import { buildChart } from '../../lib/amounts.js'
 import PageState from '../PageState.vue'
+import AssetLinePicker from './AssetLinePicker.vue'
 import AssetPicker from './AssetPicker.vue'
 import CurrencyPicker from './CurrencyPicker.vue'
 import ChartRecap from './ChartRecap.vue'

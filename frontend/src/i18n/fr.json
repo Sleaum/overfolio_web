@@ -335,13 +335,14 @@
       ]
     },
     "assets": {
-      "a11y": "Courbes de {count} types d’actifs entre {from} et {to}. Total au dernier mois : {total}.",
+      "a11y": "{count} courbes de types ou sous-types d’actifs entre {from} et {to}. Total au dernier mois : {total}.",
       "title": "Évolution par type d’actif",
-      "summary": "Le montant de chaque type d’actif, mois après mois, chacun à sa propre échelle.",
-      "source": "Table history, colonnes Date, Asset et Assets Master Currency (montants supérieurs à 0), dernier relevé de chaque mois.",
+      "summary": "Le montant de chaque type d’actif, mois après mois. Ajoute ou retire des types et des sous-types.",
+      "source": "Table history, colonnes Date, Asset, Sub Asset et Assets Master Currency (montants supérieurs à 0), dernier relevé de chaque mois.",
       "explain": [
-        "Un petit graphique par type d’actif, avec la même couleur que dans les autres graphiques, du plus gros au plus petit au dernier mois. Chacun a sa propre échelle : un petit type se lit aussi bien que l’immobilier. Compare les formes, pas les hauteurs, d’un graphique à l’autre.",
-        "La courbe monte quand tu verses ou quand le marché progresse, et baisse quand il recule ou que tu retires. Passe la souris sur un mois : l’infobulle donne le montant du type, sa part du total et le total."
+        "Un seul graphique, sur une même échelle : les hauteurs se comparent. Au départ, une courbe par type d’actif, avec la même couleur que dans les autres graphiques. Au-dessus, clique sur une pastille pour retirer sa courbe ; « Ajouter un actif » propose les types et leurs sous-types (en tirets, dans une nuance de la couleur du type). Retire le plus gros pour mieux lire les petits.",
+        "La courbe monte quand tu verses ou quand le marché progresse, et baisse quand il recule ou que tu retires. Passe la souris sur un mois : l’infobulle donne chaque montant, sa part du total et le total de tous tes actifs.",
+        "En net, un prêt est retiré du plus gros sous-type de son type d’actif : les sous-types additionnés redonnent le type."
       ],
       "shareOfTotal": "Part du total"
     },
@@ -748,6 +749,15 @@
   "assetPicker": {
     "label": "Actifs",
     "loading": "Lecture des cours…"
+  },
+  "assetLines": {
+    "label": "Courbes affichées",
+    "add": "Ajouter un actif",
+    "types": "Types d’actifs",
+    "subtypes": "Sous-types : {type}",
+    "remove": "Retirer {name}",
+    "keepOne": "Garde au moins une courbe",
+    "reset": "Tous les types"
   },
   "chartAssets": {
     "names": {

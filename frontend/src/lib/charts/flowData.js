@@ -225,7 +225,7 @@ export function historyAssetMonthly(table) {
 /**
  * Vue tableau : un mois par ligne, le plus récent en haut ; une colonne par type d'actif, puis le total du mois.
  * `cell(s, m)` : texte de la case du type `s` au mois `m`.
- * @param {ReturnType<typeof assetMonthly>} model
+ * @param {{ months: { key: string, iso: string }[], series: { label: string }[], totals: number[] }} model
  * @param {(s: number, m: number) => string} cell
  */
 export function assetMonthlyTable(model, cell) {
