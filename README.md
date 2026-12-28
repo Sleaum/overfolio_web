@@ -1008,6 +1008,29 @@ L'en-tête affiche au-dessus de « overfolio », dans la même pastille que « B
 - Le dépôt est public : les journaux des déploiements le sont aussi (les secrets y sont masqués).
 - La clé ouvre tout le serveur, et toute personne qui peut modifier `main` peut s'en servir.
 
+### Espace disque
+
+Relevé sur le serveur le **28 décembre 2026**, surveillance arrêtée (disque de 45 Go, 16 Go utilisés) :
+
+| Élément | Taille |
+|---|---|
+| Site (pages) | 4,3 Mo |
+| Base de données | 63 Mo |
+| Volumes Docker, base comprise | 667 Mo |
+| Images Docker | 3,4 Go |
+| Cache de construction | 9 Go |
+
+Pour refaire le relevé (lecture seule) :
+
+```bash
+df -h /
+docker system df
+docker exec nginx du -sh /usr/share/nginx/html
+docker exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT pg_size_pretty(pg_database_size(current_database()))"'
+```
+
+Le cache et les images inutilisées grossissent à chaque déploiement : `docker builder prune` puis `docker image prune -a` les vident sans toucher aux données (le déploiement suivant est plus long). **Jamais `docker volume prune` ni `docker system prune --volumes`** : ils peuvent supprimer des données.
+
 ## HTTPS et nom de domaine
 
 Pour ouvrir le site sur Internet, `docker-compose.https.yml` place **Caddy** devant nginx :
