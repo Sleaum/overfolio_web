@@ -26,9 +26,7 @@ export function pensionRows(pensions) {
  * Courbes, mois par mois, du premier départ (`start`, AAAA-MM, à l'âge du plus jeune départ) jusqu'à l'âge `horizon` :
  * pour chaque âge de départ, le total touché (cumul des pensions) et le total placé (chaque pension placée à la fin
  * de son mois, au rendement `yieldRate` en % par an). Avant son départ, une courbe vaut null.
- * Renvoie null sans montant ; sinon { months: ['AAAA-MM'…], firstAge, curves: [{ age, monthly, start, total,
- * invested }], summary: [{ age, monthly, start, total, invested, catchUp, catchUpInvested }] } ; `catchUp` : l'âge
- * (avec sa fraction) où ce départ a touché autant que le plus jeune, null s'il ne le rattrape pas avant `horizon`.
+ * Renvoie null sans montant ; sinon { months: ['AAAA-MM'…], firstAge, curves: [{ age, monthly, start, total, invested }] }.
  */
 export function pensionCurves({ pensions, start, horizon = PENSION_DEFAULTS.horizon, yieldRate = PENSION_DEFAULTS.yield }) {
   const rows = pensionRows(pensions)
@@ -59,25 +57,19 @@ export function pensionCurves({ pensions, start, horizon = PENSION_DEFAULTS.hori
     }
     return { age, monthly, start: months[Math.min(from, length)], total, invested }
   })
-  const first = curves[0]
-  const catchUp = (curve, key) => {
-    if (curve === first) return null
-    const from = (curve.age - firstAge) * 12
-    for (let i = from + 1; i <= length; i += 1) if (curve[key][i] >= first[key][i]) return firstAge + i / 12
-    return null
+  return { months, firstAge, curves }
+}
+
+/**
+ * Où se croisent les courbes `key` ('total' : touché ; 'invested' : placé) de deux âges de départ, du plus jeune au plus
+ * âgé : { index (mois), age (avec sa fraction), value } du premier mois où le départ tardif a rattrapé l'autre ; null
+ * s'il ne le rattrape pas avant l'âge de fin.
+ */
+export function curveCrossing(data, [early, late], key) {
+  // Au départ tardif, les deux totaux peuvent être nuls ou absents : on compte à partir du mois suivant
+  const from = (late.age - data.firstAge) * 12 + 1
+  for (let index = from; index < data.months.length; index += 1) {
+    if (late[key][index] >= early[key][index]) return { index, age: data.firstAge + index / 12, value: late[key][index] }
   }
-  return {
-    months,
-    firstAge,
-    curves,
-    summary: curves.map((curve) => ({
-      age: curve.age,
-      monthly: curve.monthly,
-      start: curve.start,
-      total: curve.total[length] ?? 0,
-      invested: curve.invested[length] ?? 0,
-      catchUp: catchUp(curve, 'total'),
-      catchUpInvested: catchUp(curve, 'invested'),
-    })),
-  }
+  return null
 }

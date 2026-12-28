@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pensionCurves, pensionRows, shiftMonth } from '../src/lib/firePensions.js'
+import { curveCrossing, pensionCurves, pensionRows, shiftMonth } from '../src/lib/firePensions.js'
 
 // Estimations fictives : 1 000 € par mois à 62 ans, 1 300 € à 64 ans
 const pensions = { 62: 1000, 64: 1300, 66: 0 }
@@ -25,20 +25,22 @@ describe('retraite selon l’âge de départ', () => {
     expect(late.invested[36]).toBe(15600)
   })
 
-  it('âge où le départ tardif rattrape le plus jeune', () => {
+  it('âge où le départ tardif rattrape l’autre', () => {
     const c = pensionCurves({ pensions, start: '2040-01', horizon: 90, yieldRate: 0 })
     // 1 000 × (n + 24) = 1 300 × n, soit n = 80 mois après 64 ans
-    expect(c.summary[1].catchUp).toBeCloseTo(64 + 80 / 12, 10)
-    expect(c.summary[0].catchUp).toBeNull()
-    expect(c.summary[1].total).toBe(1300 * 26 * 12)
+    const crossing = curveCrossing(c, c.curves, 'total')
+    expect(crossing.age).toBeCloseTo(64 + 80 / 12, 10)
+    expect(crossing).toMatchObject({ index: 104, value: 104000 })
+    // Pas rattrapé avant l'âge de fin
+    const short = pensionCurves({ pensions, start: '2040-01', horizon: 70, yieldRate: 0 })
+    expect(curveCrossing(short, short.curves, 'total')).toBeNull()
   })
 
   it('placé : le rendement retarde le rattrapage du départ tardif', () => {
-    const flat = pensionCurves({ pensions, start: '2040-01', horizon: 90, yieldRate: 0 })
     const placed = pensionCurves({ pensions, start: '2040-01', horizon: 90, yieldRate: 4 })
-    expect(placed.summary[0].invested).toBeGreaterThan(flat.summary[0].invested)
-    expect(placed.summary[1].catchUpInvested).toBeGreaterThan(placed.summary[1].catchUp)
-    expect(placed.summary[1].catchUp).toBeCloseTo(flat.summary[1].catchUp, 10)
+    const received = curveCrossing(placed, placed.curves, 'total')
+    expect(received.index).toBe(104)
+    expect(curveCrossing(placed, placed.curves, 'invested').index).toBeGreaterThan(received.index)
   })
 })
 
@@ -54,5 +56,18 @@ describe('âges affichés sur le graphique', () => {
     const colors = pensionColors(data.curves)
     expect(some.series[2].lineStyle.color).toBe(colors[66])
     expect(all.legend).toBeUndefined()
+  })
+  it('deux âges affichés : un trait par croisement, plein (touché) et en pointillés (placé)', async () => {
+    const { ageText, firePensionsOption, pensionCrossings } = await import('../src/lib/charts/firePensions.js')
+    const data = pensionCurves({ pensions: { 62: 1000, 64: 1300, 66: 1500 }, start: '2040-01', horizon: 90, yieldRate: 3 })
+    expect(firePensionsOption(data, '3').series.some((s) => s.markLine)).toBe(false)
+    const marked = firePensionsOption(data, '3', undefined, [66]).series.filter((s) => s.markLine)
+    expect(marked.map((s) => s.markLine.lineStyle.type)).toEqual(['solid', [6, 4]])
+    const { total, ages } = pensionCrossings(data, [66])
+    expect(ages).toEqual([62, 64])
+    // Du croisement jusqu'à l'abscisse
+    expect(marked[0].markLine.data[0].map((p) => p.coord)).toEqual([[data.months[total.index], total.value], [data.months[total.index], 0]])
+    expect(ageText(total.age)).toBe('70 ans et 8 mois')
+    expect(ageText(70)).toBe('70 ans')
   })
 })
