@@ -1,6 +1,6 @@
 <!--
   Pied de page de toutes les pages.
-  - Colonne de gauche : nom, phrase d'accroche, trois garanties (lecture seule de la feuille, taux de la BCE, connexion
+  - Colonne de gauche : nom, numéro de la version en ligne (dernière PR mergée), phrase d'accroche, trois garanties (lecture seule de la feuille, taux de la BCE, connexion
     Google sans mot de passe).
   - Colonnes de liens : Produit (rubriques), Démarrer (Tutorial, Connection, Demo, Resources), Compte (selon la
     session : se connecter, ou mon abonnement, résilier tant qu'un abonnement court, Admin pour le propriétaire, se
@@ -16,11 +16,15 @@
       <div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
         <!-- Marque et garanties -->
         <div class="lg:col-span-5">
-          <router-link to="/" class="inline-flex items-center gap-2 font-logo text-lg text-ink hover:text-accent">
-            <img :src="LOGO" alt="" class="h-6 w-6" />
-            <!-- En minuscules, comme l'en-tête : même dessin pour toutes les lettres -->
-            overfolio
-          </router-link>
+          <div class="flex items-end gap-2">
+            <router-link to="/" class="inline-flex items-center gap-2 font-logo text-lg text-ink hover:text-accent">
+              <img :src="LOGO" alt="" class="h-6 w-6" />
+              <!-- En minuscules, comme l'en-tête : même dessin pour toutes les lettres -->
+              overfolio
+            </router-link>
+            <!-- Version en ligne, en bas à droite du nom : même pastille que « Bêta » -->
+            <span v-if="PR_NUMBER" :class="['whitespace-nowrap', BETA_CLASSES]" data-testid="footer-version">{{ t('nav.version', { number: PR_NUMBER }) }}</span>
+          </div>
           <p class="mt-3 max-w-sm text-ink-2">{{ t('footer.tagline') }}</p>
           <ul class="mt-5 space-y-2 text-sm text-ink-2">
             <li v-for="key in TRUST" :key="key" class="flex items-start gap-2.5">
@@ -89,6 +93,7 @@ import { useRoute } from 'vue-router'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { OWNER_PATH, SUBSCRIPTION_PATH, VISIBILITY_PATH, sheetPath } from '../lib/access.js'
 import { LOGIN_PATH, session, signOut } from '../lib/auth.js'
+import { BETA_CLASSES } from '../lib/betaBadge.js'
 import { DEMO_PATH } from '../lib/demo.js'
 import { LEGAL_PATHS } from '../lib/legalPages.js'
 import { PLAN_PATH } from '../lib/planMenu.js'
@@ -96,6 +101,9 @@ import { canCancel, subscriptionState } from '../lib/subscription.js'
 
 // Fichier de public/ : lien direct, pas d'import (Vite refuse de charger /logo.svg comme module dans les tests)
 const LOGO = '/logo.svg'
+
+// Numéro de la dernière PR en ligne, donné au build par version.sh (vide en développement : rien n'est affiché)
+const PR_NUMBER = import.meta.env.VITE_APP_PR
 
 const { t } = useI18n()
 const route = useRoute()

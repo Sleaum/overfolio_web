@@ -186,7 +186,7 @@ overfolio/
 │       │   └── NewPage.vue         #   /newpage            connexion avec Google
 │       ├── components/
 │       │   ├── BottomBar.vue          # barre du bas des téléphones (moins de 640 px) : Sheet, Charts, Plan, Explore et Compte, qui ouvre le menu du compte au-dessus d'elle
-│       │   ├── Header.vue, Footer.vue   # en-tête : titre, date des positions (et bouton « Actualiser » si elle date d'avant aujourd'hui), menus (mention « Bêta » sur Explore), bouton du compte tout à droite (Connexion ou photo) ; pied de page : nom, accroche et trois garanties (la feuille lue, écrite seulement sur demande avec Monthly copy, taux de la BCE, connexion Google sans mot de passe), colonnes Produit (rubriques), Démarrer (Tutorial, Connection, Demo) et Compte (se connecter ; ou mon abonnement, « Résilier mon abonnement » tant qu'un abonnement court, Admin et Visibility pour le propriétaire, se déconnecter), et Contact (« Signaler un bug », prérempli avec l'adresse de la page, et « Nous contacter » : e-mails à `CONTACT_EMAIL`, sinon au propriétaire ; cachée sans adresse), puis copyright, avertissement et « Haut de page »
+│       │   ├── Header.vue, Footer.vue   # en-tête : titre, date des positions (et bouton « Actualiser » si elle date d'avant aujourd'hui), menus (mention « Bêta » sur Explore), bouton du compte tout à droite (Connexion ou photo) ; pied de page : nom et numéro de version, accroche et trois garanties (la feuille lue, écrite seulement sur demande avec Monthly copy, taux de la BCE, connexion Google sans mot de passe), colonnes Produit (rubriques), Démarrer (Tutorial, Connection, Demo) et Compte (se connecter ; ou mon abonnement, « Résilier mon abonnement » tant qu'un abonnement court, Admin et Visibility pour le propriétaire, se déconnecter), et Contact (« Signaler un bug », prérempli avec l'adresse de la page, et « Nous contacter » : e-mails à `CONTACT_EMAIL`, sinon au propriétaire ; cachée sans adresse), puis copyright, avertissement et « Haut de page »
 │       │   ├── ConversionNote.vue  # phrase « montants convertis de … en … » sous le titre d'une page
 │       │   ├── BudgetSavings.vue   # Budget : taux d'épargne, dépenses du mois et mois de dépenses couverts par tes liquidités, au-dessus du diagramme de flux
 │       │   ├── CreditDetails.vue   # Flow, sous « Tes crédits » : taux, mensualité, date de fin et intérêts restants de chaque prêt (colonnes Rate, Payment, End Date)
@@ -369,7 +369,7 @@ overfolio/
 ├── docker-compose.monitoring.yml   # surveillance : Prometheus, Grafana, Alertmanager et collecteurs (voir « Surveillance »)
 ├── docker-compose.monitoring-https.yml  # surveillance en ligne : Grafana derrière Caddy, métriques de Caddy, certificats
 ├── init.sh
-├── version.sh                      # numéro de la dernière PR mergée, affiché dans l'en-tête (voir « Numéro de version »)
+├── version.sh                      # numéro de la dernière PR mergée, affiché dans le pied de page (voir « Numéro de version »)
 ├── CLAUDE.md                       # consignes pour Claude : façon de travailler, couleurs, langues, droits d'accès, sécurité
 └── README.md
 ```
@@ -989,7 +989,7 @@ Rappels à vérifier avec un professionnel (comptable, juriste) avant le premier
 
 ### Numéro de version
 
-L'en-tête affiche au-dessus de « overfolio », dans la même pastille que « Bêta », le numéro de la dernière PR mergée (`PR #123`). `version.sh` le lit dans l'historique git et le donne au build du frontend (`VITE_APP_PR`). `./init.sh` et le déploiement automatique le font seuls ; à la main : `. ./version.sh && docker compose up -d --build`. Sans lui (développement, `docker compose up` seul), rien n'est affiché.
+Le pied de page affiche en bas à droite de « overfolio », dans la même pastille que « Bêta », le numéro de la dernière PR mergée (`PR #123`). `version.sh` le lit dans l'historique git et le donne au build du frontend (`VITE_APP_PR`). `./init.sh` et le déploiement automatique le font seuls ; à la main : `. ./version.sh && docker compose up -d --build`. Sans lui (développement, `docker compose up` seul), rien n'est affiché.
 
 ### Déploiement automatique
 

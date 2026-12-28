@@ -40,7 +40,7 @@ services:
     volumes:
       - frontend-dist:/app/dist  # Expose dist pour nginx
     environment:
-      VITE_APP_PR: ${VITE_APP_PR:-}  # numéro affiché dans l'en-tête, donné par version.sh
+      VITE_APP_PR: ${VITE_APP_PR:-}  # numéro affiché dans le pied de page, donné par version.sh
     command: npm run build
 
   nginx:
