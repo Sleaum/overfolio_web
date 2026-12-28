@@ -5,8 +5,7 @@
   (FIELD_PAGES). Les champs ①, ② et ④ portent la pastille de leur repère et mènent au graphique (lib/planJump.js).
   - valeurs du plan (composables/usePlan.js), sur ton compte ;
   - dépenses, année de naissance, âge de la retraite et pensions (lib/fireSettings.js), sur ton compte ;
-  - fin des versements, parts par actif, début des retraits, âge estimé au décès (lib/modelTarget.js), sur ton compte ;
-  - hausse du versement, prêt (lib/monteCarloSettings.js), dans ce navigateur.
+  - fin des versements, parts par actif, début des retraits, âge estimé au décès (lib/modelTarget.js), sur ton compte.
   « Essayer » : les valeurs du plan changent dans toute la rubrique sans être enregistrées ; les autres sont grisées.
   Montants des résultats avec formatAmount (masqués par Privacy).
 -->
@@ -120,14 +119,12 @@ import { usePlanFlows } from '../../composables/usePlanFlows.js'
 import { useExpenses } from '../../composables/useExpenses.js'
 import { usePlan } from '../../composables/usePlan.js'
 import { MODEL_CHOICES } from '../../lib/backtest.js'
-import { displayCurrency } from '../../lib/displayCurrency.js'
 import { estateSettings, updateEstate } from '../../lib/estateSettings.js'
 import { FIRE_LIMITS, fireError, fireSettings, updateFire } from '../../lib/fireSettings.js'
-import { currencyLabel, currencySymbol, formatAmount, formatDecimal } from '../../lib/format.js'
+import { currencyLabel, formatAmount, formatDecimal } from '../../lib/format.js'
 import { GOAL_LIMITS } from '../../lib/goal.js'
 import { isChartVisible } from '../../lib/hiddenCharts.js'
 import { modelTarget, targetError, updateTarget } from '../../lib/modelTarget.js'
-import { savedSimulation, saveSimulationSetting, simulationVersion } from '../../lib/monteCarloSettings.js'
 import { PLAN_DEFAULTS, parsePlanNumber } from '../../lib/plan.js'
 import { FIELD_PAGES, PLAN_GROUPS, requestedGroup } from '../../lib/planForm.js'
 import { FIELD_MARKERS, SPOTLIGHT_CLASS, spotlight } from '../../lib/planJump.js'
@@ -170,7 +167,7 @@ function parse(raw, { min, max, step = 1 }) {
 
 function planHint(key) {
   const origin = plan.value.origin[key]
-  if (key === 'inflation') return t(`planBar.hints.${key}`, { value: formatDecimal(PLAN_DEFAULTS[key]) })
+  if (key === 'inflation' || key === 'monthlyGrowth') return t(`planBar.hints.${key}`, { value: formatDecimal(PLAN_DEFAULTS[key]) })
   if (origin === 'mine') return t(`planBar.hints.${key}`)
   return t(`planBar.hints.${key}${origin === 'sheet' ? 'Sheet' : 'None'}`)
 }
@@ -208,13 +205,6 @@ function targetField(key, label, { min, max, step, round, placeholder, hint }) {
   return { id: `cible-${key}`, label, min, max, step, placeholder, hint, value: modelTarget.value[key], set: (raw) => updateTarget({ [key]: parse(raw, { min, max, step: round }) }) }
 }
 
-// Réglages de la simulation : relus à chaque saisie
-const simulation = computed(() => (simulationVersion.value, savedSimulation(displayCurrency.value)))
-function simulationField(id, key, label, { min, max, step, placeholder, hint }) {
-  const set = (raw) => saveSimulationSetting(key, parse(raw, { min, max, step: 0.01 }), displayCurrency.value)
-  return { id, label, min, max, step, placeholder, hint, value: simulation.value[key], set }
-}
-
 const expensesField = computed(() => ({
   ...fireField('fire-depenses', 'expenses', t('firePage.settings.expenses.label', { currency: currencyLabel() }), {
     min: 0,
@@ -232,18 +222,12 @@ const expensesField = computed(() => ({
 
 const fields = computed(() => {
   const money = currencyLabel()
-  const debt = sheet.value.positions?.debt
   const byId = [
       planField('start', t('planBar.fields.start', { currency: money }), { step: 1000, round: 1 }),
       planField('monthly', t('planBar.fields.monthly', { currency: money }), { step: 50, round: 1 }),
+      planField('monthlyGrowth', t('planBar.fields.monthlyGrowth'), { step: 0.5, round: 0.1 }),
       targetField('monthlyEnd', t('lifePlan.fields.monthlyEnd'), {
         min: thisYear, max: 2200, step: 1, round: 1, placeholder: String(dates.value.monthlyEnd), hint: t('lifePlan.fields.monthlyEndHint'),
-      }),
-      simulationField('sim-hausse', 'extraGrowth', t('simulationPage.contributionGrowth'), {
-        min: -20, max: 30, step: 0.5, placeholder: '0', hint: t('simulationPage.contributionGrowthHint'),
-      }),
-      simulationField('sim-pret', 'debtPayment', t('planBar.fields.debtPayment', { currency: currencySymbol() }), {
-        min: 0, max: 1e9, step: 50, placeholder: '0', hint: debt > 0 ? t('simulationPage.hint.debt', { amount: formatAmount(debt) }) : t('simulationPage.hint.noDebt'),
       }),
       expensesField.value,
       targetField('withdrawalStart', t('lifePlan.fields.withdrawalStart'), {
@@ -283,9 +267,8 @@ const cards = computed(() => {
         key: 'goal',
         explain: t('planBar.links.goal'),
         result: t('planBar.links.goalResult', { year: dates.value.consumption, amount: formatAmount(plan.value.amount) }),
-        fields: pick('plan-start', 'plan-monthly', 'cible-monthlyEnd'),
+        fields: pick('plan-start', 'plan-monthly', 'plan-monthlyGrowth', 'cible-monthlyEnd'),
       },
-      { key: 'growth', fields: pick('sim-hausse', 'sim-pret') },
       { key: 'split', box: 'split' },
     ],
     lifestyle: [

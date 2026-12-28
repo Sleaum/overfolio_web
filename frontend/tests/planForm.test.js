@@ -28,7 +28,6 @@ import { clearHistory } from '../src/lib/planHistory.js'
 import { profileGoal } from '../src/lib/goal.js'
 import { modelTarget } from '../src/lib/modelTarget.js'
 import { market } from '../src/lib/market.js'
-import { savedSimulation } from '../src/lib/monteCarloSettings.js'
 import { writePreference } from '../src/lib/preferences.js'
 
 tables.portfolio = {
@@ -95,7 +94,7 @@ describe('page « Your plan » et synthèse', () => {
     const ids = wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select').map((field) => field.attributes('id'))
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ['plan-source', 'fire-depenses', 'fire-naissance', 'plan-monthly', 'cible-monthlyEnd', 'cible-withdrawalStart', 'cible-lastAge']) expect(ids).toContain(id)
-    for (const id of ['plan-withdrawalRate', 'plan-rate', 'plan-date', 'plan-amount', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension', 'sim-duree', 'fire-temps-partiel']) expect(ids).not.toContain(id)
+    for (const id of ['plan-withdrawalRate', 'sim-pret', 'sim-hausse', 'plan-rate', 'plan-date', 'plan-amount', 'sim-frais', 'cible-withdrawal', 'fire-retraite', 'fire-pension', 'sim-duree', 'fire-temps-partiel']) expect(ids).not.toContain(id)
   })
 
   it('finit par ta cible puis la comparaison avec aujourd’hui ; la synthèse reprend la cible', () => {
@@ -113,7 +112,7 @@ describe('page « Your plan » et synthèse', () => {
     for (const id of ['plan-start', 'plan-monthly', 'cible-monthlyEnd']) expect(goal.find(`#${id}`).exists()).toBe(true)
     expect(wrapper.find('.bg-accent-wash[data-testid^="plan-block"]').exists()).toBe(false)
     expect(button(wrapper, 'plan-result-goal').text()).toMatch(/^=/)
-    expect(button(wrapper, 'sim-hausse-pages').text()).toContain('Monte Carlo')
+    expect(button(wrapper, 'plan-monthlyGrowth-pages').text()).toContain('Flow')
     // Le tableau des hypothèses dit lui-même quelles pages l'utilisent
     expect(wrapper.find('[data-testid="plan-market"]').text()).toContain('Projection')
     for (const field of wrapper.findAll('[data-testid="plan-form"] input[id], [data-testid="plan-form"] select')) {
@@ -139,11 +138,11 @@ describe('page « Your plan » et synthèse', () => {
     expect(saved).toHaveLength(1)
     expect(button(wrapper, 'plan-undo-bar').text()).toContain('Enregistré')
     expect(button(wrapper, 'plan-undo-bar').text()).toContain('Phase de capitalisation')
-    await type(wrapper, 'sim-hausse', '3')
+    await type(wrapper, 'plan-monthlyGrowth', '3')
     expect(button(wrapper, 'plan-undo').text()).toContain('2')
     await button(wrapper, 'plan-undo').trigger('click')
     await flushPromises()
-    expect(savedSimulation('EUR').extraGrowth ?? null).toBeNull()
+    expect(plan.current.value.monthlyGrowth).toBe(0)
     await button(wrapper, 'plan-undo').trigger('click')
     await flushPromises()
     expect(wrapper.find('#plan-monthly').element.value).toBe('800')
@@ -154,10 +153,13 @@ describe('page « Your plan » et synthèse', () => {
     expect(button(wrapper, 'plan-undo-bar').exists()).toBe(false)
   })
 
-  it('la hausse du versement est gardée dans le navigateur', async () => {
+  it('la hausse du versement est gardée sur le compte et compte dans le plan', async () => {
     const wrapper = render()
-    await type(wrapper, 'sim-hausse', '2')
-    expect(savedSimulation('EUR')).toMatchObject({ extraGrowth: 2 })
+    const before = plan.current.value.amount
+    await type(wrapper, 'plan-monthlyGrowth', '2')
+    expect(saved.at(-1)).toEqual({ goal: expect.objectContaining({ monthlyGrowth: 2 }) })
+    expect(plan.current.value.amount).toBeGreaterThan(before)
+    expect(button(wrapper, 'plan-summary-savings').text()).toContain('+2')
   })
 
   it('les hypothèses de marché changent le rendement du plan et s’enregistrent sur le compte', async () => {

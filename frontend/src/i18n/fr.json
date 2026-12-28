@@ -1152,8 +1152,6 @@
     "fanHelp": "La ligne bleue est la médiane : une trajectoire sur deux finit au-dessus. La bande foncée contient la moitié des trajectoires (25 à 75 %), la bande claire 8 sur 10 (10 à 90 %).",
     "startPoint": "Point de départ : ton relevé du {date}. Les modifications sont retenues par ce navigateur.",
     "reset": "Revenir aux valeurs par défaut",
-    "contributionGrowth": "Hausse du versement en plus de l’inflation",
-    "contributionGrowthHint": "Le versement suit déjà l’inflation. Ajoute par exemple tes augmentations de salaire.",
     "perYear": "% par an",
     "perMonth": "{currency} / mois",
     "fatTails": "Krachs plus fréquents qu’une loi normale",
@@ -1193,10 +1191,6 @@
       "p25": "25 %",
       "p75": "75 %",
       "good": "Favorable (90 %)"
-    },
-    "hint": {
-      "debt": "Dette actuelle : {amount}. Indique la part capital de tes mensualités.",
-      "noDebt": "Aucune dette dans la table portfolio."
     },
     "advanced": "Réglages avancés",
     "show": "Afficher",
@@ -1284,9 +1278,10 @@
       "monthly": "Versement mensuel ({currency})",
       "inflation": "Inflation",
       "start": "Départ ({currency})",
-      "debtPayment": "Capital de prêt remboursé ({currency} / mois)"
+      "monthlyGrowth": "Hausse du versement (% / an)"
     },
     "hints": {
+      "monthlyGrowth": "Vide : {value} %. En plus de l’inflation, que le versement suit déjà : par exemple tes augmentations de salaire.",
       "monthly": "Il augmente avec l’inflation. Négatif : un retrait.",
       "monthlySheet": "Moyenne de tes 12 derniers mois (onglet inout), sans les lignes « usage ». Il augmente avec l’inflation.",
       "monthlyNone": "Pas d’onglet inout lisible : règle ton versement.",
@@ -1322,6 +1317,7 @@
       "goalResult": "Au début de la consommation ({year}) : {amount} en monnaie d’aujourd’hui"
     },
     "short": {
+      "monthlyGrowth": "Hausse / an",
       "amount": "Patrimoine alors",
       "monthly": "Versement / mois",
       "start": "Départ",

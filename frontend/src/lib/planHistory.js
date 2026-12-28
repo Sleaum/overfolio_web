@@ -2,7 +2,7 @@
 // enregistré : l'annuler enregistre la valeur d'avant.
 //
 // - Les réglages du plan y passent par l'option `record` de lib/profileSetting.js (goal, fire, model_target, market,
-//   estate) et par saveSimulationSetting de lib/monteCarloSettings.js.
+//   estate).
 // - Un geste = un changement : ce qui change dans le même instant (plusieurs réglages) s'annule ensemble, et un curseur
 //   déplacé (même valeur, changements rapprochés) ne compte qu'une fois.
 // - Gardé le temps de la visite (LIMIT changements) ; vidé quand le profil est relu (connexion, déconnexion).
@@ -18,11 +18,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Carte de Your plan de chaque valeur (planBar.groups, `target` : ta cible). */
 const GROUPS = {
-  goal: { start: 'savings', monthly: 'savings', source: 'portfolio', inflation: 'assumptions', rate: 'assumptions' },
+  goal: { start: 'savings', monthly: 'savings', monthlyGrowth: 'savings', source: 'portfolio', inflation: 'assumptions', rate: 'assumptions' },
   fire: { expenses: 'lifestyle', inflation: 'assumptions' },
   model_target: { monthlyEnd: 'savings', monthly: 'savings', split: 'savings', withdrawalStart: 'lifestyle', lastAge: 'lifestyle' },
 }
-const OTHERS = { fire: 'you', model_target: 'target', market: 'assumptions', estate: 'lifestyle', simulation: 'savings' }
+const OTHERS = { fire: 'you', model_target: 'target', market: 'assumptions', estate: 'lifestyle' }
 
 /** Valeurs qui diffèrent entre deux réglages : chemins (« types.or »), dans l'ordre. */
 function changedPaths(before, after, prefix = '') {

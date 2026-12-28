@@ -322,7 +322,7 @@ class GoalTests(SignedInTestCase):
         self.assertEqual(self.put({"goal": {}}).json()["goal"], {})
 
     def test_whole_plan_is_saved(self):
-        plan = {"monthly": 800, "rate": 5, "inflation": 2.5, "withdrawalRate": 3.5, "start": 100000,
+        plan = {"monthly": 800, "monthlyGrowth": 1.5, "rate": 5, "inflation": 2.5, "withdrawalRate": 3.5, "start": 100000,
                 "source": "model:sixtyForty", "solve": "date", "currency": "EUR"}
         self.assertEqual(self.put({"goal": plan}).json()["goal"], plan)
         self.assertEqual(self.put({"goal": {"solve": None, "source": "target"}}).json()["goal"], {"solve": None, "source": "target"})
@@ -343,7 +343,7 @@ class GoalTests(SignedInTestCase):
 
     def test_invalid_goal(self):
         for value in ([], {"amount": -1}, {"amount": "500000"}, {"date": "2040-02-30"}, {"rate": 80}, {"monthly": True},
-                      {"currency": "XXX"}, {"inflation": 40}, {"withdrawalRate": 0}, {"start": -1}, {"source": "autre"},
+                      {"currency": "XXX"}, {"inflation": 40}, {"monthlyGrowth": 40}, {"withdrawalRate": 0}, {"start": -1}, {"source": "autre"},
                       {"source": "today\n"}, {"solve": "rate"}, {"solve": []}, {"other": 1}, None):
             response = self.put({"goal": value})
             self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_goal"), value)

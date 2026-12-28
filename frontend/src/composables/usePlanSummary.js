@@ -47,6 +47,7 @@ export function usePlanSummary() {
       savings: [
         row('start', formatAmount(plan.start)),
         row('monthly', formatAmount(plan.monthly)),
+        ...(plan.monthlyGrowth ? [row('monthlyGrowth', `${plan.monthlyGrowth > 0 ? '+' : ''}${formatDecimal(plan.monthlyGrowth)} %`)] : []),
         row('monthlyEnd', String(dates.value.monthlyEnd)),
         row('consumption', String(dates.value.consumption)),
         row('amount', formatAmount(plan.amount), t('planBar.solved')),

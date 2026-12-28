@@ -1,5 +1,5 @@
-// Ton plan tel qu'il est gardé sur ton compte (profil `goal`, PUT /api/profile/) : versement mensuel, rendement moyen,
-// inflation, patrimoine de départ, portefeuille testé, et la devise de ses montants. Le montant visé, sa
+// Ton plan tel qu'il est gardé sur ton compte (profil `goal`, PUT /api/profile/) : versement mensuel et sa hausse,
+// rendement moyen, inflation, patrimoine de départ, portefeuille testé, et la devise de ses montants. Le montant visé, sa
 // date, le taux de retrait (gardé mais plus lu) et le champ calculé (`amount`, `date`, `solve`) d'autrefois sont ignorés : ils viennent de la phase Consommation. Un seul pour tout le site, retrouvé sur tous tes appareils.
 // Ce module lit et enregistre ; lib/plan.js y ajoute ta feuille et les valeurs par défaut ;
 // composables/usePlan.js le donne aux pages. Fonctions pures testées dans tests/goal.test.js.
@@ -12,6 +12,7 @@ const number = (value, low, high) => typeof value === 'number' && Number.isFinit
 /** Bornes de chaque nombre du plan (les mêmes que GOAL_NUMBERS côté serveur). */
 export const GOAL_LIMITS = {
   monthly: { min: -1e9, max: 1e9 },
+  monthlyGrowth: { min: -20, max: 30 }, // hausse du versement, en % par an, en plus de l'inflation
   rate: { min: -20, max: 50 },
   inflation: { min: -5, max: 20 },
   withdrawalRate: { min: 1, max: 10 },

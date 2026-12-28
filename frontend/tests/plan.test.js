@@ -63,7 +63,11 @@ describe('l’objectif : le début de la phase Consommation', () => {
     const schedule = planSchedule(plan.flows)
     expect(schedule).toHaveLength(287)
     expect([schedule[22], schedule[23], schedule[286]]).toEqual([100, 0, -10])
-    expect(planSchedule(plan.flows, 0.1)[12]).toBeCloseTo(110)
+    // Hausse du versement : tous les douze mois, dans le montant du plan aussi
+    const rising = resolve({ inflation: 0, monthlyGrowth: 10 }, { sheet: zero, life })
+    expect(planSchedule(rising.flows)[11]).toBeCloseTo(100)
+    expect(planSchedule(rising.flows)[12]).toBeCloseTo(110)
+    expect(rising.amount).toBe(1000 + 12 * 100 + 11 * 110 - 2 * 120)
     // Les méthodes de Projection avancent avec les mêmes montants
     expect(projectPath(() => 0, { start: plan.start, contribution: schedule, months: plan.months }).final).toBeCloseTo(plan.amount, 6)
   })

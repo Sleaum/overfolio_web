@@ -206,7 +206,6 @@ import { MENU_NAMES } from '../i18n/menu.js'
 import { accountPlan, accountSheet } from '../lib/accountPlan.js'
 import { annualReview, defaultYear, reviewYears, netSplit } from '../lib/annualReview.js'
 import { splitText } from '../lib/flowWealth.js'
-import { displayCurrency } from '../lib/displayCurrency.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { budgetSavings } from '../lib/budgetSavings.js'
 import { fireSettings } from '../lib/fireSettings.js'
@@ -366,7 +365,7 @@ const planSheet = computed(() =>
 )
 const plan = computed(() => (planSheet.value ? accountPlan(planSheet.value, { budget: budget.data.value, today, changes: { source: 'today' } }) : null))
 const simStart = computed(() => (plan.value ? monteCarloStart({ plan: plan.value, positions: planSheet.value.positions, from: planSheet.value.from }) : null))
-const simSettings = computed(() => (simStart.value ? loadMonteCarloSettings(simStart.value, displayCurrency.value) : null))
+const simSettings = computed(() => (simStart.value ? loadMonteCarloSettings(simStart.value) : null))
 const datesAreMine = computed(() => plan.value?.origin.date === 'mine')
 const simulation = ref(null)
 let worker = null
