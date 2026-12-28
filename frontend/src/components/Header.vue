@@ -25,13 +25,7 @@
         >
           <img :src="LOGO" alt="" class="h-7 w-7" />
           <!-- En minuscules : avec Major Mono Display, un « O » majuscule prend un autre dessin que « verfolio » -->
-          <span class="relative font-bold">
-            overfolio
-            <!-- Numéro de la PR en ligne : même pastille que « Bêta », en exposant au-dessus de la fin du nom -->
-            <span v-if="PR_NUMBER" :class="['pointer-events-none absolute -top-2.5 right-0 whitespace-nowrap font-sans', BETA_CLASSES]" data-testid="header-version">
-              {{ t('nav.version', { number: PR_NUMBER }) }}
-            </span>
-          </span>
+          <span class="font-bold">overfolio</span>
         </router-link>
         <!-- Date des positions (table portfolio, lib/portfolioDate.js) ; rien tant qu'elle n'est pas connue -->
         <time
@@ -153,9 +147,6 @@ import { loadPortfolioDate, portfolioDate, portfolioStale, refreshError, refresh
 
 // Fichier de public/ : lien direct, pas d'import (Vite refuse de charger /logo.svg comme module dans les tests)
 const LOGO = '/logo.svg'
-
-// Numéro de la dernière PR en ligne, donné au build par version.sh (vide en développement : rien n'est affiché)
-const PR_NUMBER = import.meta.env.VITE_APP_PR
 
 const { t } = useI18n()
 
