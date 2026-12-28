@@ -13,9 +13,10 @@ import { CHART_GRID, markerLines, yearLabel } from './lifeWealth.js'
 
 /**
  * `path` : [{ year, total, contributions, interest }] (projectTotals) ; `today` : patrimoine d'aujourd'hui ;
- * `axis` : années de l'axe (axisYears), vides après le décès ; `birthYear` : pour les âges.
+ * `birthYear` : pour les âges.
  */
-export function targetGrowthOption(path, today, ink = chartInk(), { markers = [], axis = path.map((p) => p.year), birthYear = null } = {}) {
+export function targetGrowthOption(path, today, ink = chartInk(), { markers = [], birthYear = null } = {}) {
+  const axis = path.map((p) => p.year)
   const names = {
     today: t('targetPage.growth.today'),
     contributions: t('targetPage.growth.contributions'),
@@ -45,7 +46,6 @@ export function targetGrowthOption(path, today, ink = chartInk(), { markers = []
         const i = params[0]?.dataIndex ?? 0
         const p = path[i]
         const title = yearLabel(birthYear)(axis[i]).replace('\n', ' · ')
-        if (!p) return tooltipHtml(title, []) // après le décès
         return tooltipHtml(title, [
           { label: t('targetPage.growth.total'), value: formatAmount(p.total), strong: true },
           { color: CONTEXT, label: names.today, value: formatAmount(today) },

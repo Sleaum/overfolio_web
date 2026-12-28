@@ -58,4 +58,16 @@ describe('liens entre les repères et leurs champs', () => {
     expect(wrapper.find('[data-testid="marker-link-birth-year"]').text()).toContain('année de naissance')
     expect(render().find('[data-testid="marker-link-birth-year"]').exists()).toBe(false)
   })
+
+  it('se tire au-delà du bord droit : l’axe finit au décès, qu’on peut repousser', async () => {
+    const wrapper = render({ years: [2077, 2078, 2079, 2080], markers: [{ key: 'death', n: 4, label: 'Décès estimé', year: 2080, min: 2060, max: 2085 }] })
+    const slider = wrapper.find('[data-testid="marker-death"]')
+    slider.element.closest('[data-track]').getBoundingClientRect = () => ({ left: 0, width: 400 })
+    await slider.trigger('pointerdown')
+    await slider.trigger('pointermove', { clientX: 620 })
+    expect(slider.attributes('aria-valuenow')).toBe('2083')
+    await slider.trigger('pointermove', { clientX: 5000 })
+    await slider.trigger('pointerup')
+    expect(wrapper.emitted('move')).toEqual([['death', 2085]])
+  })
 })

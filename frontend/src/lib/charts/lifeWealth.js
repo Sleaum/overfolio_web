@@ -35,10 +35,9 @@ export function markerLines(markers, ink, { labels = true } = {}) {
 
 /**
  * `path` : projectTotals() ; `bad` : les marchés mauvais, un montant par année (ou null) ; `phases` : lifePhases ;
- * `axis` : les années de l'axe (axisYears), plus longues que `path` après le décès ;
  * `markers` : [{ n, year }] ; `birthYear` : pour les âges ; `exhausted` : année où l'argent manque (ou null).
  */
-export function lifeWealthOption({ path, axis = path.map((point) => point.year), bad = null, phases = [], markers = [], birthYear = null, exhausted = null }, ink = chartInk()) {
+export function lifeWealthOption({ path, bad = null, phases = [], markers = [], birthYear = null, exhausted = null }, ink = chartInk()) {
   const names = {
     wealth: t('lifePlan.series.wealth'),
     bad: t('lifePlan.series.bad'),
@@ -46,6 +45,7 @@ export function lifeWealthOption({ path, axis = path.map((point) => point.year),
     withdrawals: t('lifePlan.series.withdrawals'),
     pension: t('lifePlan.series.pension'),
   }
+  const axis = path.map((point) => point.year)
   const years = axis.map(String)
   const ageOf = (year) => t('lifePlan.age', { age: Number(year) - birthYear })
   const top = Math.max(...path.map((point) => point.total), 1)
@@ -70,7 +70,6 @@ export function lifeWealthOption({ path, axis = path.map((point) => point.year),
       formatter: (params) => {
         const i = params[0]?.dataIndex ?? 0
         const point = path[i]
-        if (!point) return tooltipHtml(birthYear ? `${axis[i]} · ${ageOf(axis[i])}` : String(axis[i]), []) // après le décès
         return tooltipHtml(birthYear ? `${point.year} · ${ageOf(point.year)}` : String(point.year), [
           { color: BLUE, label: names.wealth, value: formatAmount(point.total), strong: true },
           ...(bad ? [{ label: names.bad, value: formatAmount(bad[i]) }] : []),
