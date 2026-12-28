@@ -16,6 +16,8 @@
       <span :class="bar.key === 'change' ? 'font-semibold text-ink' : 'text-ink'">
         {{ t(`${rubric}.${bar.key}`) }}
         <span v-if="bar.key === 'gain'" class="block text-xs text-ink-3">{{ t(`${rubric}.gainHint`) }}</span>
+        <!-- Part financière et part d'usage, si inout les distingue (colonne « Patrimoine ») -->
+        <span v-else-if="bar.split" class="block text-xs tabular-nums text-ink-3" :data-testid="`bridge-split-${bar.key}`"><template v-for="(part, index) in splitText(bar.split).split(' · ')" :key="part">{{ index ? ' · ' : '' }}<span class="whitespace-nowrap">{{ part }}</span></template></span>
       </span>
       <span class="relative col-span-2 row-start-2 h-3 sm:col-span-1 sm:row-start-auto" aria-hidden="true">
         <span class="absolute inset-y-0 w-px bg-line-strong" :style="{ left: `${bar.zero}%` }"></span>
@@ -42,6 +44,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { bridgeBars } from '../lib/monthBridge.js'
+import { splitText } from '../lib/flowWealth.js'
 import { formatAmount, formatAmountChange, formatDateLong } from '../lib/format.js'
 import { BLUE, NAVY, NEGATIVE, seriesColor } from '../lib/palette.js'
 

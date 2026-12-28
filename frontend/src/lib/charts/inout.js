@@ -3,9 +3,13 @@
 // les impôts. Deux fois plus haute = quatre fois plus : un gros versement n'écrase pas les mois ordinaires, et 1 000 et
 // 20 000 se distinguent nettement. Graduations sur des montants ronds (1, 2, 5 × 10ⁿ). L'infobulle et la vue Tableau
 // donnent les vrais montants.
+// Avec la colonne Wealth de inout (« Patrimoine » : financier ou usage), un choix au-dessus du graphique (`toggle`,
+// lib/inoutScope.js) ne montre que les lignes d'un patrimoine.
 
 import { buildInOut, findColumn, requireColumns, rowsOf } from '../aggregate.js'
 import { baseOption, categoryAxis, legendTop, tooltipBox, tooltipHtml, valueAxis, zoomSlider } from '../chartTheme.js'
+import { usageFlowTest } from '../flowWealth.js'
+import { INOUT_SCOPES, inoutScope, setInoutScope } from '../inoutScope.js'
 import { axisAmountFormatter, formatAmount, formatMonthKey } from '../format.js'
 import { BLUE, NEGATIVE, NEGATIVE_2 } from '../palette.js'
 import { dataSubtitle } from './common.js'
@@ -110,10 +114,28 @@ export default {
     return t('charts.inout.source')
   },
 
+  toggle: {
+    value: inoutScope,
+    set: setInoutScope,
+    testid: 'inout-scope',
+    get label() {
+      return t('flowSplit.label')
+    },
+    get options() {
+      return INOUT_SCOPES.map((value) => ({ value, label: t(`flowSplit.${value}`) }))
+    },
+  },
+
   build(table) {
     const cols = requireColumns(table, { date: ['Date'], inflow: ['In'], outflow: ['Out'] })
     const tax = findColumn(table.columns, ['Tax'])
-    const months = buildInOut(rowsOf(table), { ...cols, tax })
+    // Un seul patrimoine : les lignes de l'autre comptent pour zéro, pour garder les mêmes mois
+    const isUsage = usageFlowTest(table)
+    const scope = isUsage ? inoutScope.value : 'all'
+    const rows = rowsOf(table).map((row) =>
+      scope === 'all' || isUsage?.(row) === (scope === 'usage') ? row : { [cols.date]: row[cols.date] },
+    )
+    const months = buildInOut(rows, { ...cols, tax })
     if (!months.length) {
       return { empty: t('errors.noDates', { table: 'inout' }) }
     }
@@ -122,15 +144,18 @@ export default {
     const totalOut = months.reduce((sum, month) => sum + month.outflow, 0)
     const totalTax = months.reduce((sum, month) => sum + month.tax, 0)
 
+    const summary = t(tax ? 'charts.inout.a11yTax' : 'charts.inout.a11y', {
+      from: formatMonthKey(months[0].key),
+      to: formatMonthKey(months[months.length - 1].key),
+      in: formatAmount(totalIn),
+      out: formatAmount(totalOut),
+      tax: formatAmount(totalTax),
+    })
+
     return {
       subtitle: dataSubtitle(table, 'subtitle.movesUntil'),
-      summary: t(tax ? 'charts.inout.a11yTax' : 'charts.inout.a11y', {
-        from: formatMonthKey(months[0].key),
-        to: formatMonthKey(months[months.length - 1].key),
-        in: formatAmount(totalIn),
-        out: formatAmount(totalOut),
-        tax: formatAmount(totalTax),
-      }),
+      toggle: Boolean(isUsage),
+      summary: scope === 'all' ? summary : `${t(`flowSplit.${scope}`)}. ${summary}`,
       option: inoutOption(months, { hasTax: Boolean(tax) }),
       height: 400,
       table: {

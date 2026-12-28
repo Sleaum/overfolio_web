@@ -360,7 +360,8 @@
       "explain": [
         "Pour chaque mois, la barre bleue totalise l’argent versé sur tes placements (in), vers le haut ; la barre rouge l’argent retiré (out) et la barre orange les impôts (tax), vers le bas. Les mois sans mouvement apparaissent à zéro.",
         "L’échelle est en racine carrée : une barre deux fois plus haute vaut quatre fois plus. Un gros versement n’écrase donc pas les mois ordinaires, et les montants moyens et gros restent faciles à distinguer. Les graduations sont inégalement espacées pour cette raison ; l’infobulle et la vue en tableau donnent les vrais montants.",
-        "Le solde du mois (entrées moins sorties et impôts) se lit dans l’infobulle et dans la vue en tableau. Il explique la part de la variation mensuelle qui ne vient pas du marché."
+        "Le solde du mois (entrées moins sorties et impôts) se lit dans l’infobulle et dans la vue en tableau. Il explique la part de la variation mensuelle qui ne vient pas du marché.",
+        "Si inout a une colonne patrimoine (« financier » ou « usage »), le choix au-dessus du graphique ne garde que les lignes d’un patrimoine : par exemple tes versements sans le prêt de ta maison."
       ]
     },
     "trend": {
@@ -853,6 +854,14 @@
     "monthsNote": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute la période.",
     "monthsNoteYear": "Seuls les relevés et les mouvements de {from} à {to} sont affichés : la variation du premier mois n’est pas calculée, faute de relevé du mois précédent dans la période. Patrimoine et tendance garde toute l’année {year}.",
     "singleCurrency": "Avec une seule devise, ce graphique répéterait « Patrimoine et tendance ». Coche ou ajoute une deuxième devise, ou choisis un actif, pour l’afficher."
+  },
+  "flowSplit": {
+    "label": "Versements montrés",
+    "all": "Tout",
+    "financial": "Financier",
+    "usage": "Usage",
+    "financialPart": "financier {amount}",
+    "usagePart": "usage {amount}"
   },
   "flowSummary": {
     "title": "Chiffres clés de la période",

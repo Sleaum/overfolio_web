@@ -7,9 +7,10 @@
 <template>
   <section class="rounded-xl border border-line bg-paper shadow-soft" :aria-labelledby="titleId">
     <ChartHeader v-model:view="view" :title-id="titleId" :title="spec.title" :note="subtitle" :switchable="status === 'ready' && !replacement">
-      <!-- Choix propre au graphique (spec.toggle : Patrimoine par devise, axe depuis 0 ou depuis le minimum), à gauche de
+      <!-- Choix propre au graphique (spec.toggle : Patrimoine par devise, axe depuis 0 ou depuis le minimum ; pas proposé si le
+           modèle dit `toggle: false`), à gauche de
            Graphique / Tableau, sans libellé visible (son nom reste lu par les lecteurs d'écran) -->
-      <template v-if="spec.toggle && status === 'ready' && !replacement" #extra>
+      <template v-if="spec.toggle && model?.toggle !== false && status === 'ready' && !replacement" #extra>
         <SegmentedControl
           :model-value="spec.toggle.value.value"
           :options="spec.toggle.options"

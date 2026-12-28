@@ -36,6 +36,7 @@ export const PREFERENCES = {
   triangleScope: 'overfolio-triangle-scope', // triangle de Snapshot : 'all' | 'usage' (components/TriangleCard.vue) ; absente = financier
   riskFree: 'overfolio-risk-free', // taux sans risque de la page Performance, en % par an (« 2.5 ») ; absente = 0
   currencyAxis: 'overfolio-currency-axis', // 'min' : axe de Patrimoine par devise depuis le minimum (lib/currencyAxis.js) ; absente = depuis 0
+  inoutScope: 'overfolio-inout-scope', // lignes de « Entrées, sorties et impôts » de Flow : 'financial' | 'usage' (lib/inoutScope.js) ; absente = toutes
   assetLines: 'overfolio-asset-lines', // courbes choisies dans « Évolution par type d'actif » de Flow : liste de types et de sous-types (JSON, lib/assetLines.js) ; absente = tous les types
   trendMode: 'overfolio-trend-mode', // 'regression' : écart à la droite de régression, en σ, dans Volatility (lib/trendMode.js) ; absente = écart à la moyenne
   demo: 'overfolio-demo', // profil de la feuille de démo affiché dans Charts (lib/demo.js) ; absente = ta feuille

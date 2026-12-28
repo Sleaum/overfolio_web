@@ -204,7 +204,8 @@ import { useBenchmarkReturn } from '../composables/useBenchmarkReturn.js'
 import { usePageModel } from '../composables/usePageModel.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { accountPlan, accountSheet } from '../lib/accountPlan.js'
-import { annualReview, defaultYear, reviewYears } from '../lib/annualReview.js'
+import { annualReview, defaultYear, reviewYears, netSplit } from '../lib/annualReview.js'
+import { splitText } from '../lib/flowWealth.js'
 import { displayCurrency } from '../lib/displayCurrency.js'
 import { formatAmount, formatAmountChange, formatChange, formatDateLong, formatDecimal, formatMonthYear, formatNumber, percent } from '../lib/format.js'
 import { budgetSavings } from '../lib/budgetSavings.js'
@@ -273,11 +274,11 @@ const yearFigures = computed(() => {
         key: 'flows',
         label: t('annualReview.figures.flows'),
         value: formatAmountChange(net),
-        hint: t('annualReview.figures.flowsHint', {
+        hint: [t('annualReview.figures.flowsHint', {
           inflows: formatAmount(r.flows.inflows),
           outflows: formatAmount(r.flows.outflows),
           taxes: formatAmount(r.flows.taxes),
-        }),
+        }), splitText(netSplit(r.flows))].filter(Boolean).join(' · '),
       },
       {
         key: 'gain',
