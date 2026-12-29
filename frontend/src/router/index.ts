@@ -5,7 +5,7 @@ import { onLocaleChange, t } from '../i18n/index.js'
 import HeroSection from '../views/HeroSection.vue'
 import { PLAN_METHODS, PLAN_PATH } from '../lib/planMenu.js'
 import { PLAN_INPUTS_PATH } from '../lib/planForm.js'
-import { CLASSIC_PATH } from '../lib/explore.js'
+import { CLASSIC_PATH, LEGENDS_PATH } from '../lib/explore.js'
 import { LEGAL_PATHS } from '../lib/legalPages.js'
 import { RESOURCE_ASSETS } from '../lib/resources.js'
 import { LEGACY_PAGES, legacyChartSlug } from './legacyPaths.js'
@@ -148,12 +148,13 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
-    // Rubrique Explore, pages hors Macro et Resources : les portefeuilles modèles
+    // Rubrique Explore, pages hors Macro et Resources : Allocation, en deux onglets (portefeuilles modèles, investisseurs légendaires)
     path: '/explore',
     component: () => import('../views/ExploreLayout.vue'),
     children: [
       { path: '', name: 'Explore', redirect: CLASSIC_PATH },
       { path: CLASSIC_PATH, name: 'ExploreClassic', component: () => import('../views/AllocationClassicPage.vue'), meta: { titleKey: 'pages.models' } },
+      { path: LEGENDS_PATH, name: 'ExploreLegends', component: () => import('../views/AllocationLegendsPage.vue'), meta: { titleKey: 'pages.legends' } },
     ],
   },
   // Anciennes adresses : la même page à sa nouvelle adresse, avec sa requête et son ancre

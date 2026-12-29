@@ -1,5 +1,5 @@
 // Rubrique « Explore » : ce qui vient de l'extérieur de ton patrimoine. Une entrée dans l'en-tête et le pied de page
-// pour les pages Allocation (/explore/classic, les portefeuilles modèles, accès complet), Macro (/macro/…, accès complet)
+// pour les pages Allocation (/explore/classic, les portefeuilles modèles, et /explore/legends, accès complet), Macro (/macro/…, accès complet)
 // et Resources (/resources/…, tout compte connecté), avec un même menu à gauche.
 // Macro et Resources sont en bêta (`beta` : pastille à côté du nom de l'entrée).
 import { MENU_NAMES } from '../i18n/menu.js'
@@ -7,14 +7,19 @@ import { RESOURCES_PATH, hasFullAccess } from './access.js'
 import { RESOURCE_ASSETS } from './resources.js'
 
 export const CLASSIC_PATH = '/explore/classic'
+export const LEGENDS_PATH = '/explore/legends'
 
 const MACRO_PAGES = ['overview', 'rates', 'inflation', 'labor', 'leading', 'markets', 'megatrends', 'calendar']
 
-/** Onglets en haut des pages de Macro et de Resources (components/PageTabs.vue) ; Allocation n'a qu'une page. */
+/** Onglets en haut des pages d'Allocation, de Macro et de Resources (components/PageTabs.vue). */
+export const ALLOCATION_TABS = [
+  { key: 'classic', to: CLASSIC_PATH, title: MENU_NAMES.classic }, // portefeuilles modèles
+  { key: 'legends', to: LEGENDS_PATH, title: MENU_NAMES.legends, beta: true }, // investisseurs légendaires
+]
 export const MACRO_TABS = MACRO_PAGES.map((key) => ({ key, to: `/macro/${key}`, title: MENU_NAMES[`mac_${key}`] }))
 export const RESOURCE_TABS = RESOURCE_ASSETS
 
-// Trois entrées, au même niveau ; Macro et Resources ouvrent leur premier onglet
+// Trois entrées, au même niveau ; Allocation, Macro et Resources ouvrent leur premier onglet
 export const EXPLORE_MENU = [
   { key: 'allocation', to: CLASSIC_PATH, title: MENU_NAMES.allocation },
   { key: 'macro', to: MACRO_TABS[0].to, title: MENU_NAMES.macroSection, beta: true },
