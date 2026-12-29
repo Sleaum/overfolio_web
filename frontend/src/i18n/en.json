@@ -3679,7 +3679,8 @@
     "items": {
       "backtestCurves": "Backtest curves (value and drawdown)",
       "targetPies": "Today and target rings",
-      "targetGrowth": "Wealth year by year",
+      "usageRings": "Financial wealth and personal-use rings",
+      "annualIncome": "Income from your investments, month by month",
       "classicPies": "Portfolio pie charts",
       "firePensions": "Total pensions by retirement age",
       "lifeWealth": "Lifetime wealth"

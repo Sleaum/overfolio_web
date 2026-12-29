@@ -4,6 +4,7 @@
   (lib/usageRings.js), brut ou net selon le bouton. Les
   montants et la barre sont en tête du bloc (UsageSummary.vue) ; le choix de ce qui compte comme usage est sous le menu de
   Charts, sur toutes ses pages (UsageMenuSettings.vue, ancre #patrimoine-usage).
+  Anneaux masquables pour tous par le propriétaire (rubrique Visibility) : les montants restent.
 -->
 <template>
   <section v-if="data && props.rings" aria-labelledby="titre-patrimoine-usage" class="border-t border-line px-4 py-5 sm:px-6" data-testid="usage-split">
@@ -25,6 +26,7 @@
           :caption="ring.title"
           :details="ring.ring.details"
           :height="260"
+          :chart="isChartVisible('snapshot-usage-rings')"
           :list-label="ring.title"
           stacked
         />
@@ -39,6 +41,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AssetRing from './AssetRing.vue'
+import { isChartVisible } from '../lib/hiddenCharts.js'
 import { usageRings } from '../lib/usageRings.js'
 import { usageTable } from '../lib/usageTable.js'
 import { usageSubtypes } from '../lib/usageWealth.js'

@@ -112,8 +112,9 @@
       </section>
 
       <!-- Frontière avec un actif diversifiant : ton portefeuille et un actif ajouté (or, bitcoin…), choisi par onglet
-           (components/models/DiversifierFrontier.vue ; venue de Charts > Volatility), juste après la frontière efficiente -->
-      <DiversifierFrontier />
+           (components/models/DiversifierFrontier.vue ; venue de Charts > Volatility), juste après la frontière efficiente.
+           Carte masquable pour tous par le propriétaire (rubrique Visibility, lib/hiddenCharts.js) -->
+      <DiversifierFrontier v-if="isChartVisible('simulation-parametric-diversifier')" />
 
       <!-- Paramètres -->
       <section class="mt-8 rounded-xl border border-line bg-paper shadow-soft" aria-labelledby="titre-parametres">

@@ -8,7 +8,8 @@
 -->
 <template>
   <KeyFigures v-if="income" :title="t('annualIncome.title', { year })" :lead="t('annualIncome.lead')" :items="figures" title-id="titre-annee-revenus" testid="annual-income">
-    <div class="border-t border-line px-4 py-4 sm:px-6">
+    <!-- Graphique masquable pour tous par le propriétaire (rubrique Visibility) : les chiffres et les tableaux restent -->
+    <div v-if="isChartVisible('annual-review-income')" class="border-t border-line px-4 py-4 sm:px-6">
       <h3 class="font-semibold text-ink">{{ t('annualIncome.months') }}</h3>
       <BaseChart class="mt-3" :option="chartOption" :height="260" :phone="INCOME_PHONE" :label="t('annualIncome.chartLabel', { year })" />
     </div>
@@ -83,6 +84,7 @@ import { useTable } from '../composables/useTable.js'
 import { MENU_NAMES } from '../i18n/menu.js'
 import { INCOME_PHONE, incomeColors, incomeKindsOf, incomeMonthsOption } from '../lib/charts/income.js'
 import { formatAmount, formatChange, formatDateLong, percent, percentPrecise } from '../lib/format.js'
+import { isChartVisible } from '../lib/hiddenCharts.js'
 import { readIncome, yearIncome } from '../lib/income.js'
 import { seriesColor } from '../lib/palette.js'
 
