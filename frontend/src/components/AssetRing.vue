@@ -2,7 +2,7 @@
   Ta répartition d'aujourd'hui, montrée de la même façon partout : l'anneau de Portfolio Snapshot (total au centre,
   couleurs des types d'actifs, infobulle détaillée ; lib/charts/assetDonut.js) et, à côté, les montants par part du
   plus gros au plus petit.
-  Utilisé par Snapshot (« Ton patrimoine »), Explore > Allocation (ta répartition face aux modèles, liste sous l'anneau :
+  Utilisé par Snapshot (« Ton patrimoine »), Explore > Allocation > Compare (ta répartition face aux modèles, liste sous l'anneau :
   `stacked`) et Plan > Your plan (aujourd'hui et ta cible côte à côte, sans liste : le tableau des écarts la donne).
   `parts` : [{ name, value, share, color, slot, hint? }] (assetParts de lib/charts/assetDonut.js, les sous-types de
   Snapshot : subAssetRing de lib/snapshot.js, ou les catégories de ta cible) ; `hint` s'écrit en petit sous le nom ;

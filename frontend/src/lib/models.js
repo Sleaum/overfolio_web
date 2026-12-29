@@ -1,4 +1,4 @@
-// Explore > Allocation (/explore/classic) : portefeuilles modèles (lazy portfolios), leurs répartitions, et ta proximité avec chacun.
+// Explore > Allocation (/explore/classic et /explore/compare) : portefeuilles modèles (lazy portfolios), leurs répartitions, et ta proximité avec chacun.
 // Fonctions pures, sauf les couleurs (lues dans les choix de couleurs des types d'actifs, réactifs : à lire dans un computed).
 //
 // Couleurs : chaque classe d'actifs prend la couleur d'un type d'actif du site (« Couleurs des actifs », sous le menu de GoogleSheet),
@@ -6,6 +6,7 @@
 //   actions = public equity · obligations et liquidités = fiat · or et matières premières = commodity ·
 //   immobilier = real estate · suivi de tendance et volatilité longue = managed futures · bitcoin = crypto.
 
+import { t } from '../i18n/index.js'
 import { findColumn, rowsOf, splitBy } from './aggregate.js'
 import { amountTable } from './amounts.js'
 import { ASSET_ORDER, CONTEXT, assignAssetColors, shade } from './palette.js'
@@ -320,6 +321,16 @@ export function userAllocation(portfolio, mode = 'gross') {
 export function gap(a, b) {
   return (FAMILIES.reduce((sum, key) => sum + Math.abs((a[key] ?? 0) - (b[key] ?? 0)), 0) / 2) * 100
 }
+
+/** Deux répartitions famille par famille : [{ key, yours, theirs }] ; une famille absente des deux est omise. */
+export function familyRows(shares, model) {
+  const theirs = familyShares(model)
+  return FAMILIES.map((key) => ({ key, yours: shares[key] ?? 0, theirs: theirs[key] })).filter((row) => row.yours > 0.0005 || row.theirs > 0)
+}
+
+/** Parts d'un modèle pour son camembert : [{ label, value, color }] ; `classes` : couleurs de modelColors. */
+export const modelSlices = (model, classes) =>
+  model.allocation.map(([cls, value, label]) => ({ label: t(label ? `modelsPage.slices.${label}` : `modelsPage.classes.${cls}`), value, color: classes[cls] }))
 
 /** Modèles du plus proche au plus éloigné de `shares` : [{ model, gap }]. */
 export function closestModels(shares) {

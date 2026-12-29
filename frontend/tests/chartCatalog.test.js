@@ -67,8 +67,9 @@ const DRAWN = {
   'components/charts/ChartView.vue': { charts: 1, via: 'masqué par GraphiquePage (slug du graphique)' },
   'components/charts/StrategyCard.vue': { charts: 1, via: 'masqué par StrategyPage (strategy-…)' },
   'components/charts/WorldMapCard.vue': { charts: 1, via: 'masqué par StrategyPage (strategy-map)' },
-  // Quatre : les camemberts des modèles (tableau et cartes), ton anneau et les mini-camemberts, ces deux-là toujours affichés
-  'views/AllocationClassicPage.vue': { charts: 4, ids: ['models-classic-pies'] },
+  'views/AllocationComparePage.vue': { charts: 2, via: 'ton anneau et les mini-camemberts des modèles, toujours affichés' },
+  // Deux : les camemberts des modèles, dans le tableau et dans les cartes
+  'views/AllocationClassicPage.vue': { charts: 2, ids: ['models-classic-pies'] },
   'views/MacroOverviewPage.vue': { charts: 1, ids: ['macro-overview-clock'] },
   'views/ProjectionBootstrapPage.vue': { charts: 1, ids: ['simulation-bootstrap-fan'] },
   'views/ProjectionMacroPage.vue': { charts: 2, ids: ['simulation-macro-factors', 'simulation-macro-fan'] },

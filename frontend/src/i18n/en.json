@@ -94,6 +94,7 @@
     "monteCarlo": "Monte Carlo simulation",
     "models": "Model portfolios",
     "legends": "Legendary investors",
+    "compare": "Your wealth compared",
     "notFound": "Page not found",
     "performance": "Wealth performance",
     "subscription": "Subscription",
@@ -1936,20 +1937,18 @@
     "close": "Close"
   },
   "modelsPage": {
-    "lead": "The great model portfolios (lazy portfolios): who designed them, what they aim for, how they are split, and which one looks most like yours.",
+    "lead": "The great model portfolios (lazy portfolios): who designed them, what they aim for and how they are split.",
     "disclaimer": "These allocations are information, not investment advice: they don't take your situation into account.",
     "sliceTitle": "{label}: {value}%",
     "compare": {
-      "title": "Your wealth compared with the models",
-      "lead": "Your allocation today by asset type (portfolio table) and the three models closest to it.",
+      "title": "Compared with the model portfolios",
+      "lead": "Your allocation today by asset type, and the models from closest to furthest. Pick one for the details.",
       "loading": "Loading your wealth…",
       "noData": "The portfolio table isn't in the database yet: the comparison will appear after a sync.",
       "empty": "Nothing to compare: no asset type has a positive amount with this choice.",
       "yours": "Your allocation by asset type",
-      "closest": "Closest models",
       "gap": "{points} points apart",
-      "how": "Compared by broad family: stocks, bonds and cash, gold and commodities, real estate, alternative strategies, crypto. The gap is the share you would need to move to get the same allocation.",
-      "other": "{share} of your wealth (collectibles, exotic assets…) fits none of the models' families."
+      "how": "Compared by broad family: stocks, bonds and cash, gold and commodities, real estate, alternative strategies, crypto. The gap is the share you would need to move to get the same allocation."
     },
     "listTitle": "The portfolios",
     "filterLabel": "Filter by family",
@@ -2291,6 +2290,31 @@
       "Your lines are recognised by their ticker or name: a line with a very different name may be missed.",
       "Information, not advice: their horizon, size and taxes are not yours."
     ]
+  },
+  "comparePage": {
+    "lead": "Your financial wealth compared with the model portfolios and the legendary investors: who do you look most like, and where are the differences?",
+    "link": "Compare your wealth with these portfolios",
+    "seeModels": "See the models",
+    "seeLegends": "See the investors",
+    "you": "You",
+    "difference": "Gap",
+    "points": "{value} pts",
+    "family": "Family",
+    "other": "Other (collectibles, exotic assets…)",
+    "closestFirst": "From closest to furthest",
+    "allModels": "See all {count} portfolios",
+    "less": "See fewer",
+    "against": "You and {name}",
+    "legends": {
+      "title": "Compared with the legendary investors",
+      "lead": "Their filings only show US-listed stocks, so they are compared with the stocks you hold directly, without your ETFs or funds.",
+      "stocks": "The one stock you hold directly makes up {share} of your financial wealth. | The {count} stocks you hold directly make up {share} of your financial wealth.",
+      "noStocks": "You hold no stock directly in your financial wealth: nothing to compare. Stocks held through an ETF are not counted.",
+      "overlap": "{share} in common, {count} company | {share} in common, {count} companies",
+      "nothing": "Nothing in common",
+      "rows": "The companies you both hold first, then their largest holdings. Shares of your directly held stocks and of their filed portfolio.",
+      "how": "The common share adds up, for each company you both hold, the smaller of the two shares: 100% would mean the same companies at the same weights. A low percentage is normal: these portfolios are very concentrated. Looking alike is not a goal."
+    }
   },
   "targetPage": {
     "today": "Today",

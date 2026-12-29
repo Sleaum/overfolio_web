@@ -1,5 +1,6 @@
 // Explore > Allocation > Legends (/explore/legends) : ce que de grands investisseurs détiennent, d'après leurs
 // déclarations trimestrielles à la SEC (GET /api/legends/, backend/legends), et ce que tu as en commun avec eux.
+// La page Compare (/explore/compare) y met tes actions détenues en direct face aux leurs.
 // Fonctions pures, testées dans tests/legends.test.js.
 
 import { findColumn, rowsOf, toNumber } from './aggregate.js'
@@ -65,6 +66,47 @@ export function inCommon(investor, { lines, total }) {
   const positions = investor.positions.filter((position) => lines.some((line) => isSame(line, position)))
   const value = lines.filter((line) => positions.some((position) => isSame(line, position))).reduce((sum, line) => sum + line.value, 0)
   return { positions, theirs: positions.reduce((sum, position) => sum + position.share, 0), yours: total > 0 ? value / total : 0 }
+}
+
+// ---- Compare : tes actions face aux leurs
+
+const EQUITY = new Set(['public equity', 'equity', 'equities', 'stock', 'stocks', 'action', 'actions'])
+/** Sous-types qui ne sont pas des actions en direct : leur contenu n'est pas celui d'une société. */
+const FUND = /\b(etfs?|etns?|etcs?|funds?|fonds|opcvm|sicav|trackers?|index|options?|warrants?|futures?)\b/i
+
+/** Tes actions détenues en direct (ni ETF, ni fonds) : { lines, total, share } ; `share` : leur part de tes placements. */
+export function yourStocks(portfolio) {
+  if (!portfolio) return { lines: [], total: 0, share: 0 }
+  const asset = findColumn(portfolio.columns, ['Asset'])
+  const sub = findColumn(portfolio.columns, ['Sub Asset'])
+  const text = (row, column) => (column ? String(row[column] ?? '').trim().toLowerCase() : '')
+  const direct = portfolio.rows.filter((row) => EQUITY.has(text(row, asset)) && !FUND.test(text(row, sub)))
+  const { lines, total } = yourLines({ ...portfolio, rows: direct })
+  const all = yourLines(portfolio).total
+  return { lines, total, share: all > 0 ? total / all : 0 }
+}
+
+/** Poids d'une position dans tes actions. */
+const yourWeight = (position, { lines, total }) => (total > 0 ? lines.filter((line) => isSame(line, position)).reduce((sum, line) => sum + line.value, 0) / total : 0)
+
+/**
+ * Investisseurs du plus proche au plus éloigné de tes actions : [{ investor, overlap, count }]. `overlap` : part commune
+ * aux deux portefeuilles, la plus petite des deux parts de chaque société (1 : les mêmes sociétés aux mêmes poids).
+ */
+export function compareLegends(investors, stocks) {
+  return investors
+    .map((investor) => {
+      const common = investor.positions.map((position) => Math.min(position.share, yourWeight(position, stocks))).filter((share) => share > 0)
+      return { investor, overlap: common.reduce((sum, share) => sum + share, 0), count: common.length }
+    })
+    .sort((a, b) => b.overlap - a.overlap || b.count - a.count)
+}
+
+/** Sociétés à comparer : celles que vous avez tous les deux, puis ses plus grosses lignes : [{ key, label, yours, theirs }]. */
+export function companyRows(investor, stocks, count = TOP) {
+  const rows = investor.positions.map((position) => ({ key: position.id, label: position.name, yours: yourWeight(position, stocks), theirs: position.share }))
+  const common = rows.filter((row) => row.yours > 0).sort((a, b) => Math.min(b.yours, b.theirs) - Math.min(a.yours, a.theirs))
+  return [...common, ...rows.filter((row) => !(row.yours > 0))].slice(0, Math.max(count, common.length))
 }
 
 /** Part des dix premières lignes dans le portefeuille déclaré. */

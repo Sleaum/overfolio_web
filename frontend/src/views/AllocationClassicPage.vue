@@ -1,14 +1,11 @@
 <!--
   Explore, « Allocation », onglet Classic (/explore/classic, ExploreLayout.vue) : les grands portefeuilles modèles.
-  1. Ton patrimoine face aux modèles : ta répartition par type d'actif (patrimoine financier net) et les trois modèles
-     les plus proches, comparés par famille (lib/models.js).
-     Ta répartition est l'anneau de Snapshot (components/AssetRing.vue), la liste des montants dessous.
-     Facultatif : sans portfolio, la page s'affiche quand même.
-  2. Les portefeuilles : un tableau à partir de 1280 px (contenu à côté du menu), une carte par portefeuille en dessous. Filtre par famille.
+  Ta ressemblance avec chacun est dans l'onglet Compare (AllocationComparePage.vue).
+  1. Les portefeuilles : un tableau à partir de 1280 px (contenu à côté du menu), une carte par portefeuille en dessous. Filtre par famille.
      Dessin (PortfolioIcon.vue), créateur (lien Wikipédia dans la langue du site s'il existe), objectif, explication,
      camembert ECharts (lib/charts/modelPie.js : nom de l'actif sur chaque part, tout le détail au survol) aux couleurs
-     des types d'actifs, familles cochées à droite. Les petits camemberts des modèles proches restent en SVG (MiniPie.vue).
-  3. Les répliquer en France : PEA, CTO, assurance-vie, et où loger chaque brique.
+     des types d'actifs, familles cochées à droite.
+  2. Les répliquer en France : PEA, CTO, assurance-vie, et où loger chaque brique.
   Données et calculs dans lib/models.js ; textes dans la rubrique modelsPage des fichiers de langue.
 -->
 <template>
@@ -17,69 +14,13 @@
       <h1 class="text-h2 text-ink">{{ t('pages.models') }}</h1>
       <p class="mt-2 text-ink-2">{{ t('modelsPage.lead') }}</p>
       <p class="mt-2 text-sm text-ink-3">{{ t('modelsPage.disclaimer') }}</p>
+      <p class="mt-2 text-sm">
+        <router-link :to="COMPARE_PATH" class="font-medium text-accent underline-offset-4 hover:underline">{{ t('comparePage.link') }}</router-link>
+      </p>
     </header>
 
-    <!-- 1. Ton patrimoine face aux modèles -->
-    <section aria-labelledby="titre-comparaison" class="mt-10 rounded-xl border border-line bg-paper shadow-soft">
-      <div class="border-b border-line px-4 py-4 sm:px-6">
-        <h2 id="titre-comparaison" class="text-h3 text-ink">{{ t('modelsPage.compare.title') }}</h2>
-        <p class="mt-1 text-sm text-ink-2">{{ t('modelsPage.compare.lead') }}</p>
-        <!-- Brut ou net : bouton du menu de gauche (le même choix que celui de Charts) -->
-        <p v-if="user" class="mt-2 text-sm text-ink-3">{{ amountsLine }}</p>
-      </div>
-
-      <div v-if="!portfolio.data.value && !portfolio.error.value" role="status" class="m-4 h-40 rounded-lg bg-wash motion-safe:animate-pulse sm:m-6">
-        <span class="sr-only">{{ t('modelsPage.compare.loading') }}</span>
-      </div>
-
-      <div v-else-if="!user && portfolio.data.value" class="px-4 py-6 sm:px-6">
-        <p class="text-ink-2">{{ t('modelsPage.compare.empty') }}</p>
-        <p v-if="amountsLine" class="mt-1 text-sm text-ink-3">{{ amountsLine }}</p>
-      </div>
-
-      <div v-else-if="!user" class="px-4 py-6 sm:px-6">
-        <p class="text-ink-2">{{ t('modelsPage.compare.noData') }}</p>
-        <AppButton class="mt-3" :to="{ path: '/googlesheet', query: { onglet: 'portfolio' } }" variant="secondary" size="sm">
-          {{ t('chartUi.openSheet') }}
-        </AppButton>
-      </div>
-
-      <div v-else class="grid gap-8 p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <!-- Ta répartition : l'anneau de Snapshot (mêmes parts, couleurs, total et infobulle), la liste dessous -->
-        <AssetRing
-          v-if="ring"
-          :parts="ring.parts"
-          :total="ring.total"
-          :details="ring.details"
-          :caption="ringCaption"
-          :height="300"
-          stacked
-          :list-label="t('modelsPage.compare.yours')"
-        />
-
-        <div>
-          <h3 class="text-sm font-semibold text-ink">{{ t('modelsPage.compare.closest') }}</h3>
-          <ol class="mt-3 space-y-3">
-            <li v-for="(item, index) in closest" :key="item.model.key" class="flex items-center gap-3">
-              <span class="w-4 text-sm tabular-nums text-ink-3">{{ index + 1 }}</span>
-              <PortfolioIcon :model="item.model.key" :label="t(`modelsPage.models.${item.model.key}.icon`)" :size="32" />
-              <span class="min-w-0 flex-1">
-                <span class="block font-semibold text-ink">{{ item.model.name }}</span>
-                <span class="block text-sm text-ink-2">{{ t('modelsPage.compare.gap', { points: Math.round(item.gap) }) }}</span>
-              </span>
-              <MiniPie :slices="slicesOf(item.model)" :size="40" />
-            </li>
-          </ol>
-          <p class="mt-4 text-sm text-ink-3">
-            {{ t('modelsPage.compare.how') }}
-            <template v-if="user.shares.other > 0.005">{{ ' ' + t('modelsPage.compare.other', { share: percent(user.shares.other) }) }}</template>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Les portefeuilles -->
-    <section aria-labelledby="titre-modeles" class="mt-14">
+    <!-- 1. Les portefeuilles -->
+    <section aria-labelledby="titre-modeles" class="mt-10">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <h2 id="titre-modeles" class="text-h3 text-ink">{{ t('modelsPage.listTitle') }}</h2>
         <div class="-mx-1 max-w-full overflow-x-auto px-1 [&_button]:whitespace-nowrap">
@@ -184,7 +125,7 @@
       <p v-if="!groups.length" class="mt-6 text-ink-2">{{ t('modelsPage.noMatch') }}</p>
     </section>
 
-    <!-- 3. Les répliquer en France -->
+    <!-- 2. Les répliquer en France -->
     <section aria-labelledby="titre-france" class="mt-14">
       <h2 id="titre-france" class="text-h3 text-ink">{{ t('modelsPage.france.title') }}</h2>
       <p class="mt-2 max-w-3xl text-ink-2">{{ t('modelsPage.france.lead') }}</p>
@@ -232,23 +173,16 @@
 <script setup>
 import { computed, defineComponent, h, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import AppButton from '../components/ui/AppButton.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
-import MiniPie from '../components/models/MiniPie.vue'
-import AssetRing from '../components/AssetRing.vue'
 import BaseChart from '../components/charts/BaseChart.vue'
 import PortfolioIcon from '../components/models/PortfolioIcon.vue'
-import { useTable } from '../composables/useTable.js'
-import { collectDropped } from '../lib/aggregate.js'
-import { amountNote, droppedNote } from '../lib/amounts.js'
 import { tList } from '../i18n/index.js'
-import { formatDecimal, percent } from '../lib/format.js'
-import { BRICKS, GROUPS, LEGEND, MODELS, STYLES, closestModels, modelColors, personUrl, userAllocation } from '../lib/models.js'
+import { COMPARE_PATH } from '../lib/explore.js'
+import { formatDecimal } from '../lib/format.js'
+import { BRICKS, GROUPS, LEGEND, MODELS, STYLES, modelColors, modelSlices, personUrl } from '../lib/models.js'
 import { modelPieOption } from '../lib/charts/modelPie.js'
-import { assetRing } from '../lib/snapshot.js'
 import { isChartVisible } from '../lib/hiddenCharts.js'
 import { seriesColor } from '../lib/palette.js'
-import { usageSubtypes, withoutUsage } from '../lib/usageWealth.js'
 
 // Camemberts des portefeuilles : masquables pour tous par le propriétaire (rubrique Visibility)
 const showPies = computed(() => isChartVisible('models-classic-pies'))
@@ -260,21 +194,12 @@ const ENVELOPES = ['pea', 'cto', 'lifeInsurance']
 // Couleurs des classes : celles des types d'actifs (réactif : suit les couleurs choisies sous le menu de GoogleSheet)
 const colors = computed(() => modelColors())
 
-/** Parts d'un modèle pour son camembert. */
-function slicesOf(model) {
-  return model.allocation.map(([cls, value, label]) => ({
-    label: t(label ? `modelsPage.slices.${label}` : `modelsPage.classes.${cls}`),
-    value,
-    color: colors.value.classes[cls],
-  }))
-}
-
 // Grands camemberts de la colonne Répartition et des cartes (refaits si une couleur ou la langue change)
 const pieOptions = computed(() => Object.fromEntries(MODELS.map((model) => [model.key, modelPieOption(model, colors.value.classes)])))
 
 /** Texte du camembert pour les lecteurs d'écran : toutes les parts. */
 function pieLabel(model) {
-  return slicesOf(model)
+  return modelSlices(model, colors.value.classes)
     .map((slice) => t('modelsPage.sliceTitle', { label: slice.label, value: formatDecimal(slice.value) }))
     .join(', ')
 }
@@ -318,17 +243,4 @@ const Creator = defineComponent({
     }
   },
 })
-
-// 1. Ton patrimoine face aux modèles
-const portfolio = useTable('portfolio')
-// Ton patrimoine financier net, comme ton plan (sans ta résidence ni ta voiture) ; un type dont les dettes dépassent les
-// actifs est écarté et signalé
-const financial = computed(() => withoutUsage(portfolio.data.value, usageSubtypes.value))
-const userResult = computed(() => collectDropped(() => userAllocation(financial.value, 'net')))
-const user = computed(() => userResult.value[0])
-const amountsLine = computed(() => [amountNote('net'), droppedNote(userResult.value[1])].filter(Boolean).join(' '))
-// L'anneau de Snapshot, sur les mêmes montants : lib/snapshot.js, components/AssetRing.vue
-const ring = computed(() => (user.value ? assetRing(financial.value, 'net') : null))
-const ringCaption = computed(() => t('usageWealth.financial'))
-const closest = computed(() => (user.value ? closestModels(user.value.shares).slice(0, 3) : []))
 </script>
