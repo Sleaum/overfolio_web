@@ -68,7 +68,7 @@ const groupOf = (slug) =>
 
 /**
  * Pages réunies sous une entrée du menu, en onglets (components/PageTabs.vue) : l'entrée du menu ouvre la première.
- * Chaque page garde son adresse.
+ * Chaque page garde son adresse. `beta` : pastille « Bêta » à côté du nom de l'onglet.
  */
 export const PAGE_TABS = [
   [
@@ -77,7 +77,7 @@ export const PAGE_TABS = [
     // Le bilan de l'année : patrimoine d'une fin d'année à l'autre, pont, performance (views/AnnualReviewPage.vue)
     { key: 'annual-review', to: '/charts/annual-review', title: MENU_NAMES.annualReview },
     // L'impôt estimé de l'année, d'après les ventes repérées dans history (views/TaxesPage.vue)
-    { key: 'taxes', to: '/charts/taxes', title: MENU_NAMES.taxes },
+    { key: 'taxes', to: '/charts/taxes', title: MENU_NAMES.taxes, beta: true },
     { key: 'performance', to: '/charts/performance', title: MENU_NAMES.performance },
     // Quels placements ont bougé, et lesquels bougent ensemble (views/VolatilityPage.vue)
     { key: VOLATILITY.key, to: VOLATILITY.to, title: MENU_NAMES.volatility },

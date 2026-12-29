@@ -23,7 +23,8 @@ export const MENU_ICONS = {
   risk: 'M12 4l9 16H3zM12 10v4M12 17h.01', // triangle d'alerte
   fire: 'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2.5-5 0 2 1 3 2 3 1.5-2 .5-6 1.5-9z', // flamme
   estate: 'M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19c0-3 2-5 5-5s5 2 5 5M17 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM16 16c3-.5 5 1 5 3', // deux générations
-  // Explore : Allocation et Macro
+  // Explore : Allocation et Macro (macro et resources : plus bas, avec Visibility)
+  allocation: 'M5 13h3v7H5zM10.5 4h3v16h-3zM16 9h3v11h-3z', // barres
   classic: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 4v8M12 12l6 5M12 12l-7 4', // camembert
   overview: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16', // globe
   rates: 'M18 6L6 18M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM16 13.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', // pour cent
@@ -47,7 +48,7 @@ export const MENU_ICONS = {
   alternatives: 'M7 4h10l4 5-9 11L3 9zM3 9h18M9.5 9L12 20l2.5-11', // diamant
   derivatives: 'M4 17h7l7-9M4 20V4M4 20h16', // gain d'une option
   taxes: 'M6 4h12v16l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 20zM9 9h6M9 13h6', // avis
-  // Visibility (Charts et Plan : celles de l'en-tête)
+  // Visibility et Explore (Charts et Plan : celles de l'en-tête)
   charts: CHARTS,
   plan: PLAN,
   macro: 'M4 9l8-5 8 5zM6 12v5M10 12v5M14 12v5M18 12v5M4 20h16', // banque centrale

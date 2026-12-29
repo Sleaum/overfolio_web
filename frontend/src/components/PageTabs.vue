@@ -10,17 +10,22 @@
       :key="tab.key"
       :to="tab.to"
       :aria-current="tab.key === page ? 'page' : undefined"
-      class="-mb-px whitespace-nowrap border-b-2 pb-2 text-sm font-semibold"
+      class="-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 pb-2 text-sm font-semibold"
       :class="tab.key === page ? 'border-accent text-ink' : 'border-transparent text-ink-3 hover:text-ink'"
     >
       {{ tab.title }}
+      <span v-if="tab.beta" :class="BETA_CLASSES">{{ t('nav.beta') }}</span>
     </router-link>
   </nav>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { BETA_CLASSES } from '../lib/betaBadge.js'
 import { PAGE_TABS, menuEntryFor } from '../lib/charts/index.js'
+
+const { t } = useI18n()
 
 const props = defineProps({
   page: { type: String, required: true }, // clé de la page affichée

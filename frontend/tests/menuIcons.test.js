@@ -11,7 +11,7 @@ describe('icônes des menus de gauche', () => {
   it('chaque entrée a la sienne', () => {
     const sheet = [...sheetLayout.matchAll(/\{ key: '(\w+)'/g)].map((found) => found[1])
     expect(sheet.length).toBeGreaterThan(3)
-    const keys = [...sheet, ...visibleMenu().map((item) => item.key), 'inputs', ...PLAN_PAGES.map((page) => page.key), ...EXPLORE_MENU.map((item) => item.key), ...VISIBILITY_KINDS]
+    const keys = [...sheet, ...visibleMenu().map((item) => item.key), 'inputs', ...PLAN_PAGES.map((page) => page.key), ...EXPLORE_MENU.flatMap((item) => [item.key, ...item.children.map((page) => page.key)]), ...VISIBILITY_KINDS]
     expect(keys.filter((key) => !MENU_ICONS[key])).toEqual([])
   })
 
