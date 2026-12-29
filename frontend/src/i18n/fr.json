@@ -3679,7 +3679,8 @@
     "items": {
       "backtestCurves": "Courbes du backtest (valeur et baisse)",
       "targetPies": "Anneaux aujourd’hui et cible",
-      "targetGrowth": "Patrimoine année par année",
+      "usageRings": "Anneaux financier et usage",
+      "annualIncome": "Revenus de tes placements, mois par mois",
       "classicPies": "Camemberts des portefeuilles",
       "firePensions": "Total des pensions selon l’âge de départ",
       "lifeWealth": "Patrimoine sur toute la vie"

@@ -31,11 +31,13 @@ export const CHART_CATALOG = [
     title: MENU_NAMES.snapshot,
     charts: [
       own('snapshot-donut', 'chartVisibility.snapshotDonut'),
+      own('snapshot-usage-rings', 'chartVisibility.items.usageRings'),
       ...SNAPSHOT_CHARTS.map(fromSpec),
       own('snapshot-triangle', 'triangle.title'),
     ],
   },
   { key: 'flow', title: MENU_NAMES.flow, charts: FLOW_CHARTS.map(fromSpec) },
+  { key: 'annualReview', title: MENU_NAMES.annualReview, charts: [own('annual-review-income', 'chartVisibility.items.annualIncome')] },
   {
     key: 'performance',
     title: MENU_NAMES.performance,
@@ -86,13 +88,13 @@ const PLAN_CHARTS = {
   macro: [own('simulation-macro-factors', 'macroPage.factors.title'), own('simulation-macro-fan', 'macroPage.chart.title')],
   stress: [own('simulation-stress-crises', 'stressPage.chart.title')],
   backtest: [own('simulation-backtest-curves', 'chartVisibility.items.backtestCurves')],
-  parametric: [own('simulation-parametric-frontier', 'parametricPage.frontier.title')],
+  parametric: [own('simulation-parametric-frontier', 'parametricPage.frontier.title'), own('simulation-parametric-diversifier', 'diversifierPage.title')],
 }
 
 /** Graphiques de la rubrique Plan, une carte par méthode, dans l'ordre du menu et des onglets. Masqué : toute sa carte disparaît. */
 export const PLAN_CATALOG = [
   // La comparaison « Aujourd'hui et ta cible », en bas de Your plan
-  { key: 'inputs', title: MENU_NAMES.yourPlan, charts: [own('plan-life-wealth', 'chartVisibility.items.lifeWealth'), own('models-target-growth', 'chartVisibility.items.targetGrowth'), own('models-fire-pensions', 'chartVisibility.items.firePensions'), own('models-target-pies', 'chartVisibility.items.targetPies')] },
+  { key: 'inputs', title: MENU_NAMES.yourPlan, charts: [own('plan-life-wealth', 'chartVisibility.items.lifeWealth'), own('models-target-growth', 'lifePlan.growthTitle'), own('models-fire-pensions', 'chartVisibility.items.firePensions'), own('models-target-pies', 'chartVisibility.items.targetPies')] },
   // FIRE et Estate : du texte seul, sans graphique
   ...PLAN_METHODS.filter((method) => !method.page.guide).map((method) => ({
   key: method.key,

@@ -15,7 +15,7 @@ describe('Charts s’ouvre sur Snapshot', () => {
   })
 
   it('Visibility et le PDF suivent le même ordre', () => {
-    expect(CHART_CATALOG.map((page) => page.key).slice(0, 3)).toEqual(['snapshot', 'flow', 'performance'])
+    expect(CHART_CATALOG.map((page) => page.key).slice(0, 4)).toEqual(['snapshot', 'flow', 'annualReview', 'performance'])
     const pages = sitePages()
     expect(pages.indexOf('/charts/snapshot')).toBeLessThan(pages.indexOf('/charts/flow'))
   })
