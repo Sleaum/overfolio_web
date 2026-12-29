@@ -2,7 +2,8 @@
   Page « Annual review » (/charts/annual-review) : le bilan chiffré d'une année civile, sur une page (lib/annualReview.js).
   1. L'année en chiffres (components/KeyFigures.vue) : patrimoine net à l'arrivée, variation de l'année, versements
      nets, gain de tes placements.
-  Puis les alertes de l'année (components/YearAlerts.vue).
+  Puis l'impôt estimé, avec un lien vers la page Taxes (components/taxes/TaxLink.vue), et les alertes de l'année
+  (components/YearAlerts.vue).
   2. Ton patrimoine d'une fin d'année à l'autre (components/PeriodWealth.vue) : net, dont financier et dont d'usage (résidence, voiture… : sous-types
      choisis sous le menu de Charts, lien vers #patrimoine-usage), brut, avec l'écart.
   3. D'où vient la variation de l'année : départ, versements, retraits, impôts, gain, arrivée (components/MonthBridge.vue).
@@ -89,6 +90,9 @@
             {{ freedomText }}
             <router-link to="/plan/fire" class="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover">{{ t('annualReview.freedom.link', { menu: MENU_NAMES.fire }) }}</router-link>
           </p>
+
+        <!-- Impôt estimé de l'année : le détail et la saisie sont sur la page Taxes -->
+        <TaxLink class="mt-4" :year="String(review.year)" />
 
         <YearAlerts class="mt-10" :review="review" :history="history.data.value" />
 
@@ -200,6 +204,7 @@ import YearAlerts from '../components/YearAlerts.vue'
 import MonthBridge from '../components/MonthBridge.vue'
 import PageState from '../components/PageState.vue'
 import PeriodWealth from '../components/PeriodWealth.vue'
+import TaxLink from '../components/taxes/TaxLink.vue'
 import { useBenchmarkReturn } from '../composables/useBenchmarkReturn.js'
 import { usePageModel } from '../composables/usePageModel.js'
 import { MENU_NAMES } from '../i18n/menu.js'

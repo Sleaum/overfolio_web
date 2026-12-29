@@ -48,6 +48,7 @@ export const MENU_NAMES = {
   performance: 'Performance',
   annualReview: 'Annual review',
   monthReview: 'Month review',
+  taxes: 'Taxes',
   envelopes: 'Envelopes',
   strategy: 'Strategy',
   volatility: 'Volatility',

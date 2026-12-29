@@ -253,3 +253,39 @@ def fetch_closes(symbol: str, days: int):
     )
     response.raise_for_status()
     return parse_closes(response.json())
+
+
+def parse_ranges(payload: dict):
+    """
+    Réponse « chart » -> (devise, [[jour ISO, plus bas, plus haut]] triés), cours bruts (sans les dividendes, corrigés
+    des seules divisions de titres). Un jour sans plus bas ni plus haut prend sa clôture. Lève si inattendue.
+    """
+    result = payload["chart"]["result"][0]
+    currency, scale = _whole_unit(str(result["meta"]["currency"]))
+    if len(currency) != 3:
+        raise ValueError("devise inattendue")
+    offset = int(result["meta"].get("gmtoffset") or 0)
+    quote = result["indicators"]["quote"][0]
+    stamps = result.get("timestamp") or []
+    empty = [None] * len(stamps)
+    days = {}
+    for stamp, low, high, close in zip(stamps, quote.get("low") or empty, quote.get("high") or empty, quote.get("close") or empty):
+        known = [value for value in (low, high, close) if value is not None and value > 0]
+        if not known:
+            continue
+        day = datetime.datetime.fromtimestamp(int(stamp) + offset, tz=datetime.timezone.utc).date().isoformat()
+        before = days.get(day)
+        values = [value * scale for value in known] + (before or [])
+        days[day] = [min(values), max(values)]
+    return currency.upper(), [[day, low, high] for day, (low, high) in sorted(days.items())]
+
+
+def fetch_ranges(symbol: str, since: datetime.date):
+    """Plus bas et plus haut de chaque jour d'un symbole depuis `since` (parse_ranges). Lève en cas d'erreur."""
+    start = int(datetime.datetime.combine(since, datetime.time(), tzinfo=datetime.timezone.utc).timestamp())
+    response = requests.get(
+        FETCH_URL.format(symbol=symbol), params={"interval": "1d", "period1": start, "period2": int(time.time()) + 86400},
+        headers=HEADERS, timeout=QUOTE_TIMEOUT,
+    )
+    response.raise_for_status()
+    return parse_ranges(response.json())

@@ -249,6 +249,14 @@ export const saveHiddenCharts = (hidden) =>
     body: JSON.stringify({ hidden }),
   })
 
+/** Plus bas et plus haut cours en euros de lignes de ta feuille : [{ key, from, to }] -> { ranges, pending } (page Taxes). */
+export const getPriceRanges = (lines) =>
+  request('/api/price-ranges/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lines }),
+  })
+
 // Enregistre les réglages envoyés sur le profil (celui du compte connecté, sinon celui du site) ; les autres ne
 // changent pas. Renvoie le profil enregistré. Appelé par lib/profileSetting.js, un réglage à la fois.
 export const saveProfile = (partial) =>

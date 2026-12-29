@@ -10,6 +10,7 @@ from core.access import SignedIn
 
 from .estate import clean_estate
 from .services import current_profile
+from .taxes import clean_taxes
 
 # Au plus 200 types d'actifs, nom de 100 caractères au plus, couleur au format #rrggbb
 MAX_ASSET_COLORS = 200
@@ -34,6 +35,7 @@ def _serialize(profile):
         "fire": profile.fire or {},
         "estate": profile.estate or {},
         "market": profile.market or {},
+        "taxes": profile.taxes or {},
         "privacy": profile.privacy,
         "language": profile.language or "",
         "updated_at": profile.updated_at.isoformat() if profile.updated_at else None,
@@ -435,6 +437,7 @@ def profile_detail(request):
       {"fire": {"expenses": 30000, …}}    réglages de Plan > FIRE (voir _clean_fire ; {} = effacés) ;
       {"estate": {"status": "married", …}} réglages de Plan > Estate (voir estate.py ; {} = effacés) ;
       {"market": {"assets": {"fiat": {"mu": 3}}}} hypothèses de marché (voir _clean_market ; {} = effacées) ;
+      {"taxes": {"years": {"2026": {…}}}} page Taxes : revenus et situation par année (voir taxes.py ; {} = effacés) ;
       {"privacy": true}                   montants masqués (bouton Privacy du menu du compte) ;
       {"language": "en"}                  langue du site ("fr", "en", "th", ou "" pour celle du navigateur).
     Avec une session ouverte, le jeton CSRF est exigé (en-tête X-CSRFToken).
@@ -443,7 +446,7 @@ def profile_detail(request):
     if request.method == "PUT":
         body = request.data if isinstance(request.data, dict) else {}
         fields = []
-        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "chart_assets", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "estate", "market", "privacy", "language", "snapshot_since", *WINDOWS}:
+        if "theme" in body or not body.keys() & {"asset_colors", "chart_currencies", "chart_assets", "display_currency", "model_target", "usage_subtypes", "goal", "annual_notes", "fire", "estate", "market", "taxes", "privacy", "language", "snapshot_since", *WINDOWS}:
             theme = body.get("theme")
             if theme not in THEMES:
                 return error_response("Mode d'affichage non valable", "invalid_theme", 400)
@@ -531,6 +534,12 @@ def profile_detail(request):
                 return error_response("Réglages de transmission non valables", "invalid_estate", 400)
             profile.estate = estate
             fields.append("estate")
+        if "taxes" in body:
+            taxes = clean_taxes(body.get("taxes"))
+            if taxes is None:
+                return error_response("Réglages d'impôt non valables", "invalid_taxes", 400)
+            profile.taxes = taxes
+            fields.append("taxes")
         if "privacy" in body:
             if not isinstance(body.get("privacy"), bool):
                 return error_response("Choix Privacy non valable", "invalid_privacy", 400)

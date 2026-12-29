@@ -18,6 +18,7 @@ import { goalSetting } from './goal.js'
 import { annualNotesSetting } from './annualNotes.js'
 import { fireSetting } from './fireSettings.js'
 import { estateSetting } from './estateSettings.js'
+import { taxSetting } from './taxSettings.js'
 import { volatilityWindows } from './volatilityWindows.js'
 import { themeSetting } from '../composables/useTheme.js'
 
@@ -38,6 +39,7 @@ export const SETTINGS = [
   marketSetting, // hypothèses de marché : rendement et frais par type d'actif (Your plan)
   annualNotesSetting, // tes décisions pour l'année suivante (Annual review)
   fireSetting, // réglages de Plan > FIRE
+  taxSetting, // page Taxes : revenus et situation par année, baisses qui ne sont pas des ventes
   estateSetting, // réglages de Plan > Estate (ta famille, ta transmission)
 ]
 

@@ -4,7 +4,8 @@
 // Lignes lues par le serveur (noms de colonnes canoniques, nombres, dates ISO : googlesheet/schema.py), montants dans
 // la devise d'affichage (lib/displayCurrency.js). `raw: true` (page GoogleSheet) : cellules telles que la feuille
 // les donne, en euros. `projection: true` (graphiques de Flow) : history avec le mois
-// prochain, tiré de portfolio par le serveur (wealth/projection.py).
+// prochain, tiré de portfolio par le serveur (wealth/projection.py). `currency: 'EUR'` (page Taxes) : cette devise,
+// quelle que soit la devise d'affichage.
 // Dans la rubrique Charts en mode démo (lib/demo.js : GraphiquesLayout.vue fournit le profil), la table vient de la
 // feuille de démo du profil, et elle est rechargée quand le profil change ou que la démo s'arrête.
 // Après « Actualiser » (en-tête, lib/portfolioDate.js : dataVersion), une table déjà chargée de ta feuille est relue.
@@ -15,7 +16,7 @@ import { DEMO_KEY } from '../lib/demo.js'
 import { DEFAULT_CURRENCY, displayCurrency } from '../lib/displayCurrency.js'
 import { dataVersion } from '../lib/portfolioDate.js'
 
-export function useTable(source, { immediate = true, raw = false, projection = false } = {}) {
+export function useTable(source, { immediate = true, raw = false, projection = false, currency: fixed = '' } = {}) {
   const read = () => (typeof source === 'function' ? source() : isRef(source) ? source.value : source)
   /** @type {import('vue').Ref<string> | null} */
   const demo = raw || !hasInjectionContext() ? null : inject(DEMO_KEY, null)
@@ -38,7 +39,7 @@ export function useTable(source, { immediate = true, raw = false, projection = f
     loading.value = true
     error.value = null
     try {
-      const currency = raw ? '' : displayCurrency.value
+      const currency = raw ? '' : fixed || displayCurrency.value
       const shown = currency === DEFAULT_CURRENCY ? '' : currency
       const body = profile
         ? await getDemoTable(profile, name, shown, { projection })

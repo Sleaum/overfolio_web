@@ -103,6 +103,7 @@
     "ownerCharts": "Graphiques affichés",
     "ownerResources": "Rubriques de Resources",
     "annualReview": "Bilan de l’année",
+    "taxes": "Impôts",
     "monthReview": "Bilan du mois",
     "macroRates": "Taux d’intérêt",
     "ownerMacro": "Graphiques de Macro",
@@ -231,7 +232,9 @@
     "invalid_macro_series": "Indicateur macroéconomique inconnu.",
     "macro_unreachable": "Une source des indicateurs n’a pas pu être relue : les dernières valeurs connues sont utilisées.",
     "macro_invalid": "Une source a envoyé des indicateurs illisibles : les dernières valeurs connues sont utilisées.",
-    "invalid_market": "Hypothèses de marché non valables."
+    "invalid_market": "Hypothèses de marché non valables.",
+    "invalid_price_ranges": "Périodes non valables.",
+    "invalid_taxes": "Réglages d’impôt non valables."
   },
   "data": {
     "unknown": "Non renseigné",
@@ -2870,6 +2873,165 @@
       "file": "Overfolio bilan {year}"
     }
   },
+  "taxes": {
+    "lead": "Une estimation de ton impôt en France : tes revenus, et ce que tes ventes de l’année ont pu rapporter, au plus bas et au plus haut. Les montants sont en euros.",
+    "loading": "Calcul de ton impôt estimé…",
+    "notEnough": "Il faut au moins deux relevés dans history pour repérer des ventes.",
+    "year": "Année des revenus",
+    "between": "entre {low} et {high}",
+    "noRules": "Le site ne connaît pas encore les règles fiscales de {year} : les ventes repérées restent visibles, sans impôt calculé.",
+    "provisional": "Barème des revenus {year} : loi adoptée le 18 décembre 2026, à confirmer. Le minimum et le plafond de la déduction de 10 % sur les salaires sont estimés. L’impôt se paie en {next}.",
+    "notForFiling": "Estimation, à ne pas recopier sur ta déclaration : elle demande les montants réels, ceux de ton courtier.",
+    "unknown": "{count} vente au prix d’achat inconnu n’est pas comptée : l’impôt peut être plus élevé. | {count} ventes au prix d’achat inconnu ne sont pas comptées : l’impôt peut être plus élevé.",
+    "figures": {
+      "title": "Impôt estimé sur les revenus {year}",
+      "lead": "Impôt sur tes revenus au barème, plus impôt sur tes placements à la flat tax.",
+      "total": "Impôt total",
+      "totalHint": "revenus et placements, avant réductions et crédits",
+      "missing": "Complète tes revenus ci-dessous",
+      "income": "Sur tes revenus",
+      "incomeHint": "{amount} imposables, tranche à {rate}",
+      "placements": "Sur tes placements",
+      "placementsHint": "ventes, dividendes et intérêts repérés",
+      "remaining": "Reste à payer",
+      "refund": "À te rembourser",
+      "remainingHint": "après ce que tu as déjà payé et tes crédits"
+    },
+    "advice": {
+      "title": "Flat tax ou barème ?",
+      "flat": "La flat tax est la moins chère : rien à cocher.",
+      "scale": "Le barème est moins cher : impôt sur tes placements {range}, en cochant {boxes}.",
+      "depends": "Ça dépend du prix réel de tes ventes : à comparer avec les montants exacts au moment de déclarer."
+    },
+    "form": {
+      "title": "Tes revenus {year}",
+      "lead": "Le code à côté d’un champ est la case de la déclaration de revenus. Un champ vide n’est pas compté.",
+      "notice": "La déclaration des revenus {year} se fait au printemps {next}.",
+      "payslip": "La déclaration des revenus {year} ouvre au printemps {next}. D’ici là, prends le net imposable cumulé et l’impôt prélevé cumulé de ta fiche de paie de décembre.",
+      "country": "Pays de résidence fiscale",
+      "countryHint": "Seule la France est calculée pour le moment.",
+      "situation": "Situation",
+      "single": "Seul",
+      "couple": "En couple",
+      "parts": "Nombre de parts",
+      "badParts": "Au moins {min}, par quart de part.",
+      "where": "Où le trouver ?",
+      "codeTitle": "Case {code} de la déclaration de revenus",
+      "invalid": "Montant non valable.",
+      "saved": "Enregistré sur ton compte, année par année."
+    },
+    "groups": {
+      "income": "Revenus de l’année",
+      "paid": "Déjà payé, réductions et crédits"
+    },
+    "fields": {
+      "salary1": "Ton salaire imposable",
+      "salary2": "Salaire imposable de ton conjoint",
+      "pension1": "Ta pension de retraite",
+      "pension2": "Pension de retraite de ton conjoint",
+      "costs1": "Tes frais réels",
+      "costs2": "Frais réels de ton conjoint",
+      "withheld": "Impôt déjà prélevé",
+      "prepaid": "Acompte sur dividendes et intérêts",
+      "bankSocial": "Prélèvements sociaux déjà retenus",
+      "credits": "Réductions et crédits d’impôt"
+    },
+    "help": {
+      "situation": "Première page de la déclaration. En couple : M (marié) ou O (pacsé), avec une déclaration commune. Seul : C (célibataire), D (divorcé) ou V (veuf).",
+      "parts": "Première page de ton avis d’impôt, « nombre de parts ». Seul : 1. En couple : 2. Chacun des deux premiers enfants ajoute 0,5, chacun des suivants 1 ; la moitié en résidence alternée.",
+      "salary1": "Case 1AJ, déjà remplie sur ta déclaration, ou « net imposable » cumulé de ta fiche de paie de décembre. Avant la déduction de 10 % : la page la fait.",
+      "salary2": "Case 1BJ, déjà remplie, ou « net imposable » cumulé de sa fiche de paie de décembre. Avant la déduction de 10 %.",
+      "pension1": "Case 1AS, déjà remplie, ou attestation fiscale de ta caisse de retraite.",
+      "pension2": "Case 1BS, déjà remplie, ou attestation fiscale de sa caisse de retraite.",
+      "costs1": "Case 1AK. À remplir seulement si tu choisis les frais réels à la place de la déduction de 10 %.",
+      "costs2": "Case 1BK. À remplir seulement s’il ou elle choisit les frais réels à la place de la déduction de 10 %.",
+      "withheld": "Additionne les cases 8HV et 8IV (prélevé sur salaires et pensions), 8HW et 8IW (acomptes pris sur ton compte). Elles sont déjà remplies ; sinon, « impôt sur le revenu prélevé à la source » cumulé de ta fiche de paie de décembre.",
+      "prepaid": "Case 2CK, ou l’imprimé fiscal unique (IFU) de ta banque ou de ton courtier : l’acompte de 12,8 % retenu sur tes dividendes et intérêts.",
+      "bankSocial": "Pas de case à recopier : le montant des prélèvements sociaux retenus est sur l’imprimé fiscal unique (IFU) de ta banque ou de ton courtier. Seulement ceux de tes dividendes et intérêts.",
+      "credits": "Pas de case unique : le total est sur ton avis d’impôt (dons, garde d’enfants, emploi à domicile…)."
+    },
+    "sales": {
+      "title": "Ventes repérées en {year}",
+      "lead": "Une quantité qui baisse d’un relevé à l’autre est une vente. Son prix exact n’est pas dans ta feuille : le gain est calculé avec le cours le plus bas et le plus haut de la période.",
+      "loading": "Lecture des cours de chaque période…",
+      "none": "Aucune vente imposable repérée cette année.",
+      "gain": "Gain {range}",
+      "unknown": "Prix d’achat inconnu",
+      "ignored": "Pas comptée",
+      "detail": "Du {from} au {to} : {quantity} vendus, {range}.",
+      "check": "À vérifier :",
+      "ignore": "Ce n’est pas une vente",
+      "restore": "La compter de nouveau",
+      "more": "Voir les {count} ventes",
+      "less": "Voir moins",
+      "limits": "Un achat et une vente entre deux relevés ne se voient pas : le plus haut n’est pas un maximum garanti. Les ventes dans un PEA, une assurance vie, un PER ou un PEE ne sont pas imposées ; l’immobilier et les métaux ont d’autres règles et ne sont pas comptés.",
+      "unmeasured": "Sans quantité dans ta feuille, leurs ventes ne se voient pas : {names}."
+    },
+    "flags": {
+      "transfer": "le même titre augmente autant sur un autre compte. Un transfert n’est pas une vente.",
+      "swap": "une autre crypto augmente sur la même période. Un échange entre cryptos n’est pas imposé.",
+      "approx": "cours de la période indisponibles : la fourchette ne tient qu’aux prix des deux relevés.",
+      "gap": "il manque le relevé de décembre : la vente peut dater de l’année d’avant.",
+      "back": "la ligne revient dans un relevé suivant. Elle a peut-être été oubliée dans celui-ci."
+    },
+    "codes": {
+      "title": "Où va chaque montant sur la déclaration",
+      "lead": "Pour comparer avec ta déclaration, pas pour la remplir.",
+      "dividends": "Dividendes",
+      "interest": "Intérêts",
+      "securitiesGain": "Plus-value sur titres",
+      "securitiesLoss": "Perte sur titres",
+      "cryptoGain": "Plus-value sur cryptos (annexe 2086)",
+      "cryptoLoss": "Perte sur cryptos (annexe 2086)",
+      "scaleCapital": "Choisir le barème pour les titres et leurs revenus",
+      "scaleCrypto": "Choisir le barème pour les cryptos",
+      "tick": "à cocher",
+      "leave": "ne pas cocher",
+      "nothing": "–",
+      "income": "Dividendes et intérêts : lignes de l’onglet income, comptées telles quelles. S’ils y sont notés nets d’impôt, le vrai montant imposable est plus élevé.",
+      "sheltered": "Laissés de côté, car reçus dans un PEA, une assurance vie ou un livret sans impôt : {amount}."
+    },
+    "latent": {
+      "title": "Si tu vendais tout aujourd’hui",
+      "lead": "L’impôt que déclencherait une vente ou un retrait complet, enveloppe par enveloppe. Rien n’est dû tant que tu ne vends pas.",
+      "noEnvelope": "Sans enveloppe",
+      "notComputed": "Pas calculé",
+      "gain": "gain {amount}",
+      "note": "PEA et assurance vie : le gain est la valeur moins tes versements (onglet envelopes). Assurance vie : règles des versements faits depuis le 27 septembre 2017, jusqu’à 150 000 €."
+    },
+    "kinds": {
+      "securities": "Titres, flat tax",
+      "crypto": "Cryptos, flat tax",
+      "pea": "PEA",
+      "peaPme": "PEA-PME",
+      "lifeInsurance": "Assurance vie",
+      "per": "PER",
+      "pee": "PEE",
+      "livretA": "Livret A",
+      "ldds": "LDDS",
+      "lep": "LEP"
+    },
+    "reasons": {
+      "invested": "montant investi absent de ta feuille",
+      "partial": "seulement les lignes au montant investi connu",
+      "account": "date d’ouverture ou versements absents de l’onglet envelopes",
+      "rules": "règles propres, pas calculées ici",
+      "exempt": "sans impôt",
+      "after": "âge fiscal atteint, taux réduit",
+      "before": "âge fiscal pas encore atteint"
+    },
+    "limits": {
+      "title": "Ce que l’estimation ne compte pas",
+      "text": "Les revenus fonciers, le plafond propre aux parents isolés, la contribution sur les hauts revenus, la CSG déductible, les pertes reportées des années d’avant, et les retraits d’un PEA ou d’une assurance vie. C’est un outil de suivi, pas un conseil fiscal.",
+      "official": "Pour un calcul officiel :"
+    },
+    "link": {
+      "estimate": "Impôt estimé {year} : {range}.",
+      "detail": "Dont {income} sur tes revenus et {placements} sur tes placements.",
+      "placements": "Impôt estimé sur tes placements en {year} : {range}.",
+      "missing": "Complète tes revenus pour estimer ton impôt total."
+    }
+  },
   "monthReview": {
     "lead": "Ton mois en un coup d’œil : ce qui a changé dans ton patrimoine, financier et d’usage, par sous-type puis par ticker. En net, comme Performance.",
     "loading": "Chargement de ton bilan…",
@@ -4073,7 +4235,7 @@
         },
         "data": {
           "title": "Les données gardées",
-          "text": "- Ton compte Google : identifiant, nom, adresse e-mail et adresse de ta photo. Jamais ton mot de passe.\n- Ta feuille : une copie de ses onglets (positions, historique, mouvements, budget…), ou le fichier Excel que tu importes, et les relevés que le site en tire.\n- Tes réglages : couleurs, devise, plan, année de naissance, pensions, notes, et tout ce que tu saisis sur le site.\n- Ton abonnement, si tu en prends un : identifiants Stripe, statut et dates. Jamais ta carte bancaire.\n- Des données techniques : date de ta dernière activité, et journaux du serveur (adresse IP, page, navigateur)."
+          "text": "- Ton compte Google : identifiant, nom, adresse e-mail et adresse de ta photo. Jamais ton mot de passe.\n- Ta feuille : une copie de ses onglets (positions, historique, mouvements, budget…), ou le fichier Excel que tu importes, et les relevés que le site en tire.\n- Tes réglages : couleurs, devise, plan, année de naissance, pensions, revenus, situation et impôts déjà payés (page Taxes), notes, et tout ce que tu saisis sur le site.\n- Ton abonnement, si tu en prends un : identifiants Stripe, statut et dates. Jamais ta carte bancaire.\n- Des données techniques : date de ta dernière activité, et journaux du serveur (adresse IP, page, navigateur)."
         },
         "why": {
           "title": "Pourquoi",

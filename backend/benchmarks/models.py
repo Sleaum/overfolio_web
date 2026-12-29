@@ -51,6 +51,26 @@ class DayQuote(models.Model):
         return f"{self.symbol} {self.price} {self.currency} ({self.change_pct:+.2f} %)"
 
 
+class SymbolDays(models.Model):
+    """
+    Plus bas et plus haut cours de chaque jour d'un symbole Yahoo Finance, depuis `since` (wealth/price_ranges.py, page
+    Taxes : fourchette du prix d'une vente). Données publiques, communes à tout le site : une ligne par symbole.
+    """
+
+    symbol = models.CharField(max_length=30, unique=True)
+    currency = models.CharField(max_length=3)
+    since = models.DateField()  # premier jour demandé (le titre peut n'être coté que plus tard)
+    days = models.JSONField(default=list)  # [["2026-11-03", plus bas, plus haut], …], du plus ancien au plus récent
+    fetched_at = models.DateTimeField()
+
+    class Meta:
+        verbose_name = "cours extrêmes d'un symbole"
+        verbose_name_plural = "cours extrêmes"
+
+    def __str__(self):
+        return f"{self.symbol} depuis {self.since}"
+
+
 class PriceTrend(models.Model):
     """
     Dernier cours d'un symbole Yahoo Finance, son cours moyen sur 290 jours (200 séances de bourse) et sa droite de régression sur

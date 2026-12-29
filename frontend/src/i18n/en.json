@@ -103,6 +103,7 @@
     "ownerCharts": "Charts shown",
     "ownerResources": "Resources sections",
     "annualReview": "Annual review",
+    "taxes": "Taxes",
     "monthReview": "Month review",
     "macroRates": "Interest rates",
     "ownerMacro": "Macro charts",
@@ -231,7 +232,9 @@
     "invalid_macro_series": "Unknown macroeconomic indicator.",
     "macro_unreachable": "One source of the indicators could not be read again: the latest known values are used.",
     "macro_invalid": "One source sent unreadable indicators: the latest known values are used.",
-    "invalid_market": "Invalid market assumptions."
+    "invalid_market": "Invalid market assumptions.",
+    "invalid_price_ranges": "Invalid periods.",
+    "invalid_taxes": "Invalid tax settings."
   },
   "data": {
     "unknown": "Not specified",
@@ -2870,6 +2873,165 @@
       "file": "Overfolio annual review {year}"
     }
   },
+  "taxes": {
+    "lead": "An estimate of your tax in France: your income, and what your sales of the year may have earned, at the lowest and at the highest. Amounts are in euros.",
+    "loading": "Estimating your tax…",
+    "notEnough": "At least two records in history are needed to spot sales.",
+    "year": "Income year",
+    "between": "between {low} and {high}",
+    "noRules": "The site does not know the tax rules for {year} yet: the sales it spotted are still shown, with no tax worked out.",
+    "provisional": "Tax brackets for {year} income: law passed on 18 December 2026, to be confirmed. The minimum and the cap of the 10% deduction on salaries are estimates. The tax is paid in {next}.",
+    "notForFiling": "An estimate, not to be copied onto your tax return: it asks for the real amounts, those of your broker.",
+    "unknown": "{count} sale with an unknown purchase price is not counted: the tax may be higher. | {count} sales with an unknown purchase price are not counted: the tax may be higher.",
+    "figures": {
+      "title": "Estimated tax on {year} income",
+      "lead": "Tax on your income by bracket, plus tax on your investments at the flat tax.",
+      "total": "Total tax",
+      "totalHint": "income and investments, before reductions and credits",
+      "missing": "Fill in your income below",
+      "income": "On your income",
+      "incomeHint": "{amount} taxable, {rate} bracket",
+      "placements": "On your investments",
+      "placementsHint": "sales, dividends and interest spotted",
+      "remaining": "Left to pay",
+      "refund": "To be refunded",
+      "remainingHint": "after what you have already paid and your credits"
+    },
+    "advice": {
+      "title": "Flat tax or brackets?",
+      "flat": "The flat tax is cheaper: nothing to tick.",
+      "scale": "The brackets are cheaper: tax on your investments {range}, by ticking {boxes}.",
+      "depends": "It depends on the real price of your sales: compare with the exact amounts when you file."
+    },
+    "form": {
+      "title": "Your {year} income",
+      "lead": "The code next to a field is the box on the French tax return. An empty field is not counted.",
+      "notice": "The return for {year} income is filed in spring {next}.",
+      "payslip": "The return for {year} income opens in spring {next}. Until then, use the year-to-date taxable net pay and the year-to-date tax withheld on your December payslip.",
+      "country": "Country of tax residence",
+      "countryHint": "Only France is worked out for now.",
+      "situation": "Status",
+      "single": "Single",
+      "couple": "Couple",
+      "parts": "Number of household shares",
+      "badParts": "At least {min}, in quarters.",
+      "where": "Where to find it?",
+      "codeTitle": "Box {code} of the French tax return",
+      "invalid": "Invalid amount.",
+      "saved": "Saved to your account, year by year."
+    },
+    "groups": {
+      "income": "Income of the year",
+      "paid": "Already paid, reductions and credits"
+    },
+    "fields": {
+      "salary1": "Your taxable salary",
+      "salary2": "Your partner’s taxable salary",
+      "pension1": "Your retirement pension",
+      "pension2": "Your partner’s retirement pension",
+      "costs1": "Your actual work expenses",
+      "costs2": "Your partner’s actual work expenses",
+      "withheld": "Tax already withheld",
+      "prepaid": "Advance on dividends and interest",
+      "bankSocial": "Social charges already withheld",
+      "credits": "Tax reductions and credits"
+    },
+    "help": {
+      "situation": "First page of the return. Couple: M (married) or O (civil partnership), filing jointly. Single: C (single), D (divorced) or V (widowed).",
+      "parts": "First page of your tax notice, “nombre de parts”. Single: 1. Couple: 2. Each of the first two children adds 0.5, each one after that adds 1; half of that with shared custody.",
+      "salary1": "Box 1AJ, already filled in on your return, or the year-to-date “net imposable” on your December payslip. Before the 10% deduction: the page applies it.",
+      "salary2": "Box 1BJ, already filled in, or the year-to-date “net imposable” on their December payslip. Before the 10% deduction.",
+      "pension1": "Box 1AS, already filled in, or the tax statement from your pension fund.",
+      "pension2": "Box 1BS, already filled in, or the tax statement from their pension fund.",
+      "costs1": "Box 1AK. Only if you choose actual expenses instead of the 10% deduction.",
+      "costs2": "Box 1BK. Only if they choose actual expenses instead of the 10% deduction.",
+      "withheld": "Add up boxes 8HV and 8IV (withheld on salaries and pensions), 8HW and 8IW (instalments taken from your bank account). They are already filled in; otherwise, the year-to-date income tax withheld on your December payslip.",
+      "prepaid": "Box 2CK, or the yearly tax statement (IFU) from your bank or broker: the 12.8% advance withheld on your dividends and interest.",
+      "bankSocial": "No box to copy: the social charges withheld are on the yearly tax statement (IFU) from your bank or broker. Only those on your dividends and interest.",
+      "credits": "No single box: the total is on your tax notice (donations, childcare, home help…)."
+    },
+    "sales": {
+      "title": "Sales spotted in {year}",
+      "lead": "A quantity that drops from one record to the next is a sale. Its exact price is not in your sheet: the gain is worked out with the lowest and highest price of the period.",
+      "loading": "Reading the prices of each period…",
+      "none": "No taxable sale spotted this year.",
+      "gain": "Gain {range}",
+      "unknown": "Unknown purchase price",
+      "ignored": "Not counted",
+      "detail": "From {from} to {to}: {quantity} sold, {range}.",
+      "check": "To check:",
+      "ignore": "This is not a sale",
+      "restore": "Count it again",
+      "more": "See all {count} sales",
+      "less": "See less",
+      "limits": "A purchase and a sale between two records cannot be seen: the highest figure is not a guaranteed maximum. Sales inside a PEA, life insurance, PER or PEE are not taxed; real estate and metals have other rules and are not counted.",
+      "unmeasured": "With no quantity in your sheet, their sales cannot be seen: {names}."
+    },
+    "flags": {
+      "transfer": "the same security grows by as much in another account. A transfer is not a sale.",
+      "swap": "another crypto grows over the same period. Swapping one crypto for another is not taxed.",
+      "approx": "prices of the period unavailable: the range only relies on the prices of the two records.",
+      "gap": "the December record is missing: the sale may date from the year before.",
+      "back": "the line comes back in a later record. It may have been left out of this one."
+    },
+    "codes": {
+      "title": "Where each amount goes on the return",
+      "lead": "To compare with your tax return, not to fill it in.",
+      "dividends": "Dividends",
+      "interest": "Interest",
+      "securitiesGain": "Gain on securities",
+      "securitiesLoss": "Loss on securities",
+      "cryptoGain": "Gain on crypto (form 2086)",
+      "cryptoLoss": "Loss on crypto (form 2086)",
+      "scaleCapital": "Choose the brackets for securities and their income",
+      "scaleCrypto": "Choose the brackets for crypto",
+      "tick": "tick",
+      "leave": "leave unticked",
+      "nothing": "–",
+      "income": "Dividends and interest: rows of the income tab, counted as they are. If they are noted after tax, the real taxable amount is higher.",
+      "sheltered": "Left out, as received in a PEA, life insurance or a tax-free savings account: {amount}."
+    },
+    "latent": {
+      "title": "If you sold everything today",
+      "lead": "The tax a full sale or withdrawal would trigger, envelope by envelope. Nothing is due until you sell.",
+      "noEnvelope": "No envelope",
+      "notComputed": "Not worked out",
+      "gain": "gain {amount}",
+      "note": "PEA and life insurance: the gain is the value minus your contributions (envelopes tab). Life insurance: rules for contributions made since 27 September 2017, up to €150,000."
+    },
+    "kinds": {
+      "securities": "Securities, flat tax",
+      "crypto": "Crypto, flat tax",
+      "pea": "PEA",
+      "peaPme": "PEA-PME",
+      "lifeInsurance": "Life insurance",
+      "per": "PER",
+      "pee": "PEE",
+      "livretA": "Livret A",
+      "ldds": "LDDS",
+      "lep": "LEP"
+    },
+    "reasons": {
+      "invested": "invested amount missing from your sheet",
+      "partial": "only the lines with a known invested amount",
+      "account": "opening date or contributions missing from the envelopes tab",
+      "rules": "rules of its own, not worked out here",
+      "exempt": "tax-free",
+      "after": "tax age reached, reduced rate",
+      "before": "tax age not reached yet"
+    },
+    "limits": {
+      "title": "What the estimate leaves out",
+      "text": "Property income, the specific cap for single parents, the surtax on high incomes, deductible CSG, losses carried over from earlier years, and withdrawals from a PEA or life insurance. This is a tracking tool, not tax advice.",
+      "official": "For an official calculation:"
+    },
+    "link": {
+      "estimate": "Estimated tax for {year}: {range}.",
+      "detail": "Of which {income} on your income and {placements} on your investments.",
+      "placements": "Estimated tax on your investments in {year}: {range}.",
+      "missing": "Fill in your income to estimate your total tax."
+    }
+  },
   "monthReview": {
     "lead": "Your month at a glance: what changed in your wealth, financial and personal use, by sub-type then by ticker. Net, like Performance.",
     "loading": "Loading your review…",
@@ -4073,7 +4235,7 @@
         },
         "data": {
           "title": "The data we keep",
-          "text": "- Your Google account: identifier, name, email address and the address of your picture. Never your password.\n- Your sheet: a copy of its tabs (positions, history, movements, budget…), or the Excel file you import, and the records the site derives from it.\n- Your settings: colours, currency, plan, birth year, pensions, notes, and everything you enter on the site.\n- Your subscription, if you take one: Stripe identifiers, status and dates. Never your bank card.\n- Technical data: date of your last activity, and server logs (IP address, page, browser)."
+          "text": "- Your Google account: identifier, name, email address and the address of your picture. Never your password.\n- Your sheet: a copy of its tabs (positions, history, movements, budget…), or the Excel file you import, and the records the site derives from it.\n- Your settings: colours, currency, plan, birth year, pensions, income, household and taxes already paid (Taxes page), notes, and everything you enter on the site.\n- Your subscription, if you take one: Stripe identifiers, status and dates. Never your bank card.\n- Technical data: date of your last activity, and server logs (IP address, page, browser)."
         },
         "why": {
           "title": "Why",
