@@ -60,6 +60,7 @@ export const MENU_NAMES = {
   // Onglets d'Explore > Allocation (ExploreLayout.vue, lib/explore.js)
   classic: 'Classic',
   legends: 'Legends',
+  compare: 'Compare',
   // Rubrique Resources (ResourcesLayout.vue, lib/resources.js) : une entrée par actif
   resources: 'Resources',
   res_general: 'General',

@@ -1,7 +1,7 @@
 <!--
-  Pages /explore de la rubrique Explore : Allocation, en deux onglets (components/PageTabs.vue) : Classic
-  (/explore/classic, les portefeuilles modèles ; /explore y mène) et Legends (/explore/legends, les investisseurs
-  légendaires). Menu commun à gauche (lib/explore.js, components/SectionLayout.vue). Contenu plus large que Macro et
+  Pages /explore de la rubrique Explore : Allocation, en trois onglets (components/PageTabs.vue) : Classic
+  (/explore/classic, les portefeuilles modèles ; /explore y mène), Legends (/explore/legends, les investisseurs
+  légendaires) et Compare (/explore/compare, ton patrimoine face aux deux). Menu commun à gauche (lib/explore.js, components/SectionLayout.vue). Contenu plus large que Macro et
   Resources : le tableau de Classic a besoin de place à côté du menu.
 -->
 <template>

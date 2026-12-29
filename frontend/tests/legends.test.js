@@ -67,7 +67,7 @@ describe('page Legends', () => {
     await router.push('/explore/legends')
     const wrapper = mount(ExploreLayout, { global: { plugins: [router, i18n] } })
     await flushPromises()
-    expect(wrapper.findAll('[data-testid="page-tabs"] a').map((tab) => tab.attributes('href'))).toEqual(['/explore/classic', '/explore/legends'])
+    expect(wrapper.findAll('[data-testid="page-tabs"] a').map((tab) => tab.attributes('href'))).toEqual(['/explore/classic', '/explore/legends', '/explore/compare'])
     expect(wrapper.find('aside [aria-current="page"]').text()).toBe('Allocation')
     expect(wrapper.text()).toContain('n’ont pas pu être relues')
     expect(wrapper.find('#titre-investisseur').text()).toContain('Ada Un')

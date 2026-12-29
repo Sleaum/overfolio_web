@@ -94,6 +94,7 @@
     "monteCarlo": "Simulation de Monte-Carlo",
     "models": "Portefeuilles modèles",
     "legends": "Investisseurs légendaires",
+    "compare": "Ton patrimoine comparé",
     "notFound": "Page introuvable",
     "performance": "Performance du patrimoine",
     "subscription": "Abonnement",
@@ -1936,20 +1937,18 @@
     "close": "Fermer"
   },
   "modelsPage": {
-    "lead": "Les grands portefeuilles modèles (lazy portfolios) : qui les a imaginés, à quoi ils servent, comment ils sont répartis, et lequel ressemble le plus au tien.",
+    "lead": "Les grands portefeuilles modèles (lazy portfolios) : qui les a imaginés, à quoi ils servent et comment ils sont répartis.",
     "disclaimer": "Ces répartitions sont des informations, pas un conseil en investissement : elles ne tiennent pas compte de ta situation.",
     "sliceTitle": "{label} : {value} %",
     "compare": {
-      "title": "Ton patrimoine face aux modèles",
-      "lead": "Ta répartition d'aujourd'hui par type d'actif (table portfolio) et les trois modèles qui s'en rapprochent le plus.",
+      "title": "Face aux portefeuilles modèles",
+      "lead": "Ta répartition d’aujourd’hui par type d’actif, et les modèles du plus proche au plus éloigné. Choisis-en un pour le détail.",
       "loading": "Chargement de ton patrimoine…",
       "noData": "La table portfolio n'est pas encore dans la base : la comparaison apparaîtra après une synchronisation.",
       "empty": "Rien à comparer : aucun type d'actif n'a de montant positif avec ce choix.",
       "yours": "Ta répartition par type d'actif",
-      "closest": "Les modèles les plus proches",
       "gap": "Écart de {points} points",
-      "how": "Comparaison par grande famille : actions, obligations et liquidités, or et matières premières, immobilier, stratégies alternatives, crypto. L'écart est la part qu'il faudrait déplacer pour avoir la même répartition.",
-      "other": "{share} de ton patrimoine (objets, actifs exotiques…) n'entre dans aucune famille des modèles."
+      "how": "Comparaison par grande famille : actions, obligations et liquidités, or et matières premières, immobilier, stratégies alternatives, crypto. L'écart est la part qu'il faudrait déplacer pour avoir la même répartition."
     },
     "listTitle": "Les portefeuilles",
     "filterLabel": "Filtrer par famille",
@@ -2291,6 +2290,31 @@
       "Tes lignes sont reconnues par leur ticker ou leur nom : une ligne au nom très différent peut manquer.",
       "Une information, pas un conseil : leur horizon, leur taille et leur fiscalité ne sont pas les tiens."
     ]
+  },
+  "comparePage": {
+    "lead": "Ton patrimoine financier face aux portefeuilles modèles et aux investisseurs légendaires : à qui ressembles-tu le plus, et où sont les différences ?",
+    "link": "Comparer ton patrimoine à ces portefeuilles",
+    "seeModels": "Voir les modèles",
+    "seeLegends": "Voir les investisseurs",
+    "you": "Toi",
+    "difference": "Écart",
+    "points": "{value} pts",
+    "family": "Famille",
+    "other": "Autres (objets, exotiques…)",
+    "closestFirst": "Du plus proche au plus éloigné",
+    "allModels": "Voir les {count} portefeuilles",
+    "less": "Voir moins",
+    "against": "Toi et {name}",
+    "legends": {
+      "title": "Face aux investisseurs légendaires",
+      "lead": "Leurs déclarations ne montrent que des actions cotées aux États-Unis : ils sont donc comparés à tes actions détenues en direct, sans tes ETF ni tes fonds.",
+      "stocks": "Ta seule action en direct pèse {share} de ton patrimoine financier. | Tes {count} actions en direct pèsent {share} de ton patrimoine financier.",
+      "noStocks": "Tu n’as pas d’action en direct dans ton patrimoine financier : rien à comparer. Les actions détenues par un ETF ne sont pas comptées.",
+      "overlap": "{share} en commun, {count} société | {share} en commun, {count} sociétés",
+      "nothing": "Rien en commun",
+      "rows": "Les sociétés que vous avez tous les deux d’abord, puis ses plus grosses lignes. Parts de tes actions en direct et de son portefeuille déclaré.",
+      "how": "La part commune additionne, pour chaque société que vous avez tous les deux, la plus petite des deux parts : 100 % voudrait dire les mêmes sociétés aux mêmes poids. Un pourcentage faible est normal : ces portefeuilles sont très concentrés. Une ressemblance n’est pas un objectif."
+    }
   },
   "targetPage": {
     "today": "Aujourd'hui",
