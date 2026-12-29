@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     'fx',
     'benchmarks',  # cours des ETF de comparaison de la page Performance (Yahoo Finance)
     'funds',  # composition des ETF indiciels (pays, secteurs) de la page Strategy (iShares)
+    'legends',  # investisseurs légendaires (Explore > Allocation > Legends) : déclarations publiques à la SEC
     'macro',  # indicateurs macroéconomiques publics de la rubrique Macro (OCDE, BRI)
     'billing',
     'ownerpanel',
@@ -257,3 +258,7 @@ BENCHMARKS_FETCH = os.getenv('BENCHMARKS_FETCH', 'True').strip().lower() in ('1'
 FUNDS_FETCH = os.getenv('FUNDS_FETCH', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
 # Indicateurs de la rubrique Macro (macro/update.py) : relus à la demande, au plus une fois par jour. False : jamais (tests)
 MACRO_FETCH = os.getenv('MACRO_FETCH', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
+# Investisseurs légendaires (legends/update.py) : déclarations relues à la SEC au plus une fois par jour. False : jamais (tests)
+LEGENDS_FETCH = os.getenv('LEGENDS_FETCH', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
+# Adresse e-mail que la SEC demande à chaque programme qui la lit (envoyée à la SEC seulement). Vide : aucune lecture
+SEC_CONTACT = os.getenv('SEC_CONTACT', '').strip()

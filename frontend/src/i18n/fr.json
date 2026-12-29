@@ -93,6 +93,7 @@
     "volatility": "Volatilité",
     "monteCarlo": "Simulation de Monte-Carlo",
     "models": "Portefeuilles modèles",
+    "legends": "Investisseurs légendaires",
     "notFound": "Page introuvable",
     "performance": "Performance du patrimoine",
     "subscription": "Abonnement",
@@ -232,6 +233,8 @@
     "invalid_macro_series": "Indicateur macroéconomique inconnu.",
     "macro_unreachable": "Une source des indicateurs n’a pas pu être relue : les dernières valeurs connues sont utilisées.",
     "macro_invalid": "Une source a envoyé des indicateurs illisibles : les dernières valeurs connues sont utilisées.",
+    "legends_unreachable": "Les déclarations à la SEC n’ont pas pu être relues : les dernières positions connues sont affichées.",
+    "legends_invalid": "La SEC a envoyé une déclaration illisible : les dernières positions connues sont affichées.",
     "invalid_market": "Hypothèses de marché non valables.",
     "invalid_price_ranges": "Périodes non valables.",
     "invalid_taxes": "Réglages d’impôt non valables."
@@ -2240,6 +2243,54 @@
         "Taux d'imposition de 2026 : vérifie-les avant de décider, ils changent souvent."
       ]
     }
+  },
+  "legendsPage": {
+    "lead": "Ce que de grands investisseurs détiennent en actions cotées aux États-Unis, d’après leurs déclarations officielles, et ce que tu as en commun avec eux.",
+    "period": "Positions au {date}.",
+    "next": "Les prochaines sont attendues vers le {date}.",
+    "investors": "Investisseurs",
+    "companies": "{count} société | {count} sociétés",
+    "topShare": "10 premières lignes : {share}",
+    "declared": "Positions au {date}, déclarées le {filed}.",
+    "filings": "Voir ses déclarations à la SEC",
+    "buffettNote": "Warren Buffett est décédé fin 2026. Greg Abel dirige Berkshire Hathaway depuis le début de la même année.",
+    "topTitle": "Ses {count} premières lignes",
+    "columns": {
+      "company": "Société",
+      "share": "Part du portefeuille",
+      "move": "Mouvement du trimestre"
+    },
+    "yours": "chez toi",
+    "movesTitle": "Ce qui a changé dans le trimestre",
+    "noMoves": "Aucun achat ni aucune vente notable ce trimestre.",
+    "noPrevious": "Trimestre précédent inconnu : mouvements non calculés.",
+    "moreMoves": "et {count} autre mouvement | et {count} autres mouvements",
+    "moves": {
+      "new": "Nouvelle ligne",
+      "sold": "Tout vendu",
+      "same": "Inchangé",
+      "shares": "{change} d’actions",
+      "times": "Actions × {factor}"
+    },
+    "common": {
+      "noneTitle": "Rien en commun avec toi",
+      "title": "En commun avec toi : {count} société | En commun avec toi : {count} sociétés",
+      "text": "{names} : {theirs} de son portefeuille, {yours} de tes placements.",
+      "none": "Aucune de ses lignes n’est dans ton patrimoine financier. Les actions que tu détiens par un ETF ne sont pas comptées."
+    },
+    "sharedTitle": "Les plus partagées",
+    "sharedLead": "Les sociétés détenues par le plus grand nombre de ces investisseurs, toutes lignes comptées.",
+    "sharedBy": "{count} sur {total} : {names}",
+    "source": "SEC (gendarme boursier américain), déclarations 13F",
+    "checkedOn": "vérifiée le {date}",
+    "further": "Pour suivre plus d’investisseurs, à partir des mêmes déclarations :",
+    "limits": [
+      "Actions cotées aux États-Unis seulement : ni liquidités, ni obligations, ni options, ni actions détenues sur d’autres places. Ce n’est pas tout leur patrimoine.",
+      "Une photo de fin de trimestre, déclarée jusqu’à 45 jours plus tard : ils ont pu vendre depuis.",
+      "Les mouvements comparent les nombres d’actions entre deux fins de trimestre, sans les achats et ventes faits entre les deux.",
+      "Tes lignes sont reconnues par leur ticker ou leur nom : une ligne au nom très différent peut manquer.",
+      "Une information, pas un conseil : leur horizon, leur taille et leur fiscalité ne sont pas les tiens."
+    ]
   },
   "targetPage": {
     "today": "Aujourd'hui",

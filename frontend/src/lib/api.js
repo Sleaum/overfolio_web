@@ -173,6 +173,9 @@ export const getAssetPrices = ({ ids, currency, from }) =>
 /** Indices connus (MSCI World, S&P 500…) et leur composition par pays et par secteur (page Strategy, lib/funds.js). */
 export const getFunds = () => request('/api/funds/')
 
+/** Investisseurs légendaires, page Explore > Allocation > Legends (backend/legends) : { investors, updated, error }. */
+export const getLegends = () => request('/api/legends/')
+
 /** Indicateurs de la rubrique Macro (backend/macro) : { series, sources, error }. */
 /** Marchés de la page Macro > Markets : { markets: [{ key, symbol, kind, zone, currency, daily, weekly }], error }. */
 export const getMacroMarkets = () => request('/api/macro/markets/')

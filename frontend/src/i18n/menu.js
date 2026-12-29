@@ -57,6 +57,9 @@ export const MENU_NAMES = {
   // Rubrique /visibility (VisibilityLayout.vue) : ce que le site affiche ou masque pour tous ; son menu reprend les noms
   // des rubriques (Charts, Plan, Macro, Resources)
   visibility: 'Visibility',
+  // Onglets d'Explore > Allocation (ExploreLayout.vue, lib/explore.js)
+  classic: 'Classic',
+  legends: 'Legends',
   // Rubrique Resources (ResourcesLayout.vue, lib/resources.js) : une entrée par actif
   resources: 'Resources',
   res_general: 'General',

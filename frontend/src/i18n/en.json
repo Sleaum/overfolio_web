@@ -93,6 +93,7 @@
     "volatility": "Volatility",
     "monteCarlo": "Monte Carlo simulation",
     "models": "Model portfolios",
+    "legends": "Legendary investors",
     "notFound": "Page not found",
     "performance": "Wealth performance",
     "subscription": "Subscription",
@@ -232,6 +233,8 @@
     "invalid_macro_series": "Unknown macroeconomic indicator.",
     "macro_unreachable": "One source of the indicators could not be read again: the latest known values are used.",
     "macro_invalid": "One source sent unreadable indicators: the latest known values are used.",
+    "legends_unreachable": "The SEC filings could not be read again: the latest known positions are shown.",
+    "legends_invalid": "The SEC sent an unreadable filing: the latest known positions are shown.",
     "invalid_market": "Invalid market assumptions.",
     "invalid_price_ranges": "Invalid periods.",
     "invalid_taxes": "Invalid tax settings."
@@ -2240,6 +2243,54 @@
         "Tax rates are those of 2026: check them before deciding, they change often."
       ]
     }
+  },
+  "legendsPage": {
+    "lead": "What great investors hold in US-listed stocks, according to their official filings, and what you have in common with them.",
+    "period": "Positions as of {date}.",
+    "next": "The next ones are expected around {date}.",
+    "investors": "Investors",
+    "companies": "{count} company | {count} companies",
+    "topShare": "Top 10 holdings: {share}",
+    "declared": "Positions as of {date}, filed on {filed}.",
+    "filings": "See the SEC filings",
+    "buffettNote": "Warren Buffett died in late 2026. Greg Abel has run Berkshire Hathaway since the start of that year.",
+    "topTitle": "Top {count} holdings",
+    "columns": {
+      "company": "Company",
+      "share": "Share of the portfolio",
+      "move": "Change over the quarter"
+    },
+    "yours": "yours too",
+    "movesTitle": "What changed over the quarter",
+    "noMoves": "No notable purchase or sale this quarter.",
+    "noPrevious": "Previous quarter unknown: changes not computed.",
+    "moreMoves": "and {count} other change | and {count} other changes",
+    "moves": {
+      "new": "New holding",
+      "sold": "Sold out",
+      "same": "Unchanged",
+      "shares": "{change} shares",
+      "times": "Shares × {factor}"
+    },
+    "common": {
+      "noneTitle": "Nothing in common with you",
+      "title": "In common with you: {count} company | In common with you: {count} companies",
+      "text": "{names}: {theirs} of their portfolio, {yours} of your investments.",
+      "none": "None of these holdings is in your financial wealth. Stocks you hold through an ETF are not counted."
+    },
+    "sharedTitle": "Most widely held",
+    "sharedLead": "The companies held by the largest number of these investors, all holdings counted.",
+    "sharedBy": "{count} of {total}: {names}",
+    "source": "SEC (US securities regulator), Form 13F filings",
+    "checkedOn": "checked on {date}",
+    "further": "To follow more investors, from the same filings:",
+    "limits": [
+      "US-listed stocks only: no cash, bonds, options or stocks held on other exchanges. This is not their whole wealth.",
+      "A snapshot at the end of the quarter, filed up to 45 days later: they may have sold since.",
+      "Changes compare the number of shares between two quarter ends, without the trades made in between.",
+      "Your lines are recognised by their ticker or name: a line with a very different name may be missed.",
+      "Information, not advice: their horizon, size and taxes are not yours."
+    ]
   },
   "targetPage": {
     "today": "Today",
