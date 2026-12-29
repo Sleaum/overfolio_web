@@ -4,7 +4,7 @@
 // Une nouvelle donnée gardée, un nouveau cookie ou un nouveau service extérieur : mettre `privacy` et LEGAL_DATE à jour.
 
 /** Date de la dernière modification des textes, affichée en haut des trois pages. */
-export const LEGAL_DATE = '2026-12-27'
+export const LEGAL_DATE = '2026-12-29'
 
 export const LEGAL_PATHS = { legal: '/legal', privacy: '/privacy', terms: '/terms' }
 

@@ -358,6 +358,19 @@ class FireTests(SignedInTestCase):
     def put(self, body):
         return self.client.put(self.url, json.dumps(body), content_type="application/json")
 
+    def test_taxes_are_saved_and_cleared(self):
+        self.assertEqual(self.client.get("/api/profile/").json()["taxes"], {})
+        sent = {"country": "FR", "years": {"2026": {"situation": "couple", "parts": 2.5, "salary1": 30000, "pension1": None}, "2025": {}}, "ignored": ["a", "a"]}
+        saved = self.put({"taxes": sent}).json()["taxes"]
+        self.assertEqual(saved, {"country": "FR", "years": {"2026": {"situation": "couple", "parts": 2.5, "salary1": 30000}}, "ignored": ["a"]})
+        self.assertEqual(self.put({"taxes": {}}).json()["taxes"], {})
+
+    def test_invalid_taxes(self):
+        year = lambda entry: {"years": {"2026": entry}}  # noqa: E731
+        for taxes in [[], {"country": "XX"}, {"country": []}, {"other": 1}, {"years": {"26": {}}}, year({"salary1": -1}), year({"salary1": True}), year({"parts": 1.3}), year({"parts": 0.5}), year({"situation": []}), year({"name": "x"}), {"ignored": [1]}, {"ignored": ["x"] * 501}]:
+            response = self.put({"taxes": taxes})
+            self.assertEqual((response.status_code, response.json()["code"]), (400, "invalid_taxes"), taxes)
+
     def test_market_is_saved_and_cleared(self):
         self.assertEqual(self.client.get("/api/profile/").json()["market"], {})
         sent = {"assets": {"fiat": {"mu": 3, "fees": None}, "crypto": {}}, "subs": {"public equity": {"etf": {"fees": 0.2}}}}

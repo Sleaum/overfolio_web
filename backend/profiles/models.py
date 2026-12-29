@@ -72,6 +72,9 @@ class Profile(models.Model):
     # "subs": {type: {sous-type: {"mu"?, "fees"?}}}} en % par an ; vide = les valeurs proposées (frontend/src/lib/market.js).
     # Validées par _clean_market (views.py).
     market = models.JSONField(default=dict, blank=True)
+    # Page Taxes : pays, revenus et situation par année (cases de la déclaration), baisses de quantité qui ne sont pas des
+    # ventes. Schéma et validation : taxes.py (le même que frontend/src/lib/taxSettings.js).
+    taxes = models.JSONField(default=dict, blank=True)
     # Bouton Privacy (montants masqués), dans le menu du compte : gardé ici pour un compte connecté ; un visiteur le
     # garde dans son navigateur (lib/preferences.js)
     privacy = models.BooleanField(default=False)

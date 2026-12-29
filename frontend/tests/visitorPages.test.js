@@ -65,7 +65,7 @@ describe.skipIf(!hasRoutes)('visiteur sans compte', () => {
       await settle()
       return router.currentRoute.value.path
     }
-    const pages = ['snapshot', 'flow', 'performance', 'month-review', 'annual-review', 'volatility', 'strategy', 'envelopes', 'budget'].map((name) => `/charts/${name}`)
+    const pages = ['snapshot', 'flow', 'performance', 'month-review', 'annual-review', 'taxes', 'volatility', 'strategy', 'envelopes', 'budget'].map((name) => `/charts/${name}`)
     await open('/')
     expect(wrapper.get('[data-testid="home-start"]').attributes('href')).toBe('/googlesheet/demo') // « Commencer »
     const visited = [await open('/googlesheet/tutorial'), await open('/googlesheet/demo')]

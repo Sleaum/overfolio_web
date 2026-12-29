@@ -27,6 +27,7 @@ export function sitePages(demo = demoProfile.value) {
     '/charts/flow',
     '/charts/month-review',
     '/charts/annual-review',
+    '/charts/taxes',
     '/charts/performance',
     '/charts/volatility',
     '/charts/envelopes',

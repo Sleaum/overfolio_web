@@ -161,6 +161,12 @@ export function formatDecimal(value) {
   return Number.isFinite(n) ? oneDecimal().format(n) : '–'
 }
 
+/** Nombre de parts d'une ligne : 12 -> "12", 0.12345 -> "0,1235" (quatre décimales au plus). Visible avec Privacy. */
+export function formatQuantity(value) {
+  const n = Number(value)
+  return Number.isFinite(n) ? cellDecimal().format(n) : '–'
+}
+
 /** 0.456 -> "0,46" (toujours deux décimales : corrélations de Risk > Parametric). */
 export function formatDecimal2(value) {
   const n = Number(value)
