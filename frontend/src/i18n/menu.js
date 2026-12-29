@@ -23,7 +23,6 @@ export const MENU_NAMES = {
   fire: 'FIRE',
   estate: 'Estate',
   target: 'Target',
-  classic: 'Classic',
   monteCarlo: 'Monte Carlo',
   backtest: 'Backtesting',
   stress: 'Stress testing',

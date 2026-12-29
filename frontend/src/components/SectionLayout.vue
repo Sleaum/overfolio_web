@@ -5,10 +5,8 @@
 
   Props :
   - title : nom du menu (MENU_NAMES, toujours en anglais), affiché au-dessus des entrées et lu par les lecteurs d'écran ;
-  - items : [{ key, to, title, beta?, children? }] ; beta : pastille « Bêta » à droite du titre ;
+  - items : [{ key, to, title, beta? }] ; beta : pastille « Bêta » à droite du titre ;
     l'icône de chaque entrée vient de sa clé (lib/menuIcons.js) ;
-    children : sous-menu [{ key, to, title }], déplié sous l'entrée quand une de ses pages est ouverte (Explore) ; sur
-    petit écran, une seconde rangée d'onglets ;
   - activeKey : clé de l'entrée active, si la rubrique la calcule elle-même ; sans elle, l'entrée dont `to` est
     l'adresse de la page ;
   - width : { column, content } : classes de largeur de la colonne (« lg:w-56 ») et du conteneur
@@ -30,7 +28,7 @@
           <li v-for="item in items" :key="item.key" class="shrink-0">
             <router-link
               :to="item.to"
-              :aria-current="isActive(item) ? (item.children ? 'true' : 'page') : undefined"
+              :aria-current="isActive(item) ? 'page' : undefined"
               class="flex items-center gap-3 whitespace-nowrap rounded-lg border px-3 py-2 text-[0.9375rem] font-medium transition-colors lg:border-transparent"
               :class="
                 isActive(item)
@@ -42,33 +40,6 @@
               <MenuIcon v-if="MENU_ICONS[item.key]" :icon="MENU_ICONS[item.key]" class="h-[1.125rem] w-[1.125rem]" />
               <span class="flex-1">{{ item.title }}</span>
               <span v-if="item.beta" :class="BETA_CLASSES">{{ t('nav.beta') }}</span>
-            </router-link>
-            <!-- Sous-menu de l'entrée ouverte, grand écran -->
-            <ul v-if="item.children && isActive(item)" class="mb-2 ml-5 mt-1 hidden border-l border-line pl-2 lg:block" data-testid="submenu">
-              <li v-for="child in item.children" :key="child.key">
-                <router-link
-                  :to="child.to"
-                  :aria-current="child.to === route.path ? 'page' : undefined"
-                  class="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-medium transition-colors"
-                  :class="child.to === route.path ? 'bg-wash text-ink' : 'text-ink-2 hover:bg-wash hover:text-ink'"
-                >
-                  <MenuIcon v-if="MENU_ICONS[child.key]" :icon="MENU_ICONS[child.key]" class="h-4 w-4" />
-                  {{ child.title }}
-                </router-link>
-              </li>
-            </ul>
-          </li>
-        </ul>
-        <!-- Le même sous-menu sur petit écran : une seconde rangée qui défile -->
-        <ul v-if="submenu" ref="sublist" class="relative -mx-5 flex gap-4 overflow-x-auto border-b border-line px-5 pt-2 sm:-mx-8 sm:px-8 lg:hidden" data-testid="submenu-row">
-          <li v-for="child in submenu" :key="child.key" class="shrink-0">
-            <router-link
-              :to="child.to"
-              :aria-current="child.to === route.path ? 'page' : undefined"
-              class="-mb-px block whitespace-nowrap border-b-2 pb-2 text-sm font-semibold"
-              :class="child.to === route.path ? 'border-accent text-ink' : 'border-transparent text-ink-3 hover:text-ink'"
-            >
-              {{ child.title }}
             </router-link>
           </li>
         </ul>
@@ -102,20 +73,17 @@ const props = defineProps({
 
 const route = useRoute()
 const current = computed(() =>
-  props.activeKey !== undefined ? props.activeKey : (props.items.find((item) => (item.children ?? [item]).some((page) => page.to === route.path))?.key ?? null),
+  props.activeKey !== undefined ? props.activeKey : (props.items.find((item) => item.to === route.path)?.key ?? null),
 )
 const isActive = (item) => item.key === current.value
-const submenu = computed(() => props.items.find(isActive)?.children ?? null)
 
 const list = ref(null)
-const sublist = ref(null)
 async function revealActive() {
   await nextTick()
-  for (const row of [list.value, sublist.value]) {
-    const active = row?.querySelector('[aria-current]')
-    if (!row || !active || row.scrollWidth <= row.clientWidth) continue
-    row.scrollTo({ left: active.offsetLeft - row.clientWidth / 2 + active.offsetWidth / 2, behavior: 'smooth' })
-  }
+  const row = list.value
+  const active = row?.querySelector('[aria-current="page"]')
+  if (!row || !active || row.scrollWidth <= row.clientWidth) return
+  row.scrollTo({ left: active.offsetLeft - row.clientWidth / 2 + active.offsetWidth / 2, behavior: 'smooth' })
 }
 onMounted(revealActive)
 
@@ -141,5 +109,5 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', measure)
   observer?.disconnect()
 })
-watch(() => route.path, revealActive)
+watch(current, revealActive)
 </script>

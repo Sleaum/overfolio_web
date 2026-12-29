@@ -1,7 +1,7 @@
 <!--
-  Pages /explore de la rubrique Explore : Classic (/explore/classic, les portefeuilles modèles ; /explore y mène), menu
+  Pages /explore de la rubrique Explore : Allocation (/explore/classic, les portefeuilles modèles ; /explore y mène), menu
   commun à gauche (lib/explore.js, components/SectionLayout.vue). Contenu plus large que Macro et Resources : le
-  tableau de Classic a besoin de place à côté du menu.
+  tableau d'Allocation a besoin de place à côté du menu.
 -->
 <template>
   <SectionLayout :title="MENU_NAMES.explore" :items="EXPLORE_MENU" :width="WIDTH" />

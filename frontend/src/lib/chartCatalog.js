@@ -103,7 +103,7 @@ export const PLAN_CATALOG = [
   })),
 ]
 
-/** Graphiques des pages de Macro (titre : entrée du menu, préfixe mac_), puis de Classic (Explore). */
+/** Graphiques des pages de Macro (titre : entrée du menu, préfixe mac_), puis d'Allocation (Explore). */
 export const MACRO_CATALOG = [...[
   { key: 'overview', charts: [own('macro-overview-clock', 'macroBoard.overview.clockTitle')] },
   {
@@ -152,7 +152,7 @@ export const MACRO_CATALOG = [...[
     ],
   },
 ].map((page) => ({ ...page, title: MENU_NAMES[`mac_${page.key}`] })),
-  { key: 'classic', title: MENU_NAMES.classic, charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
+  { key: 'classic', title: MENU_NAMES.allocation, charts: [own('models-classic-pies', 'chartVisibility.items.classicPies')] },
 ]
 
 /** Rubriques de chaque page de Resources : les formats qu'elle propose (dans l'ordre de RESOURCE_FORMATS). */

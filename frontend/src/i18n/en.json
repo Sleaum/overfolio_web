@@ -1230,12 +1230,12 @@
       "mine": "Yours",
       "today": "Your allocation today",
       "target": "Your target (Plan > Your plan)",
-      "models": "Model portfolios (Explore > Classic)",
+      "models": "Model portfolios (Explore > Allocation)",
       "todayShort": "Your portfolio",
       "targetShort": "Your target",
       "todayHint": "Your net financial wealth, grouped by asset class. A class with more debt than assets counts as 0.",
       "targetHint": "The target allocation you saved at the bottom of Your plan.",
-      "modelHint": "A model portfolio from Explore > Classic, with its published allocation."
+      "modelHint": "A model portfolio from Explore > Allocation, with its published allocation."
     },
     "loading": "Reading your sheet…",
     "unavailable": {
