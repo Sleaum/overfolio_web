@@ -1,5 +1,5 @@
 <!--
-  Explore, « Classic » (/explore/classic, ExploreLayout.vue) : les grands portefeuilles modèles.
+  Explore, « Allocation » (/explore/classic, ExploreLayout.vue) : les grands portefeuilles modèles.
   1. Ton patrimoine face aux modèles : ta répartition par type d'actif (patrimoine financier net) et les trois modèles
      les plus proches, comparés par famille (lib/models.js).
      Ta répartition est l'anneau de Snapshot (components/AssetRing.vue), la liste des montants dessous.

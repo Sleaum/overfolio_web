@@ -1230,12 +1230,12 @@
       "mine": "Le tien",
       "today": "Ta répartition d’aujourd’hui",
       "target": "Ta cible (Plan > Your plan)",
-      "models": "Portefeuilles modèles (Explore > Classic)",
+      "models": "Portefeuilles modèles (Explore > Allocation)",
       "todayShort": "Ton portefeuille",
       "targetShort": "Ta cible",
       "todayHint": "Ton patrimoine financier net, rangé par classe d’actifs. Une classe plus endettée que possédée compte pour 0.",
       "targetHint": "La répartition cible que tu as enregistrée en bas de Your plan.",
-      "modelHint": "Un portefeuille modèle de Explore > Classic, avec sa répartition publiée."
+      "modelHint": "Un portefeuille modèle de Explore > Allocation, avec sa répartition publiée."
     },
     "loading": "Lecture de ta feuille…",
     "unavailable": {

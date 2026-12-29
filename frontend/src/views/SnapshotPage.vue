@@ -72,7 +72,7 @@
         </div>
 
         <!-- Anneau (la place qui reste) et montants par type (colonne étroite : libellé près de son montant) ; le même
-             composant montre ta répartition dans Explore > Classic et Target. Anneau masquable pour tous par le
+             composant montre ta répartition dans Explore > Allocation et Target. Anneau masquable pour tous par le
              propriétaire (rubrique Visibility) : la liste reste -->
         <AssetRing
           v-else

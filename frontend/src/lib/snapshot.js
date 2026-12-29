@@ -396,7 +396,7 @@ export function assetSubRing(portfolio, mode = 'gross') {
 }
 
 /**
- * Anneau des types d'actifs de `portfolio`, brut ou net (`mode`) : celui de Snapshot, repris par Explore > Classic
+ * Anneau des types d'actifs de `portfolio`, brut ou net (`mode`) : celui de Snapshot, repris par Explore > Allocation
  * (components/AssetRing.vue). Renvoie { total, parts, details, legend }, ou null sans colonne Asset ou
  * Assets Master Currency, ou sans aucun type positif. En net, un type négatif est écarté (relevé par collectDropped).
  */
@@ -437,7 +437,7 @@ export function buildSnapshot(portfolio, history = null, today = new Date().toIS
   const current = mode === 'net' ? net : gross // point d'arrivée des variations
   const day = dayChange(portfolio.previous_day, mode, current)
 
-  // Anneau des types d'actifs (mêmes couleurs que partout sur le site), le même que sur Explore > Classic
+  // Anneau des types d'actifs (mêmes couleurs que partout sur le site), le même que sur Explore > Allocation
   const { parts, details, legend } = ringOf(entries, total, rows, portfolio.columns, cols.asset, cols.value)
   // Le même patrimoine par sous-type (au choix sur la page), en nuances de la couleur de chaque type ; null sans Sub Asset
   const netRows = mode === 'net' ? rows : rowsOf(amountTable(portfolio, 'net'))

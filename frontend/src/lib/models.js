@@ -1,4 +1,4 @@
-// Explore > Classic (/explore/classic) : portefeuilles modèles (lazy portfolios), leurs répartitions, et ta proximité avec chacun.
+// Explore > Allocation (/explore/classic) : portefeuilles modèles (lazy portfolios), leurs répartitions, et ta proximité avec chacun.
 // Fonctions pures, sauf les couleurs (lues dans les choix de couleurs des types d'actifs, réactifs : à lire dans un computed).
 //
 // Couleurs : chaque classe d'actifs prend la couleur d'un type d'actif du site (« Couleurs des actifs », sous le menu de GoogleSheet),
